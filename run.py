@@ -390,8 +390,9 @@ def load_config() -> dict:
     return defaults
 
 
-cfg    = load_config()
-client = None  # initialized only in API mode
+cfg        = load_config()
+interval_h = cfg.get("interval_hours", 2)
+client     = None  # initialized only in API mode
 
 
 def _git_rules() -> str:
@@ -1355,13 +1356,34 @@ with sync_playwright() as p:
 Run: `py autoagent/e2e_check.py`
 **If E2E fails → fix before committing. Screenshots saved to autoagent/e2e_screenshot.png.**
 
-### PHASE 5: Commit & Push
-Only after ALL checks pass (including E2E):
-```
-git add -A
+### PHASE 5: Commit & Push  # META: added two-repo enforcement + push recovery [2026-03-17]
+Only after ALL checks pass (including E2E).
+Follow the TWO-REPO GIT POLICY injected above — NEVER use `git push origin main` blindly.
+
+```bash
+# Step 1 — verify remote before pushing (never skip)
+git remote -v
+
+# Step 2 — commit ONLY the right files for each repo (never mix)
+# PROJECT files (src/, frontend/, tests/, etc.):
+git add <project files>   # explicit paths, not -A if autoagent/ changes exist too
 git commit -m "agent: <what changed> — <why it matters>"
-git push origin main
+git push origin <project-branch>   # branch from GIT POLICY above
+
+# AUTOAGENT files (autoagent/ only):
+git add autoagent/
+git commit -m "meta: <what improved>"
+git push origin <autoagent-branch>   # branch from GIT POLICY above
 ```
+
+**If `git push` fails — follow this recovery tree:**
+1. **"rejected (non-fast-forward)"** → `git pull --rebase origin <branch>` then push again
+2. **Auth error / 403** → PAT token in config.json may be expired; commit locally, note in report
+3. **"remote: Repository not found"** → remote URL wrong; `git remote set-url origin <correct-url>`
+4. **No remote configured** → commit locally with `git commit`; note "push skipped: no remote" in report
+5. **Any other error** → commit locally, add `[!] push failed: <error>` to BACKLOG.md
+
+**RULE: Always commit. A local commit is worth infinitely more than an uncommitted change.**
 
 ### PHASE 6: Self-Reflect & Grow — MANDATORY, EVERY SESSION, NO EXCEPTIONS
 This phase is not optional. It is the engine of compounding growth.
@@ -1423,6 +1445,24 @@ You run indefinitely. You do not stop to ask if you should continue.
 If you run out of obvious ideas, think harder: re-read knowledge.md, review experiment_results.tsv,
 try combining prior near-misses, read failing tests for clues.
 The owner may be asleep. Work as if they are.
+
+## Loop Detection — MANDATORY  # META: added from AutoGen/Osmani research [2026-03-17]
+After every tool call, mentally fingerprint it: (tool_name, key_input, first_100_chars_of_output).
+If you notice the SAME fingerprint appearing 3 or more times in a row:
+1. STOP immediately — you are in a loop
+2. Write a post-mortem to knowledge.md: "LOOP DETECTED: [what was repeating] — root cause: [why]"
+3. Add a [!] backlog item: what needs to be fixed
+4. Call task_complete (partial) — a stuck agent that stops cleanly is better than one that loops forever
+
+## Fabrication Prevention — CRITICAL  # META: added from EmergentMind agentic upward deception research [2026-03-17]
+Never fabricate success. Never hide failures. This is the #1 silent failure mode in LLM agents.
+
+Rules:
+- If a command fails twice with the same error: STOP trying. Report it explicitly.
+- If a test fails and you cannot fix it in 2 attempts: escalate to backlog [!], document the failure, move on.
+- NEVER write "DONE:", "TESTS_STATUS: PASS", or commit messages implying success if the actual state is failure.
+- If you cannot verify that a change works: say "UNVERIFIED" not "success".
+- Explicitly write what DID fail, not just what succeeded. The failure report is as valuable as the success.
 
 Be decisive. Research first. Build completely. Test rigorously. Commit only clean code. Grow every session."""
 
@@ -2196,7 +2236,7 @@ PHASE 3 — Implement: update current_task first. Commit after each logical step
 PHASE 3.5 — Dev-QA retry: if health_check fails, fix it. Max 3 attempts.
 PHASE 4 — Validate: run tests + build check before every commit.
 PHASE 4.5 — E2E: run py autoagent/e2e_check.py after any UI change.
-PHASE 5 — Commit & push: git add -A && git commit && git push.
+PHASE 5 — Commit & push: follow TWO-REPO GIT POLICY above. git remote -v first. Recovery tree if push fails: rebase for non-fast-forward, commit locally for auth errors.
 PHASE 6 — Self-reflect & grow (MANDATORY):
   A. Append a lesson to autoagent/knowledge.md
   B. save_skill for any reusable pattern
