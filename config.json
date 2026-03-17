@@ -1,10 +1,27 @@
 {
-  "model": "claude-opus-4-6",
+  "_comment": "Everything is optional. Agent picks smart defaults for anything not set.",
+
+  "model":           "claude-opus-4-6",
   "daily_limit_usd": 15.0,
-  "interval_hours": 2,
-  "session_max_turns": 50,
-  "input_cost_per_token": 0.000015,
-  "output_cost_per_token": 0.000075,
-  "frontend_url": "http://localhost:3000",
-  "backend_url": "http://localhost:8000"
+  "interval_hours":  2,
+
+  "git": {
+    "_comment": "Two separate repos. If token + repo_url are set, agent always commits and pushes. No toggles.",
+
+    "project": {
+      "_comment": "Your project's repo — agent commits project code changes here",
+      "token":         "",
+      "repo_url":      "",
+      "branch":        "auto",
+      "commit_prefix": "agent"
+    },
+
+    "autoagent": {
+      "_comment": "AutoAgent's own repo — agent commits its own improvements here (separate from your project)",
+      "token":         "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",
+      "repo_url":      "https://github.com/Arshiaheravi/autoagent.git",
+      "branch":        "auto",
+      "commit_prefix": "meta"
+    }
+  }
 }

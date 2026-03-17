@@ -1,171 +1,496 @@
-# AutoAgent
+# AutoAgent — Autonomous AI Development Intelligence
 
-A fully autonomous, self-growing AI agent that works for **any software project**.
-
-Drop it into your repo, fill in `PROJECT.md`, and it runs forever — building features, writing tests, researching best practices, improving itself, and growing a skill library across every session.
-
----
-
-## Quick Start
-
-```bash
-# 1. Install dependencies (once)
-py autoagent/setup.py
-
-# 2. Describe your project
-# Edit autoagent/PROJECT.md
-
-# 3. Configure (optional)
-# Edit autoagent/config.json
-
-# 4. Run
-py -X utf8 autoagent/run.py
-```
+> A self-growing, self-improving AI agent team that works on any project, forever, without human intervention.
+> You define the goal. The agents build toward it, learn from every session, improve their own brain, and get smarter every day.
 
 ---
 
-## Files You Fill In
+## What is AutoAgent?
 
-| File | Purpose |
+AutoAgent is not a coding assistant. It is not a chatbot. It does not wait for you to ask it anything.
+
+It is a **team of autonomous AI specialists** that wakes up on a schedule, reads your project, decides what will move your goal forward the most, builds it, tests it, ships it, and then improves itself so it does the same thing better next time.
+
+You fill in two files. Then you run one command. Everything else happens automatically — while you sleep, while you work, while you do anything else.
+
+### The team
+
+| Agent | Role |
 |---|---|
-| `PROJECT.md` | Describe your project, stack, goals. **Required.** |
-| `config.json` | Model choice, budget, interval, URLs. |
-| `BACKLOG.md` | Seed with initial tasks (optional — agent discovers its own). |
-| `knowledge.md` | Pre-seed with your project's gotchas (optional). |
+| **Orchestrator** | CEO brain. Measures the goal, diagnoses the bottleneck, assigns work to specialists |
+| **Engineer** | Builds features, fixes bugs, writes tests, refactors code |
+| **Researcher** | Searches the web, finds competitors, discovers new ideas, generates tasks you never thought of |
+| **Designer** | Improves UI/UX, takes Playwright screenshots, implements better interfaces |
+| **Strategist** | Analyzes whether the current plan will actually hit the goal. Can propose a full pivot. |
+| **QA** | Tests everything, runs E2E browser tests, blocks bad commits |
+| **Meta-Agent** | Studies the agent team itself. Finds weaknesses. Improves prompts, tools, and workflows. Makes the whole team smarter. |
 
----
+### What makes it different from ChatGPT, Claude, Cursor
 
-## Files the Agent Manages
+Every other AI tool waits for you. You type. It responds. You close it. It forgets everything.
 
-| File | Purpose |
-|---|---|
-| `activity_log.md` | What the agent did across all sessions |
-| `growth_metrics.json` | Sessions, cost, categories, skill count |
-| `knowledge.md` | Lessons learned — grows every session |
-| `BACKLOG.md` | Task backlog — agent reads, updates, marks done |
-| `current_task.md` | Active task tracker (auto-resume on restart) |
-| `research_queue.md` | Topics to research in next self-growth session |
-| `skills/INDEX.md` | Reusable code patterns the agent has saved |
-| `skills/*.py` | Individual saved skill files |
-| `reports/YYYY-MM-DD.md` | Daily session reports |
-| `health_log.json` | Test pass/fail history per session |
-| `trajectories.md` | Successful approaches (used as few-shot examples) |
-| `experiment_results.tsv` | Hypothesis test results — what worked, what didn't |
-| `daily_budget.json` | API spend tracker per day |
-| `backend_mode.json` | Saved choice: vscode or api mode |
-
----
-
-## Command Reference
-
-```bash
-# Run forever (default: every 2 hours)
-py -X utf8 autoagent/run.py
-
-# Run one session and exit
-py -X utf8 autoagent/run.py --once
-
-# Run exactly N sessions and exit
-py -X utf8 autoagent/run.py --tasks 3
-
-# Show today's spend and recent activity
-py -X utf8 autoagent/run.py --status
-
-# Run E2E smoke test
-py autoagent/e2e_check.py
-
-# Reset backend mode choice
-del autoagent\backend_mode.json
-```
-
----
-
-## Backend Modes
-
-When you first run the agent, it asks:
-
-**VS Code mode** — Uses Claude Code CLI (`claude.cmd`). Zero API cost. Requires Claude Pro subscription + `npm i -g @anthropic-ai/claude-code`. Auto-detects and waits through rate limits.
-
-**API mode** — Uses Anthropic API directly. Pay-per-token. Budget enforcement built in. Requires `ANTHROPIC_API_KEY` in `.env`.
-
-The choice is saved in `backend_mode.json`. Delete it to re-select.
-
----
-
-## How the Agent Grows
-
-Every session the agent:
-
-1. **Research first** — searches for current best practices before touching any file
-2. **Plans** — reads every file it will touch, writes a 3-step plan
-3. **Implements** — commits after every logical step, tracks progress in `current_task.md`
-4. **Validates** — runs tests + build checks before every commit
-5. **E2E tests** — runs Playwright browser test for any UI change
-6. **Self-reflects** — writes a concrete lesson to `knowledge.md`
-7. **Saves skills** — saves reusable patterns to `skills/`
-8. **Self-modifies** — improves its own `run.py` when it finds a better approach
-
-Every 5th session is a **self-growth session**: research queue, Anthropic updates, financial audit, agent architecture review.
-
----
-
-## Multi-Specialist Agency
-
-The agent assembles the right specialist team for each task:
-
-- **Engineer session** — ships the highest-value backlog feature
-- **Designer session** — improves UI/UX, fetches competitor UIs, implements better
-- **Research session** — finds new data sources, APIs, integrations
-- **QA session** — fills test coverage gaps, improves E2E checks
-
-Sessions rotate automatically. Session 5, 10, 15, ... are self-growth sessions.
-
----
-
-## Configuration Reference (`config.json`)
-
-```json
-{
-  "model": "claude-sonnet-4-6",
-  "daily_limit_usd": 15.0,
-  "interval_hours": 2,
-  "session_max_turns": 50,
-  "input_cost_per_token": 0.000003,
-  "output_cost_per_token": 0.000015,
-  "frontend_url": "http://localhost:3000",
-  "backend_url": "http://localhost:8000"
-}
-```
-
-| Field | Description |
-|---|---|
-| `model` | `claude-haiku-4-5-20251001` / `claude-sonnet-4-6` / `claude-opus-4-6` |
-| `daily_limit_usd` | Max spend per day (API mode only) |
-| `interval_hours` | Hours between sessions in loop mode |
-| `session_max_turns` | Max tool-call turns per session |
-| `frontend_url` | Used by `e2e_check.py` for browser tests |
-| `backend_url` | Used by health checks if applicable |
-
-The agent updates `model` and cost fields automatically via the `optimize_costs` tool.
-
----
-
-## Adapting for Your Project
-
-The agent reads `PROJECT.md` at the start of every session and injects it into context. Fill it in with:
-
-- What the project does
-- Tech stack and how to run it
-- Business model / goals
-- Any project-specific commands (how to run tests, build, etc.)
-
-The agent will also learn project-specific commands from `knowledge.md` as it works — it saves lessons automatically.
+AutoAgent:
+- **Starts itself** — runs on a schedule, no human needed
+- **Remembers everything** — knowledge, failures, lessons, experiments — all persisted forever
+- **Measures impact** — checks if its work actually moved the goal, not just if code was written
+- **Improves itself** — the meta-agent rewrites the team's own prompts and workflows every 3 hours
+- **Thinks independently** — generates its own tasks, researches its own ideas, challenges your plan if the data says it won't work
+- **Never repeats failures** — every failure is logged, analyzed, and turned into a rule
 
 ---
 
 ## Requirements
 
-- Python 3.10+
-- `anthropic`, `httpx`, `beautifulsoup4`, `python-dotenv`, `playwright`
-- For VS Code mode: Node.js + `npm i -g @anthropic-ai/claude-code`
-- For API mode: `ANTHROPIC_API_KEY` in `.env`
+### Option 1 — VS Code Mode (Free, recommended)
+
+Uses Claude Code CLI with your Claude Pro subscription. Zero API cost.
+
+**Step 1 — Install Node.js**
+Download from: https://nodejs.org (LTS version)
+
+**Step 2 — Install Claude Code CLI**
+```bash
+npm install -g @anthropic-ai/claude-code
+```
+
+**Step 3 — Activate Claude Code**
+```bash
+claude
+```
+Follow the login prompt. Sign in with your Anthropic account (Claude Pro required).
+Once logged in, close that terminal. The CLI is now activated.
+
+**Step 4 — Install Python dependencies**
+```bash
+py autoagent/setup.py
+```
+
+That's it. No API key needed. No billing. Uses your existing Claude Pro subscription.
+
+---
+
+### Option 2 — Anthropic API Mode (Pay per use)
+
+Uses the Anthropic API directly. You pay per token. Budget is enforced automatically.
+
+**Step 1 — Get an API key**
+Go to: https://console.anthropic.com
+Create an account → API Keys → Create Key
+
+**Step 2 — Add the key**
+Create a file called `.env` in your project root:
+```
+ANTHROPIC_API_KEY=sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+**Step 3 — Install Python dependencies**
+```bash
+py autoagent/setup.py
+```
+
+**Step 4 — Set your daily budget in `config.json`**
+```json
+{
+  "daily_limit_usd": 10.0
+}
+```
+The agent will stop automatically when the daily limit is reached and resume the next day.
+
+---
+
+## Quick Start
+
+### Step 1 — Fill in PROJECT.md
+
+Open `autoagent/PROJECT.md` and answer:
+- What is this project? What problem does it solve?
+- How do you run it? (exact commands)
+- What is the tech stack?
+- How does it make money?
+- What are the top 3 goals right now?
+
+The more detail you give, the better the agent understands your project. If you skip this, the agent will explore your codebase and write it for you automatically.
+
+### Step 2 — Fill in NORTH_STAR.md
+
+Open `autoagent/NORTH_STAR.md` and define:
+
+```markdown
+# North Star Metric
+
+Goal: Get to $500/month recurring revenue
+
+Command: curl -s http://localhost:8001/api/revenue | python -c "import sys,json; print(json.load(sys.stdin).get('monthly_usd', 0))"
+
+Target: 500
+
+Reason: At $500/month the product is profitable and proven.
+```
+
+**The command must output a single number.** If you can't measure the goal yet, write `echo 0` — the agent will build the measurement system as its first task.
+
+### Step 3 — Run it
+
+```bash
+py -X utf8 autoagent/run.py
+```
+
+First run asks: **Mode 1 (VS Code — free) or Mode 2 (API — paid)?**
+Pick one. It saves your choice. Never asks again.
+
+---
+
+## All Commands
+
+### Main agent
+
+```bash
+# DEFAULT — best option, use this
+# Starts main agent + meta-agent in parallel, runs forever
+py -X utf8 autoagent/run.py
+
+# Test one session before committing to running forever
+py -X utf8 autoagent/run.py --once
+
+# Run exactly N sessions then stop
+py -X utf8 autoagent/run.py --tasks 3
+
+# Main agent only, no meta-agent
+py -X utf8 autoagent/run.py --solo
+
+# Show today's activity and spend
+py -X utf8 autoagent/run.py --status
+```
+
+### Meta-agent (brain improvement — runs automatically in default mode)
+
+```bash
+# Run forever (every 3 hours)
+py -X utf8 autoagent/meta/run.py
+
+# One session then exit
+py -X utf8 autoagent/meta/run.py --once
+
+# Exactly N sessions then exit
+py -X utf8 autoagent/meta/run.py --tasks 3
+```
+
+### Reset mode choice
+
+```bash
+# Forces the mode selection prompt on next run
+del autoagent\backend_mode.json
+```
+
+---
+
+## Config Reference
+
+File: `autoagent/config.json`
+
+**This file is fully optional.** Delete it entirely and AutoAgent still works with smart defaults. Only add settings you want to override.
+
+```json
+{
+  "_comment": "Every field is optional. Agent picks smart defaults for anything not set.",
+
+  "model":           "claude-opus-4-6",
+  "daily_limit_usd": 15.0,
+  "interval_hours":  2,
+
+  "git": {
+    "auto_commit":   true,
+    "auto_push":     false,
+    "auto_pull":     false,
+    "token":         "",
+    "repo_url":      "",
+    "branch":        "auto",
+    "commit_prefix": "agent"
+  }
+}
+```
+
+### All settings
+
+| Setting | Default | Description |
+|---|---|---|
+| `model` | `claude-sonnet-4-6` | AI model. Options: `claude-haiku-4-5-20251001` / `claude-sonnet-4-6` / `claude-opus-4-6` |
+| `daily_limit_usd` | `15.0` | Max API spend per day (API mode only — VS Code mode is always free) |
+| `interval_hours` | `2` | Hours between sessions in continuous mode |
+| `session_max_turns` | `50` | Max steps per session |
+| `frontend_url` | auto-detected | Agent scans your project and probes ports automatically |
+| `backend_url` | auto-detected | Agent scans your project and probes ports automatically |
+| `git.auto_commit` | `true` | Commit locally after each logical step |
+| `git.auto_push` | `false` | Push to remote (requires token + repo_url) |
+| `git.auto_pull` | `false` | Pull before each session (requires token + repo_url) |
+| `git.token` | `""` | GitHub Personal Access Token |
+| `git.repo_url` | `""` | e.g. `https://github.com/yourname/repo.git` |
+| `git.branch` | `auto` | Auto-detects current branch, or set `"main"` / `"dev"` |
+| `git.commit_prefix` | `"agent"` | Commit messages: `agent: add feature X` |
+
+### Model guide
+
+| Model | Speed | Cost | Best for |
+|---|---|---|---|
+| `claude-haiku-4-5-20251001` | Fastest | Cheapest | Research, reading, simple tasks |
+| `claude-sonnet-4-6` | Fast | Medium | Most tasks (good default) |
+| `claude-opus-4-6` | Slower | Most expensive | Complex architecture, deep thinking |
+
+The agent switches models automatically based on task complexity.
+
+### Git presets
+
+**Local only (default — safest):**
+No config needed. Agent commits locally, nothing goes to GitHub.
+
+**Full GitHub sync:**
+```json
+"git": {
+  "token":    "ghp_xxxxxxxxxxxxxxxxxxxx",
+  "repo_url": "https://github.com/yourname/repo.git"
+}
+```
+Add these two lines and the agent automatically pulls before every session, pushes after every commit.
+
+**How to get a GitHub token:**
+GitHub → Settings → Developer Settings → Personal Access Tokens → Tokens (classic) → New token → select `repo` scope → Generate
+
+**Agent makes changes, you review and commit yourself:**
+```json
+"git": { "auto_commit": false, "auto_push": false }
+```
+
+---
+
+## Files You Manage
+
+| File | Required | Purpose |
+|---|---|---|
+| `PROJECT.md` | Recommended | What the project is, how to run it, goals. Agent auto-discovers if missing. |
+| `NORTH_STAR.md` | Recommended | ONE goal + ONE measurement command. Agent works blindly without this. |
+| `config.json` | No | Override any default. Delete entirely and defaults kick in. |
+| `BACKLOG.md` | No | Starting tasks. Agent generates its own if empty or missing. |
+| `knowledge.md` | No | Pre-seed with project gotchas, known issues, commands that work. |
+
+---
+
+## Files the Agent Manages
+
+Do not edit these manually — the agent owns them.
+
+| File | Purpose |
+|---|---|
+| `activity_log.md` | Full history of every session |
+| `current_task.md` | Active task — auto-resumed if agent is restarted mid-task |
+| `BACKLOG.md` | Agent reads, marks done, adds new tasks it invents |
+| `knowledge.md` | Lessons learned — grows every session automatically |
+| `growth_metrics.json` | Sessions, cost, categories, self-improvement log |
+| `backend_mode.json` | Saved mode choice (VS Code or API) |
+| `experiment_results.tsv` | Hypothesis test results — what worked, what didn't |
+| `skills/` | Reusable code patterns the agent saves and reuses |
+| `reports/` | Daily session reports |
+| `shared/north_star.md` | Live metric measurement history |
+| `shared/hypotheses.md` | Active / confirmed / rejected theories |
+| `shared/debates.md` | Where specialists disagreed and how it was resolved |
+| `shared/decisions.md` | Every major pivot and architectural decision |
+| `shared/mission_brief.md` | Orchestrator's brief for specialists each session |
+| `meta/findings.md` | Everything the meta-agent has discovered about making agents smarter |
+| `meta/backlog.md` | Meta-agent's own improvement queue (self-managed) |
+| `meta/benchmarks/` | Daily quality scores — tracks whether the brain is improving |
+| `meta/experiments/` | A/B test results for every prompt or workflow change |
+
+---
+
+## How a Session Works
+
+### Main agent (every 2 hours by default)
+
+```
+START
+  → Pull latest (if git configured)
+  → Measure North Star metric (run your command, get the number)
+  → Diagnose: why isn't the number higher?
+  → Assemble specialist team for this session
+  → Research: web_search before touching any code
+  → Read every file that will be touched
+  → Implement the highest-leverage task
+  → Run tests — fix failures before committing
+  → Run E2E browser test if UI was changed (Playwright)
+  → Commit and push (if git configured)
+  → Write lesson to knowledge.md
+  → Update BACKLOG.md — mark done, add new ideas
+  → Improve own SYSTEM_PROMPT if a better approach was found
+END
+```
+
+### Meta-agent (every 3 hours, parallel window)
+
+```
+START
+  → Read all session logs — find failures, retries, stuck points
+  → Score the last sessions: completion rate, retry rate, commit quality
+  → Web search: latest AI agent research, better prompting techniques
+  → Diagnose: what is the single biggest weakness in the agent team right now?
+  → Form hypothesis: what change will improve the quality score most?
+  → Record baseline before touching anything
+  → Implement the improvement (edits run.py, agent prompts, specialist files)
+  → Measure after — did the score improve?
+  → Write result to meta/experiments/
+  → Update meta/findings.md with what was learned
+  → Update meta/backlog.md with next improvement ideas
+  → Commit improvements
+END
+```
+
+---
+
+## How the Agent Grows Over Time
+
+**Day 1**
+Agent reads your project, generates a backlog, starts building features.
+
+**Week 1**
+Agent has 30+ sessions of history. Knows what works in your codebase. Has saved reusable skills. Meta-agent has improved the prompts 20+ times.
+
+**Month 1**
+Agent notices no users are signing up. Stops building features. Researches why. Finds the landing page converts at 0.1%. Redesigns it. Measures. Builds email capture. Measures again.
+
+**Month 2**
+Meta-agent has run 200+ improvement cycles. The agent that exists now is completely different from day 1 — faster, smarter, more accurate about your specific project. It has a library of skills, a research archive, and a pattern library of what works.
+
+**Month 3**
+Agent finds a Reddit thread where your target users complain about something your competitors don't solve. Adds it to the backlog. Builds it. Measures if it moved the North Star. Doubles down if it did.
+
+This is not a linear improvement. It compounds.
+
+---
+
+## The North Star System
+
+The North Star is the ONE number that matters most. Everything the agent does is measured against it.
+
+Every session:
+1. Agent runs your measurement command → gets current number
+2. Diagnoses the gap: "We're at $47/month. Need $500. Gap = $453. Why?"
+3. Searches for what's blocking it (bad landing page? missing feature? wrong price?)
+4. Picks the action most likely to move the number
+5. Executes that action
+6. Measures: did the number move?
+7. If number hasn't moved in 3 sessions → **PIVOT MODE**: agent rewrites the entire BACKLOG with a different strategy
+
+### Example North Stars
+
+**SaaS product:**
+```
+Goal: $500/month recurring revenue
+Command: curl -s http://localhost:8001/api/revenue | python -c "import sys,json; print(json.load(sys.stdin).get('mrr', 0))"
+Target: 500
+```
+
+**Consumer app:**
+```
+Goal: 1000 daily active users
+Command: python -c "import pymongo; c=pymongo.MongoClient(); print(c.mydb.sessions.count_documents({'date': __import__('datetime').date.today().isoformat()}))"
+Target: 1000
+```
+
+**Can't measure yet:**
+```
+Goal: Get first 10 paying customers
+Command: echo 0
+Target: 10
+```
+Agent's first job will be to build the measurement system.
+
+---
+
+## Troubleshooting
+
+**"claude.cmd not found"**
+Run: `npm install -g @anthropic-ai/claude-code`
+Then: `claude` and log in.
+
+**"Rate limit reached"**
+Normal in VS Code mode. Agent detects it, saves the retry time, sleeps automatically, and resumes when the limit resets. No action needed.
+
+**Agent is doing the wrong things**
+Edit `BACKLOG.md` — remove tasks you don't want, add tasks you do want. Agent picks up changes on next session.
+
+**Agent keeps failing the same thing**
+Check `knowledge.md` — add the fix as a rule so the agent never repeats the mistake.
+
+**Want to start fresh**
+```bash
+del autoagent\backend_mode.json
+del autoagent\current_task.md
+del autoagent\activity_log.md
+```
+
+**Switch from VS Code to API mode (or back)**
+```bash
+del autoagent\backend_mode.json
+py -X utf8 autoagent/run.py
+```
+
+---
+
+## Project Structure
+
+```
+autoagent/
+  run.py                  ← Master runner — start here
+  setup.py                ← One-time dependency installer
+  PROJECT.md              ← YOU fill this in (what the project is)
+  NORTH_STAR.md           ← YOU fill this in (ONE goal + measurement)
+  config.json             ← Optional overrides
+  BACKLOG.md              ← Task queue (agent manages, you can seed)
+  knowledge.md            ← Lessons learned (agent writes, you can seed)
+  activity_log.md         ← Session history
+  current_task.md         ← Active task tracker
+  growth_metrics.json     ← Stats across all sessions
+  e2e_check.py            ← Playwright browser smoke test
+  research_queue.md       ← Topics to research next
+
+  agents/
+    orchestrator.py       ← CEO brain
+    engineer.py           ← Builds code
+    researcher.py         ← Web research + independent ideation
+    designer.py           ← UI/UX + screenshots
+    strategist.py         ← Business strategy + pivot detection
+    qa.py                 ← Testing + quality gate
+
+  shared/
+    north_star.md         ← Live metric history
+    hypotheses.md         ← Theory log
+    debates.md            ← Specialist disagreements
+    decisions.md          ← Major decisions log
+    mission_brief.md      ← Orchestrator's brief each session
+    reports/              ← Specialist reports each session
+
+  meta/
+    run.py                ← Meta-agent runner
+    MISSION.md            ← Meta-agent charter
+    findings.md           ← What makes agents smarter
+    backlog.md            ← Meta-agent's own improvement queue
+    benchmarks/           ← Daily quality scores
+    experiments/          ← A/B test results
+
+  skills/
+    INDEX.md              ← Index of saved patterns
+    *.py                  ← Reusable code patterns
+
+  reports/
+    YYYY-MM-DD.md         ← Daily session reports
+```
+
+---
+
+## Philosophy
+
+Most AI tools make you faster at doing what you were already going to do.
+
+AutoAgent does what you weren't going to do — the research you'd skip, the tests you'd defer, the refactor you'd put off, the competitor analysis you'd never get to. It does all of it, measures whether it worked, learns from the result, and does it again tomorrow, better.
+
+The goal is not automation. The goal is compounding intelligence — a system that is meaningfully smarter and more capable on day 100 than it was on day 1, without you having to do anything to make that happen.
+
+You define the destination. The agents find the way.
