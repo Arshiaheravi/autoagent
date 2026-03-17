@@ -2663,8 +2663,7 @@ if __name__ == "__main__":
     backend_mode = choose_backend_mode()
 
     def _vscode_sleep_or_continue():
-        """Sleep between VS Code sessions. Returns True to retry immediately (rate limit)."""
-        from datetime import timedelta
+        """Sleep ONLY if rate limited. Returns True when ready to continue."""
         if RATE_LIMIT_FILE.exists():
             try:
                 data        = json.loads(RATE_LIMIT_FILE.read_text(encoding="utf-8"))
@@ -2673,26 +2672,18 @@ if __name__ == "__main__":
                 sleep_secs  = max(int((retry_after - now).total_seconds()) + 90, 90)
                 wake        = retry_after.strftime("%H:%M:%S")
                 mins        = sleep_secs // 60
-                print(f"\n  Sleeping until {wake} ({mins}m {sleep_secs % 60}s)...")
+                print(f"\n  Rate limited. Sleeping until {wake} ({mins}m {sleep_secs % 60}s)...")
                 for remaining in range(sleep_secs, 0, -60):
                     m = remaining // 60
                     print(f"  ... {m}m remaining", end="\r", flush=True)
                     time.sleep(min(60, remaining))
-                print(f"\n  Woke up at {datetime.now().strftime('%H:%M:%S')} — retrying session...")
+                print(f"\n  Woke up at {datetime.now().strftime('%H:%M:%S')} — resuming...")
                 RATE_LIMIT_FILE.unlink(missing_ok=True)
-                return True
             except Exception:
                 print("\n  Rate limit file unreadable — sleeping 1 hour...")
                 time.sleep(3600)
                 RATE_LIMIT_FILE.unlink(missing_ok=True)
-                return True
-        elif CURRENT_TASK_FILE.exists() and CURRENT_TASK_FILE.stat().st_size > 0:
-            print(f"\nUnfinished task detected. Resuming in 30 minutes...")
-            time.sleep(30 * 60)
-        else:
-            print(f"\nSleeping {interval_h}h until next session...")
-            time.sleep(interval_h * 3600)
-        return False
+        # No sleep between sessions — run continuously
 
     if backend_mode == "vscode":
         print("AutoAgent [VS Code Mode — no API cost]")
@@ -2717,9 +2708,7 @@ if __name__ == "__main__":
                 except Exception as e:
                     print(f"Session crashed: {e}")
                 if completed < tasks_limit:
-                    retry = _vscode_sleep_or_continue()
-                    if retry:
-                        continue
+                    _vscode_sleep_or_continue()  # only sleeps if rate limited
         else:
             while True:
                 try:
@@ -2734,8 +2723,7 @@ if __name__ == "__main__":
                             f"\n---\n## {datetime.now().strftime('%Y-%m-%d %H:%M')} — CRASH [vscode]\n"
                             f"Error: {e}\n"
                         )
-                if _vscode_sleep_or_continue():
-                    continue
+                _vscode_sleep_or_continue()  # only sleeps if rate limited
 
     else:
         print(f"AutoAgent [API Mode] | Model: {cfg['model']} | Budget: ${cfg['daily_limit_usd']}/day")
