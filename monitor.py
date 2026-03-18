@@ -187,7 +187,7 @@ def build_live_panel() -> Panel:
 
     # detect if session is active (last line not "=== Session ended")
     is_active = lines and "Session ended" not in lines[-1]
-    status = "[bold green]● RUNNING[/bold green]" if is_active else "[dim]○ idle[/dim]"
+    status = "[bold green]>> RUNNING[/bold green]" if is_active else "[dim]-- idle[/dim]"
 
     # last 25 lines, colour key patterns
     out = []
