@@ -2180,29 +2180,35 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
                 cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
             )
-            synth_lines: list[str] = []
-            err_lines:   list[str] = []
             live_log = AGENT_DIR / "claude_live.log"
-            def _s_out():
-                with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
-                    lf.write(f"\n--- SYNTHESIS started {datetime.now().strftime('%H:%M:%S')} ---\n")
-                    lf.flush()
-                    for ln in proc.stdout:
-                        synth_lines.append(ln); lf.write(ln); lf.flush()
-                    lf.write("--- SYNTHESIS done ---\n"); lf.flush()
-            def _s_err():
-                for ln in proc.stderr: err_lines.append(ln)
-            import threading as _thr
-            t1 = _thr.Thread(target=_s_out, daemon=True)
-            t2 = _thr.Thread(target=_s_err, daemon=True)
-            t1.start(); t2.start()
+            with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                lf.write(f"\n--- SYNTHESIS started {datetime.now().strftime('%H:%M:%S')} ---\n")
+                lf.flush()
+            # heartbeat while synthesis runs
+            import threading as _thr, time as _time
+            _stop_hb = _thr.Event()
+            _hb_start = _time.time()
+            def _synth_hb():
+                while not _stop_hb.wait(30):
+                    elapsed = int(_time.time() - _hb_start)
+                    with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                        lf.write(f"  [+{elapsed//60}m{elapsed%60:02d}s] SYNTHESIS working...\n")
+                        lf.flush()
+            hb = _thr.Thread(target=_synth_hb, daemon=True)
+            hb.start()
             try:
-                proc.wait(timeout=900)
+                synth_out, synth_err = proc.communicate(timeout=900)
+                synth_out = synth_out.strip(); synth_err = synth_err.strip()
             except subprocess.TimeoutExpired:
                 proc.kill()
-            t1.join(timeout=10); t2.join(timeout=5)
-            synth_out = "".join(synth_lines).strip()
-            synth_err = "".join(err_lines).strip()
+                synth_out, synth_err = "", "TIMEOUT after 900s"
+            finally:
+                _stop_hb.set(); hb.join(timeout=3)
+            with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                if synth_out:
+                    lf.write(synth_out + "\n")
+                lf.write(f"--- SYNTHESIS done {datetime.now().strftime('%H:%M:%S')} ---\n")
+                lf.flush()
         except Exception as e:
             synth_err = str(e)
         finally:

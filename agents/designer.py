@@ -44,32 +44,44 @@ def _call_claude(prompt: str, timeout: int = 1200) -> tuple[str, str]:
             cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
         )
-        stdout_lines: list[str] = []
-        stderr_lines: list[str] = []
-        def _stream_out():
-            with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
-                lf.write("\n--- " + agent_name + " started " + datetime.now().strftime('%H:%M:%S') + " ---\n")
-                lf.flush()
-                for line in proc.stdout:
-                    stdout_lines.append(line)
-                    lf.write(line)
+        # Write start marker immediately so monitor shows activity
+        start_ts = datetime.now().strftime('%H:%M:%S')
+        with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+            lf.write("\n--- " + agent_name + " started " + start_ts + " ---\n")
+            lf.flush()
+
+        # Heartbeat: write "still working" every 30s while claude runs
+        import time as _time
+        _stop_hb = threading.Event()
+        _hb_start = _time.time()
+        def _heartbeat():
+            while not _stop_hb.wait(30):
+                elapsed = int(_time.time() - _hb_start)
+                with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                    lf.write(f"  [+{elapsed//60}m{elapsed%60:02d}s] {agent_name} working...\n")
                     lf.flush()
-                lf.write("--- " + agent_name + " done ---\n")
-                lf.flush()
-        def _stream_err():
-            for line in proc.stderr:
-                stderr_lines.append(line)
-        t1 = threading.Thread(target=_stream_out, daemon=True)
-        t2 = threading.Thread(target=_stream_err, daemon=True)
-        t1.start(); t2.start()
+        hb = threading.Thread(target=_heartbeat, daemon=True)
+        hb.start()
+
         try:
-            proc.wait(timeout=timeout)
+            stdout_data, stderr_data = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
-            t1.join(timeout=5); t2.join(timeout=5)
+            _stop_hb.set()
+            hb.join(timeout=3)
             return "", f"TIMEOUT after {timeout}s"
-        t1.join(timeout=10); t2.join(timeout=5)
-        return "".join(stdout_lines).strip(), "".join(stderr_lines).strip()
+        finally:
+            _stop_hb.set()
+            hb.join(timeout=3)
+
+        # Write full output to live log when done
+        with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+            if stdout_data.strip():
+                lf.write(stdout_data.strip() + "\n")
+            lf.write("--- " + agent_name + " done " + datetime.now().strftime('%H:%M:%S') + " ---\n")
+            lf.flush()
+
+        return stdout_data.strip(), stderr_data.strip()
     except Exception as e:
         return "", f"ERROR: {e}"
     finally:
