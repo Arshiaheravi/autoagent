@@ -172,6 +172,47 @@ def build_errors_panel() -> Panel:
         padding=(0,1),
     )
 
+def build_live_panel() -> Panel:
+    log_file = AGENT_DIR / "claude_live.log"
+    if not log_file.exists():
+        return Panel(
+            "[dim]Waiting for agent to start...[/dim]",
+            title="[bold]Live Claude Output[/bold]",
+            border_style="bright_green",
+            padding=(0,1),
+        )
+
+    lines = _read(log_file).splitlines()
+    age   = _age(log_file)
+
+    # detect if session is active (last line not "=== Session ended")
+    is_active = lines and "Session ended" not in lines[-1]
+    status = "[bold green]● RUNNING[/bold green]" if is_active else "[dim]○ idle[/dim]"
+
+    # last 25 lines, colour key patterns
+    out = []
+    for line in lines[-25:]:
+        if line.startswith("==="):
+            out.append(f"[dim cyan]{line}[/dim cyan]")
+        elif any(k in line.lower() for k in ["error", "timeout", "failed", "crash"]):
+            out.append(f"[bold red]{line}[/bold red]")
+        elif any(k in line.lower() for k in ["done", "complete", "passed", "success"]):
+            out.append(f"[green]{line}[/green]")
+        elif any(k in line.lower() for k in ["warning", "rate limit", "quota"]):
+            out.append(f"[yellow]{line}[/yellow]")
+        elif line.startswith("  ✓") or line.startswith("✓"):
+            out.append(f"[green]{line}[/green]")
+        else:
+            out.append(line)
+
+    content = "\n".join(out) if out else "[dim]No output yet[/dim]"
+    return Panel(
+        content,
+        title=f"[bold]Live Claude Output[/bold]  {status}  [dim](updated {age})[/dim]",
+        border_style="bright_green",
+        padding=(0,1),
+    )
+
 def build_keys_panel() -> Panel:
     content = _read(AGENT_DIR / "KEYS_NEEDED.md")
     lines   = content.splitlines()
@@ -198,29 +239,31 @@ def make_layout() -> Layout:
     layout = Layout()
     layout.split_column(
         Layout(name="top",    size=8),
-        Layout(name="middle", size=28),
-        Layout(name="bottom", size=18),
+        Layout(name="middle", size=30),
+        Layout(name="bottom", size=20),
     )
     layout["top"].split_row(
         Layout(name="status", ratio=1),
         Layout(name="keys",   ratio=2),
     )
     layout["middle"].split_row(
-        Layout(name="activity", ratio=3),
-        Layout(name="current",  ratio=2),
+        Layout(name="live",     ratio=3),
+        Layout(name="activity", ratio=2),
     )
     layout["bottom"].split_row(
-        Layout(name="errors", ratio=2),
-        Layout(name="meta",   ratio=3),
+        Layout(name="errors",  ratio=2),
+        Layout(name="current", ratio=1),
+        Layout(name="meta",    ratio=2),
     )
     return layout
 
 def render(layout: Layout):
     layout["status"].update(build_status_panel())
     layout["keys"].update(build_keys_panel())
+    layout["live"].update(build_live_panel())
     layout["activity"].update(build_activity_panel())
-    layout["current"].update(build_current_panel())
     layout["errors"].update(build_errors_panel())
+    layout["current"].update(build_current_panel())
     layout["meta"].update(build_meta_panel())
 
 # ── main ──────────────────────────────────────────────────────────────────────

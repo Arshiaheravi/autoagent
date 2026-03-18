@@ -1915,17 +1915,39 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
         hb = threading.Thread(target=_heartbeat, daemon=True)
         hb.start()
 
+        # Stream stdout line-by-line to live log so monitor.py can tail it
+        live_log = AGENT_DIR / "claude_live.log"
+        stdout_lines = []
+        def _stream_stdout():
+            with open(live_log, "w", encoding="utf-8", errors="replace") as lf:
+                lf.write(f"=== Session started {datetime.now().strftime('%H:%M:%S')} ===\n")
+                lf.flush()
+                for line in proc.stdout:
+                    stdout_lines.append(line)
+                    lf.write(line)
+                    lf.flush()
+
+        stream_t = threading.Thread(target=_stream_stdout, daemon=True)
+        stream_t.start()
+
         try:
-            stdout, stderr = proc.communicate(timeout=timeout)
+            _, stderr = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
-            stdout, stderr = proc.communicate()
+            _, stderr = proc.communicate()
             stop_heartbeat.set()
             return "", f"TIMEOUT: claude CLI did not respond in {timeout}s"
         finally:
             stop_heartbeat.set()
+            stream_t.join(timeout=5)
+            # mark session end in live log
+            try:
+                with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                    lf.write(f"\n=== Session ended {datetime.now().strftime('%H:%M:%S')} ===\n")
+            except Exception:
+                pass
 
-        return stdout.strip(), stderr.strip()
+        return "".join(stdout_lines).strip(), stderr.strip() if stderr else ""
     except Exception as e:
         return "", f"ERROR: {e}"
     finally:
