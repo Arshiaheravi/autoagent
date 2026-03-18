@@ -2766,6 +2766,25 @@ if __name__ == "__main__":
             except Exception as e:
                 print(f"  [AutoAgent] Meta-agent could not start: {e} — continuing without it.")
 
+    # Launch live monitor in a new terminal window automatically
+    monitor_script = AGENT_DIR / "monitor.py"
+    if monitor_script.exists():
+        try:
+            if sys.platform == "win32":
+                subprocess.Popen(
+                    [sys.executable, "-X", "utf8", str(monitor_script)],
+                    cwd=str(ROOT),
+                    creationflags=subprocess.CREATE_NEW_CONSOLE,
+                )
+            else:
+                subprocess.Popen(
+                    ["bash", "-c", f"{sys.executable} -X utf8 {monitor_script}"],
+                    cwd=str(ROOT),
+                )
+            print(f"  [AutoAgent] Monitor opened — live dashboard running in separate window.")
+        except Exception as e:
+            print(f"  [AutoAgent] Monitor could not start: {e}")
+
     backend_mode = choose_backend_mode()
 
     def _self_heal(error: Exception, context: str = "run.py"):
