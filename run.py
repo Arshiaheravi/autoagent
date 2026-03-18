@@ -1831,8 +1831,10 @@ def _save_vscode_rate_limit(message: str):
 
 
 def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
-    """Call claude.cmd non-interactively, piping prompt via stdin. Returns (stdout, stderr)."""
+    """Call claude.cmd non-interactively, piping prompt via stdin. Returns (stdout, stderr).
+    Prints a heartbeat every 2 minutes so the user knows the agent is still working."""
     import tempfile
+    import threading
     npm_bin    = os.path.join(os.environ.get("APPDATA", ""), "npm")
     claude_cmd = os.path.join(npm_bin, "claude.cmd")
     if not os.path.exists(claude_cmd):
@@ -1847,15 +1849,43 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
         env = os.environ.copy()
         env.pop("ANTHROPIC_API_KEY", None)
         env.pop("ANTHROPIC_API_KEY_OVERRIDE", None)
-        cmd    = f'type "{tmp}" | "{claude_cmd}" --print --dangerously-skip-permissions'
-        result = subprocess.run(
-            cmd, shell=True, capture_output=True, text=True,
-            timeout=timeout, encoding="utf-8", errors="replace", cwd=str(ROOT),
-            env=env
+        cmd  = f'type "{tmp}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+        proc = subprocess.Popen(
+            cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
         )
-        return result.stdout.strip(), result.stderr.strip()
-    except subprocess.TimeoutExpired:
-        return "", f"TIMEOUT: claude CLI did not respond in {timeout}s"
+
+        # Heartbeat thread — prints status every 2 min so user sees agent is alive
+        stop_heartbeat = threading.Event()
+        def _heartbeat():
+            elapsed = 0
+            while not stop_heartbeat.is_set():
+                stop_heartbeat.wait(120)  # 2 minutes
+                if not stop_heartbeat.is_set():
+                    elapsed += 2
+                    task_line = ""
+                    if CURRENT_TASK_FILE.exists():
+                        try:
+                            first = CURRENT_TASK_FILE.read_text(encoding="utf-8").splitlines()
+                            task_line = f" | Task: {first[0].lstrip('# ').strip()}" if first else ""
+                        except Exception:
+                            pass
+                    print(f"  [+{elapsed}m] Agent working...{task_line}", flush=True)
+
+        hb = threading.Thread(target=_heartbeat, daemon=True)
+        hb.start()
+
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            stdout, stderr = proc.communicate()
+            stop_heartbeat.set()
+            return "", f"TIMEOUT: claude CLI did not respond in {timeout}s"
+        finally:
+            stop_heartbeat.set()
+
+        return stdout.strip(), stderr.strip()
     except Exception as e:
         return "", f"ERROR: {e}"
     finally:
@@ -2673,7 +2703,7 @@ if __name__ == "__main__":
     backend_mode = choose_backend_mode()
 
     def _vscode_sleep_or_continue():
-        """Sleep ONLY if rate limited. Returns True when ready to continue."""
+        """Sleep only if rate limited. Returns True = rate limited (retry session), False = run next immediately."""
         if RATE_LIMIT_FILE.exists():
             try:
                 data        = json.loads(RATE_LIMIT_FILE.read_text(encoding="utf-8"))
@@ -2687,13 +2717,16 @@ if __name__ == "__main__":
                     m = remaining // 60
                     print(f"  ... {m}m remaining", end="\r", flush=True)
                     time.sleep(min(60, remaining))
-                print(f"\n  Woke up at {datetime.now().strftime('%H:%M:%S')} — resuming...")
+                print(f"\n  Woke up at {datetime.now().strftime('%H:%M:%S')} — retrying session...")
                 RATE_LIMIT_FILE.unlink(missing_ok=True)
+                return True
             except Exception:
                 print("\n  Rate limit file unreadable — sleeping 1 hour...")
                 time.sleep(3600)
                 RATE_LIMIT_FILE.unlink(missing_ok=True)
+                return True
         # No sleep between sessions — run continuously
+        return False
 
     if backend_mode == "vscode":
         print("AutoAgent [VS Code Mode — no API cost]")
@@ -2718,7 +2751,9 @@ if __name__ == "__main__":
                 except Exception as e:
                     print(f"Session crashed: {e}")
                 if completed < tasks_limit:
-                    _vscode_sleep_or_continue()  # only sleeps if rate limited
+                    retry = _vscode_sleep_or_continue()
+                    if retry:
+                        continue  # rate limited — retry same session, don't count as done
         else:
             while True:
                 try:
@@ -2733,11 +2768,8 @@ if __name__ == "__main__":
                             f"\n---\n## {datetime.now().strftime('%Y-%m-%d %H:%M')} — CRASH [vscode]\n"
                             f"Error: {e}\n"
                         )
-                _vscode_sleep_or_continue()  # only sleeps if rate limited
-
-    def _api_sleep_or_continue():
-        """No sleep between sessions — run immediately. Only pause on explicit rate limit errors."""
-        pass  # API mode has no rate limit file; run_session() raises on quota errors
+                if _vscode_sleep_or_continue():
+                    continue  # rate limited — retry immediately
 
     else:
         print(f"AutoAgent [API Mode] | Model: {cfg['model']} | Budget: ${cfg['daily_limit_usd']}/day")
@@ -2759,8 +2791,7 @@ if __name__ == "__main__":
                     break
                 except Exception as e:
                     print(f"Session crashed: {e}")
-                if completed < tasks_limit:
-                    _api_sleep_or_continue()
+                # No sleep between API sessions — run continuously
         else:
             while True:
                 try:
@@ -2775,4 +2806,4 @@ if __name__ == "__main__":
                             f"\n---\n## {datetime.now().strftime('%Y-%m-%d %H:%M')} — CRASH\n"
                             f"Error: {e}\n"
                         )
-                _api_sleep_or_continue()
+                # No sleep between API sessions — run continuously
