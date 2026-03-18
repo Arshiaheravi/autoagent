@@ -1,14 +1,23 @@
 """
 AutoAgent Live Monitor
-Run: py autoagent/monitor.py
+Run: py -X utf8 autoagent/monitor.py
 Shows real-time status of the autoagent — sessions, tasks, errors, meta-agent.
+Auto-launched by run.py in a new terminal window.
 """
 
 import json
 import time
+import sys
+import io
 import re
 from pathlib import Path
 from datetime import datetime
+
+# Force UTF-8 output on Windows so emoji/unicode never crash the terminal
+if sys.stdout.encoding and sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+if sys.stderr.encoding and sys.stderr.encoding.lower() not in ("utf-8", "utf8"):
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
 from rich.console import Console
 from rich.layout import Layout
@@ -21,6 +30,9 @@ from rich import box
 AGENT_DIR = Path(__file__).parent
 ROOT      = AGENT_DIR.parent
 
+# Force UTF-8 console — prevents cp1252 crash on Windows
+console = Console(force_terminal=True, highlight=False)
+
 # ── helpers ───────────────────────────────────────────────────────────────────
 
 def _read(path: Path, default="") -> str:
@@ -31,7 +43,7 @@ def _read(path: Path, default="") -> str:
 
 def _read_json(path: Path) -> dict:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8", errors="ignore"))
     except Exception:
         return {}
 
@@ -43,6 +55,17 @@ def _age(path: Path) -> str:
         return f"{int(secs//3600)}h ago"
     except Exception:
         return "?"
+
+def _strip_emoji(text: str) -> str:
+    """Replace common emoji with ASCII equivalents so cp1252 never sees them."""
+    replacements = {
+        "✅": "[OK]", "❌": "[X]", "⚠️": "[!]", "✓": "[OK]",
+        "✗": "[X]",  "→": "->",   "←": "<-",  "●": "*",
+        "○": "-",    "■": "#",    "▶": ">",    "◆": "*",
+    }
+    for emoji, ascii_eq in replacements.items():
+        text = text.replace(emoji, ascii_eq)
+    return text
 
 # ── panels ────────────────────────────────────────────────────────────────────
 
@@ -74,38 +97,40 @@ def build_status_panel() -> Panel:
     t = Table.grid(padding=(0, 2))
     t.add_column(style="dim")
     t.add_column()
-    t.add_row("Mode",           f"[cyan]{mode}[/cyan]")
-    t.add_row("Sessions done",  f"[green]{total}[/green] product  |  [blue]{meta_s}[/blue] meta")
+    t.add_row("Mode",              f"[cyan]{mode}[/cyan]")
+    t.add_row("Sessions done",     f"[green]{total}[/green] product  |  [blue]{meta_s}[/blue] meta")
     t.add_row("Meta improvements", f"[yellow]{meta_i}[/yellow]")
-    t.add_row("Quality score",  f"[{'green' if isinstance(quality,float) and quality>=7 else 'yellow'}]{quality}/10[/]")
+    q_color = "green" if isinstance(quality, (int, float)) and quality >= 7 else "yellow"
+    t.add_row("Quality score",     f"[{q_color}]{quality}/10[/]")
+    if rl_text:
+        t.add_row("", rl_text)
 
-    content = t.__rich_console__(Console(), Console().options)
-    return Panel(t, title="[bold]AutoAgent Status[/bold]", border_style="blue", padding=(0,1))
+    return Panel(t, title="[bold]AutoAgent Status[/bold]", border_style="blue", padding=(0, 1))
+
 
 def build_current_panel() -> Panel:
     task = _read(AGENT_DIR / "current_task.md")
     if not task:
-        task = "[dim]No active task[/dim]"
+        body = "[dim]No active task[/dim]"
     else:
-        # truncate to last 20 lines
         lines = task.splitlines()
         if len(lines) > 20:
             lines = ["[dim]...[/dim]"] + lines[-20:]
-        task = "\n".join(lines)
-    return Panel(task, title="[bold]Current Task[/bold]", border_style="green", padding=(0,1))
+        body = "\n".join(_strip_emoji(l) for l in lines)
+    return Panel(body, title="[bold]Current Task[/bold]", border_style="green", padding=(0, 1))
+
 
 def build_activity_panel() -> Panel:
-    log  = _read(AGENT_DIR / "activity_log.md")
+    log   = _read(AGENT_DIR / "activity_log.md")
     lines = log.splitlines()
-
-    # colour key lines
-    out = []
+    out   = []
     for line in lines[-35:]:
+        line = _strip_emoji(line)
         if line.startswith("## Session"):
             out.append(f"[bold cyan]{line}[/bold cyan]")
-        elif "ERROR" in line or "TIMEOUT" in line or "crashed" in line.lower():
+        elif any(k in line.lower() for k in ["error", "timeout", "crashed"]):
             out.append(f"[bold red]{line}[/bold red]")
-        elif "DONE" in line or "✅" in line or "pass" in line.lower():
+        elif any(k in line.lower() for k in ["done", "pass", "[ok]"]):
             out.append(f"[green]{line}[/green]")
         elif line.startswith("**"):
             out.append(f"[yellow]{line}[/yellow]")
@@ -117,50 +142,46 @@ def build_activity_panel() -> Panel:
         "\n".join(out) if out else "[dim]No activity yet[/dim]",
         title=f"[bold]Activity Log[/bold]  [dim](updated {age})[/dim]",
         border_style="yellow",
-        padding=(0,1),
+        padding=(0, 1),
     )
+
 
 def build_meta_panel() -> Panel:
     findings = _read(AGENT_DIR / "meta" / "findings.md")
     lines    = findings.splitlines()[-20:]
     age      = _age(AGENT_DIR / "meta" / "findings.md")
-
-    out = []
+    out      = []
     for line in lines:
+        line = _strip_emoji(line)
         if "CRITICAL" in line or "ERROR" in line:
             out.append(f"[red]{line}[/red]")
         elif line.startswith("#"):
             out.append(f"[bold magenta]{line}[/bold magenta]")
         else:
             out.append(line)
-
     return Panel(
         "\n".join(out) if out else "[dim]No meta findings yet[/dim]",
         title=f"[bold]Meta-Agent Findings[/bold]  [dim](updated {age})[/dim]",
         border_style="magenta",
-        padding=(0,1),
+        padding=(0, 1),
     )
 
+
 def build_errors_panel() -> Panel:
-    # scan activity log + knowledge for errors/timeouts
-    sources = [
-        AGENT_DIR / "activity_log.md",
-        AGENT_DIR / "knowledge.md",
-    ]
-    errors = []
+    sources  = [AGENT_DIR / "activity_log.md", AGENT_DIR / "knowledge.md"]
     keywords = ["error", "timeout", "crashed", "failed", "traceback", "rate limit", "quota"]
+    errors   = []
     for src in sources:
         for line in _read(src).splitlines():
             if any(k in line.lower() for k in keywords):
-                errors.append(f"[dim]{src.name}[/dim]  {line.strip()}")
+                errors.append(f"[dim]{src.name}[/dim]  {_strip_emoji(line.strip())}")
 
-    errors = errors[-15:]  # last 15
-
-    out = []
+    errors = errors[-15:]
+    out    = []
     for e in errors:
         if any(k in e.lower() for k in ["timeout", "crashed", "traceback"]):
             out.append(f"[bold red]{e}[/bold red]")
-        elif "rate limit" in e.lower() or "quota" in e.lower():
+        elif any(k in e.lower() for k in ["rate limit", "quota"]):
             out.append(f"[yellow]{e}[/yellow]")
         else:
             out.append(f"[red]{e}[/red]")
@@ -169,8 +190,9 @@ def build_errors_panel() -> Panel:
         "\n".join(out) if out else "[dim green]No errors detected[/dim green]",
         title="[bold]Errors / Timeouts / Warnings[/bold]",
         border_style="red",
-        padding=(0,1),
+        padding=(0, 1),
     )
+
 
 def build_live_panel() -> Panel:
     log_file = AGENT_DIR / "claude_live.log"
@@ -179,19 +201,18 @@ def build_live_panel() -> Panel:
             "[dim]Waiting for agent to start...[/dim]",
             title="[bold]Live Claude Output[/bold]",
             border_style="bright_green",
-            padding=(0,1),
+            padding=(0, 1),
         )
 
     lines = _read(log_file).splitlines()
     age   = _age(log_file)
 
-    # detect if session is active (last line not "=== Session ended")
-    is_active = lines and "Session ended" not in lines[-1]
-    status = "[bold green]>> RUNNING[/bold green]" if is_active else "[dim]-- idle[/dim]"
+    is_active = bool(lines) and "Session ended" not in lines[-1]
+    status    = "[bold green]>> RUNNING[/bold green]" if is_active else "[dim]-- idle[/dim]"
 
-    # last 25 lines, colour key patterns
     out = []
-    for line in lines[-25:]:
+    for line in lines[-30:]:
+        line = _strip_emoji(line)
         if line.startswith("==="):
             out.append(f"[dim cyan]{line}[/dim cyan]")
         elif any(k in line.lower() for k in ["error", "timeout", "failed", "crash"]):
@@ -200,8 +221,6 @@ def build_live_panel() -> Panel:
             out.append(f"[green]{line}[/green]")
         elif any(k in line.lower() for k in ["warning", "rate limit", "quota"]):
             out.append(f"[yellow]{line}[/yellow]")
-        elif line.startswith("  ✓") or line.startswith("✓"):
-            out.append(f"[green]{line}[/green]")
         else:
             out.append(line)
 
@@ -210,19 +229,21 @@ def build_live_panel() -> Panel:
         content,
         title=f"[bold]Live Claude Output[/bold]  {status}  [dim](updated {age})[/dim]",
         border_style="bright_green",
-        padding=(0,1),
+        padding=(0, 1),
     )
+
 
 def build_keys_panel() -> Panel:
     content = _read(AGENT_DIR / "KEYS_NEEDED.md")
     lines   = content.splitlines()
     out     = []
     for line in lines:
-        if "❌" in line:
+        line = _strip_emoji(line)
+        if "[X]" in line:
             out.append(f"[red]{line}[/red]")
-        elif "✅" in line:
+        elif "[OK]" in line:
             out.append(f"[green]{line}[/green]")
-        elif "⚠️" in line:
+        elif "[!]" in line:
             out.append(f"[yellow]{line}[/yellow]")
         else:
             out.append(line)
@@ -230,8 +251,9 @@ def build_keys_panel() -> Panel:
         "\n".join(out[-20:]) if out else "[dim]No keys needed yet[/dim]",
         title="[bold]API Keys Needed[/bold]",
         border_style="cyan",
-        padding=(0,1),
+        padding=(0, 1),
     )
+
 
 # ── layout ────────────────────────────────────────────────────────────────────
 
@@ -257,6 +279,7 @@ def make_layout() -> Layout:
     )
     return layout
 
+
 def render(layout: Layout):
     layout["status"].update(build_status_panel())
     layout["keys"].update(build_keys_panel())
@@ -266,24 +289,28 @@ def render(layout: Layout):
     layout["current"].update(build_current_panel())
     layout["meta"].update(build_meta_panel())
 
+
 # ── main ──────────────────────────────────────────────────────────────────────
 
 def main():
-    console = Console()
-    layout  = make_layout()
+    layout = make_layout()
 
     console.print(Panel(
         "[bold cyan]AutoAgent Live Monitor[/bold cyan]  —  refreshes every 5s  |  Ctrl+C to exit",
-        border_style="cyan"
+        border_style="cyan",
     ))
 
-    with Live(layout, console=console, refresh_per_second=0.2, screen=True) as live:
-        while True:
-            try:
-                render(layout)
-            except Exception as e:
-                pass  # never crash the monitor
-            time.sleep(5)
+    try:
+        with Live(layout, console=console, refresh_per_second=0.2, screen=True) as live:
+            while True:
+                try:
+                    render(layout)
+                except Exception:
+                    pass  # never crash the monitor
+                time.sleep(5)
+    except KeyboardInterrupt:
+        console.print("\n[dim]Monitor stopped.[/dim]")
+
 
 if __name__ == "__main__":
     main()
