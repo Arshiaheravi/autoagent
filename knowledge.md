@@ -113,3 +113,27 @@ Use `pytest.importorskip("selenium")` at the top of any test module that require
 2. **FAILED**: Nothing failed in this session. The root cause of both bugs was missing-package guards — straightforward once diagnosed.
 3. **DIFFERENT**: Next session: check `pytest --collect-only` first to catch import errors before running, so I spot collection crashes in PHASE 2 not after full run.
 4. **RULE**: Patch the module guard function (`_get_resend_module`), not the raw third-party symbol — works without the package installed and is more robust to API changes.
+
+---
+
+## Session #6 Lesson — Freeze outcomes at the DB layer, not the API layer
+
+signal_stats and signal_history originally computed return_pct from live prices on every request.
+Adding `exit_price`/`outcome` columns to the DB table and checking them BEFORE the live price fetch
+is the right pattern: the DB becomes the source of truth for closed trades. The API layer
+doesn't need to know whether a price is "live" or "stored" — it just uses whatever is available.
+Pattern: `current = e.exit_price if (e.exit_price and e.exit_price > 0) else prices.get(e.ticker)`
+
+---
+
+## Session #9 (QA) — 2026-03-18
+
+### Reflexion
+
+1. **ACCOMPLISHED**: Found and fixed a silent bug — `stop_price` from `calculate_reward_risk()` was never wired into the `StockSignal` model or dashboard route, so the frontend R:R card stop price always showed '—'. Added `stop_price` field to model, passed it in dashboard.py, and added 2 model tests. Suite: 842 passed (was 840).
+
+2. **FAILED**: Nothing failed. Bug was caught by reading the frontend diff carefully and tracing `s.stop_price` through the API contract.
+
+3. **DIFFERENT**: Next session: when reviewing diffs that add new dict-valued results (like `rr_data = {...}`), immediately cross-check that ALL dict keys are consumed (model + route + frontend). A partial wiring is a silent bug that tests don't catch unless you specifically check model fields.
+
+4. **RULE**: When a function returns a dict with N keys, verify all N keys are threaded through: (1) route passes them to model constructor, (2) model has fields for them, (3) frontend uses them by the same name.
