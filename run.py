@@ -2175,7 +2175,8 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
             env = os.environ.copy()
             env.pop("ANTHROPIC_API_KEY", None)
             env.pop("ANTHROPIC_API_KEY_OVERRIDE", None)
-            cmd  = f'type "{tmp_path}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+            cmd = (f'type "{tmp_path}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+                   f' --output-format stream-json --include-partial-messages --verbose')
             proc = subprocess.Popen(
                 cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
@@ -2184,31 +2185,50 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
             with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
                 lf.write(f"\n--- SYNTHESIS started {datetime.now().strftime('%H:%M:%S')} ---\n")
                 lf.flush()
-            # heartbeat while synthesis runs
-            import threading as _thr, time as _time
-            _stop_hb = _thr.Event()
-            _hb_start = _time.time()
-            def _synth_hb():
-                while not _stop_hb.wait(30):
-                    elapsed = int(_time.time() - _hb_start)
-                    with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
-                        lf.write(f"  [+{elapsed//60}m{elapsed%60:02d}s] SYNTHESIS working...\n")
-                        lf.flush()
-            hb = _thr.Thread(target=_synth_hb, daemon=True)
-            hb.start()
+            import threading as _thr, json as _json
+            synth_lines: list[str] = []
+            err_lines:   list[str] = []
+            _buf = ""
+            def _synth_stream():
+                nonlocal _buf
+                with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                    for raw in proc.stdout:
+                        raw = raw.strip()
+                        if not raw or not raw.startswith("{"):
+                            continue
+                        try:
+                            ev = _json.loads(raw)
+                        except Exception:
+                            continue
+                        if ev.get("type") == "content_block_delta":
+                            chunk = ev.get("delta", {}).get("text", "")
+                            if chunk:
+                                _buf += chunk
+                                while "\n" in _buf:
+                                    ln, _buf = _buf.split("\n", 1)
+                                    if ln.strip():
+                                        synth_lines.append(ln + "\n")
+                                        lf.write(ln + "\n"); lf.flush()
+                        elif ev.get("type") == "result" and not synth_lines:
+                            for ln in ev.get("result", "").splitlines():
+                                synth_lines.append(ln + "\n")
+                                lf.write(ln + "\n")
+                    if _buf.strip():
+                        synth_lines.append(_buf + "\n"); lf.write(_buf + "\n")
+                    lf.write(f"--- SYNTHESIS done {datetime.now().strftime('%H:%M:%S')} ---\n")
+                    lf.flush()
+            def _synth_err():
+                for ln in proc.stderr: err_lines.append(ln)
+            t1 = _thr.Thread(target=_synth_stream, daemon=True)
+            t2 = _thr.Thread(target=_synth_err,    daemon=True)
+            t1.start(); t2.start()
             try:
-                synth_out, synth_err = proc.communicate(timeout=900)
-                synth_out = synth_out.strip(); synth_err = synth_err.strip()
+                proc.wait(timeout=900)
             except subprocess.TimeoutExpired:
                 proc.kill()
-                synth_out, synth_err = "", "TIMEOUT after 900s"
-            finally:
-                _stop_hb.set(); hb.join(timeout=3)
-            with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
-                if synth_out:
-                    lf.write(synth_out + "\n")
-                lf.write(f"--- SYNTHESIS done {datetime.now().strftime('%H:%M:%S')} ---\n")
-                lf.flush()
+            t1.join(timeout=10); t2.join(timeout=5)
+            synth_out = "".join(synth_lines).strip()
+            synth_err = "".join(err_lines).strip()
         except Exception as e:
             synth_err = str(e)
         finally:
