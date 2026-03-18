@@ -1915,9 +1915,13 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
         hb = threading.Thread(target=_heartbeat, daemon=True)
         hb.start()
 
-        # Stream stdout line-by-line to live log so monitor.py can tail it
+        # Stream stdout line-by-line to live log so monitor.py can tail it.
+        # We read stdout in a thread + stderr in another — never use communicate()
+        # which would conflict with the streaming thread.
         live_log = AGENT_DIR / "claude_live.log"
         stdout_lines = []
+        stderr_lines = []
+
         def _stream_stdout():
             with open(live_log, "w", encoding="utf-8", errors="replace") as lf:
                 lf.write(f"=== Session started {datetime.now().strftime('%H:%M:%S')} ===\n")
@@ -1927,27 +1931,34 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
                     lf.write(line)
                     lf.flush()
 
-        stream_t = threading.Thread(target=_stream_stdout, daemon=True)
-        stream_t.start()
+        def _stream_stderr():
+            for line in proc.stderr:
+                stderr_lines.append(line)
+
+        stream_out = threading.Thread(target=_stream_stdout, daemon=True)
+        stream_err = threading.Thread(target=_stream_stderr, daemon=True)
+        stream_out.start()
+        stream_err.start()
 
         try:
-            _, stderr = proc.communicate(timeout=timeout)
+            proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
-            _, stderr = proc.communicate()
             stop_heartbeat.set()
+            stream_out.join(timeout=5)
+            stream_err.join(timeout=5)
             return "", f"TIMEOUT: claude CLI did not respond in {timeout}s"
         finally:
             stop_heartbeat.set()
-            stream_t.join(timeout=5)
-            # mark session end in live log
+            stream_out.join(timeout=10)
+            stream_err.join(timeout=5)
             try:
                 with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
                     lf.write(f"\n=== Session ended {datetime.now().strftime('%H:%M:%S')} ===\n")
             except Exception:
                 pass
 
-        return "".join(stdout_lines).strip(), stderr.strip() if stderr else ""
+        return "".join(stdout_lines).strip(), "".join(stderr_lines).strip()
     except Exception as e:
         return "", f"ERROR: {e}"
     finally:
