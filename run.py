@@ -2025,6 +2025,13 @@ def run_north_star_session() -> bool:
     print(f"Session #{session_num}")
     print('='*60)
 
+    # Write session start marker to live log so monitor shows activity
+    try:
+        with open(AGENT_DIR / "claude_live.log", "w", encoding="utf-8", errors="replace") as _lf:
+            _lf.write(f"=== Session #{session_num} started {ts} ===\n")
+    except Exception:
+        pass
+
     # ── Step 1: Orchestrator ──────────────────────────────────
     try:
         import importlib.util
@@ -2168,13 +2175,34 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
             env = os.environ.copy()
             env.pop("ANTHROPIC_API_KEY", None)
             env.pop("ANTHROPIC_API_KEY_OVERRIDE", None)
-            cmd = f'type "{tmp_path}" | "{claude_cmd}" --print --dangerously-skip-permissions'
-            res = subprocess.run(
-                cmd, shell=True, capture_output=True, text=True,
-                timeout=900, encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
+            cmd  = f'type "{tmp_path}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+            proc = subprocess.Popen(
+                cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
             )
-            synth_out = res.stdout.strip()
-            synth_err = res.stderr.strip()
+            synth_lines: list[str] = []
+            err_lines:   list[str] = []
+            live_log = AGENT_DIR / "claude_live.log"
+            def _s_out():
+                with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                    lf.write(f"\n--- SYNTHESIS started {datetime.now().strftime('%H:%M:%S')} ---\n")
+                    lf.flush()
+                    for ln in proc.stdout:
+                        synth_lines.append(ln); lf.write(ln); lf.flush()
+                    lf.write("--- SYNTHESIS done ---\n"); lf.flush()
+            def _s_err():
+                for ln in proc.stderr: err_lines.append(ln)
+            import threading as _thr
+            t1 = _thr.Thread(target=_s_out, daemon=True)
+            t2 = _thr.Thread(target=_s_err, daemon=True)
+            t1.start(); t2.start()
+            try:
+                proc.wait(timeout=900)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            t1.join(timeout=10); t2.join(timeout=5)
+            synth_out = "".join(synth_lines).strip()
+            synth_err = "".join(err_lines).strip()
         except Exception as e:
             synth_err = str(e)
         finally:
@@ -2240,6 +2268,13 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
     )
     with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(log_entry)
+
+    # Write session end marker to live log
+    try:
+        with open(AGENT_DIR / "claude_live.log", "a", encoding="utf-8", errors="replace") as _lf:
+            _lf.write(f"\n=== Session #{session_num} ended {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} ===\n")
+    except Exception:
+        pass
 
     return True
 

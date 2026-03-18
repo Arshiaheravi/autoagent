@@ -21,11 +21,15 @@ ROOT       = AGENT_DIR.parent
 
 
 def _call_claude(prompt: str, timeout: int = 900) -> tuple[str, str]:
+    """Call claude.cmd non-interactively, streaming output to claude_live.log."""
+    import threading
     npm_bin    = os.path.join(os.environ.get("APPDATA", ""), "npm")
     claude_cmd = os.path.join(npm_bin, "claude.cmd")
     if not os.path.exists(claude_cmd):
         return "", f"ERROR: claude.cmd not found at {claude_cmd}"
     tmp = None
+    live_log = AGENT_DIR / "claude_live.log"
+    agent_name = Path(__file__).stem.upper()
     try:
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".txt", delete=False, encoding="utf-8"
@@ -35,15 +39,37 @@ def _call_claude(prompt: str, timeout: int = 900) -> tuple[str, str]:
         env = os.environ.copy()
         env.pop("ANTHROPIC_API_KEY", None)
         env.pop("ANTHROPIC_API_KEY_OVERRIDE", None)
-        cmd    = f'type "{tmp}" | "{claude_cmd}" --print --dangerously-skip-permissions'
-        result = subprocess.run(
-            cmd, shell=True, capture_output=True, text=True,
-            timeout=timeout, encoding="utf-8", errors="replace", cwd=str(ROOT),
-            env=env
+        cmd  = f'type "{tmp}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+        proc = subprocess.Popen(
+            cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
         )
-        return result.stdout.strip(), result.stderr.strip()
-    except subprocess.TimeoutExpired:
-        return "", f"TIMEOUT after {timeout}s"
+        stdout_lines: list[str] = []
+        stderr_lines: list[str] = []
+        def _stream_out():
+            with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                lf.write("\n--- " + agent_name + " started " + datetime.now().strftime('%H:%M:%S') + " ---\n")
+                lf.flush()
+                for line in proc.stdout:
+                    stdout_lines.append(line)
+                    lf.write(line)
+                    lf.flush()
+                lf.write("--- " + agent_name + " done ---\n")
+                lf.flush()
+        def _stream_err():
+            for line in proc.stderr:
+                stderr_lines.append(line)
+        t1 = threading.Thread(target=_stream_out, daemon=True)
+        t2 = threading.Thread(target=_stream_err, daemon=True)
+        t1.start(); t2.start()
+        try:
+            proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            t1.join(timeout=5); t2.join(timeout=5)
+            return "", f"TIMEOUT after {timeout}s"
+        t1.join(timeout=10); t2.join(timeout=5)
+        return "".join(stdout_lines).strip(), "".join(stderr_lines).strip()
     except Exception as e:
         return "", f"ERROR: {e}"
     finally:
@@ -52,8 +78,6 @@ def _call_claude(prompt: str, timeout: int = 900) -> tuple[str, str]:
                 os.unlink(tmp)
             except Exception:
                 pass
-
-
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
