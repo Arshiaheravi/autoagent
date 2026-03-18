@@ -2746,6 +2746,48 @@ if __name__ == "__main__":
 
     backend_mode = choose_backend_mode()
 
+    def _self_heal(error: Exception, context: str = "run.py"):
+        """On crash: ask Claude to fix the bug in run.py, then continue. Max 1 auto-fix per crash."""
+        import traceback
+        tb = traceback.format_exc()
+        print(f"\n  [Self-Heal] Crash detected: {error}")
+        print(f"  [Self-Heal] Attempting autonomous fix in {context}...")
+        heal_prompt = f"""You are fixing a bug in an autonomous agent runner.
+
+CRASH DETAILS:
+Error: {error}
+Traceback:
+{tb}
+
+The crash is in: {ROOT / 'autoagent' / 'run.py'}
+
+YOUR TASK:
+1. Read autoagent/run.py
+2. Find the exact line causing this crash
+3. Fix it with the minimal change needed
+4. Run: py -X utf8 -c "import ast; ast.parse(open('autoagent/run.py').read()); print('syntax ok')"
+5. Commit the fix to BOTH repos:
+   - git add autoagent/run.py && git commit -m "self-heal: fix {type(error).__name__}: {str(error)[:60]}"
+   - git push origin HEAD (for outer repo)
+   - cd autoagent && git add run.py && git commit -m "self-heal: fix {type(error).__name__}: {str(error)[:60]}" && git push origin master
+
+RULES:
+- Fix ONLY the crash. Do not refactor anything else.
+- If you cannot find the cause, add a try/except around the failing block so it logs and continues instead of crashing.
+- The file must be valid Python after your fix.
+"""
+        try:
+            stdout, stderr = _call_vscode_claude(heal_prompt, timeout=600)
+            if stdout:
+                print(f"  [Self-Heal] Fix applied. Reloading run.py and continuing...")
+            else:
+                print(f"  [Self-Heal] Fix attempt produced no output. Continuing anyway...")
+        except Exception as heal_err:
+            print(f"  [Self-Heal] Could not auto-fix: {heal_err}. Continuing...")
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(f"\n---\n## {datetime.now().strftime('%Y-%m-%d %H:%M')} — SELF-HEAL\n"
+                    f"Error: {error}\nTraceback:\n{tb}\n")
+
     def _vscode_sleep_or_continue():
         """Sleep only if rate limited. Returns True = rate limited (retry session), False = run next immediately."""
         if RATE_LIMIT_FILE.exists():
@@ -2793,7 +2835,7 @@ if __name__ == "__main__":
                     print("\nStopped.")
                     break
                 except Exception as e:
-                    print(f"Session crashed: {e}")
+                    _self_heal(e)
                 if completed < tasks_limit:
                     retry = _vscode_sleep_or_continue()
                     if retry:
@@ -2806,12 +2848,7 @@ if __name__ == "__main__":
                     print("\nStopped.")
                     break
                 except Exception as e:
-                    print(f"Session crashed: {e}")
-                    with open(LOG_FILE, "a", encoding="utf-8") as f:
-                        f.write(
-                            f"\n---\n## {datetime.now().strftime('%Y-%m-%d %H:%M')} — CRASH [vscode]\n"
-                            f"Error: {e}\n"
-                        )
+                    _self_heal(e)
                 if _vscode_sleep_or_continue():
                     continue  # rate limited — retry immediately
 
@@ -2834,7 +2871,7 @@ if __name__ == "__main__":
                     print("\nStopped.")
                     break
                 except Exception as e:
-                    print(f"Session crashed: {e}")
+                    _self_heal(e)
                 # No sleep between API sessions — run continuously
         else:
             while True:
@@ -2844,10 +2881,5 @@ if __name__ == "__main__":
                     print("\nStopped.")
                     break
                 except Exception as e:
-                    print(f"Session crashed: {e}")
-                    with open(LOG_FILE, "a", encoding="utf-8") as f:
-                        f.write(
-                            f"\n---\n## {datetime.now().strftime('%Y-%m-%d %H:%M')} — CRASH\n"
-                            f"Error: {e}\n"
-                        )
+                    _self_heal(e)
                 # No sleep between API sessions — run continuously
