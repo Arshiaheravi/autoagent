@@ -2225,7 +2225,7 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
     m_data["categories"]["north_star"] = m_data["categories"].get("north_star", 0) + 1
     if next_priority:
         hints = m_data.get("next_session_hints", [])
-        hints.append(next_priority)
+        hints.append({"ts": ts_short, "hint": next_priority})
         m_data["next_session_hints"] = hints[-5:]  # keep last 5
     GROWTH_FILE.write_text(json.dumps(m_data, indent=2), encoding="utf-8")
 
@@ -2878,20 +2878,17 @@ RULES:
             while completed < tasks_limit:
                 try:
                     run_vscode_session()
-                    if not RATE_LIMIT_FILE.exists():
-                        completed += 1
-                        remaining  = tasks_limit - completed
-                        print(f"\n  [{completed}/{tasks_limit}] tasks done."
-                              f"{' ' + str(remaining) + ' remaining.' if remaining else ' All done — exiting.'}", flush=True)
+                    completed += 1  # always count a finished session
+                    remaining  = tasks_limit - completed
+                    print(f"\n  [{completed}/{tasks_limit}] tasks done."
+                          f"{' ' + str(remaining) + ' remaining.' if remaining else ' All done — exiting.'}", flush=True)
                 except KeyboardInterrupt:
                     print("\nStopped.")
                     break
                 except Exception as e:
                     _self_heal(e)
                 if completed < tasks_limit:
-                    retry = _vscode_sleep_or_continue()
-                    if retry:
-                        continue  # rate limited — retry same session, don't count as done
+                    _vscode_sleep_or_continue()  # sleep until rate limit clears, then continue
         else:
             while True:
                 try:
