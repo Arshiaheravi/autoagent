@@ -4,6 +4,20 @@ Running discovery log of what makes agents smarter.
 
 ## Discoveries
 
+### 2026-03-19 — Session #12 (Meta)
+
+**Finding 29 — "push/commit success" weakest-area label was structurally wrong for 8+ meta sessions**
+
+**Problem**: `_score_last_sessions()` in `meta/run.py` detected push success as `"git push" in block_text or "pushed" in block_text`. VS Code mode sessions never write those strings — they log `FILES:` instead. So `push_success = False` for every vscode session → 0/3 points → "push/commit success" always won the weakest-area contest → meta-agents spent 8 sessions chasing a phantom.
+
+**Evidence**: All 8 meta benchmark entries show "Weakest area: push/commit success". Activity log vscode entries contain `FILES:` but not "git push". Sessions 2-5 in current scoring now correctly detect as pushed=True after fix.
+
+**Fix**: `meta/run.py` line 296 — added `or ("files:" in block_text and "[vscode]" in block_text)` to `code_shipped` detection. Renamed label from "push/commit success" to "code shipped (commits/pushes)". Verified: score now 8.14/10 (was 6.33), ERROR session correctly remains at 3.0.
+
+**Verify**: Next meta session diagnostics should show a different weakest area (likely "task completion rate" or "retry rate") — NOT "push/commit success".
+
+---
+
 ### 2026-03-19 — Session #11 (Meta)
 
 **Finding 28 — _auto_compact() fails silently on Windows; knowledge.md ballooned to 20,833 chars causing TIMEOUT**

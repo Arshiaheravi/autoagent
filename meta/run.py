@@ -292,17 +292,24 @@ def _score_last_sessions() -> dict:
             1 for kw in ["retry", "qa attempt", "attempt 2", "attempt 3", "failed:"]
             if kw in block_text
         )
-        # Push success
-        push_success = "git push" in block_text or "pushed" in block_text
+        # Code shipped: git push OR vscode-mode (FILES: tag means code was committed)
+        # META: [2026-03-19 Session #4] vscode sessions never log "git push" — they log "FILES:" instead.
+        # Old detection always returned False for vscode sessions → "push/commit success" was always
+        # the "weakest area", masking real issues. Fixed to detect code delivery in both modes.
+        code_shipped = (
+            "git push" in block_text
+            or "pushed" in block_text
+            or ("files:" in block_text and "[vscode]" in block_text)
+        )
 
         # Build score: max 10
         score = 0.0
         score += 4.0 if completed else 0.0
         score += max(0.0, 3.0 - retry_count)   # 3 points minus 1 per retry
-        score += 3.0 if push_success else 0.0
+        score += 3.0 if code_shipped else 0.0
 
         scored_sessions.append(
-            {"score": score, "completed": completed, "retries": retry_count, "pushed": push_success}
+            {"score": score, "completed": completed, "retries": retry_count, "pushed": code_shipped}
         )
 
     if not scored_sessions:
@@ -335,7 +342,7 @@ def _score_last_sessions() -> dict:
     areas = {
         "retry rate (Phase 3.5 QA loops)": total_retries,
         "task completion rate": total_no_complete,
-        "push/commit success": total_no_push,
+        "code shipped (commits/pushes)": total_no_push,
     }
     weakest_area = max(areas, key=lambda k: areas[k])
 
