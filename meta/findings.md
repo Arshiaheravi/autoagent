@@ -6,6 +6,23 @@ Running discovery log of what makes agents smarter.
 
 ### 2026-03-19 — Session #10 (Meta)
 
+**Finding 27 — BATS Pattern: Real-Time Budget Awareness 2× Task Completion (12.6% → 24.6%)**
+
+Google's BATS (Budget Aware Test-time Scaling, arxiv 2511.17006) achieved 24.6% accuracy on BrowseComp vs. 12.6% for standard ReAct — nearly 2× improvement — while using FEWER total tool calls. The key: a lightweight "Budget Tracker" plug-in that injects the agent's remaining call budget in real time at each step, not just at session start. Critical finding: agents given a larger tool-call limit with NO budget signal do NOT improve — they waste calls. Budget awareness must be dynamic, not static.
+
+**Current system gap:**
+- TURN BUDGET RULE (added Session #8) tells engineers "you have ~100 tool calls" at session start — a static number in the system prompt.
+- As the session progresses, the agent has NO idea whether it's used 10 or 80 calls — it cannot calibrate behavior to remaining budget.
+- The `run.py` NorthStar loop (line ~2741) already emits a warning at `max_turns - 1` remaining: "Only N turns remaining. Commit what you have and call task_complete now." But this is a last-second warning, not real-time awareness.
+
+**Actionable fix:** In `run.py`'s turn loop (around line 2741), inject the remaining turn count into EVERY user message as a header: `[BUDGET: {max_turns - turn} tool calls remaining]`. This costs zero tokens beyond what's already spent and mirrors the BATS Budget Tracker pattern exactly. Expected: agents shift from research mode to implementation mode earlier, reducing wasted calls in Gate 1.
+
+**Research:** arxiv 2511.17006 — 24.6% vs 12.6% on BrowseComp; "Efficient Agents" arxiv 2508.02694 — 28.4% cost reduction, 96.7% performance retained through smarter call sequencing.
+
+**Confidence:** Very high — direct analogy to BATS; low implementation cost (1 line in turn loop).
+
+---
+
 **Finding 26 — Phase 3.5 Has No Replanning: Cascading Failures From Unexamined Downstream Steps**
 
 Phase 3.5 (Dev-QA Retry Loop) has 5 steps: read error, call update_current_task, fix, re-run health check, give up after 3. There is NO step that asks: "given this failure, are the remaining steps in current_task.md still valid?" When step 3 fails in a way that changes the expected state for step 5, the agent proceeds to step 5 with wrong assumptions — producing a second failure that looks unrelated but shares the same root cause.

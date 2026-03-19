@@ -27,6 +27,7 @@ Auto-generated and self-managed. Meta-agent adds/removes items autonomously.
 - [x] **[Finding 24] Enforce task_complete gate structurally** — DONE Session #9: task_complete now calls run_health_check internally and BLOCKS if "HEALTH CHECK FAILED" in result (run.py lines 1120-1135). Backlog was incorrect — this was already implemented.
 - [ ] **[Finding 25] Observation-only memory compression** — Strip verbose tool outputs from rolling context after they've been acted on; retain only 1-2 line observation summaries. Research: arxiv 2508.02694 — 47% token reduction, 96.7% performance retained. HIGH EFFORT, HIGH IMPACT (future session).
 - [ ] **[Finding 25] Cap per-subtask turn ceiling at 8** — Current TURN BUDGET RULE is session-wide (100 calls). Research shows capping per SUBTASK at 8 steps improves cost-efficiency without accuracy loss. Add per-step counter to update_current_task tracking. MEDIUM EFFORT, MEDIUM IMPACT.
+- [x] **[Finding 27] BATS Real-Time Budget Injection** — DONE Session #10: Injected `[BUDGET: N tool calls remaining]` into every tool_results turn message in run.py turn loop. Research: Google BATS (arxiv 2511.17006) — 24.6% vs 12.6% task completion (2×) from real-time budget awareness vs static. LOW EFFORT, HIGH IMPACT.
 
 ## Medium Priority
 - [ ] Implement MCTS-style task selection (score tasks by expected value × confidence)

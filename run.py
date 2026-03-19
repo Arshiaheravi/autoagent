@@ -2870,10 +2870,21 @@ def run_session():
                     "content": str(result)
                 })
 
+            # META: [2026-03-19 Session #10] BATS real-time budget injection — Google arxiv 2511.17006:
+            # agents given real-time remaining budget vs static budget at start → 24.6% vs 12.6% completion (2×).
+            # Inject remaining turns into every tool_results message so agent calibrates behavior dynamically.
+            remaining = max_turns - turn - 1
+            budget_tag = f"[BUDGET: {remaining} tool calls remaining]"
             if not done and turn >= max_turns - 8:
                 tool_results.append({
                     "type": "text",
-                    "text": f"WARNING: Only {max_turns - turn - 1} turns remaining. Commit what you have and call task_complete now."
+                    "text": f"{budget_tag} WARNING: Commit what you have and call task_complete now."
+                })
+            else:
+                # Inject budget quietly into every turn so agent always knows where it stands
+                tool_results.append({
+                    "type": "text",
+                    "text": budget_tag
                 })
 
             messages.append({"role": "user", "content": tool_results})
