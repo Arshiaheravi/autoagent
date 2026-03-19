@@ -4,6 +4,20 @@ Running discovery log of what makes agents smarter.
 
 ## Discoveries
 
+### 2026-03-19 — Session #13 (Meta)
+
+**Finding 30 — `_read_agent_source()` read wrong lines for 13+ meta sessions — meta-agent analyzed schema JSON instead of SYSTEM_PROMPT**
+
+**Problem**: `meta/run.py:_read_agent_source()` hardcoded `start=856, end=1100` to extract the "SYSTEM_PROMPT + workflow" section of `run.py`. After multiple meta-session expansions of the codebase, the actual `SYSTEM_PROMPT = """..."""` moved to line 1376. Lines 857-1100 contain the `task_complete` schema definition — specifically the `verbal_reflexion` field description and surrounding JSON. Every meta session's diagnostic section "CURRENT AGENT SOURCE" showed tool schema JSON to the meta-agent, not the agent instruction text. Meta-agents were analyzing and improving the wrong code for the entire history of this system.
+
+**Evidence**: `grep "^SYSTEM_PROMPT" autoagent/run.py` → line 1376. `meta/run.py:_read_agent_source()` used `start=856`. The diagnostic output shown in meta prompt shows `"type": "string", "description": ("MANDATORY — must be non-empty...")` — that's schema JSON, not the SYSTEM_PROMPT header.
+
+**Fix**: `meta/run.py:_read_agent_source()` — replaced hardcoded line numbers with dynamic search: scan for `SYSTEM_PROMPT = """` line, then capture to closing `"""`. Falls back to midpoint if not found. Now correctly extracts lines 1376-1689.
+
+**Verify**: Next meta session "CURRENT AGENT SOURCE" section should start with `You are a **fully autonomous, self-growing intelligence**` — the actual SYSTEM_PROMPT opening line.
+
+---
+
 ### 2026-03-19 — Session #12 (Meta)
 
 **Finding 29 — "push/commit success" weakest-area label was structurally wrong for 8+ meta sessions**

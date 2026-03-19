@@ -368,13 +368,30 @@ def _read_agent_source() -> str:
     if run_py.exists():
         text = run_py.read_text(encoding="utf-8", errors="replace")
         lines = text.splitlines()
-        # Extract lines 857-1100 (SYSTEM_PROMPT + session workflow)
-        start = max(0, 856)
-        end = min(len(lines), 1100)
-        excerpt = "\n".join(lines[start:end])
-        parts.append(
-            f"=== autoagent/run.py lines {start+1}–{end} (SYSTEM_PROMPT + workflow) ===\n{excerpt}"
-        )
+        # Dynamically locate SYSTEM_PROMPT — search for the variable definition
+        # META: [2026-03-19 Session #5] Fixed hardcoded lines 857-1100 which pointed at
+        # task_complete schema JSON, not the actual SYSTEM_PROMPT instruction text.
+        # SYSTEM_PROMPT moved to line ~1376 after multiple meta-session expansions.
+        start = None
+        end_line = None
+        for i, ln in enumerate(lines):
+            if ln.startswith('SYSTEM_PROMPT = """') or ln.startswith("SYSTEM_PROMPT = '''"):
+                start = i
+            elif start is not None and (ln.strip() == '"""' or ln.strip() == "'''"):
+                end_line = i + 1
+                break
+        if start is not None:
+            excerpt = "\n".join(lines[start:end_line or (start + 350)])
+            parts.append(
+                f"=== autoagent/run.py lines {start+1}–{end_line or start+350} (SYSTEM_PROMPT) ===\n{excerpt}"
+            )
+        else:
+            # Fallback: show lines around the middle of the file
+            mid = len(lines) // 2
+            excerpt = "\n".join(lines[mid:mid+243])
+            parts.append(
+                f"=== autoagent/run.py lines {mid+1}–{mid+243} (SYSTEM_PROMPT not found — fallback) ===\n{excerpt}"
+            )
     else:
         parts.append("=== autoagent/run.py: NOT FOUND ===")
 
