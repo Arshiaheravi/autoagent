@@ -181,6 +181,21 @@ def run_session(session_type: str, session_num: int) -> bool:
             except: proc.kill()
         raise
 
+# ── Dashboard ──────────────────────────────────────────────────
+def generate_dashboard():
+    sessions_file = AGENT_DIR / "sessions.json"
+    template_file = AGENT_DIR / "dashboard.template.html"
+    out_file      = AGENT_DIR / "dashboard.html"
+    if not sessions_file.exists() or not template_file.exists():
+        return
+    try:
+        sessions_data = sessions_file.read_text(encoding="utf-8")
+        template = template_file.read_text(encoding="utf-8")
+        out_file.write_text(template.replace("__SESSIONS_DATA__", sessions_data), encoding="utf-8")
+        print(f"  [AutoAgent] Dashboard updated → autoagent/dashboard.html")
+    except Exception as e:
+        print(f"  [AutoAgent] Dashboard update failed: {e}")
+
 # ── Status ─────────────────────────────────────────────────────
 def show_status():
     today = str(date.today())
@@ -261,6 +276,8 @@ def run():
 
         if stype == "work" and success:
             work_done += 1
+
+        generate_dashboard()
 
         # Save counter
         counter_file.write_text(json.dumps({"count": session_num + 1}))
