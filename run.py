@@ -2078,41 +2078,80 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
             encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
         )
 
-        # Heartbeat thread — prints status every 2 min so user sees agent is alive
-        stop_heartbeat = threading.Event()
-        def _heartbeat():
-            elapsed = 0
-            while not stop_heartbeat.is_set():
-                stop_heartbeat.wait(120)  # 2 minutes
-                if not stop_heartbeat.is_set():
-                    elapsed += 2
-                    task_line = ""
-                    if CURRENT_TASK_FILE.exists():
-                        try:
-                            first = CURRENT_TASK_FILE.read_text(encoding="utf-8").splitlines()
-                            task_line = f" | Task: {first[0].lstrip('# ').strip()}" if first else ""
-                        except Exception:
-                            pass
-                    print(f"  [+{elapsed}m] Agent working...{task_line}", flush=True)
-
-        hb = threading.Thread(target=_heartbeat, daemon=True)
-        hb.start()
-
-        # Stream stdout line-by-line to live log so monitor.py can tail it.
-        # We read stdout in a thread + stderr in another — never use communicate()
-        # which would conflict with the streaming thread.
         live_log = AGENT_DIR / "claude_live.log"
         stdout_lines = []
         stderr_lines = []
+        stop_heartbeat = threading.Event()
+
+        # Reset live log with session header
+        with open(live_log, "w", encoding="utf-8", errors="replace") as lf:
+            lf.write(f"=== CLI Session started {datetime.now().strftime('%H:%M:%S')} ===\n")
+            lf.flush()
+
+        # File watcher — writes to live log whenever Claude edits/creates a file
+        WATCH_DIRS = [ROOT / "src", ROOT / "frontend", ROOT / "tests", AGENT_DIR / "shared", AGENT_DIR]
+        WATCH_EXTS = {".py", ".js", ".html", ".css", ".md", ".json", ".txt"}
+        def _snapshot():
+            snap = {}
+            for d in WATCH_DIRS:
+                if not d.exists(): continue
+                for p in d.rglob("*"):
+                    if p.suffix in WATCH_EXTS and p.is_file() and "claude_live" not in p.name:
+                        try: snap[p] = p.stat().st_mtime
+                        except: pass
+            return snap
+
+        _mtimes = _snapshot()
+
+        def _filewatcher():
+            nonlocal _mtimes
+            while not stop_heartbeat.wait(2):
+                after = _snapshot()
+                changed = []
+                for p, mtime in after.items():
+                    if p not in _mtimes:
+                        changed.append(f"  [created] {p.relative_to(ROOT)}")
+                    elif mtime != _mtimes[p]:
+                        changed.append(f"  [edited]  {p.relative_to(ROOT)}")
+                _mtimes = after
+                if changed:
+                    with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                        for c in changed:
+                            lf.write(c + "\n")
+                        lf.flush()
+
+        # Heartbeat — prints to terminal AND writes to live log every 2 min
+        def _heartbeat():
+            elapsed = 0
+            while not stop_heartbeat.wait(120):
+                elapsed += 2
+                task_line = ""
+                if CURRENT_TASK_FILE.exists():
+                    try:
+                        first = CURRENT_TASK_FILE.read_text(encoding="utf-8").splitlines()
+                        task_line = f" | {first[0].lstrip('# ').strip()}" if first else ""
+                    except Exception:
+                        pass
+                msg = f"[+{elapsed}m] working{task_line}"
+                print(f"  {msg}", flush=True)
+                with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                    lf.write(f"{msg}\n")
+                    lf.flush()
+
+        fw = threading.Thread(target=_filewatcher, daemon=True)
+        hb = threading.Thread(target=_heartbeat,  daemon=True)
+        fw.start()
+        hb.start()
 
         def _stream_stdout():
-            with open(live_log, "w", encoding="utf-8", errors="replace") as lf:
-                lf.write(f"=== Session started {datetime.now().strftime('%H:%M:%S')} ===\n")
-                lf.flush()
-                for line in proc.stdout:
-                    stdout_lines.append(line)
-                    lf.write(line)
-                    lf.flush()
+            for line in proc.stdout:
+                stdout_lines.append(line)
+                # Write only non-JSON, non-empty meaningful lines to live log
+                stripped = line.strip()
+                if stripped and not stripped.startswith("{"):
+                    with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                        lf.write(stripped + "\n")
+                        lf.flush()
 
         def _stream_stderr():
             for line in proc.stderr:
@@ -2846,11 +2885,44 @@ def run_session():
     print('='*60)
 
     # Open live log so monitor.py shows real-time activity (same as VS Code mode)
+    import threading as _threading
     live_log = AGENT_DIR / "claude_live.log"
     live_log.write_text(
         f"=== API Session started {datetime.now().strftime('%H:%M:%S')} ===\n",
         encoding="utf-8"
     )
+
+    # File watcher — writes to live log whenever Claude edits/creates a file
+    _api_stop = _threading.Event()
+    _WDIRS = [ROOT / "src", ROOT / "frontend", ROOT / "tests", AGENT_DIR / "shared", AGENT_DIR]
+    _WEXTS = {".py", ".js", ".html", ".css", ".md", ".json", ".txt"}
+    def _api_snapshot():
+        snap = {}
+        for d in _WDIRS:
+            if not d.exists(): continue
+            for p in d.rglob("*"):
+                if p.suffix in _WEXTS and p.is_file() and "claude_live" not in p.name:
+                    try: snap[p] = p.stat().st_mtime
+                    except: pass
+        return snap
+    _api_mtimes = _api_snapshot()
+    def _api_filewatcher():
+        nonlocal _api_mtimes
+        while not _api_stop.wait(2):
+            after = _api_snapshot()
+            changed = []
+            for p, mtime in after.items():
+                if p not in _api_mtimes:
+                    changed.append(f"  [created] {p.relative_to(ROOT)}")
+                elif mtime != _api_mtimes[p]:
+                    changed.append(f"  [edited]  {p.relative_to(ROOT)}")
+            _api_mtimes = after
+            if changed:
+                with open(live_log, "a", encoding="utf-8", errors="replace") as _lf:
+                    for c in changed: _lf.write(c + "\n")
+                    _lf.flush()
+    _api_fw = _threading.Thread(target=_api_filewatcher, daemon=True)
+    _api_fw.start()
 
     if spend >= limit:
         print("Daily budget exhausted. Will resume tomorrow.")
@@ -2986,6 +3058,8 @@ def run_session():
             if done:
                 break
 
+    _api_stop.set()
+    _api_fw.join(timeout=3)
     cost      = record_spend(total_in, total_out)
     new_total = get_today_spend()
     print(f"\nSession: ${cost:.4f}  |  Today total: ${new_total:.4f}")
