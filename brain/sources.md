@@ -1,0 +1,19 @@
+# Brain — Sources Already Read
+
+Add every source you read here so you never re-read it.
+
+## Format
+- [URL or paper] — [what it covers] — read [date]
+
+## Sources
+
+- Shinn et al. NeurIPS 2023 (Reflexion) — verbal self-feedback improves accuracy 78.6%→97.1% — read 2026-03-17
+- arxiv 2405.06682 — self-reflection improves problem-solving 9-18.5 percentage points — read 2026-03-17
+- arxiv 2503.09572v3 (PLAN-AND-ACT) — dynamic replanning lifted WebArena-Lite 9.85%→57.58% — read 2026-03-19
+- arxiv 2503.13657v1 (Why Multi-Agent Systems Fail) — 14 failure modes; step repetition + incomplete verification top causes — read 2026-03-19
+- Google BATS arxiv 2511.17006 — real-time budget injection 24.6% vs 12.6% task completion — read 2026-03-19
+- Microsoft LLMLingua 2023 — 3-20x prompt compression with <5% quality loss — read 2026-03-17
+- datagrid.com — Fix AI Agents that Miss Critical Details From Context Windows (2025) — read 2026-03-17
+- Liu et al. 2023 (Lost in the Middle) — LLMs attend to beginning/end, middle content 40-60% less reliable — read 2026-03-17
+- HuggingFace agents course — Thought: Internal Reasoning and the ReAct Approach — read 2026-03-17
+- CSA Agentic AI Identity Management Report 2025 — read 2026-03-17

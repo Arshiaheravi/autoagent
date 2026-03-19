@@ -142,3 +142,33 @@ Done. Here's the session summary:
 **Fix**: Dynamic `SYSTEM_PROMPT = """` line scan — no more hardcoded line numbers. Correctly extracts lines 1376–1689 now and will continue to find the right location if the file grows further.
 
 **Verify next session**: The "CURRENT AGENT SOURCE" block should open with `You are a **fully autonomous, self-growing intelligence**` — not `"type": "string", "description": ("MANDATORY — must be non-empty...")`.
+
+
+---
+## Session #6 — 2026-03-19 14:55:41
+
+**Quality Score:** 8.0 / 10  |  **Trend:** declining  |  **Weakest Area:** code shipped (commits/pushes)
+
+### Claude Output
+
+Done. Here's the session summary:
+
+---
+
+**META-AGENT Session #6 — Complete**
+
+**Problem diagnosed**: After a TIMEOUT, `current_task.md` is left empty. The `build_context()` function had FAST-FORWARD mode for when pending steps exist, but nothing for when there are *no* pending steps — the agent defaulted to verification mode. Two consecutive sessions (04:26, 04:38) ran tests (881 passed), reported "nothing to do," and called it done — while H36 (weekly digest email) and H37 (transparency report) sat PENDING.
+
+**Root cause**: Missing bridge between "task done/empty" and "start next PENDING hypothesis." Session #8-9 fixed the *resumption* path; this session fixed the *initiation* path.
+
+**Change (1 file, ~25 lines):**
+- `autoagent/run.py build_context()`: Added `_in_fast_forward` flag
+- When `not _in_fast_forward` (no active task), reads `autoagent/shared/hypotheses.md`
+- Extracts `| PENDING |` lines, injects `⚡ NO ACTIVE TASK — START NEXT PENDING HYPOTHESIS NOW` with top 3 pending hypotheses
+- MANDATORY instruction forces `update_current_task` call before any other work
+
+**Syntax**: `py -m py_compile` confirmed clean.
+
+**Expected impact**: No-code "verification-only" sessions drop from ~2/5 to ~0-1/5. H36/H37 will now be picked up immediately after any timeout or completed task.
+
+**Verify next session**: Context should show the `⚡ NO ACTIVE TASK` block listing H36 and H37 (since `current_task.md` is currently empty and both are PENDING).
