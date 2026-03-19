@@ -111,22 +111,31 @@ def build_prompt(session_type: str) -> str:
 
 # ── Run one session ────────────────────────────────────────────
 def run_session(session_type: str, session_num: int) -> bool:
-    import tempfile
     if not os.path.exists(CLAUDE):
         print("  [AutoAgent] Claude CLI not found at:", CLAUDE); return False
 
     prompt = build_prompt(session_type)
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {datetime.now().strftime('%H:%M')}")
 
-    # Write prompt to temp file and pipe — avoids Windows command-line length limit
-    tmp = None
+    # Short boot prompt — Claude reads its own instruction files
+    # This avoids Windows cmd length limit and piping (which hides live output)
+    boot_prompt = (
+        f"Read autoagent/PROMPT.md for your instructions. "
+        f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
+        f"autoagent/memory/knowledge.md, autoagent/memory/current_task.md for context. "
+        f"Available skills: {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}. "
+        f"Session type: {session_type.upper()}. "
+        + ("Read autoagent/meta/PROMPT.md for this session's instructions." if session_type == "meta" else "")
+        + ("Read autoagent/meta/BRAIN_PROMPT.md for this session's instructions." if session_type in ("brain", "deep") else "")
+        + " Follow the instructions exactly."
+    )
     proc = None
     try:
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False, encoding='utf-8') as f:
-            f.write(prompt)
-            tmp = f.name
-        cmd = f'type "{tmp}" | "{CLAUDE}" --print --dangerously-skip-permissions --max-turns {cfg.get("session_max_turns", 50)}'
-        proc = subprocess.Popen(cmd, shell=True, cwd=str(ROOT))
+        proc = subprocess.Popen(
+            [CLAUDE, "-p", boot_prompt, "--dangerously-skip-permissions",
+             "--max-turns", str(cfg.get("session_max_turns", 50))],
+            cwd=str(ROOT)
+        )
         proc.wait()
         return proc.returncode == 0
     except KeyboardInterrupt:
@@ -136,10 +145,6 @@ def run_session(session_type: str, session_num: int) -> bool:
             try: proc.wait(timeout=5)
             except: proc.kill()
         raise
-    finally:
-        if tmp:
-            try: os.unlink(tmp)
-            except: pass
 
 # ── Status ─────────────────────────────────────────────────────
 def show_status():
