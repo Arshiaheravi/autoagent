@@ -87,3 +87,10 @@ Claude CLI returned no output. stderr: ERROR: name 'cfg_live' is not defined
 **Session 23 complete**
 Metric: 920 tests passing; MRR $0; weekly digest BUILT; transparency endpoint BUILT | Moved: unknown | Agents: engineer
 Cost: $0.00 (VS Code mode)
+
+---
+## 2026-03-19 — FEATURE [session #24]
+DONE: Built pattern backtest (OddsMaker equivalent) — PatternSnapshot DB table captures every detected chart pattern during daily scan; GET /api/backtest returns per-pattern win rate, avg return, wins/losses for all snapshots 10+ trading days old; Track Record page shows backtest table below headline win rate bar.
+IMPACT: #1 unbuilt moat vs Trade Ideas — now users can see "Flag has 68% win rate over N detections" directly on the platform. No competitor surfaces pattern-level accuracy at point of detection. Feeds the trust loop that drives paid conversion.
+FILES: src/stockcards/db/models.py, src/stockcards/services/backtest_service.py, src/stockcards/services/leaderboard_service.py, src/stockcards/routes/backtest.py, src/stockcards/app.py, frontend/index.html, frontend/styles.css, frontend/app.js, tests/test_backtest.py
+Tests: 898 → 930 passed (+32)

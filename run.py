@@ -118,7 +118,6 @@ def run_session(session_type: str, session_num: int) -> bool:
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {datetime.now().strftime('%H:%M')}")
 
     # Short boot prompt — Claude reads its own instruction files
-    # This avoids Windows cmd length limit and piping (which hides live output)
     boot_prompt = (
         f"Read autoagent/PROMPT.md for your instructions. "
         f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
@@ -131,11 +130,47 @@ def run_session(session_type: str, session_num: int) -> bool:
     )
     proc = None
     try:
+        # stream-json streams each event live so user sees progress in real time
         proc = subprocess.Popen(
-            [CLAUDE, "-p", boot_prompt, "--dangerously-skip-permissions",
+            [CLAUDE, "-p", boot_prompt,
+             "--output-format", "stream-json",
+             "--verbose",
+             "--dangerously-skip-permissions",
              "--max-turns", str(cfg.get("session_max_turns", 50))],
-            cwd=str(ROOT)
+            cwd=str(ROOT),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True, encoding="utf-8", errors="replace"
         )
+        import json as _json
+        for raw in proc.stdout:
+            raw = raw.strip()
+            if not raw: continue
+            try:
+                ev = _json.loads(raw)
+                t = ev.get("type", "")
+                if t == "assistant":
+                    for block in ev.get("message", {}).get("content", []):
+                        if block.get("type") == "text" and block.get("text","").strip():
+                            print(block["text"].strip(), flush=True)
+                        elif block.get("type") == "tool_use":
+                            inp = block.get("input", {})
+                            name = block.get("name", "")
+                            if name == "Read":
+                                print(f"  → reading {inp.get('file_path','')}", flush=True)
+                            elif name == "Write":
+                                print(f"  → writing {inp.get('file_path','')}", flush=True)
+                            elif name == "Bash":
+                                print(f"  → running: {str(inp.get('command',''))[:80]}", flush=True)
+                            elif name == "Edit":
+                                print(f"  → editing {inp.get('file_path','')}", flush=True)
+                            else:
+                                print(f"  → {name}", flush=True)
+                elif t == "result":
+                    print(f"\n  [Session complete]", flush=True)
+            except Exception:
+                if raw and not raw.startswith("{"):
+                    print(raw, flush=True)
         proc.wait()
         return proc.returncode == 0
     except KeyboardInterrupt:

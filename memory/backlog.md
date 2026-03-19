@@ -54,7 +54,7 @@ picks the highest-value task, implements it, then updates this file.
 
 ## MEDIUM PRIORITY — Competitor Gap Closers (researched 2026-03-19)
 
-- [ ] **Pattern backtesting — "OddsMaker" equivalent** — Store historical pattern detections + N-day-forward returns. Show users "this pattern has a 72% win rate over 20 trading days" at point of detection. #1 unbuilt moat vs Trade Ideas.
+- [x] **[SESSION #24] Pattern backtesting — "OddsMaker" equivalent** — PatternSnapshot table + GET /api/backtest + Track Record table. Per-pattern win rate from all-time historical detections (10+ trading days old). 10 new tests.
 - [ ] **Real-time PLAY alert push notification** — WebSocket or SSE push to browser tab when a new PLAY signal appears during market hours. Currently only email alerts (Resend). Competitors (Trade Ideas, TC2000) deliver alerts in <1 second.
 - [ ] **Signal card share URL** — `/signal/{ticker}/{date}` renders a shareable signal card (OG-image friendly). Enables organic growth via social sharing. TradingView community setups = network effect.
 - [ ] **fastapi-cache2 Redis decorator on `/api/dashboard`** — Wire `@cache(expire=300)` to dashboard route. Cache wrapper exists in `services/cache.py` but not applied to routes. Eliminates cold-load latency for returning users.
