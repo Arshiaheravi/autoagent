@@ -4,7 +4,7 @@
   "model":           "claude-opus-4-6",
   "daily_limit_usd": 15.0,
   "interval_hours":  2,
-  "session_max_turns": 10,
+  "session_max_turns": 50,
 
   "git": {
     "_comment": "Two separate repos. If token + repo_url are set, agent always commits and pushes. No toggles.",
