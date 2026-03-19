@@ -120,3 +120,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #12 | 881 passed | 10 new tests for earnings post-window + distribution penalty branches |
 | #13 | 881 passed | No new tests (audit session) |
 | #20 | 881 passed | Finviz screener cap 200→400, no new tests |
+
+---
+### Session #21 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Added pattern type badge directly on signal cards. `renderCard()` in `app.js` now renders a small `.card-pattern-badge` (green for bullish, orange for bearish) between the ticker row and confidence bar. Pattern type (Flag, Pennant, Desc. Triangle, etc.) was previously hidden inside the modal — now visible at a glance on the card face.
+
+**FAILED**: Nothing failed — JS syntax check passed first try, 881 tests all green.
+
+**DIFFERENT**: Next session: check card HTML structure before picking a feature, not after. Having the full card anatomy in mind early would have let me pick the feature faster (avoided reading 2500 lines of CSS to find no pattern on the card).
+
+**RULE**: The product's "core IP" features should be visible without a click. If a key differentiator is buried behind a modal, add it to the card face. Scan `renderCard()` first when doing UX sessions — it's the highest-leverage function in the frontend.
