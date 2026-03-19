@@ -199,3 +199,28 @@ Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py
 3. **DIFFERENT**: Next session: before picking a new task, scan for fields that are computed and used for scoring but NOT in the StockSignal model. Many scoring inputs (fib_score, rs_new_high_score, ma50_slope_score) are similarly hidden from users.
 
 4. **RULE**: Scoring inputs should be surfaced to the frontend when they directly inform user action (e.g., "earnings coming up → don't enter"). A lower score with no visible reason erodes trust; a score with a visible reason builds it.
+
+---
+
+## Session #12 (QA) — 2026-03-19
+
+### Lesson: Test EVERY branch of a scoring function — untested penalty = untrusted penalty
+
+Two branches in analysis.py had zero test coverage:
+1. `calculate_earnings_proximity(-1 to -5)`: post-earnings lighter penalty (-5 pts) existed in code but was never tested. Easy to silently break.
+2. `calculate_volume_quality` distribution penalty (`dry_up_ratio >= 1.0` → -5, `>= 1.50` → -10): added in Session #6 but existing tests only checked the `>= 0.70 → 0 pts` boundary, not the actual penalty branches.
+
+**How to find gaps**: read each `if/elif/else` branch in a scoring function and ask "does any test hit this branch with the correct expected output?". Uncovered branches in scoring functions are the most dangerous gaps because they silently affect user-facing confidence scores.
+
+### Validation Commands
+Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py
+
+### Reflexion — Session #12
+
+1. **ACCOMPLISHED**: Added 10 targeted tests (6 for earnings proximity post-earnings window, 5 for volume distribution penalty branches) that hit previously untested scoring code branches. Suite: 881 passed (was 871).
+
+2. **FAILED**: Nothing failed. Tests were straightforward — gaps were found by manually reading each if/elif/else branch in the two functions and verifying test coverage per branch.
+
+3. **DIFFERENT**: Next session: for each new scoring function added, immediately write tests for ALL branches at the time of writing, not retroactively. Branch-by-branch coverage should be part of the "done" definition for any scoring function.
+
+4. **RULE**: For every scoring function with if/elif/else chains: count the branches, count the tests, make them match. One test per branch minimum. Penalty branches (negative scores) are the most likely to be skipped and the most dangerous to leave untested.
