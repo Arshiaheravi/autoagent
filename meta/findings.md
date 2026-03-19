@@ -4,6 +4,20 @@ Running discovery log of what makes agents smarter.
 
 ## Discoveries
 
+### 2026-03-19 — Session #14 (Meta)
+
+**Finding 31 — Post-timeout empty current_task causes no-code verification sessions**
+
+**Problem**: After a TIMEOUT, `current_task.md` gets cleared or left empty. The `build_context()` function had no path from "no pending task steps" to "start next PENDING hypothesis." The agent reverted to verification-only behavior: ran tests, found them passing, called task_complete. Two consecutive sessions (04:26, 04:38) did this instead of implementing H36/H37, dropping the quality score trend.
+
+**Evidence**: `current_task.md` exists but has 1 empty line. `hypotheses.md` has H36 and H37 marked `| PENDING |`. Activity log 04:26: "The test run already completed — 881 passed, no action needed." Activity log 04:38: "The background task already completed." Both sessions scored 0/3 on "code shipped."
+
+**Fix**: `autoagent/run.py build_context()` — added `_in_fast_forward` flag tracking. When `not _in_fast_forward` (no FAST-FORWARD was injected), reads `autoagent/shared/hypotheses.md`, extracts `| PENDING |` lines, and injects `⚡ NO ACTIVE TASK` directive with the top 3 pending hypotheses and a MANDATORY instruction to call `update_current_task` before any other action.
+
+**Verify**: Next post-TIMEOUT or empty-task session should show the `⚡ NO ACTIVE TASK` block in context. Agent should call `update_current_task` with H36 steps and start implementing instead of running tests.
+
+---
+
 ### 2026-03-19 — Session #13 (Meta)
 
 **Finding 30 — `_read_agent_source()` read wrong lines for 13+ meta sessions — meta-agent analyzed schema JSON instead of SYSTEM_PROMPT**

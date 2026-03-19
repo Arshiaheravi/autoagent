@@ -1706,10 +1706,12 @@ def build_context() -> str:
     # planned steps (orchestrator already did research), re-researching wastes 20-25 tool calls.
     # Anthropic context engineering (2026): "just-in-time context over preprocessing upfront".
     # This fix applies to the single-agent path (run.py SYSTEM_PROMPT) — engineer.py was fixed in Session #8.
+    _in_fast_forward = False  # META: [2026-03-19 Session #6] tracks FAST-FORWARD injection
     if CURRENT_TASK_FILE.exists() and CURRENT_TASK_FILE.stat().st_size > 0:
         task_content = CURRENT_TASK_FILE.read_text(encoding="utf-8")
         has_planned_steps = "- [ ]" in task_content
         if has_planned_steps:
+            _in_fast_forward = True
             parts.append(
                 f"## ⚡ FAST-FORWARD MODE — RESUME IN-PROGRESS TASK\n"
                 f"The orchestrator has ALREADY researched and planned this task. "
@@ -1726,6 +1728,33 @@ def build_context() -> str:
                 f"Commit it. Update current_task via update_current_task tool. "
                 f"Only start a new task when all remaining steps are done."
             )
+
+
+
+
+    # META: [2026-03-19 Session #6] Post-timeout bridge — pending hypothesis detection.
+    # Root cause: after TIMEOUT, current_task.md gets cleared; agent has no direction;
+    # confirmed: sessions 04:26, 04:38 ran verification-only instead of resuming H36/H37.
+    # Fix: when NOT in FAST-FORWARD, inject directive to start next PENDING hypothesis.
+    if not _in_fast_forward:
+        _hyp_file = AGENT_DIR / "shared" / "hypotheses.md"
+        if _hyp_file.exists():
+            _hyp_text = _hyp_file.read_text(encoding="utf-8")
+            _pending = [ln.strip() for ln in _hyp_text.splitlines()
+                        if "| PENDING |" in ln]
+            if _pending:
+                nl = chr(10)
+                _top = nl.join(_pending[:3])
+                parts.append(
+                    "⚡ NO ACTIVE TASK — START NEXT PENDING HYPOTHESIS NOW\n"
+                    "No in-progress task with pending steps. High-priority hypotheses waiting:\n\n"
+                    + _top + "\n\n"
+                    + "**MANDATORY FIRST ACTION (before ANY other work):**\n"
+                    "1. Read autoagent/shared/hypotheses.md for full context on the PENDING hypothesis.\n"
+                    "2. Call update_current_task with concrete step-by-step implementation plan.\n"
+                    "3. Immediately start implementing Step 1.\n"
+                    "Do NOT run tests or verify state until task steps are created.\n"
+                )
 
     # Checkpoint from hard mid-session interrupt (budget hit)
     cp = load_checkpoint()

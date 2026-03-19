@@ -77,3 +77,7 @@ Cost: $0.00 (VS Code mode)
 Output tail:
 The background task already completed — I retrieved its output via `TaskOutput` earlier. The result was **898 passed, 20 e2e failures (pre-existing Selenium), 1 skipped** — confirming the integration is clean.
 Cost: $0.00 (VS Code mode)
+
+---
+## 2026-03-19 14:51 — ERROR [vscode]
+Claude CLI returned no output. stderr: ERROR: name 'cfg_live' is not defined

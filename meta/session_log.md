@@ -126,3 +126,19 @@ code_shipped = (
 Renamed area label from "push/commit success" → "code shipped (commits/pushes)".
 
 **Verified**: Score 6.33 → 8.14/10. TIMEOUT session still correctly scores 3.0. Next meta session should show a different weakest area (task completion rate or retry rate — actual performance signal).
+
+
+---
+## Session #5 — 2026-03-19 14:42:25
+
+**Quality Score:** 8.0 / 10  |  **Trend:** declining  |  **Weakest Area:** code shipped (commits/pushes)
+
+### Claude Output
+
+Done. Here's the session summary:
+
+**Problem diagnosed**: `meta/run.py:_read_agent_source()` had hardcoded `start=856, end=1100`. After 13+ meta sessions of codebase growth, `SYSTEM_PROMPT` had migrated to line 1376. Lines 857–1100 contain the `task_complete` schema definition (the `verbal_reflexion` JSON field). Every single meta session's "CURRENT AGENT SOURCE" diagnostic block showed tool schema JSON to the meta-agent instead of the actual agent instruction text.
+
+**Fix**: Dynamic `SYSTEM_PROMPT = """` line scan — no more hardcoded line numbers. Correctly extracts lines 1376–1689 now and will continue to find the right location if the file grows further.
+
+**Verify next session**: The "CURRENT AGENT SOURCE" block should open with `You are a **fully autonomous, self-growing intelligence**` — not `"type": "string", "description": ("MANDATORY — must be non-empty...")`.
