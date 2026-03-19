@@ -2072,7 +2072,10 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
         env = os.environ.copy()
         env.pop("ANTHROPIC_API_KEY", None)
         env.pop("ANTHROPIC_API_KEY_OVERRIDE", None)
-        cmd  = f'type "{tmp}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+        # --max-turns caps internal agentic tool calls, preventing unbounded context growth.
+        # Claude Code also has built-in auto-compaction when context grows large (compact-2026-01-12).
+        _mt = cfg_live.get("session_max_turns", 100)
+        cmd  = f'type "{tmp}" | "{claude_cmd}" --print --dangerously-skip-permissions --max-turns {_mt}'
         proc = subprocess.Popen(
             cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             encoding="utf-8", errors="replace", cwd=str(ROOT), env=env
@@ -2431,6 +2434,7 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
             env.pop("ANTHROPIC_API_KEY", None)
             env.pop("ANTHROPIC_API_KEY_OVERRIDE", None)
             cmd = (f'type "{tmp_path}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+                   f' --max-turns {cfg_live.get("session_max_turns", 100)}'
                    f' --output-format stream-json --include-partial-messages --verbose')
             proc = subprocess.Popen(
                 cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
