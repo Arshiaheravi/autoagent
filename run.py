@@ -3006,16 +3006,109 @@ def run_session():
     model     = cfg_live["model"]
     max_turns = cfg_live["session_max_turns"]
 
+    # ── Context management helpers (arXiv 2508.21433 + Anthropic context-engineering 2026) ──────
+    def _mask_old_tool_results(msgs, keep_recent=10):
+        """Layer 2a — Observation masking: replace old tool_result content with placeholder.
+        Keeps the N most recent assistant turns intact. 53% token reduction, negligible quality loss.
+        Research: simple masking >= LLM summarization AND avoids trajectory-elongation side effect."""
+        assistant_indices = [i for i, m in enumerate(msgs) if m.get("role") == "assistant"]
+        cutoff = assistant_indices[-keep_recent] if len(assistant_indices) >= keep_recent else 0
+        out = []
+        for i, msg in enumerate(msgs):
+            if i >= cutoff or msg.get("role") != "user" or not isinstance(msg.get("content"), list):
+                out.append(msg)
+                continue
+            new_content = []
+            for b in msg["content"]:
+                if isinstance(b, dict) and b.get("type") == "tool_result":
+                    new_content.append({**b, "content": "[cleared — already processed]"})
+                else:
+                    new_content.append(b)
+            out.append({**msg, "content": new_content})
+        return out
+
+    def _deduplicate_tool_results(msgs):
+        """Layer 2b — Deduplication: if same tool+input called multiple times, keep only latest.
+        Common in debugging loops where agent re-reads the same file 5-10 times."""
+        import hashlib as _hl
+        id_to_key = {}
+        for msg in msgs:
+            if msg.get("role") == "assistant" and isinstance(msg.get("content"), list):
+                for b in msg["content"]:
+                    if isinstance(b, dict) and b.get("type") == "tool_use":
+                        h = _hl.md5(json.dumps(b.get("input", {}), sort_keys=True).encode()).hexdigest()
+                        id_to_key[b["id"]] = (b["name"], h)
+        latest = {}
+        for msg in msgs:
+            if msg.get("role") == "user" and isinstance(msg.get("content"), list):
+                for b in msg["content"]:
+                    if isinstance(b, dict) and b.get("type") == "tool_result":
+                        key = id_to_key.get(b["tool_use_id"])
+                        if key:
+                            latest[key] = b["tool_use_id"]
+        out = []
+        for msg in msgs:
+            if msg.get("role") == "user" and isinstance(msg.get("content"), list):
+                new_content = []
+                for b in msg["content"]:
+                    if isinstance(b, dict) and b.get("type") == "tool_result":
+                        key = id_to_key.get(b["tool_use_id"])
+                        if key and latest.get(key) != b["tool_use_id"]:
+                            new_content.append({**b, "content": "[superseded by later read]"})
+                            continue
+                    new_content.append(b)
+                out.append({**msg, "content": new_content})
+            else:
+                out.append(msg)
+        return out
+
     for turn in range(max_turns):
+        # Layer 1: KV cache system prompt + real-time token budget injection (BATS arxiv 2511.17006)
+        remaining_turns = max_turns - turn
+        cached_system = [{
+            "type": "text",
+            "text": SYSTEM_PROMPT,
+            "cache_control": {"type": "ephemeral"}  # cache static system prompt — charged at 10% on hits
+        }, {
+            "type": "text",
+            "text": (
+                f"[SESSION BUDGET: {remaining_turns} turns remaining. "
+                f"Avoid re-reading files already processed. "
+                f"State conclusions from existing context rather than redundant tool calls.]"
+            )
+        }]
+
+        # Layer 2: Client-side pruning — apply to a COPY, always append to original messages
+        pruned = _deduplicate_tool_results(_mask_old_tool_results(messages)) if len(messages) > 20 else messages
+
         for attempt in range(6):
             try:
-                response = client.messages.create(
-                    model=model,
-                    max_tokens=8096,
-                    system=SYSTEM_PROMPT,
-                    tools=TOOLS,
-                    messages=messages
-                )
+                # Layer 3: Server-side tool result clearing (Anthropic context-management-2025-06-27 beta)
+                # Belt-and-suspenders on top of Layer 2. Fires only if input tokens exceed 80K.
+                try:
+                    response = client.beta.messages.create(
+                        model=model,
+                        max_tokens=8096,
+                        system=cached_system,
+                        tools=TOOLS,
+                        messages=pruned,
+                        betas=["context-management-2025-06-27"],
+                        context_management={"edits": [{
+                            "type": "clear_tool_uses_20250919",
+                            "trigger": {"type": "input_tokens", "value": 80_000},
+                            "keep": {"type": "tool_uses", "value": 5},
+                            "clear_at_least": {"type": "input_tokens", "value": 10_000},
+                        }]}
+                    )
+                except Exception:
+                    # Beta not available — fall back to standard call
+                    response = client.messages.create(
+                        model=model,
+                        max_tokens=8096,
+                        system=SYSTEM_PROMPT,
+                        tools=TOOLS,
+                        messages=pruned
+                    )
                 break
             except anthropic.RateLimitError:
                 wait = 60 * (attempt + 1)
