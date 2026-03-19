@@ -306,8 +306,8 @@ def load_config() -> dict:
         "model": "claude-sonnet-4-6",
         # Budget: only relevant in API mode (VS Code mode = free)
         "daily_limit_usd": 15.0,
-        # How often to run a session (hours). Agent may shorten this if backlog is hot.
-        "interval_hours": 2,
+        # How often to run a session in forever mode (hours). No effect with --tasks or --once.
+        "interval_hours": 1,
         "session_max_turns": 50,
         # Git: two separate repos — project repo + autoagent repo
         # Rule: if token + repo_url are set → ALWAYS commit and push. No toggles.
@@ -3164,7 +3164,10 @@ RULES:
 
     if backend_mode == "vscode":
         print("AutoAgent [VS Code Mode — no API cost]")
-        print(f"Project: {ROOT.name} | Interval: {interval_h}h")
+        if once or tasks_limit:
+            print(f"Project: {ROOT.name} | Mode: {'--once' if once else f'--tasks {tasks_limit}'} | No interval between sessions")
+        else:
+            print(f"Project: {ROOT.name} | Mode: forever | Interval: {interval_h}h between sessions")
 
         if once:
             run_vscode_session()
@@ -3222,7 +3225,15 @@ RULES:
                     print("  [AutoAgent] Clean shutdown complete.")
                     break
                 if _vscode_sleep_or_continue():
-                    continue  # rate limited — retry immediately
+                    continue  # rate limited — retry immediately after limit clears
+                # Forever mode: sleep interval between sessions
+                sleep_secs = int(interval_h * 3600)
+                next_run = datetime.fromtimestamp(time.time() + sleep_secs).strftime("%H:%M:%S")
+                print(f"\n  Next session in {interval_h}h (around {next_run}). Sleeping...")
+                for _ in range(sleep_secs):
+                    if _shutdown_requested:
+                        break
+                    time.sleep(1)
 
     else:
         print(f"AutoAgent [API Mode] | Model: {cfg['model']} | Budget: ${cfg['daily_limit_usd']}/day")
@@ -3281,4 +3292,11 @@ RULES:
                 if _shutdown_requested:
                     print("  [AutoAgent] Clean shutdown complete.")
                     break
-                # No sleep between API sessions — run continuously
+                # Forever mode: sleep interval between sessions
+                sleep_secs = int(interval_h * 3600)
+                next_run = datetime.fromtimestamp(time.time() + sleep_secs).strftime("%H:%M:%S")
+                print(f"\n  Next session in {interval_h}h (around {next_run}). Sleeping...")
+                for _ in range(sleep_secs):
+                    if _shutdown_requested:
+                        break
+                    time.sleep(1)
