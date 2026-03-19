@@ -23,6 +23,7 @@ Other options (when you need them):
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -395,6 +396,70 @@ def load_config() -> dict:
 cfg        = load_config()
 interval_h = cfg.get("interval_hours", 2)
 client     = None  # initialized only in API mode
+
+# ─────────────────────── Graceful Shutdown ────────────────────
+_shutdown_requested = False
+
+def _graceful_exit(signum, frame):
+    """Catch Ctrl+C — set flag so current operation finishes before exit."""
+    global _shutdown_requested
+    if not _shutdown_requested:
+        _shutdown_requested = True
+        print("\n\n  [AutoAgent] Shutdown requested — finishing current operation then exiting...")
+        print("  [AutoAgent] Press Ctrl+C again to force-quit immediately.\n")
+    else:
+        print("\n  [AutoAgent] Force quit.")
+        sys.exit(1)
+
+signal.signal(signal.SIGINT,  _graceful_exit)
+signal.signal(signal.SIGTERM, _graceful_exit)
+
+# ─────────────────────── Startup Health Check ─────────────────
+def _health_check_files():
+    """
+    On startup: scan key agent files for corruption (empty, truncated mid-JSON,
+    or leftover .tmp files from a previous interrupted write).
+    Restore from git if broken.
+    """
+    critical = [
+        AGENT_DIR / "run.py",
+        AGENT_DIR / "config.json",
+        AGENT_DIR / "knowledge.md",
+    ]
+    restored = []
+
+    # Clean up any leftover .tmp files from interrupted atomic writes
+    for tmp in AGENT_DIR.rglob("*.tmp"):
+        try:
+            tmp.unlink()
+            print(f"  [Health] Removed leftover temp file: {tmp.name}")
+        except Exception:
+            pass
+
+    # Check JSON files are valid
+    for f in AGENT_DIR.rglob("*.json"):
+        if f.name.startswith("."):
+            continue
+        try:
+            json.loads(f.read_text(encoding="utf-8", errors="ignore"))
+        except (json.JSONDecodeError, Exception):
+            try:
+                r = subprocess.run(
+                    f'git -C "{AGENT_DIR}" checkout HEAD -- "{f.relative_to(AGENT_DIR)}"',
+                    shell=True, capture_output=True, text=True
+                )
+                if r.returncode == 0:
+                    print(f"  [Health] Restored corrupted file from git: {f.name}")
+                    restored.append(f.name)
+                else:
+                    print(f"  [Health] WARNING: {f.name} is invalid JSON and could not be restored.")
+            except Exception:
+                pass
+
+    if not restored:
+        pass  # All good — silent on clean startup
+
+_health_check_files()
 
 
 def _git_rules() -> str:
@@ -786,7 +851,10 @@ def execute_tool(name: str, inputs: dict) -> str:
         elif name == "write_file":
             path = ROOT / inputs["path"]
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(inputs["content"], encoding="utf-8")
+            # Atomic write: write to .tmp then rename — prevents half-written files on Ctrl+C
+            tmp = path.with_suffix(path.suffix + ".tmp")
+            tmp.write_text(inputs["content"], encoding="utf-8")
+            tmp.replace(path)
             return f"Written {len(inputs['content'])} chars to {inputs['path']}"
 
         elif name == "run_command":
@@ -3040,6 +3108,9 @@ RULES:
                     _vscode_sleep_or_continue()  # sleep until rate limit clears, then continue
         else:
             while True:
+                if _shutdown_requested:
+                    print("  [AutoAgent] Clean shutdown complete.")
+                    break
                 try:
                     run_vscode_session()
                 except KeyboardInterrupt:
@@ -3047,6 +3118,9 @@ RULES:
                     break
                 except Exception as e:
                     _self_heal(e)
+                if _shutdown_requested:
+                    print("  [AutoAgent] Clean shutdown complete.")
+                    break
                 if _vscode_sleep_or_continue():
                     continue  # rate limited — retry immediately
 
@@ -3073,6 +3147,9 @@ RULES:
                 # No sleep between API sessions — run continuously
         else:
             while True:
+                if _shutdown_requested:
+                    print("  [AutoAgent] Clean shutdown complete.")
+                    break
                 try:
                     run_session()
                 except KeyboardInterrupt:
@@ -3080,4 +3157,7 @@ RULES:
                     break
                 except Exception as e:
                     _self_heal(e)
+                if _shutdown_requested:
+                    print("  [AutoAgent] Clean shutdown complete.")
+                    break
                 # No sleep between API sessions — run continuously

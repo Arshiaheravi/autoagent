@@ -23,6 +23,7 @@ Every session:
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -46,6 +47,27 @@ BENCHMARKS_DIR   = META_DIR / "benchmarks"
 SESSION_LOG_FILE = META_DIR / "session_log.md"
 RATE_LIMIT_FILE  = META_DIR / "rate_limit.json"
 MISSION_FILE     = META_DIR / "MISSION.md"
+
+# ─────────────────────── Graceful Shutdown ────────────────────
+_shutdown_requested = False
+
+def _graceful_exit(signum, frame):
+    global _shutdown_requested
+    if not _shutdown_requested:
+        _shutdown_requested = True
+        print("\n  [Meta] Shutdown requested — finishing current operation then exiting...")
+        print("  [Meta] Press Ctrl+C again to force-quit.\n")
+    else:
+        sys.exit(1)
+
+signal.signal(signal.SIGINT,  _graceful_exit)
+signal.signal(signal.SIGTERM, _graceful_exit)
+
+def _atomic_write(path: Path, content: str):
+    """Write atomically — temp file then rename. Safe on Ctrl+C."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(content, encoding="utf-8")
+    tmp.replace(path)
 
 EXPERIMENTS_DIR.mkdir(parents=True, exist_ok=True)
 BENCHMARKS_DIR.mkdir(parents=True, exist_ok=True)
@@ -567,7 +589,7 @@ def _save_rate_limit(message: str) -> None:
         "message_excerpt": message[:300],
         "saved_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
-    RATE_LIMIT_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _atomic_write(RATE_LIMIT_FILE, json.dumps(data, indent=2))
     print(
         f"[meta] Rate limit saved. Will retry at "
         f"{data['retry_at_human']}"
@@ -591,10 +613,10 @@ def _write_session_log(session_num: int, output: str, quality: dict) -> None:
 
     if SESSION_LOG_FILE.exists():
         existing = SESSION_LOG_FILE.read_text(encoding="utf-8", errors="replace")
-        SESSION_LOG_FILE.write_text(existing + entry, encoding="utf-8")
+        _atomic_write(SESSION_LOG_FILE, existing + entry)
     else:
         header = "# Meta-Agent Session Log\n\nAll meta-agent sessions recorded here.\n"
-        SESSION_LOG_FILE.write_text(header + entry, encoding="utf-8")
+        _atomic_write(SESSION_LOG_FILE, header + entry)
 
 
 def _write_benchmark(session_num: int, quality: dict, output: str) -> None:
@@ -615,10 +637,10 @@ def _write_benchmark(session_num: int, quality: dict, output: str) -> None:
 
     if bm_file.exists():
         existing = bm_file.read_text(encoding="utf-8", errors="replace")
-        bm_file.write_text(existing + entry, encoding="utf-8")
+        _atomic_write(bm_file, existing + entry)
     else:
         header = f"# Benchmarks — {today}\n\n"
-        bm_file.write_text(header + entry, encoding="utf-8")
+        _atomic_write(bm_file, header + entry)
 
 
 # ─────────────────────────── Session runner ───────────────────
@@ -730,8 +752,10 @@ def main() -> None:
         elif tasks_limit:
             completed = 0
             print(f"\n[meta] Running until {tasks_limit} session(s) complete...\n")
-            while completed < tasks_limit:
+            while completed < tasks_limit and not _shutdown_requested:
                 _check_rate_limit()
+                if _shutdown_requested:
+                    break
                 run_meta_session(session_num)
                 session_num += 1
                 completed  += 1
@@ -741,16 +765,20 @@ def main() -> None:
                     f"{f' {remaining} remaining.' if remaining else ' All done — exiting.'}",
                     flush=True
                 )
-                if completed < tasks_limit:
+                if completed < tasks_limit and not _shutdown_requested:
                     print(f"[meta] Sleeping {SESSION_INTERVAL // 3600}h before next session...")
                     time.sleep(SESSION_INTERVAL)
 
         else:
-            while True:
+            while not _shutdown_requested:
                 _check_rate_limit()
+                if _shutdown_requested:
+                    break
                 run_meta_session(session_num)
                 session_num += 1
 
+                if _shutdown_requested:
+                    break
                 next_run = datetime.fromtimestamp(
                     time.time() + SESSION_INTERVAL
                 ).strftime("%H:%M:%S")
