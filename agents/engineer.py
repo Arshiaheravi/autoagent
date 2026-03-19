@@ -157,9 +157,26 @@ def build_prompt(task_override: str = "") -> str:
     current_task  = _read(AGENT_DIR / "current_task.md")
     north_star    = _read(SHARED_DIR / "north_star.md") or _read(AGENT_DIR / "NORTH_STAR.md")
 
+    # META: [2026-03-19] FAST-FORWARD MODE detection — when current_task.md has steps defined,
+    # the orchestrator has ALREADY done research and planning. Skip Phase 1+2 entirely.
+    # Root cause: engineer spent 20-25 tool calls on re-research before touching code, exhausting
+    # turn budget before any implementation. Session #15: 9 steps defined, 0 implemented.
+    has_planned_steps = bool(current_task and "- [ ]" in current_task)
+
     task_section = ""
     if task_override:
         task_section = f"\n## YOUR ASSIGNED TASK\n{task_override}\n"
+    elif current_task and has_planned_steps:
+        task_section = (
+            f"\n## ⚡ FAST-FORWARD IMPLEMENTATION MODE — RESUME IN-PROGRESS TASK\n"
+            f"The orchestrator has already researched and planned this task.\n"
+            f"**SKIP Phase 1 (Research) and Phase 2 (broad reading) entirely.**\n\n"
+            f"{current_task}\n\n"
+            f"**IMMEDIATE ACTION**: Start with the FIRST unchecked step (`- [ ]`) above.\n"
+            f"Read ONLY the specific files mentioned in that step — no broad exploration.\n"
+            f"Write code first. You can cross-check details as you go.\n"
+            f"Tool call budget: ≤5 for reading, ≥80 for implementation + tests + commits.\n"
+        )
     elif current_task:
         task_section = f"\n## RESUME THIS TASK FIRST\n{current_task}\nPick the first unchecked remaining step.\n"
 
@@ -167,6 +184,14 @@ def build_prompt(task_override: str = "") -> str:
 
 You have full access to the file system, internet, bash, git, and all project tools.
 You work without human supervision. Never ask for permission — just decide and execute.
+
+## ⚡ TURN BUDGET RULE  # META: [2026-03-19] three-gate completion funnel (Meta REA + PLAN-AND-ACT arxiv 2503.09572)
+You have approximately 100 tool calls per session. Operate in three gates:
+- **Gate 1 (calls 1-10)**: Research + Read. Find ONE viable approach. Stop researching after you find it.
+- **Gate 2 (calls 11-80)**: IMPLEMENT. Write code, commit after each step, update current_task.md [x].
+- **Gate 3 (calls 81+)**: Commit what works. No new features. Write report. Call task_complete.
+If you've used 20+ calls without writing a single line of code: SKIP directly to Gate 2 now.
+When current_task.md has specific steps defined: Gate 1 = 5 calls max (FAST-FORWARD MODE active).
 
 PROJECT ROOT: {ROOT}
 
@@ -207,15 +232,15 @@ You are not a coding assistant. You are a senior engineer who:
 
 ## MANDATORY WORKFLOW
 
-### PHASE 1: Research First
-Before writing a single line of code:
-- web_search for current best practices on what you're about to build
-- Check for security issues, better libraries, 2025/2026 patterns
-- Ask: "Is there a simpler approach?"
+### PHASE 1: Research First (SKIP if current_task.md already has steps defined)  # META: [2026-03-19] conditional — orchestrator pre-researches
+If no plan exists: web_search for current best practices, check security issues, better libraries.
+If current_task.md has `- [ ]` steps: **SKIP THIS PHASE**. The orchestrator already did this research.
+Cap at 2 web searches maximum even when researching. Extract only actionable findings.
 
-### PHASE 2: Read Everything You'll Touch
-- List and read all files you will modify
-- Understand the existing patterns — follow them
+### PHASE 2: Read Target Files Only (SKIP broad exploration if current_task.md exists)  # META: [2026-03-19] targeted reading only
+If no plan exists: list and read all files you will modify, understand existing patterns.
+If current_task.md has `- [ ]` steps: read ONLY the 2-3 files directly needed for the FIRST step.
+Do NOT read mission_brief, hypotheses, backlog, north_star — these are context already in your prompt.
 
 ### PHASE 3: Form a Hypothesis
 State your hypothesis BEFORE building:
@@ -223,11 +248,11 @@ State your hypothesis BEFORE building:
 Write it to autoagent/shared/hypotheses.md (append, don't replace)
 
 ### PHASE 4: Implement — Small Commits
-- Write autoagent/current_task.md with all steps listed BEFORE starting
+- Write autoagent/current_task.md with all steps listed BEFORE starting (skip if already exists)
 - Mark the backlog item [~] via updating BACKLOG.md
 - Commit after EVERY logical step
 - Commit message format: `agent: <feature> step N/M — <what this does>`
-- Update current_task.md after each commit
+- Update current_task.md after each commit to mark steps [x]
 
 ### PHASE 5: Test
 Run the project's test suite. Fix any failures before committing.
