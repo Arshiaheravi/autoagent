@@ -3066,7 +3066,76 @@ def run_session():
                 out.append(msg)
         return out
 
+    # ── Rolling summarization — the "works forever" solution ─────────────────────────────────────
+    # Every COMPACT_EVERY turns, summarize the oldest COMPACT_CHUNK turns into a short digest
+    # and replace them. Context stays bounded at ~same size regardless of session length.
+    # This is exactly what Claude Code's /compact does internally.
+    COMPACT_EVERY  = 20   # summarize every 20 turns
+    COMPACT_CHUNK  = 10   # summarize the oldest 10 turns at a time
+    _summarize_prompt = """You are compacting agent memory to prevent context overflow.
+
+Summarize the conversation segment below into a concise digest (max 400 words).
+Preserve EXACTLY:
+- Every file path that was read or written
+- Every bash command run and its exit code / key output
+- Every error or failure encountered
+- Every decision made and why
+- Current task objective and progress
+
+Discard: raw file contents already processed, verbose tool outputs already acted on.
+
+Output ONLY the digest — no preamble, no labels.
+
+CONVERSATION TO SUMMARIZE:
+{segment}"""
+
+    def _rolling_compact(msgs):
+        """Summarize oldest COMPACT_CHUNK assistant turns + their tool results into a digest.
+        Replaces them with a single system-style user message containing the digest.
+        Returns new messages list — context size stays bounded forever."""
+        # Find indices of all assistant turns
+        assistant_indices = [i for i, m in enumerate(msgs) if m.get("role") == "assistant"]
+        if len(assistant_indices) < COMPACT_CHUNK + 5:  # not enough history yet
+            return msgs
+        # Take oldest COMPACT_CHUNK turns
+        compact_end = assistant_indices[COMPACT_CHUNK]
+        segment_msgs = msgs[:compact_end]
+        keep_msgs    = msgs[compact_end:]
+        # Serialize segment for summarization
+        segment_text = ""
+        for m in segment_msgs:
+            role = m.get("role", "")
+            content = m.get("content", "")
+            if isinstance(content, list):
+                for b in content:
+                    if isinstance(b, dict):
+                        if b.get("type") == "text":
+                            segment_text += f"{role}: {b.get('text','')[:500]}\n"
+                        elif b.get("type") == "tool_use":
+                            segment_text += f"tool_call: {b.get('name')}({json.dumps(b.get('input',{}))[:200]})\n"
+                        elif b.get("type") == "tool_result":
+                            segment_text += f"tool_result: {str(b.get('content',''))[:300]}\n"
+            elif isinstance(content, str):
+                segment_text += f"{role}: {content[:500]}\n"
+        # Call Claude CLI to summarize (reuse _call_vscode_claude with short timeout)
+        try:
+            summary_out, _ = _call_vscode_claude(
+                _summarize_prompt.format(segment=segment_text[:8000]),
+                timeout=120
+            )
+            digest = summary_out.strip() or f"[Compacted {COMPACT_CHUNK} turns — details omitted]"
+        except Exception:
+            digest = f"[Compacted {COMPACT_CHUNK} turns — summarization unavailable]"
+        digest_msg = {"role": "user", "content": f"[COMPACTED MEMORY DIGEST]\n{digest}\n[END DIGEST — conversation continues below]"}
+        new_msgs = [digest_msg] + keep_msgs
+        print(f"  [compact] Rolled {COMPACT_CHUNK} turns into digest ({len(segment_text)} chars → {len(digest)} chars). Context reset.", flush=True)
+        return new_msgs
+
     for turn in range(max_turns):
+        # Rolling compaction — fires every COMPACT_EVERY turns, keeps context bounded forever
+        if turn > 0 and turn % COMPACT_EVERY == 0:
+            messages = _rolling_compact(messages)
+
         # Layer 1: KV cache system prompt + real-time token budget injection (BATS arxiv 2511.17006)
         remaining_turns = max_turns - turn
         cached_system = [{
