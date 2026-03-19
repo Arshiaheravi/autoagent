@@ -4,6 +4,69 @@ Running discovery log of what makes agents smarter.
 
 ## Discoveries
 
+### 2026-03-19 — Session #9 (Meta)
+
+**Finding 21 — Single-Agent Path Missing FAST-FORWARD MODE: Same Anti-Pattern, Different Path**
+
+Session #8 meta fixed the multi-agent engineer path (`engineer.py` `build_prompt()`). But the
+single-agent path (`run.py` SYSTEM_PROMPT + `build_context()`) was never updated. Both paths
+converge on the same anti-pattern: SYSTEM_PROMPT Phase 1 says "Research First (ALWAYS before
+writing any code)" with no exception for in-progress tasks. `build_context()` detected
+`current_task.md` but only injected "RESUME THIS TASK FIRST" — zero SKIP instructions, zero
+tool call budget constraint. An agent running via the single-agent path with planned steps in
+`current_task.md` was still spending 20-25 tool calls on research before touching code.
+
+**Evidence:**
+- `build_context()` line 1551 (pre-fix): Detects current_task.md, adds "RESUME THIS TASK FIRST",
+  but NO "SKIP Phase 1" instruction → Phase 1 in SYSTEM_PROMPT still says "ALWAYS"
+- SYSTEM_PROMPT Phase 1 (pre-fix): "PHASE 1: Research First (ALWAYS before writing any code)" —
+  unconditional, no exception path for `has_planned_steps = True`
+- The FAST-FORWARD MODE fix in Session #8 only targeted `engineer.py` (multi-agent path)
+- Both paths used by agents: orchestrator → engineer.py (multi-agent); run.py direct (single-agent)
+
+**Change made:**
+1. `build_context()` — Added `has_planned_steps` detection; when `True`, injects "⚡ FAST-FORWARD
+   MODE" section with explicit "SKIP PHASE 1 AND PHASE 2 ENTIRELY" + ≤5 reads budget constraint
+2. SYSTEM_PROMPT Phase 1 — Changed "ALWAYS" to conditional: "⚡ SKIP THIS ENTIRE PHASE if context
+   shows 'FAST-FORWARD MODE'"
+3. SYSTEM_PROMPT Phase 2 — Added "⚡ SKIP broad exploration if context shows 'FAST-FORWARD MODE'"
+
+**Research basis:**
+- Anthropic context engineering (2026): "Good context engineering means finding the smallest possible
+  set of high-signal tokens." + "Just-in-time context strategies over preprocessing everything upfront."
+- TheAgentCompany (arXiv 2412.14161, 2025): 30% completion rate on real workplace tasks — confirms
+  session completion is the hardest problem universally, not just this system.
+- Plan-execution separation (arxiv 2512.08769): "Enforced separation between planning, querying, and
+  execution reduces goal manipulation." Orchestrator = planning phase; engineer repeating it = anti-pattern.
+
+**Confidence:** Very high — structural mirror of the Finding 19 fix. Same root cause, different path.
+
+---
+
+**Finding 22 — knowledge.md Project Patterns: 10+ Sessions of Placeholder Text Bypasses Pattern Learning**
+
+The `## Project Patterns` and `## Known Issues / Watch Out For` sections in `knowledge.md` have
+contained placeholder text "[The agent will fill this in as it works on the project]" for ALL 10+
+product sessions. These sections are loaded into agent context every session via `build_context()`
+(knowledge.md last 5000 chars). The placeholder text costs tokens but provides ZERO pattern knowledge —
+agents cannot benefit from structural patterns they should have accumulated across 10 sessions.
+
+Session #7 meta fixed `## Validation Commands` (which was also placeholder). But Project Patterns
+and Known Issues were not fixed at the same time — they remained placeholder.
+
+**Evidence:**
+- `knowledge.md` lines 12-17 (pre-fix): Both sections still at "[The agent will fill this in]"
+  despite 10 product sessions that touched all the patterns (routes, ticker resolution, test runner, etc.)
+- The patterns are derivable from reading CLAUDE.md (which exists) — agents just never wrote them
+
+**Change made:** `autoagent/knowledge.md` — replaced both placeholders with:
+- Project Patterns: 9 concrete patterns (route registration, ticker resolution, signal scoring, etc.)
+- Known Issues: 7 concrete gotchas (Python path, .TO suffix, analysis.py purity, test patching rules)
+
+**Confidence:** High — patterns are factual, directly from CLAUDE.md + session observations.
+
+---
+
 ### 2026-03-19 — Session #8 (Meta)
 
 **Finding 19 — Engineer Front-Loading Anti-Pattern: "Research First" Mandate Kills Task Completion**

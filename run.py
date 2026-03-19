@@ -1342,15 +1342,19 @@ When a feature needs an external API key (Stripe, SendGrid, Twilio, etc.):
 
 ## MANDATORY SESSION WORKFLOW — NEVER SKIP A PHASE
 
-### PHASE 1: Research First (ALWAYS before writing any code)
-Before touching a single file:
+### PHASE 1: Research First  # META: [2026-03-19 Session #9] made conditional — "ALWAYS" was the anti-pattern causing 20-25 wasted tool calls when orchestrator already did research. Anthropic context engineering (2026): "just-in-time over upfront loading".
+⚡ **SKIP THIS ENTIRE PHASE if context shows "FAST-FORWARD MODE"** — the orchestrator already researched.
+Otherwise (new task, no plan yet), before touching a single file:
 - `web_search` for current best practices on what you are about to build
 - Search for security issues, CVEs, better libraries, 2025/2026 patterns
 - For marketing: search competitor sites, SaaS conversion best practices
 - For new integrations: fetch the actual API docs to understand structure
 - Ask yourself: "Is there a better/simpler approach than what I'm about to do?"
+- Cap at 2 web searches — extract only actionable findings, then move on.
 
-### PHASE 2: Read & Plan
+### PHASE 2: Read & Plan  # META: [2026-03-19 Session #9] conditional — skip broad reading in fast-forward mode
+⚡ **SKIP broad exploration if context shows "FAST-FORWARD MODE"** — read ONLY the 1-2 files named in the first unchecked step.
+Otherwise (new task):
 - Read every file you will touch — never write blind
 - Write a clear 3-step plan before starting
 - Check for edge cases, error conditions, security implications
@@ -1548,14 +1552,31 @@ def build_context() -> str:
     parts.append(f"## PROJECT CONTEXT\n{project_context}")
 
     # Active task tracker — resume this before anything else
+    # META: [2026-03-19 Session #9] FAST-FORWARD MODE in build_context() — mirrors engineer.py fix.
+    # Root cause: SYSTEM_PROMPT Phase 1 says "ALWAYS research first" but when current_task.md has
+    # planned steps (orchestrator already did research), re-researching wastes 20-25 tool calls.
+    # Anthropic context engineering (2026): "just-in-time context over preprocessing upfront".
+    # This fix applies to the single-agent path (run.py SYSTEM_PROMPT) — engineer.py was fixed in Session #8.
     if CURRENT_TASK_FILE.exists() and CURRENT_TASK_FILE.stat().st_size > 0:
-        parts.append(
-            f"## RESUME THIS TASK FIRST — DO NOT START ANYTHING NEW\n"
-            f"{CURRENT_TASK_FILE.read_text(encoding='utf-8')}\n\n"
-            f"Pick the first unchecked remaining step and implement it. "
-            f"Commit it. Update current_task via update_current_task tool. "
-            f"Only start a new task when all remaining steps are done."
-        )
+        task_content = CURRENT_TASK_FILE.read_text(encoding="utf-8")
+        has_planned_steps = "- [ ]" in task_content
+        if has_planned_steps:
+            parts.append(
+                f"## ⚡ FAST-FORWARD MODE — RESUME IN-PROGRESS TASK\n"
+                f"The orchestrator has ALREADY researched and planned this task. "
+                f"**SKIP PHASE 1 (Research) AND PHASE 2 (Read & Plan) ENTIRELY.**\n"
+                f"Tool call budget: ≤5 reads, ≥80 for implementation + tests + commits.\n"
+                f"START with the FIRST `- [ ]` step. Read ONLY files mentioned in that step.\n\n"
+                f"{task_content}\n"
+            )
+        else:
+            parts.append(
+                f"## RESUME THIS TASK FIRST — DO NOT START ANYTHING NEW\n"
+                f"{task_content}\n\n"
+                f"Pick the first unchecked remaining step and implement it. "
+                f"Commit it. Update current_task via update_current_task tool. "
+                f"Only start a new task when all remaining steps are done."
+            )
 
     # Checkpoint from hard mid-session interrupt (budget hit)
     cp = load_checkpoint()
