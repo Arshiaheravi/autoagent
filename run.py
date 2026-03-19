@@ -125,7 +125,7 @@ def run_session(session_type: str, session_num: int) -> bool:
         with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False, encoding='utf-8') as f:
             f.write(prompt)
             tmp = f.name
-        cmd = f'type "{tmp}" | "{CLAUDE}" --dangerously-skip-permissions --max-turns {cfg.get("session_max_turns", 50)}'
+        cmd = f'type "{tmp}" | "{CLAUDE}" --print --dangerously-skip-permissions --max-turns {cfg.get("session_max_turns", 50)}'
         proc = subprocess.Popen(cmd, shell=True, cwd=str(ROOT))
         proc.wait()
         return proc.returncode == 0
