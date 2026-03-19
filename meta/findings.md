@@ -67,6 +67,85 @@ and Known Issues were not fixed at the same time — they remained placeholder.
 
 ---
 
+---
+
+**Finding 23 — Dynamic Replanning (Execute→Replan→Execute) Lifts Task Completion 9.85% → 57.58%**
+
+Plan-and-Act research (arxiv 2503.09572v3) found that adding dynamic replanning after each executor
+step — not just planning once upfront — produces massive completion gains on long-horizon tasks:
+- Baseline (no planning): WebArena-Lite 9.85%
+- Basic upfront plan: 14.21% (+4%)
+- Dynamic replanning after each step: 44.24% (+34%)
+- Dynamic replanning + chain-of-thought: 57.58% (+48%)
+
+The Execute→Re-plan→Execute loop is the key: after each subtask completes, the agent rereads the
+plan and checks "is this plan still viable given what I just observed?" — and replans only when
+the observed output diverges from what was expected. This is distinct from replanning every step
+(wasteful) or never replanning (brittle when environment surprises happen).
+
+**Current system:** Orchestrator plans once per session. Engineer executes. No mid-session replan.
+If a step fails or produces unexpected output, the engineer either retries the same approach (loop)
+or continues to the next step with incorrect state.
+
+**Actionable fix:** Add a REPLAN CHECK to Phase 3.5 (after each failed health check): the engineer
+should re-read `current_task.md` and explicitly ask "given this failure, are the remaining steps
+still correct? If not, rewrite them before continuing." Costs 1-2 extra tool calls but prevents
+cascading failures from an incorrect assumption mid-task.
+
+**Confidence:** Very high — 57% vs 9.85% is a 6× improvement; replanning cost is 1-2 tool calls.
+
+---
+
+**Finding 24 — 14 Distinct Multi-Agent Failure Modes; Prompt Fixes Only Help 14%**
+
+"Why Do Multi-Agent LLM Systems Fail?" (arxiv 2503.13657v1) analyzed 150+ conversation traces
+across 5 frameworks and identified 14 failure modes in 3 categories:
+1. Specification/Design: step repetition, conversation history loss, missing termination awareness
+2. Inter-Agent Misalignment: task derailment, ignoring peer input, reasoning-action mismatch
+3. Task Verification: premature termination, incomplete verification
+
+Critical finding: prompt-level fixes yielded at most 14% improvement. Structural redesign was
+required for meaningful gains.
+
+**For this system, the 3 most actionable failure modes:**
+1. **Step repetition** — Loop Detection (RULE 2) already addresses this
+2. **Missing termination awareness** — FINAL CHECKLIST addresses this, but it's a manual checklist,
+   not machine-verifiable. The agent must manually check each box; there's no enforcement mechanism.
+3. **Incomplete verification** — run_health_check gate (RULE 3) addresses this at commit time,
+   but not at task_complete time (agent could call task_complete without running final health check)
+
+**Evidence:** FINAL CHECKLIST has "run_health_check called and returned green" as a checkbox — but
+it's in natural language. An agent that front-loads (or is near turn limit) will skip the checklist.
+
+**Actionable fix:** Make task_complete a TWO-STEP call: (1) agent writes reflexion to knowledge.md,
+(2) run.py's execute_tool("task_complete") automatically calls run_health_check internally and BLOCKS
+task_complete if health score < 3. This enforces the gate structurally, not through natural language.
+
+**Confidence:** High on the diagnosis. Medium on implementation complexity (requires run.py change).
+
+---
+
+**Finding 25 — Observation-Only Memory: 47% Token Reduction with 96.7% Performance Retained**
+
+"Efficient Agents" (arxiv 2508.02694v1) showed that retaining only action/observation pairs in
+rolling context (not full turn dialogue) achieved:
+- 96.7% of baseline performance
+- 28.4% cost reduction
+- 47% fewer tokens (127K vs 189K per task)
+- Capping max reasoning steps at 8 (not 12+) also improved cost-efficiency without accuracy loss
+
+**Current system:** knowledge.md is loaded in full (up to 5000 chars), all prior tool results remain
+in context. No summarization or pruning of completed tool outputs.
+
+**Actionable fix:** After each tool call, compress its result to a 1-2 line observation summary.
+This requires architectural change to the SYSTEM_PROMPT or build_context() to summarize older entries.
+The jroddev.com context priority pattern formalizes this: Critical → High → Medium (fetched on demand)
+→ Low (archived/dropped).
+
+**Confidence:** High on research. Medium on implementation — requires per-turn context management.
+
+---
+
 ### 2026-03-19 — Session #8 (Meta)
 
 **Finding 19 — Engineer Front-Loading Anti-Pattern: "Research First" Mandate Kills Task Completion**

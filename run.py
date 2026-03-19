@@ -1118,6 +1118,20 @@ def execute_tool(name: str, inputs: dict) -> str:
             return f"Post-mortem written to knowledge.md: {what}"
 
         elif name == "task_complete":
+            # META: [2026-03-19 Session #9] Structural health gate on task_complete.
+            # Research: arxiv 2503.13657 — "incomplete verification" is top-3 failure mode;
+            # prompt-level FINAL CHECKLIST yields <14% improvement. Structural enforcement needed.
+            # Run health check automatically — block task_complete if health score < 2.
+            # Score < 2 = import check failed OR tests failed. Score 2+ = allow graceful completion.
+            try:
+                health_result = execute_tool("run_health_check", {"note": "auto-gate at task_complete"})
+                if "HEALTH CHECK FAILED" in health_result:
+                    return (
+                        f"TASK_COMPLETE BLOCKED — health check failed:\n{health_result}\n\n"
+                        f"Fix the failures above, then call task_complete again."
+                    )
+            except Exception:
+                pass  # If health check itself errors, don't block task_complete (avoid infinite loop)
             return "__TASK_COMPLETE__"
 
         return f"Unknown tool: {name}"

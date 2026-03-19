@@ -23,6 +23,11 @@ Auto-generated and self-managed. Meta-agent adds/removes items autonomously.
 - [ ] **Verify push failure recovery is actually used** — After 5 sessions, check if `push_failed` or `pull --rebase` appear in activity_log. If not, H1 change didn't help (wrong diagnosis).
 - [ ] **Add specialist: Security Auditor agent** — check for vulnerabilities in shipped code
 
+- [ ] **[Finding 23] Dynamic Replanning in Phase 3.5** — Add REPLAN CHECK: after each failed health check, engineer re-reads current_task.md and asks "are remaining steps still correct given this failure?" Cost: 1-2 tool calls. Impact: prevents cascading failures from incorrect mid-task assumptions. Research: arxiv 2503.09572v3 — replanning lifted WebArena-Lite 9.85% → 57.58%. MEDIUM EFFORT, VERY HIGH IMPACT.
+- [ ] **[Finding 24] Enforce task_complete gate structurally** — Make run.py's execute_tool("task_complete") call run_health_check internally and BLOCK completion if score < 3. Currently task_complete is a pure no-op (`return "__TASK_COMPLETE__"`). Adding health check here makes the FINAL CHECKLIST structurally enforced, not natural-language only. MEDIUM EFFORT, HIGH IMPACT.
+- [ ] **[Finding 25] Observation-only memory compression** — Strip verbose tool outputs from rolling context after they've been acted on; retain only 1-2 line observation summaries. Research: arxiv 2508.02694 — 47% token reduction, 96.7% performance retained. HIGH EFFORT, HIGH IMPACT (future session).
+- [ ] **[Finding 25] Cap per-subtask turn ceiling at 8** — Current TURN BUDGET RULE is session-wide (100 calls). Research shows capping per SUBTASK at 8 steps improves cost-efficiency without accuracy loss. Add per-step counter to update_current_task tracking. MEDIUM EFFORT, MEDIUM IMPACT.
+
 ## Medium Priority
 - [ ] Implement MCTS-style task selection (score tasks by expected value × confidence)
 - [ ] Build prompt regression test suite (run before/after any SYSTEM_PROMPT change) — requires structured logging first
