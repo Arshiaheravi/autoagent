@@ -121,6 +121,8 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #13 | 881 passed | No new tests (audit session) |
 | #20 | 881 passed | Finviz screener cap 200→400, no new tests |
 | #22 | 898 passed | SEC EDGAR insider activity endpoint (+17 tests) |
+| #23 | 920 passed | Weekly digest email + transparency endpoint (+22 tests) |
+| #24 | 930 passed | Pattern backtest OddsMaker — PatternSnapshot + /api/backtest (+10 tests) |
 
 ---
 
@@ -133,6 +135,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **DIFFERENT**: Next time patching a route's service call, immediately patch at the route's namespace (`stockcards.routes.X.func_name`), not the service module. This is a known Python mock pattern I should apply first-try.
 
 **RULE**: **Always patch at the namespace where the name is looked up** — if the route does `from stockcards.services.X import func`, patch `stockcards.routes.routefile.func`, not `stockcards.services.X.func`. Applies to every service → route test.
+
+---
+
+### Session #24 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built pattern backtest (OddsMaker equivalent). `PatternSnapshot` DB table captures every detected chart pattern during daily scan. `GET /api/backtest` returns per-pattern win rate, avg return, wins/losses for all snapshots 10+ trading days old. Track Record page shows backtest table below headline win rate bar.
+
+**FAILED**: Nothing reported as failed — clean session.
+
+**RULE**: When adding a new DB table, always seed it via the daily scan job (not a one-off script) — the value comes from accumulating snapshots over time, so the scan must call `save_snapshot()` automatically. Hook into the existing APScheduler job.
 
 ---
 

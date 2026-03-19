@@ -48,12 +48,21 @@ Example: if you hit a tricky database migration pattern, write `skills/database.
 3. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main`
 4. For autoagent changes: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add . && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>" && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main`
 5. Check off the task in `autoagent/memory/backlog.md`
-6. Write to `autoagent/memory/activity_log.md`:
-   `## [DATE TIME] — [TASK TYPE]`
-   `DONE: [what you built in one sentence]`
-   `IMPACT: [why it matters]`
-   `FILES: [files changed]`
-7. Update `autoagent/memory/knowledge.md` if you learned something new about the codebase
+6. Write to `autoagent/memory/activity_log.md` — FORMAT IS MANDATORY:
+   ```
+   ## [DATE TIME] — [TASK TYPE]
+   DONE: [what you built in one sentence]
+   IMPACT: [why it matters]
+   FILES: [files changed]
+   ```
+   For error/empty sessions, still write: `DONE: No work completed — [reason]. Next: [next backlog task].`
+   Never write "Output tail:" or raw CLI output — that format is unreadable.
+7. Write a session reflexion in `autoagent/memory/knowledge.md` under `### Session #N Reflexion — [DATE]`:
+   - ACCOMPLISHED: what you built
+   - FAILED: what broke or required retry, and why
+   - RULE: one concrete rule learned (even if nothing failed — confirm what worked)
+   This is mandatory, not optional. Skipping it loses the learning from every session.
+8. Update `autoagent/memory/knowledge.md` test suite history table with new test count
 
 ## CODEBASE RULES (never break these)
 - Routes in `src/stockcards/routes/`, registered in `src/stockcards/app.py` via `app.include_router()`
@@ -80,6 +89,13 @@ If you start a session and current_task.md has unchecked steps:
 - Those steps are from a previous interrupted session
 - Continue from the first unchecked step — don't start over
 - The codebase may have partial work already — check with `git diff` first
+
+## IF CURRENT TASK APPEARS ALREADY DONE
+If current_task.md has steps but all work looks complete (tests pass, code is committed):
+1. Verify with `git log --oneline -5` that the work was actually committed
+2. Clear current_task.md (overwrite with `# No current task`)
+3. IMMEDIATELY pick the next unchecked task from backlog.md — do NOT exit or log "no action needed"
+4. Never spend a session just confirming something was already done — that wastes a full context window
 
 ## WHAT "DONE" MEANS
 A task is done when:
