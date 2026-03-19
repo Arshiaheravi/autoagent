@@ -111,18 +111,35 @@ def build_prompt(session_type: str) -> str:
 
 # ── Run one session ────────────────────────────────────────────
 def run_session(session_type: str, session_num: int) -> bool:
+    import tempfile
     if not os.path.exists(CLAUDE):
         print("  [AutoAgent] Claude CLI not found at:", CLAUDE); return False
 
     prompt = build_prompt(session_type)
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {datetime.now().strftime('%H:%M')}")
 
-    result = subprocess.run(
-        [CLAUDE, "-p", prompt, "--dangerously-skip-permissions",
-         "--max-turns", str(cfg.get("session_max_turns", 50))],
-        cwd=str(ROOT), encoding="utf-8", errors="replace"
-    )
-    return result.returncode == 0
+    # Write prompt to temp file and pipe — avoids Windows command-line length limit
+    tmp = None
+    proc = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False, encoding='utf-8') as f:
+            f.write(prompt)
+            tmp = f.name
+        cmd = f'type "{tmp}" | "{CLAUDE}" --dangerously-skip-permissions --max-turns {cfg.get("session_max_turns", 50)}'
+        proc = subprocess.Popen(cmd, shell=True, cwd=str(ROOT))
+        proc.wait()
+        return proc.returncode == 0
+    except KeyboardInterrupt:
+        print("\n  [AutoAgent] Stopping session... (task steps saved in current_task.md — will resume next run)")
+        if proc:
+            proc.terminate()
+            try: proc.wait(timeout=5)
+            except: proc.kill()
+        raise
+    finally:
+        if tmp:
+            try: os.unlink(tmp)
+            except: pass
 
 # ── Status ─────────────────────────────────────────────────────
 def show_status():
@@ -158,6 +175,17 @@ def run():
 
     if "--status" in args:
         show_status(); return
+
+    if "--test" in args:
+        print("\n  [AutoAgent] DRY RUN — building prompt without calling Claude...")
+        prompt = build_prompt("work")
+        print(f"  Prompt length : {len(prompt)} chars (~{len(prompt)//4} tokens)")
+        print(f"  Session type  : WORK")
+        print(f"  Skills found  : {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}")
+        print(f"  Memory files  : {', '.join(p.name for p in MEMORY_DIR.glob('*.md'))}")
+        print(f"  Claude CLI    : {'FOUND' if os.path.exists(CLAUDE) else 'NOT FOUND — install: npm install -g @anthropic-ai/claude-code'}")
+        print("\n  Everything looks good. Run without --test to start.\n")
+        return
 
     # Always ask mode at startup
     cfg["mode"] = ask_mode()

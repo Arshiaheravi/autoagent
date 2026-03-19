@@ -15,12 +15,19 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
 ## EVERY SESSION — WHAT TO DO
 
 1. Run `git diff` and `git status` first — finish any in-progress work before starting new
-2. Read `autoagent/memory/backlog.md` — pick the highest value unchecked task
-3. If `autoagent/memory/current_task.md` has unchecked `- [ ]` steps — continue those first
+2. Read `autoagent/memory/current_task.md` — if it has unchecked `- [ ]` steps, continue those FIRST
+3. If no current task, read `autoagent/memory/backlog.md` — pick the highest value unchecked task
 4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one
 5. Read skill files relevant to your task from `autoagent/skills/`
-6. Build it. Test it. Commit it.
-7. Write result to `autoagent/memory/activity_log.md`
+6. **IMMEDIATELY write your task steps to `autoagent/memory/current_task.md`** before doing anything else:
+   ```
+   # Current Task: [task name]
+   - [ ] Step 1
+   - [ ] Step 2
+   - [ ] Step 3
+   ```
+7. Build each step. Check it off `- [x]` when done.
+8. When all steps done: commit, push, update activity_log.md, clear current_task.md
 
 ## WHEN BUILDING A FEATURE
 - Check `autoagent/memory/knowledge.md` for existing patterns before reading source files
@@ -68,9 +75,16 @@ If a feature needs an API key that isn't set:
 - NEVER run `git add autoagent/` from project root — autoagent is in .gitignore
 - Changed both? Make TWO separate commits, one per repo
 
+## IF YOU ARE STOPPED MID-SESSION
+If you start a session and current_task.md has unchecked steps:
+- Those steps are from a previous interrupted session
+- Continue from the first unchecked step — don't start over
+- The codebase may have partial work already — check with `git diff` first
+
 ## WHAT "DONE" MEANS
 A task is done when:
 - Feature works as intended
 - Tests pass (py -m pytest tests/ -q --ignore=tests/test_e2e.py)
 - Code is committed and pushed
 - activity_log.md is updated
+- current_task.md is cleared (overwrite with `# No current task`)
