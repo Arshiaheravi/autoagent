@@ -2170,32 +2170,33 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
         _extended       = False
         _timed_out      = False
         _deadline       = time.time() + timeout
-        while True:
-            if proc.poll() is not None:
-                break  # process finished normally
-            now = time.time()
-            if now >= _deadline:
-                idle_secs = now - _last_activity[0]
-                if not _extended and idle_secs < 300:  # active in last 5 min → extend once
-                    _extended  = True
-                    _deadline  = now + _MAX_EXTENSION
-                    _msg = f"  [timeout-extend] Still active ({idle_secs:.0f}s since last change) — extending +{_MAX_EXTENSION//60}m"
-                    print(_msg, flush=True)
-                    with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
-                        lf.write(_msg + "\n"); lf.flush()
-                else:
-                    _timed_out = True
-                    break
-            time.sleep(5)
+        try:
+            while True:
+                if proc.poll() is not None:
+                    break  # process finished normally
+                now = time.time()
+                if now >= _deadline:
+                    idle_secs = now - _last_activity[0]
+                    if not _extended and idle_secs < 300:  # active in last 5 min → extend once
+                        _extended  = True
+                        _deadline  = now + _MAX_EXTENSION
+                        _msg = f"  [timeout-extend] Still active ({idle_secs:.0f}s since last change) — extending +{_MAX_EXTENSION//60}m"
+                        print(_msg, flush=True)
+                        with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                            lf.write(_msg + "\n"); lf.flush()
+                    else:
+                        _timed_out = True
+                        break
+                time.sleep(5)
 
-        if _timed_out:
-            proc.kill()
-            stop_heartbeat.set()
-            stream_out.join(timeout=5)
-            stream_err.join(timeout=5)
-            elapsed = timeout + (_MAX_EXTENSION if _extended else 0)
-            partial = "".join(stdout_lines).strip()  # return partial output if any was captured
-            return partial, f"TIMEOUT: claude CLI did not respond in {elapsed}s"
+            if _timed_out:
+                proc.kill()
+                stop_heartbeat.set()
+                stream_out.join(timeout=5)
+                stream_err.join(timeout=5)
+                elapsed = timeout + (_MAX_EXTENSION if _extended else 0)
+                partial = "".join(stdout_lines).strip()  # return partial output if any was captured
+                return partial, f"TIMEOUT: claude CLI did not respond in {elapsed}s"
         finally:
             stop_heartbeat.set()
             stream_out.join(timeout=10)

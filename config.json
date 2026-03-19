@@ -4,15 +4,17 @@
   "model":           "claude-opus-4-6",
   "daily_limit_usd": 15.0,
   "interval_hours":  2,
+  "session_max_turns": 10,
 
   "git": {
     "_comment": "Two separate repos. If token + repo_url are set, agent always commits and pushes. No toggles.",
+    "auto_pull": false,
 
     "project": {
       "_comment": "Your project's repo — agent commits project code changes here",
-      "token":         "",
-      "repo_url":      "",
-      "branch":        "auto",
+      "token":         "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",
+      "repo_url":      "https://github.com/SebSanGar/StockCards.ca.git",
+      "branch":        "main",
       "commit_prefix": "agent"
     },
 
