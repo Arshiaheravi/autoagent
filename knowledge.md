@@ -247,3 +247,57 @@ Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py
 3. **DIFFERENT**: Next session: before any implementation, take 2 minutes to grep each unchecked backlog item to confirm it's actually missing. Only then plan implementation.
 
 4. **RULE**: A backlog item marked `[ ]` is a hypothesis, not a fact. Grep before you build. "Is it already done?" takes 10 seconds; rebuilding something already shipped takes 30 minutes.
+
+---
+
+## Session #20 (Self-Growth) — 2026-03-19
+
+### Anthropic Model Updates (fetched live)
+
+Current production models:
+- **claude-opus-4-6** — $5/$25 per MTok, 1M context, 128k output. Best for complex reasoning.
+- **claude-sonnet-4-6** — $3/$15 per MTok, 1M context, 64k output. Best price/quality.
+- **claude-haiku-4-5** (`claude-haiku-4-5-20251001`) — $1/$5 per MTok, 200k context. Best for simple/cheap tasks.
+- Claude Haiku 3 deprecated — **retires April 19, 2026**. Migrate any code using `claude-3-haiku-20240307`.
+- All current models support Extended Thinking. Opus 4.6 + Sonnet 4.6 support Adaptive Thinking.
+
+**Config is correct**: `config.json` already uses `claude-opus-4-6` — no change needed.
+
+### Competitor Intelligence (2026-03-19)
+
+**Feature gaps vs top competitors (TrendSpider, Trade Ideas, Finviz Elite, TC2000):**
+
+1. **No backtesting** — Trade Ideas has "OddsMaker" (no-code backtest on patterns). Highest-priority gap.
+2. **No push/real-time alerts** — email alerts exist (Resend), but no push notification on new PLAY signal.
+3. **No options layer** — TC2000 lets users pivot from pattern → options chain in one click.
+4. **No social/community layer** — TradingView Pine Script + community setups create network effect.
+5. **Earnings calendar in signal cards** — now done (Session #11). Competitors don't surface this per-card.
+6. **No auto-trading bridge** — Trade Ideas integrates with IBKR (signal → execution). Long-term moat.
+
+**Key insight**: StockCards' moat is Canadian-first (TSX-70+ curated universe) + TFSA-safe framing + per-signal R:R + score transparency. No competitor targets the Canadian TFSA investor specifically.
+
+### FastAPI Best Practices (2026-03-19)
+
+1. **yfinance batching**: Use `yf.download(tickers_list, ...)` in one call — screener.py already does this. Don't loop individual `Ticker.history()` calls.
+2. **Redis TTL via fastapi-cache2**: Apply `@cache(expire=300)` on `/api/dashboard` route handler. StockCards has Redis wrapper in `services/cache.py` but decorators not wired to routes yet.
+3. **Background prefetch**: APScheduler cron already pre-warms cache every 4 min. Pattern is good — keep it.
+4. **Semaphore for yfinance**: Add `asyncio.Semaphore(10)` to limit concurrent yfinance calls and avoid silent 429s.
+
+### Financial Audit (2026-03-19)
+
+- **Total cost**: $0.42 across 19 sessions (VS Code subscription mode = free API calls).
+- **Model routing**: config.json uses `claude-opus-4-6` for all tasks — appropriate since VS Code mode is cost-free.
+- No optimization needed. If API mode ever re-activates, switch simple tasks to Haiku 4.5 ($1/$5 per MTok).
+
+### Session #20 Reflexion
+
+1. **ACCOMPLISHED**: Self-growth session — researched Anthropic model updates (claude-opus-4-6 is current, Haiku 3 retires Apr 19 2026), identified 6 competitor feature gaps (backtesting is #1 unbuilt moat), found 4 FastAPI best practices (Redis decorator pattern is the key gap), increased Finviz screener cap from 200→400 tickers to double daily US signal volume.
+
+2. **FAILED**: Nothing failed. Research queue was empty at session start — future sessions should add items during implementation phases when gaps are noticed.
+
+3. **DIFFERENT**: Next session: when implementing a scoring function, immediately add an item to research_queue.md for "does competitor X have this feature? how do they surface it?" This prevents discovery gaps like the backtesting gap (known to competitors for years, not yet in backlog).
+
+4. **RULE**: Self-growth sessions should always end with at least 3 items added to research_queue.md for the next self-growth session. An empty research queue = agent not noticing its own blind spots.
+
+### Validation Commands
+Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py

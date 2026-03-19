@@ -52,6 +52,14 @@ picks the highest-value task, implements it, then updates this file.
 
 ---
 
+## MEDIUM PRIORITY — Competitor Gap Closers (researched 2026-03-19)
+
+- [ ] **Pattern backtesting — "OddsMaker" equivalent** — Store historical pattern detections + N-day-forward returns. Show users "this pattern has a 72% win rate over 20 trading days" at point of detection. #1 unbuilt moat vs Trade Ideas.
+- [ ] **Real-time PLAY alert push notification** — WebSocket or SSE push to browser tab when a new PLAY signal appears during market hours. Currently only email alerts (Resend). Competitors (Trade Ideas, TC2000) deliver alerts in <1 second.
+- [ ] **Signal card share URL** — `/signal/{ticker}/{date}` renders a shareable signal card (OG-image friendly). Enables organic growth via social sharing. TradingView community setups = network effect.
+- [ ] **fastapi-cache2 Redis decorator on `/api/dashboard`** — Wire `@cache(expire=300)` to dashboard route. Cache wrapper exists in `services/cache.py` but not applied to routes. Eliminates cold-load latency for returning users.
+- [x] **[SESSION #20] US screener cap: 200 → 400 tickers** — Finviz result cap doubled. More candidates = more daily PLAY signals for Pro subscribers.
+
 ## LOW PRIORITY — Polish & Marketing
 
 - [ ] Onboarding: show new subscriber what PLAY means and how to act on it
@@ -69,8 +77,8 @@ picks the highest-value task, implements it, then updates this file.
 
 ## AGENT SELF-GROWTH (schedule every 5th session)
 
-- [ ] **Research queue** — Process items in research_queue.md
-- [ ] **Anthropic updates** — Fetch latest models, pricing, features
-- [ ] **Financial audit** — Review spend, optimize model routing
-- [ ] **GitHub knowledge absorption** — Absorb current best practices
-- [ ] **Agent architecture review** — Read run.py fully, find one improvement
+- [x] **[SESSION #20] Research queue** — Populated 5 items for next self-growth session
+- [x] **[SESSION #20] Anthropic updates** — claude-opus-4-6 is current; Haiku 3 retires Apr 19 2026
+- [x] **[SESSION #20] Financial audit** — $0.42 total / 19 sessions; VS Code mode = free; no changes needed
+- [x] **[SESSION #20] GitHub/FastAPI best practices** — 3 techniques found: batching (done), Redis decorators (gap), Semaphore(10) for 429s
+- [ ] **Agent architecture review** — Read run.py fully, find one improvement (deferred to next self-growth)
