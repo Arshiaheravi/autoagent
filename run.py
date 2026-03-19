@@ -410,48 +410,56 @@ def _git_rules() -> str:
     proj_pfx = proj.get("commit_prefix", "agent")
     aa_pfx   = aa.get("commit_prefix",   "meta")
 
+    proj_root = str(ROOT)
+    aa_root   = str(ROOT / "autoagent")
+
     lines = [
-        "=== GIT POLICY — TWO SEPARATE REPOS (follow exactly) ===",
+        "=== GIT POLICY — TWO COMPLETELY SEPARATE REPOS (follow exactly) ===",
         "",
-        "RULE: Project code and AutoAgent code are NEVER committed to the same repo.",
+        "CRITICAL: autoagent/ is its OWN git repo (github.com/Arshiaheravi/autoagent).",
+        "The StockCards repo does NOT track autoagent/ — autoagent/ is in .gitignore.",
+        "NEVER run `git add autoagent/` from the project root. It will be ignored anyway.",
         "",
-        "── 1. PROJECT REPO (your changes to the project being built) ──",
+        "── 1. STOCKCARDS REPO — source code changes ──",
+        f"  ROOT  : {proj_root}",
+        f"  FILES : src/, frontend/, tests/, requirements.txt, etc. — NEVER autoagent/",
     ]
     if proj_on:
         lines += [
-            f"  COMMIT: YES — after every logical step: git add <project files> && git commit -m '{proj_pfx}: <what> — <why>'",
-            f"  PUSH  : YES — immediately after commit: git push origin {proj_br}",
-            f"  PULL  : YES — at session start: git pull origin {proj_br}",
-            f"  FILES : everything EXCEPT the autoagent/ folder",
+            f"  COMMIT: git -C \"{proj_root}\" add <files> && git -C \"{proj_root}\" commit -m '{proj_pfx}: <what> — <why>'",
+            f"  PUSH  : git -C \"{proj_root}\" push origin {proj_br}",
         ]
     else:
         lines += [
-            "  COMMIT: YES — commit project changes locally (no remote configured)",
-            "  PUSH  : NO  — no project token/repo set in config.json",
-            "  FILES : everything EXCEPT the autoagent/ folder",
+            f"  COMMIT: git -C \"{proj_root}\" add <files> && git -C \"{proj_root}\" commit -m '{proj_pfx}: <what> — <why>'",
+            "  PUSH  : NO — no project remote configured",
         ]
 
     lines += [
         "",
-        "── 2. AUTOAGENT REPO (improvements to the agent system itself) ──",
+        "── 2. AUTOAGENT REPO — agent improvements only ──",
+        f"  ROOT  : {aa_root}",
+        f"  FILES : run.py, agents/, meta/, shared/, config.json, knowledge.md, etc.",
+        f"  NEVER : src/, frontend/, tests/ — those belong to StockCards repo",
     ]
     if aa_on:
         lines += [
-            f"  COMMIT: YES — after any change to autoagent/ files: cd autoagent && git add . && git commit -m '{aa_pfx}: <what>'",
-            f"  PUSH  : YES — immediately after: git push origin {aa_br}",
-            f"  FILES : ONLY files inside the autoagent/ folder",
+            f"  COMMIT: git -C \"{aa_root}\" add . && git -C \"{aa_root}\" commit -m '{aa_pfx}: <what>'",
+            f"  PUSH  : git -C \"{aa_root}\" push origin {aa_br}",
         ]
     else:
         lines += [
-            "  COMMIT: YES — commit autoagent improvements locally (no remote configured)",
-            "  PUSH  : NO  — no autoagent token/repo set in config.json",
-            "  FILES : ONLY files inside the autoagent/ folder",
+            f"  COMMIT: git -C \"{aa_root}\" add . && git -C \"{aa_root}\" commit -m '{aa_pfx}: <what>'",
+            "  PUSH  : NO — no autoagent remote configured",
         ]
 
     lines += [
         "",
-        "NEVER mix project files and autoagent/ files in the same commit.",
-        "=========================================================",
+        "DECISION RULE — before every commit, ask yourself:",
+        "  'Did I change files in src/, frontend/, tests/?' → StockCards repo",
+        "  'Did I change files in autoagent/?'              → AutoAgent repo",
+        "  Changed both? → TWO separate commits, one per repo.",
+        "===================================================================",
     ]
     return "\n".join(lines)
 
@@ -1812,6 +1820,8 @@ def choose_backend_mode() -> str:
             break
         print("  Enter 1 or 2")
 
+    # Save for monitor display only (not used to skip prompt next run)
+    BACKEND_MODE_FILE.write_text(json.dumps({"mode": mode}, indent=2), encoding="utf-8")
     print()
     return mode
 
