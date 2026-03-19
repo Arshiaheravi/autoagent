@@ -47,7 +47,7 @@ picks the highest-value task, implements it, then updates this file.
 - [x] Pattern type win rate breakdown — `by_pattern` in `/api/signal-stats` + Track Record tab display already done.
 - [x] **[SESSION #13] Score distribution analysis** — "Top: XX" in Opportunities context line. Full admin histogram at `/api/admin/score-distribution`.
 - [ ] Watchlist feature: subscriber pins tickers, gets alerted on any tier change
-- [ ] Public win rate display on hero/landing (not just Track Record) — only show if n >= 10 resolved signals to avoid showing "0%"
+- [x] **[SESSION #25] Public win rate display on hero/landing** — hero-stats-strip bar shows PLAY Win Rate / Avg Return / Signals Tracked below hero canvas; only renders when play_total >= 10.
 - [x] **Kelly position sizing endpoint** — `/api/debug/kelly/{ticker}` built + half_kelly_pct shown on Elite PLAY signal cards.
 
 ---

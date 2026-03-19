@@ -95,6 +95,14 @@ Metric: 920 tests passing; MRR $0; weekly digest BUILT; transparency endpoint BU
 Cost: $0.00 (VS Code mode)
 
 ---
+## 2026-03-19 — FEATURE [session #25]
+DONE: Added hero stats strip — a live win-rate bar below the hero canvas that shows PLAY Win Rate, Avg Return, and Signals Tracked, rendered only when play_total >= 10 to avoid showing "0%" while track record is thin.
+IMPACT: Win rate proof is now on the landing page itself, not hidden on Track Record tab — the highest-converting real estate now carries the trust signal that drives paid conversions.
+FILES: frontend/index.html, frontend/styles.css, frontend/app.js
+Tests: 930 → 942 passed
+
+---
+
 ## 2026-03-19 — FEATURE [session #24]
 DONE: Built pattern backtest (OddsMaker equivalent) — PatternSnapshot DB table captures every detected chart pattern during daily scan; GET /api/backtest returns per-pattern win rate, avg return, wins/losses for all snapshots 10+ trading days old; Track Record page shows backtest table below headline win rate bar.
 IMPACT: #1 unbuilt moat vs Trade Ideas — now users can see "Flag has 68% win rate over N detections" directly on the platform. No competitor surfaces pattern-level accuracy at point of detection. Feeds the trust loop that drives paid conversion.

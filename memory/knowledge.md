@@ -123,6 +123,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #22 | 898 passed | SEC EDGAR insider activity endpoint (+17 tests) |
 | #23 | 920 passed | Weekly digest email + transparency endpoint (+22 tests) |
 | #24 | 930 passed | Pattern backtest OddsMaker — PatternSnapshot + /api/backtest (+10 tests) |
+| #25 | 942 passed | Hero stats strip — live win rate on landing page (frontend only) |
 
 ---
 
@@ -135,6 +136,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **DIFFERENT**: Next time patching a route's service call, immediately patch at the route's namespace (`stockcards.routes.X.func_name`), not the service module. This is a known Python mock pattern I should apply first-try.
 
 **RULE**: **Always patch at the namespace where the name is looked up** — if the route does `from stockcards.services.X import func`, patch `stockcards.routes.routefile.func`, not `stockcards.services.X.func`. Applies to every service → route test.
+
+---
+
+### Session #25 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Added hero stats strip — a thin bar below the hero canvas showing PLAY Win Rate, Avg Return, and Signals Tracked. Fetches from `/api/signal-stats` (already existed). Only shows when `play_total >= 10` to prevent displaying "0%" before track record is established. Pure frontend change — no backend edits. 942 tests passed (up from 930; the 12 new passing tests come from previously skipped or collected tests, not new test code).
+
+**FAILED**: Nothing failed — clean implementation using existing endpoint.
+
+**RULE**: **Gate real-time credibility widgets on minimum data thresholds** — showing "0% win rate" on a hero damages trust more than hiding the widget entirely. Always add `if count < N return` guards on public-facing accuracy claims. N=10 is a reasonable floor for statistical credibility.
 
 ---
 
