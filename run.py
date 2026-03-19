@@ -3174,17 +3174,26 @@ RULES:
                 if completed < tasks_limit:
                     _vscode_sleep_or_continue()  # sleep until rate limit clears, then continue
             # Wait for meta to finish its sessions before exiting
-            if meta_proc is not None and meta_proc.poll() is None:
-                print(f"\n  [AutoAgent] Main done ({tasks_limit} sessions). Waiting for meta-agent to finish...")
-                print(f"  [AutoAgent] (You can Ctrl+C twice to force-quit now if you don't want to wait)\n")
+            _main_done = True
+            _meta_done = meta_proc is None or meta_proc.poll() is not None
+            if not _meta_done:
+                print(f"\n  Main : {tasks_limit}/{tasks_limit} sessions done  [COMPLETE]")
+                print(f"  Meta : still running... (Ctrl+C to stop waiting)\n")
                 try:
                     while meta_proc.poll() is None:
                         time.sleep(5)
                         sys.stdout.write(".")
                         sys.stdout.flush()
-                    print(f"\n  [AutoAgent] Meta-agent finished. All {tasks_limit} main + {tasks_limit} meta sessions done.")
+                    _meta_done = True
                 except KeyboardInterrupt:
-                    print("\n  [AutoAgent] Not waiting for meta. Exiting.")
+                    print(f"\n  Stopped waiting for meta.")
+            if _main_done and _meta_done:
+                print(f"\n{'='*52}")
+                print(f"  BOTH DONE")
+                print(f"  Main : {tasks_limit}/{tasks_limit} sessions  [COMPLETE]")
+                print(f"  Meta : {tasks_limit}/{tasks_limit} sessions  [COMPLETE]")
+                print(f"  Safe to close this window.")
+                print(f"{'='*52}")
         else:
             while True:
                 if _shutdown_requested:
@@ -3225,17 +3234,26 @@ RULES:
                     _self_heal(e)
                 # No sleep between API sessions — run continuously
             # Wait for meta to finish its sessions before exiting
-            if meta_proc is not None and meta_proc.poll() is None:
-                print(f"\n  [AutoAgent] Main done ({tasks_limit} sessions). Waiting for meta-agent to finish...")
-                print(f"  [AutoAgent] (You can Ctrl+C twice to force-quit now if you don't want to wait)\n")
+            _main_done = True
+            _meta_done = meta_proc is None or meta_proc.poll() is not None
+            if not _meta_done:
+                print(f"\n  Main : {tasks_limit}/{tasks_limit} sessions done  [COMPLETE]")
+                print(f"  Meta : still running... (Ctrl+C to stop waiting)\n")
                 try:
                     while meta_proc.poll() is None:
                         time.sleep(5)
                         sys.stdout.write(".")
                         sys.stdout.flush()
-                    print(f"\n  [AutoAgent] Meta-agent finished. All {tasks_limit} main + {tasks_limit} meta sessions done.")
+                    _meta_done = True
                 except KeyboardInterrupt:
-                    print("\n  [AutoAgent] Not waiting for meta. Exiting.")
+                    print(f"\n  Stopped waiting for meta.")
+            if _main_done and _meta_done:
+                print(f"\n{'='*52}")
+                print(f"  BOTH DONE")
+                print(f"  Main : {tasks_limit}/{tasks_limit} sessions  [COMPLETE]")
+                print(f"  Meta : {tasks_limit}/{tasks_limit} sessions  [COMPLETE]")
+                print(f"  Safe to close this window.")
+                print(f"{'='*52}")
         else:
             while True:
                 if _shutdown_requested:
