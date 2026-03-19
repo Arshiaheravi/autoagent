@@ -4,6 +4,27 @@ Running discovery log of what makes agents smarter.
 
 ## Discoveries
 
+### 2026-03-19 — Session #10 (Meta)
+
+**Finding 26 — Phase 3.5 Has No Replanning: Cascading Failures From Unexamined Downstream Steps**
+
+Phase 3.5 (Dev-QA Retry Loop) has 5 steps: read error, call update_current_task, fix, re-run health check, give up after 3. There is NO step that asks: "given this failure, are the remaining steps in current_task.md still valid?" When step 3 fails in a way that changes the expected state for step 5, the agent proceeds to step 5 with wrong assumptions — producing a second failure that looks unrelated but shares the same root cause.
+
+**Evidence:**
+- Phase 3.5 source (run.py lines 1395-1401, pre-fix): zero mention of re-reading current_task.md remaining steps
+- arxiv 2503.09572v3 (PLAN-AND-ACT): baseline (no replanning) = 9.85% WebArena-Lite completion; dynamic replanning after each subtask = 57.58% (+48pp, a 6× improvement). The key: the agent rereads the plan AFTER each step's output is known, not just at the start.
+- arxiv 2503.13657v1 (14 Multi-Agent Failure Modes): "step repetition" (#1) and "task derailment from cascading wrong state" (#5) — both addressed by mid-task replanning.
+- Finding 24 was marked `[ ]` in backlog despite being implemented — backlog inaccuracy cost 1 meta-session of mistaken diagnosis. Prevention: grep for implementation before trusting backlog status.
+
+**Change made:** `autoagent/run.py` Phase 3.5 — added step 2:
+> ⚡ REPLAN CHECK — MANDATORY: Re-read remaining `- [ ]` steps in `current_task.md`. Ask explicitly: "Does this failure invalidate any future step or change its approach?" If yes → call `update_current_task` with corrected remaining steps BEFORE fixing anything.
+
+Also corrected: `autoagent/meta/backlog.md` — Finding 24 marked [x] (was already implemented in Session #9). `autoagent/growth_metrics.json` — quality dimension labels updated from "push/commit success" to "task completion rate".
+
+**Confidence:** Very high on diagnosis (structural gap in Phase 3.5). High on fix (direct mirror of PLAN-AND-ACT Execute→Replan→Execute pattern). Research: arxiv 2503.09572v3 6× completion improvement.
+
+---
+
 ### 2026-03-19 — Session #9 (Meta)
 
 **Finding 21 — Single-Agent Path Missing FAST-FORWARD MODE: Same Anti-Pattern, Different Path**

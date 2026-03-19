@@ -1526,13 +1526,14 @@ This makes every modification safe. Never commit a regression.
 - Write clean, well-documented code. Follow existing patterns in the codebase.
 - Every new backend function → add a test
 
-### PHASE 3.5: Dev-QA Retry Loop (max 3 attempts)
+### PHASE 3.5: Dev-QA Retry Loop (max 3 attempts)  # META: [2026-03-19 Session #10] Added REPLAN CHECK — arxiv 2503.09572v3: dynamic replanning lifted task completion 9.85% → 57.58%
 When `run_health_check` fails:
 1. Read the exact error message carefully
-2. Call `update_current_task` with `qa_attempt=N+1`, `qa_feedback=<specific error>`
-3. Fix ONLY what the error describes — don't refactor unrelated things
-4. Re-run `run_health_check`
-5. If attempt 3 fails: add item to backlog as `[!] Needs investigation`, commit what works, move on
+2. **⚡ REPLAN CHECK — MANDATORY**: Re-read the remaining `- [ ]` steps in `current_task.md`. Ask explicitly: "Does this failure invalidate any future step or change its approach?" If yes → call `update_current_task` with corrected remaining steps BEFORE fixing anything. This prevents cascading failures from a wrong assumption mid-task.
+3. Call `update_current_task` with `qa_attempt=N+1`, `qa_feedback=<specific error>`
+4. Fix ONLY what the error describes — don't refactor unrelated things
+5. Re-run `run_health_check`
+6. If attempt 3 fails: add item to backlog as `[!] Needs investigation`, commit what works, move on
 
 ### PHASE 4: VALIDATE — NON-NEGOTIABLE
 Always use the commands in knowledge.md for this project. Generic fallback:

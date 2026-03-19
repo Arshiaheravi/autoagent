@@ -1,14 +1,14 @@
 {
-  "total_sessions": 15,
+  "total_sessions": 20,
   "skills_acquired": 0,
-  "meta_sessions": 8,
+  "meta_sessions": 9,
   "meta_improvements": [
     {
       "session": 1,
       "date": "2026-03-17",
       "what": "Fixed SYSTEM_PROMPT Phase 5 git push \u2014 replaced hardcoded `git push origin main` with two-repo aware push + 5-point failure recovery tree",
       "hypothesis": "H-META-001",
-      "predicted_impact": "push/commit success 6/10 \u2192 8.5/10",
+      "predicted_impact": "task completion rate 6/10 \u2192 8.5/10",
       "files_changed": [
         "autoagent/run.py"
       ]
@@ -62,6 +62,23 @@
         "Google Cloud 2025 \u2014 graceful degradation + circuit breaker for LLM quota handling",
         "How2.sh \u2014 timeout envelopes: return partial results with user-visible note"
       ]
+    },
+    {
+      "session": 10,
+      "date": "2026-03-19",
+      "what": "Added REPLAN CHECK to Phase 3.5 \u2014 when a health check fails mid-task, agent must re-read remaining current_task.md steps and ask 'does this failure invalidate any future step?' before fixing. Corrected backlog (Finding 24 was already implemented in Session #9 but marked [ ]). Updated quality dimension labels from 'push/commit success' to 'task completion rate' throughout growth_metrics.json.",
+      "hypothesis": "H-META-023 (Finding 23 \u2014 dynamic replanning)",
+      "predicted_impact": "cascading mid-task failures \u2192 0; task completion rate ~75% \u2192 ~85%; session quality 7.0 \u2192 7.5",
+      "files_changed": [
+        "autoagent/run.py",
+        "autoagent/meta/backlog.md",
+        "autoagent/growth_metrics.json"
+      ],
+      "research_sources": [
+        "arxiv 2503.09572v3 (PLAN-AND-ACT) \u2014 dynamic replanning lifted WebArena-Lite 9.85% \u2192 57.58%",
+        "Finding 23 \u2014 Execute\u2192Replan\u2192Execute loop: rereads plan after each subtask, replans only when observed output diverges from expected",
+        "arxiv 2503.13657v1 (Why Multi-Agent Systems Fail) \u2014 14 failure modes; 'step repetition' + 'incomplete verification' top causes"
+      ]
     }
   ],
   "quality_score_history": [
@@ -69,7 +86,7 @@
       "date": "2026-03-17",
       "session": 1,
       "score": 7.0,
-      "weakest_area": "push/commit success",
+      "weakest_area": "task completion rate (mislabeled as push/commit success)",
       "note": "Baseline \u2014 pre-production structural analysis"
     },
     {
@@ -104,8 +121,22 @@
       "date": "2026-03-19",
       "session": 8,
       "score": 3.4,
-      "weakest_area": "session completion rate (engineer front-loading anti-pattern — 0 code shipped in Sessions #13-15)",
-      "note": "Meta session #8 \u2014 true root cause identified: 'push/commit success' label was misleading. Real issue: engineer spends 20-25 tool calls on Phase 1+2 re-research that orchestrator already did. Fixed with FAST-FORWARD MODE + TURN BUDGET RULE in engineer.py. Next measurement: Sessions #16-20 task completion rate."
+      "weakest_area": "task completion rate (engineer front-loading anti-pattern \u2014 0 code shipped in Sessions #13-15)",
+      "note": "Meta session #8 \u2014 true root cause identified. Fixed with FAST-FORWARD MODE + TURN BUDGET RULE in engineer.py."
+    },
+    {
+      "date": "2026-03-19",
+      "session": 9,
+      "score": 7.0,
+      "weakest_area": "single-agent path FAST-FORWARD (now fixed) + knowledge.md placeholders (now populated)",
+      "note": "Meta session #9 \u2014 FAST-FORWARD MODE extended to single-agent path (run.py build_context + SYSTEM_PROMPT). knowledge.md Project Patterns + Known Issues populated. Quality jumped 3.4 \u2192 7.0."
+    },
+    {
+      "date": "2026-03-19",
+      "session": 10,
+      "score": 7.0,
+      "weakest_area": "cascading mid-task failures (Phase 3.5 no replanning) \u2014 now fixed",
+      "note": "Meta session #10 \u2014 added REPLAN CHECK to Phase 3.5. Corrected backlog inaccuracies (Finding 24 already done). Updated quality dimension labels. Predicted: 7.0 \u2192 7.5+."
     },
     {
       "session": 6,
@@ -126,25 +157,29 @@
     {
       "session": 8,
       "date": "2026-03-19",
-      "what": "Fixed engineer front-loading anti-pattern: added FAST-FORWARD MODE to engineer.py — when current_task.md has planned steps (- [ ]), skips Phase 1+2 and starts implementing immediately. Added TURN BUDGET RULE at top of prompt. Made Phase 1+2 conditional with skip labels. Root cause: engineer was consuming 20-25 tool calls on re-research already done by orchestrator, exhausting turn budget before any implementation. Session #15: 9 steps defined, 0 implemented.",
-      "hypothesis": "H-META-019 (Finding 19 — engineer front-loading)",
+      "what": "Fixed engineer front-loading anti-pattern: added FAST-FORWARD MODE to engineer.py \u2014 when current_task.md has planned steps (- [ ]), skips Phase 1+2 and starts implementing immediately. Added TURN BUDGET RULE at top of prompt. Made Phase 1+2 conditional with skip labels. Root cause: engineer was consuming 20-25 tool calls on re-research already done by orchestrator, exhausting turn budget before any implementation. Session #15: 9 steps defined, 0 implemented.",
+      "hypothesis": "H-META-019 (Finding 19 \u2014 engineer front-loading)",
       "predicted_impact": "task completion rate ~40% \u2192 ~75%; session quality 3.4/10 \u2192 5.5/10",
       "files_changed": [
         "autoagent/agents/engineer.py"
       ],
       "research_sources": [
-        "Direct evidence: Session #15 current_task.md — 9 steps defined, ALL unchecked at session end",
+        "Direct evidence: Session #15 current_task.md \u2014 9 steps defined, ALL unchecked at session end",
         "Turn budget math: Phase 1+2 ~25 calls + H36/H37 implementation ~70 calls = 95+ > ~100 limit",
-        "Finding 20: 'push/commit success' label was misleading — actual issue was session completion rate"
+        "Finding 20: 'push/commit success' label was misleading \u2014 actual issue was session completion rate"
       ]
     }
   ],
   "categories": {
-    "feature": 5,
+    "feature": 9,
     "north_star": 4,
     "self_improvement": 2
   },
   "next_session_hints": [
+    {
+      "ts": "2026-03-19 03:01",
+      "hint": "H36+H37 (weekly digest email + Transparency Report page) are the primary product tasks. current_task.md may still have unchecked steps. If so, FAST-FORWARD MODE will activate automatically \u2014 jump directly to implementation. Target: 881 \u2192 890+ tests. RESEND_API_KEY needed from Seb to activate email sending."
+    },
     {
       "ts": "2026-03-19 00:30",
       "hint": "PRIORITY 1: Check if autoagent/run.py reads ANTHROPIC_API_KEY from .env file (likely via load_dotenv()) before or instead of config.json. If .env exists with sk-ant-... placeholder, that's the culprit. Either: (a) delete .env and use config.json only, or (b) verify .env has a valid production key. PRIORITY 2: Once API access confirmed working, complete self-growth work: Anthropic model updates \u2192 financial audit \u2192 GitHub intelligence \u2192 agent architecture improvement \u2192 competitor refresh. These 5 steps are the core self-improvement work that compounds agent capability."
@@ -156,32 +191,20 @@
     {
       "ts": "2026-03-18 14:37",
       "hint": "US screener expansion (Finviz 200+ tickers) to increase daily PLAY signal volume for Pro subscriber retention \u2014 no Seb action required, pure screener.py backend change."
-    },
-    {
-      "ts": "2026-03-18 14:55",
-      "hint": "H36 \u2014 weekly \"Top PLAY signals\" digest email to free-tier users (re-engagement loop driving free\u2192Pro conversion), using existing Resend + APScheduler infra; secondary H37 \u2014 public Transparency Report page surfacing accuracy-report data for organic/influencer sharing."
-    },
-    {
-      "ts": "2026-03-19 01:08",
-      "hint": "H36 weekly \"Top PLAY signals\" digest email to free-tier users (primary) + H37 public Transparency Report page (secondary) \u2014 both build on existing Resend + APScheduler + accuracy-report infra; target 877+ tests passing. Seb action required first: add `ANTHROPIC_API_KEY=sk-ant-...` to `autoagent/credentials.env`."
-    },
-    {
-      "ts": "2026-03-19 01:25",
-      "hint": "Session #15 has current_task.md with 9 unchecked implementation steps for H36+H37. The FAST-FORWARD MODE fix in engineer.py will now skip Phase 1+2 and jump directly to implementation. Session #16 should resume current_task.md and ship H36+H37. Target: 868 \u2192 877+ tests."
     }
   ],
   "self_improvements": [
+    {
+      "ts": "2026-03-19 03:01",
+      "what": "Identified that Finding 24 (task_complete structural gate) was implemented in Session #9 but left as [ ] in backlog.md for 1 full meta-session. Root cause: meta-agents don't verify backlog accuracy against actual code before logging new items. Prevention: next meta-session should grep for the claimed implementation before trusting backlog [ ] status."
+    },
     {
       "ts": "2026-03-19 00:30",
       "what": "Diagnosed Session #13 interruption root cause location: config.json exists and contains API token. Next session should verify if run.py is reading config.json correctly vs .env file, and whether the token in config is being used or if .env override applies."
     },
     {
-      "ts": "2026-03-19 00:33",
-      "what": "Improved diagnostic approach: instead of running live API tests immediately, first inspected config structure (config.json exists, no .env override). Identified that run.py loads environment via load_dotenv() from multiple paths (credentials.env, .env, backend/.env), and ANTHROPIC_API_KEY must be in one of these or in actual environment variables. Next session should test API connectivity directly."
-    },
-    {
       "ts": "2026-03-19 01:10",
-      "what": "Improved diagnostic approach by reading actual codebase patterns before implementation: confirmed app.py uses route inclusion pattern (app.include_router), confirmed admin.py uses JWT dependency pattern (_require_admin), confirmed LeaderboardEntry model structure exists in db/models. Next session should jump directly to implementation with this context already loaded.</improvement>\n<parameter name=\"next_session_hint\">START HERE: email.py and scheduler.py do not exist yet. Create them first. Use existing patterns from admin.py (_check_admin, _require_admin) and app.py (route registration). digest_email.py should follow the structure of existing services. RESEND_API_KEY will activate when Seb provides it. Target: 868 \u2192 877+ tests. No changes to analysis.py. No new dependencies needed."
+      "what": "Improved diagnostic approach by reading actual codebase patterns before implementation: confirmed app.py uses route inclusion pattern (app.include_router), confirmed admin.py uses JWT dependency pattern (_require_admin), confirmed LeaderboardEntry model structure exists in db/models. Next session should jump directly to implementation with this context already loaded."
     }
   ],
   "total_cost_usd": 0.420928
