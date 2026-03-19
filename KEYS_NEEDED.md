@@ -20,7 +20,13 @@
 
 | Service | Key Name | Status | Where to Get It | What It Unlocks |
 |---------|----------|--------|-----------------|-----------------|
-| _agent fills this in as it builds features_ | | | | |
+| Stripe | `STRIPE_SECRET_KEY` | ❌ | stripe.com → Developers → API Keys | Subscription billing (checkout, webhooks, portal) |
+| Stripe | `STRIPE_WEBHOOK_SECRET` | ❌ | stripe.com → Webhooks → signing secret | Validate webhook authenticity |
+| Stripe | `STRIPE_PRO_PRICE_ID` | ❌ | stripe.com → Products → create $29/mo price | Gate Pro tier features |
+| Stripe | `STRIPE_ELITE_PRICE_ID` | ❌ | stripe.com → Products → create $79/mo price | Gate Elite tier features |
+| Resend | `RESEND_API_KEY` | ❌ | resend.com → API Keys (free tier: 3k emails/mo) | PLAY signal email alerts to Pro+ subscribers |
+| Clerk (optional) | `CLERK_PUBLISHABLE_KEY` | ⚠️ | clerk.com → API Keys (free up to 10k MAU) | User auth / JWT gating (alternative: custom JWT) |
+| Clerk (optional) | `CLERK_SECRET_KEY` | ⚠️ | clerk.com → API Keys | Server-side JWT validation |
 
 ---
 
@@ -29,7 +35,9 @@
 <!-- The agent writes here when it hits a missing key during a session -->
 <!-- Format: DATE — SERVICE — what it tried to do and got blocked -->
 
-_No blocks recorded yet._
+2026-03-17 — RESEARCHER — Identified Resend (email alerts) and Stripe (subscriptions) as the next two infrastructure keys. Code not yet built but these are the blockers for the next two HIGH priority backlog items. Resend free tier (3k emails/mo) is sufficient for early growth. Stripe is the MRR gate.
+
+2026-03-17 — ENGINEER — Built complete Stripe subscription layer. User.subscription_tier, stripe_service.py, routes/stripe.py, dashboard gating all implemented. Add STRIPE_SECRET_KEY to .env to activate.
 
 ---
 

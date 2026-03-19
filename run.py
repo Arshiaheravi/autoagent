@@ -2102,6 +2102,7 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
             return snap
 
         _mtimes = _snapshot()
+        _last_activity = [time.time()]  # mutable for closure — updated on every file change
 
         def _filewatcher():
             nonlocal _mtimes
@@ -2115,6 +2116,7 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
                         changed.append(f"  [edited]  {p.relative_to(ROOT)}")
                 _mtimes = after
                 if changed:
+                    _last_activity[0] = time.time()  # record activity timestamp
                     with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
                         for c in changed:
                             lf.write(c + "\n")
@@ -2162,14 +2164,38 @@ def _call_vscode_claude(full_prompt: str, timeout: int = 300) -> tuple:
         stream_out.start()
         stream_err.start()
 
-        try:
-            proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
+        # Activity-aware timeout: poll every 5s so we can extend the deadline if files are
+        # still changing (agent is working but slow). Extends once by up to 20 extra minutes.
+        _MAX_EXTENSION = 1200  # 20 min one-time extension if active at deadline
+        _extended       = False
+        _timed_out      = False
+        _deadline       = time.time() + timeout
+        while True:
+            if proc.poll() is not None:
+                break  # process finished normally
+            now = time.time()
+            if now >= _deadline:
+                idle_secs = now - _last_activity[0]
+                if not _extended and idle_secs < 300:  # active in last 5 min → extend once
+                    _extended  = True
+                    _deadline  = now + _MAX_EXTENSION
+                    _msg = f"  [timeout-extend] Still active ({idle_secs:.0f}s since last change) — extending +{_MAX_EXTENSION//60}m"
+                    print(_msg, flush=True)
+                    with open(live_log, "a", encoding="utf-8", errors="replace") as lf:
+                        lf.write(_msg + "\n"); lf.flush()
+                else:
+                    _timed_out = True
+                    break
+            time.sleep(5)
+
+        if _timed_out:
             proc.kill()
             stop_heartbeat.set()
             stream_out.join(timeout=5)
             stream_err.join(timeout=5)
-            return "", f"TIMEOUT: claude CLI did not respond in {timeout}s"
+            elapsed = timeout + (_MAX_EXTENSION if _extended else 0)
+            partial = "".join(stdout_lines).strip()  # return partial output if any was captured
+            return partial, f"TIMEOUT: claude CLI did not respond in {elapsed}s"
         finally:
             stop_heartbeat.set()
             stream_out.join(timeout=10)
@@ -2750,10 +2776,28 @@ FILES: <comma-separated files changed>
 
     prompt_chars = len(task_prompt)
     prompt_tokens_est = prompt_chars // 4
+
+    # Dynamic timeout: scale with prompt size so large tasks get more runway.
+    # <10K tokens → 1200s (20 min), 10–20K → 2400s (40 min), >20K → 3600s (60 min)
+    if prompt_tokens_est < 10_000:
+        _dyn_timeout = 1200
+    elif prompt_tokens_est < 20_000:
+        _dyn_timeout = 2400
+    else:
+        _dyn_timeout = 3600
     if prompt_tokens_est > 15000:
-        print(f"  WARNING: prompt is large (~{prompt_tokens_est:,} tokens) — may cause timeout. Consider trimming context files.")
-    print(f"  Calling claude CLI (~{prompt_tokens_est:,} tokens) — running autonomously (may take 5-20 min)...")
-    stdout, stderr = _call_vscode_claude(task_prompt, timeout=1200)
+        print(f"  WARNING: prompt is large (~{prompt_tokens_est:,} tokens) — timeout set to {_dyn_timeout//60}m.")
+
+    print(f"  Calling claude CLI (~{prompt_tokens_est:,} tokens) — timeout {_dyn_timeout//60}m — running autonomously...")
+
+    # One automatic retry on timeout (mirrors API mode's retry logic).
+    # If the first call times out, wait 60s then try once more before giving up.
+    stdout, stderr = _call_vscode_claude(task_prompt, timeout=_dyn_timeout)
+    if stderr.startswith("TIMEOUT:") and not stdout:
+        print(f"  {stderr} — waiting 60s then retrying once...")
+        time.sleep(60)
+        stdout, stderr = _call_vscode_claude(task_prompt, timeout=_dyn_timeout)
+
     combined       = stdout + "\n" + stderr
     combined_lower = combined.lower()
 
@@ -2780,6 +2824,22 @@ FILES: <comma-separated files changed>
         else:
             print(f"  Retry time unknown — will wait 1 hour.")
         print(f"{'='*60}")
+        return
+
+    # TIMEOUT with partial output: if Claude was killed mid-session but wrote something useful,
+    # log what was captured rather than silently discarding it.
+    if stderr.startswith("TIMEOUT:"):
+        if stdout:
+            msg = f"Partial output captured after {stderr}. Logging what was recovered."
+            print(f"  {msg}")
+            with open(LOG_FILE, "a", encoding="utf-8") as f:
+                f.write(f"\n---\n## {ts_short} — PARTIAL [vscode]\n{msg}\nOutput tail:\n{stdout[-800:]}\n")
+        else:
+            msg = f"Claude CLI returned no output. {stderr}"
+            print(f"  {msg}")
+            with open(LOG_FILE, "a", encoding="utf-8") as f:
+                f.write(f"\n---\n## {ts_short} — ERROR [vscode]\n{msg}\n")
+        finalize_report()
         return
 
     if not stdout:

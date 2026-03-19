@@ -1,5 +1,5 @@
 {
-  "total_sessions": 20,
+  "total_sessions": 22,
   "skills_acquired": 0,
   "meta_sessions": 9,
   "meta_improvements": [
@@ -171,7 +171,7 @@
     }
   ],
   "categories": {
-    "feature": 9,
+    "feature": 11,
     "north_star": 4,
     "self_improvement": 2
   },
