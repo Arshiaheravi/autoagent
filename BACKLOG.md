@@ -25,28 +25,30 @@ picks the highest-value task, implements it, then updates this file.
 - [x] **[SESSION #8] Footer YMYL disclaimer** — "Past personal returns do not guarantee future results. Not financial advice." Added to footer per CSA/OSC compliance requirements.
 - [x] **[SESSION #8] Canadian-first hero copy** — "Built for Canadian TFSA and RRSP investors." added as hero subtitle line. Targets highest-volume uncontested Canadian keyword.
 - [x] **[SESSION #8] R:R calculation per signal** — `calculate_reward_risk()` in analysis.py (pure function, 8 unit tests). rr_ratio/risk_pct/target_price on StockSignal model. Signal cards show "R:R X.X:1 | Stop: $XX | Target: $XX" (muted, below pattern name). No competitor offers per-signal R:R at point of detection.
-- [ ] **FAQPage structured data on Learn tab** — pattern explanations (flag, pennant, triangle, wedge) as FAQ JSON-LD → expandable Q&A rich snippets in SERPs. Zero competitors have this. [Researcher confirmed]
-- [ ] **Organization schema** — helps Google build knowledge panel, boosts E-E-A-T authority signals.
-- [ ] **WebApplication schema** (upgrade from SoftwareApplication) — enables star ratings + pricing in SERP rich snippets.
-- [ ] **og:image:width/height attributes** — add explicit 1200/630 dimensions to existing OG image tag for faster social rendering.
+- [x] **[SESSION #13] FAQPage structured data** — 12 Q&A pairs (all 7 patterns, 4 signal tiers, TFSA/CRA, score calculation) in JSON-LD. Zero competitors have this.
+- [x] **[SESSION #13] Organization schema** — in head, boosts E-E-A-T authority signals.
+- [x] **[SESSION #13] WebApplication schema** — upgraded from SoftwareApplication, includes offers/pricing.
+- [x] **[SESSION #13] og:image:width/height attributes** — 1200/630 dimensions added.
 
 ### Coverage
 - [ ] US screener: expand Finviz pull, increase daily signal volume
 - [x] **[SESSION #5] Pre-market scan** — 6am ET APScheduler cron added to scheduler.py. Mon–Fri, calls save_leaderboard_snapshot(). Pro email alerts now fire before market open.
-- [ ] **Canadian-first marketing angle** — update landing page copy to call out TSX/TFSA/RRSP angle explicitly — [Research] SwingTradeBot, Trade Ideas, TrendSpider all US-only. StockCards' TSX-70+ is a structural moat for Canadian swing traders.
-- [ ] **TFSA-safe swing trading messaging on Learn tab** — Add explicit note: "StockCards signals target 2–4 week continuation holds, not day trading. TTF methodology is TFSA-compliant." Addresses biggest Canadian investor anxiety (CRA TFSA day-trading rules). Zero competitors address this. [Researcher Session #8]
-- [ ] **CRA/TFSA disclaimer to onboarding** — "These signals target 2–4 week continuation trades. Consult a tax professional regarding your TFSA trading activity." [Researcher Session #8]
+- [x] **Canadian-first marketing angle** — "Built for Canadian TFSA and RRSP investors." in hero; TSX-70+ prominently in FAQ schema.
+- [x] **TFSA-safe swing trading messaging on Learn tab** — TFSA vs RRSP level in Learn tab has full CRA Ahamed v. The King (2024 TCC) context, "2-4 week holds = swing investing not business income".
+- [x] **[SESSION #13] CRA/TFSA disclaimer to onboarding** — "Signals target 2–4 week continuation holds. Not financial advice. Consult a tax professional regarding TFSA trading activity." shown below Create Account button.
+- [x] **[SESSION #13] Score distribution on dashboard** — "Top: XX" shown in Opportunities context line when PLAY signals exist (e.g. "3 Play · 8 Watch · 45 scanned · Top: 91").
+- [ ] US screener: expand Finviz pull, increase daily signal volume
 
 ---
 
 ## MEDIUM PRIORITY — User Value
 
 - [x] **[SESSION #8] R:R calculation on each signal** — calculate_reward_risk() built + displayed on cards
-- [ ] Pattern type win rate breakdown: which pattern wins most in CA vs US?
-- [ ] Score distribution analysis: are PLAY signals clustered at 70-75 or 90+?
+- [x] Pattern type win rate breakdown — `by_pattern` in `/api/signal-stats` + Track Record tab display already done.
+- [x] **[SESSION #13] Score distribution analysis** — "Top: XX" in Opportunities context line. Full admin histogram at `/api/admin/score-distribution`.
 - [ ] Watchlist feature: subscriber pins tickers, gets alerted on any tier change
-- [ ] Public win rate display: "PLAY signals: 67% win rate, avg +8.3%"
-- [ ] **Kelly position sizing endpoint** — `GET /api/debug/kelly/{ticker}` returns suggested position size from signal win rate + avg R:R. [Research] No competitor does this at signal level. ~0.5 days, high perceived value for serious traders.
+- [ ] Public win rate display on hero/landing (not just Track Record) — only show if n >= 10 resolved signals to avoid showing "0%"
+- [x] **Kelly position sizing endpoint** — `/api/debug/kelly/{ticker}` built + half_kelly_pct shown on Elite PLAY signal cards.
 
 ---
 

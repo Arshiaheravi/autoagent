@@ -224,3 +224,26 @@ Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py
 3. **DIFFERENT**: Next session: for each new scoring function added, immediately write tests for ALL branches at the time of writing, not retroactively. Branch-by-branch coverage should be part of the "done" definition for any scoring function.
 
 4. **RULE**: For every scoring function with if/elif/else chains: count the branches, count the tests, make them match. One test per branch minimum. Penalty branches (negative scores) are the most likely to be skipped and the most dangerous to leave untested.
+
+---
+
+## Session #13 (Engineer) — 2026-03-19
+
+### Lesson: Always audit the backlog against the codebase — many "TODO" items are already done
+
+Before implementing anything, grep for the feature in the code. In this session, 8 backlog items marked `[ ]` were actually already implemented (FAQPage schema, Organization schema, WebApplication schema, og:image dimensions, TFSA Learn tab messaging, Kelly endpoint, Canadian-first hero copy, pattern win-rate breakdown). Implementing them again would have been wasted effort.
+
+**Check pattern**: For each unchecked `[ ]` backlog item, grep the relevant keyword in the codebase before writing a single line of code.
+
+### Validation Commands
+Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py
+
+### Reflexion — Session #13
+
+1. **ACCOMPLISHED**: Added "Top: XX" score indicator to the Opportunities context line (shows highest PLAY signal score on the current market view — e.g. "3 Play · 8 Watch · 45 scanned · Top: 91"), and added a CRA/TFSA compliance disclaimer below the signup form "Create Account" button. Marked 8 stale `[ ]` backlog items as `[x]`. 881 tests still pass.
+
+2. **FAILED**: Nothing failed — but wasted ~5 minutes confirming that backlog items like FAQPage schema and Kelly endpoint were already built. Should have grepped first.
+
+3. **DIFFERENT**: Next session: before any implementation, take 2 minutes to grep each unchecked backlog item to confirm it's actually missing. Only then plan implementation.
+
+4. **RULE**: A backlog item marked `[ ]` is a hypothesis, not a fact. Grep before you build. "Is it already done?" takes 10 seconds; rebuilding something already shipped takes 30 minutes.
