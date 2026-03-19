@@ -124,6 +124,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #23 | 920 passed | Weekly digest email + transparency endpoint (+22 tests) |
 | #24 | 930 passed | Pattern backtest OddsMaker — PatternSnapshot + /api/backtest (+10 tests) |
 | #25 | 942 passed | Hero stats strip — live win rate on landing page (frontend only) |
+| #26 | 942 passed | Signal card share URL — frontend only, no new tests needed |
 
 ---
 
@@ -136,6 +137,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **DIFFERENT**: Next time patching a route's service call, immediately patch at the route's namespace (`stockcards.routes.X.func_name`), not the service module. This is a known Python mock pattern I should apply first-try.
 
 **RULE**: **Always patch at the namespace where the name is looked up** — if the route does `from stockcards.services.X import func`, patch `stockcards.routes.routefile.func`, not `stockcards.services.X.func`. Applies to every service → route test.
+
+---
+
+### Session #26 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built signal card share URL feature. Each card now has a "Share" button that copies `?share=TICKER&market=US` to clipboard. `_checkShareParam()` on page load detects the param, fetches from `/api/stock/{ticker}`, caches in `stockCache`, and calls `openModal()`. Also discovered fastapi-cache2 backlog task was already done inline and marked it complete.
+
+**FAILED**: Nothing failed — clean one-session implementation.
+
+**RULE**: **Before implementing a backlog task, grep the route it targets** — "wire @cache to /api/dashboard" was already done imperatively with cache_get/cache_set inline. The decorator style wasn't needed. Check the actual code before treating a backlog item as unbuilt.
 
 ---
 
