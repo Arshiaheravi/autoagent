@@ -120,8 +120,22 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #12 | 881 passed | 10 new tests for earnings post-window + distribution penalty branches |
 | #13 | 881 passed | No new tests (audit session) |
 | #20 | 881 passed | Finviz screener cap 200→400, no new tests |
+| #22 | 898 passed | SEC EDGAR insider activity endpoint (+17 tests) |
 
 ---
+
+### Session #22 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built SEC EDGAR insider activity integration. New `GET /api/insider/{ticker}?days=30` endpoint returns Form 4 insider filing count for any US stock in a configurable lookback window. Service uses SEC's free `company_tickers.json` (CIK lookup) + `data.sec.gov/submissions/` API. Cached 24h. 17 new tests cover all branches (happy path, not_found, HTTP error, window filtering, 4/A amendments, cache TTL).
+
+**FAILED**: First route test run hit real EDGAR API (returning 8 real Apple filings) because mock patched `stockcards.services.insider.get_insider_activity` but the route imported it directly. Root cause: `from module import func` creates a local binding that isn't affected by patching the original module namespace.
+
+**DIFFERENT**: Next time patching a route's service call, immediately patch at the route's namespace (`stockcards.routes.X.func_name`), not the service module. This is a known Python mock pattern I should apply first-try.
+
+**RULE**: **Always patch at the namespace where the name is looked up** — if the route does `from stockcards.services.X import func`, patch `stockcards.routes.routefile.func`, not `stockcards.services.X.func`. Applies to every service → route test.
+
+---
+
 ### Session #21 Reflexion — 2026-03-19
 
 **ACCOMPLISHED**: Added pattern type badge directly on signal cards. `renderCard()` in `app.js` now renders a small `.card-pattern-badge` (green for bullish, orange for bearish) between the ticker row and confidence bar. Pattern type (Flag, Pennant, Desc. Triangle, etc.) was previously hidden inside the modal — now visible at a glance on the card face.
