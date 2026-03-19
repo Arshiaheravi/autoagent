@@ -10,15 +10,30 @@ Fill this in as the agent learns. The agent will append new lessons automaticall
 
 ## Project Patterns
 
-[The agent will fill this in as it works on the project]
+- All routes in `src/stockcards/routes/`, registered in `src/stockcards/app.py` via `app.include_router()`
+- Analysis functions in `services/analysis.py` are pure (no I/O, no yfinance) — testable in isolation
+- Ticker resolution: `resolve_yf_ticker("BNS", "CA")` → `"BNS.TO"` for yfinance; `display_ticker("BNS.TO")` → `"BNS"` for display
+- Canadian universe: `FALLBACK_CA` list in `services/screener.py`
+- Admin endpoints use `_require_admin` dependency pattern (from `routes/admin.py`)
+- Signal scoring: additive (no single gate kills a signal); PLAY=70+, WATCH=50-69, DECK=30-49, PASS=<30
+- Frontend: single-page app in `frontend/index.html` — all CSS in `frontend/styles.css`, all JS in `frontend/app.js`
+- Test runner: `py -m pytest tests/ -q --ignore=tests/test_e2e.py` (Python 3.14 at `C:/Users/arshi/AppData/Local/Python/bin/python.exe`)
+- DB models in `db/models.py`; migrations via Alembic or raw SQL in `db/`
 
 ## Validation Commands
 
-[The agent will fill in project-specific validation commands here]
+Run tests: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
+Import check: `py -c "from src.stockcards.app import create_app; print('OK')"`
 
 ## Known Issues / Watch Out For
 
-[The agent will document gotchas and edge cases here]
+- Python is at `C:/Users/arshi/AppData/Local/Python/bin/python.exe` (Python 3.14) — use `py` or full path
+- Never add `.TO` suffix in the frontend — backend handles all ticker resolution
+- Don't measure poles across the full 75-bar window — use concentrated 35-bar measurement
+- Don't call yfinance inside `analysis.py` — keep it pure math
+- When patching optional imports in tests, patch the guard function (e.g. `_get_resend_module`), NOT the raw third-party symbol
+- Use `pytest.importorskip("selenium")` for optional browser drivers or collection crashes entire suite
+- `stop_price` from `calculate_reward_risk()` must be wired through: model field + route + frontend
 
 ## Lessons Learned
 
@@ -137,3 +152,50 @@ Pattern: `current = e.exit_price if (e.exit_price and e.exit_price > 0) else pri
 3. **DIFFERENT**: Next session: when reviewing diffs that add new dict-valued results (like `rr_data = {...}`), immediately cross-check that ALL dict keys are consumed (model + route + frontend). A partial wiring is a silent bug that tests don't catch unless you specifically check model fields.
 
 4. **RULE**: When a function returns a dict with N keys, verify all N keys are threaded through: (1) route passes them to model constructor, (2) model has fields for them, (3) frontend uses them by the same name.
+
+---
+
+## Session #10 (UX) — 2026-03-19
+
+### Mobile Nav Drawer
+
+Added hamburger menu + full-height slide-in drawer for viewports <768px.
+CSS pattern: drawer uses `display:flex` + opacity/transform transition rather than height animation — avoids reflow jank on low-end phones.
+JS pattern: body scroll-lock (`document.body.style.overflow = ''`) must be restored in BOTH `closeMobileNav()` AND after any navigation — otherwise the page stays locked if user taps a link.
+Escape key handler attached to `document` so it works regardless of focus state.
+
+### Validation Commands
+Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py
+
+### Reflexion
+
+1. **ACCOMPLISHED**: Completed the partially-added mobile nav feature (HTML existed, CSS+JS were missing). Added `.nav-hamburger`, `.mobile-nav-drawer` styles + `toggleMobileNav()`, `closeMobileNav()`, `mobileNavigateTo()` functions. 868 tests pass (unchanged).
+
+2. **FAILED**: Nothing failed. The HTML scaffolding was already in the git diff, which made the task straightforward to identify and finish.
+
+3. **DIFFERENT**: Next session: run `git diff` at the start to find any in-progress partial work before picking a new task — it may be faster to finish something 70% done than start fresh.
+
+4. **RULE**: When HTML is added but CSS/JS is absent, always check if corresponding styles and functions exist before treating it as a new task — it may be a half-finished feature from a prior session.
+
+---
+
+## Session #11 (Research) — 2026-03-19
+
+### Lesson: "Computed but hidden" is a common gap — always check model fields vs route vs frontend
+
+When adding a feature in a prior session, it's easy to compute a value for scoring but forget to expose it. The earnings data was computed inside `analyze_stock()` and used for penalty scoring, but `days_to_earnings` and `earnings_near` were never added to the `StockSignal` model — so the frontend had no way to show users WHY their signal score was lower.
+
+Pattern to follow: every time a function returns a dict, verify all keys are threaded through (1) route passes them to model, (2) model has fields for them, (3) frontend uses them. This is the "Session #9 rule" applied proactively, not reactively.
+
+### Validation Commands
+Run tests: py -m pytest tests/ -q --ignore=tests/test_e2e.py
+
+### Reflexion — Session #11
+
+1. **ACCOMPLISHED**: Exposed `days_to_earnings` and `earnings_near` on signal cards. Added 2 model fields, wired them in dashboard.py, added "Earn in Xd" warning chip to signal cards (red badge, monospace), added CSS class `.signal-earnings-warn`, and 3 new model tests. Suite: 871 passed (was 868).
+
+2. **FAILED**: Nothing failed. The implementation was straightforward — the data was already computed, just not surfaced. Recognized the gap by cross-checking model fields against what was being computed in analyze_stock().
+
+3. **DIFFERENT**: Next session: before picking a new task, scan for fields that are computed and used for scoring but NOT in the StockSignal model. Many scoring inputs (fib_score, rs_new_high_score, ma50_slope_score) are similarly hidden from users.
+
+4. **RULE**: Scoring inputs should be surfaced to the frontend when they directly inform user action (e.g., "earnings coming up → don't enter"). A lower score with no visible reason erodes trust; a score with a visible reason builds it.
