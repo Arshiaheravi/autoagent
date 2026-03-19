@@ -751,7 +751,7 @@ def main() -> None:
 
         elif tasks_limit:
             completed = 0
-            print(f"\n[meta] Running until {tasks_limit} session(s) complete...\n")
+            print(f"\n[meta] Running until {tasks_limit} session(s) complete (no interval between sessions)...\n")
             while completed < tasks_limit and not _shutdown_requested:
                 _check_rate_limit()
                 if _shutdown_requested:
@@ -765,9 +765,7 @@ def main() -> None:
                     f"{f' {remaining} remaining.' if remaining else ' All done — exiting.'}",
                     flush=True
                 )
-                if completed < tasks_limit and not _shutdown_requested:
-                    print(f"[meta] Sleeping {SESSION_INTERVAL // 3600}h before next session...")
-                    time.sleep(SESSION_INTERVAL)
+                # In --tasks mode: no 3h sleep — run sessions back-to-back
 
         else:
             while not _shutdown_requested:

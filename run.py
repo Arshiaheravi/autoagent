@@ -3028,6 +3028,7 @@ if __name__ == "__main__":
     # ── Default mode: launch meta-agent in background automatically ───────
     # Unless --solo is passed, the meta-agent runs in a separate process
     # so both agents work in parallel without any extra commands from the user.
+    meta_proc = None
     if not solo and not once:
         meta_script = AGENT_DIR / "meta" / "run.py"
         if meta_script.exists():
@@ -3172,6 +3173,18 @@ RULES:
                     _self_heal(e)
                 if completed < tasks_limit:
                     _vscode_sleep_or_continue()  # sleep until rate limit clears, then continue
+            # Wait for meta to finish its sessions before exiting
+            if meta_proc is not None and meta_proc.poll() is None:
+                print(f"\n  [AutoAgent] Main done ({tasks_limit} sessions). Waiting for meta-agent to finish...")
+                print(f"  [AutoAgent] (You can Ctrl+C twice to force-quit now if you don't want to wait)\n")
+                try:
+                    while meta_proc.poll() is None:
+                        time.sleep(5)
+                        sys.stdout.write(".")
+                        sys.stdout.flush()
+                    print(f"\n  [AutoAgent] Meta-agent finished. All {tasks_limit} main + {tasks_limit} meta sessions done.")
+                except KeyboardInterrupt:
+                    print("\n  [AutoAgent] Not waiting for meta. Exiting.")
         else:
             while True:
                 if _shutdown_requested:
@@ -3211,6 +3224,18 @@ RULES:
                 except Exception as e:
                     _self_heal(e)
                 # No sleep between API sessions — run continuously
+            # Wait for meta to finish its sessions before exiting
+            if meta_proc is not None and meta_proc.poll() is None:
+                print(f"\n  [AutoAgent] Main done ({tasks_limit} sessions). Waiting for meta-agent to finish...")
+                print(f"  [AutoAgent] (You can Ctrl+C twice to force-quit now if you don't want to wait)\n")
+                try:
+                    while meta_proc.poll() is None:
+                        time.sleep(5)
+                        sys.stdout.write(".")
+                        sys.stdout.flush()
+                    print(f"\n  [AutoAgent] Meta-agent finished. All {tasks_limit} main + {tasks_limit} meta sessions done.")
+                except KeyboardInterrupt:
+                    print("\n  [AutoAgent] Not waiting for meta. Exiting.")
         else:
             while True:
                 if _shutdown_requested:
