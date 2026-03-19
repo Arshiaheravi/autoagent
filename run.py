@@ -415,20 +415,27 @@ signal.signal(signal.SIGINT,  _graceful_exit)
 signal.signal(signal.SIGTERM, _graceful_exit)
 
 # ─────────────────────── Startup Health Check ─────────────────
+def _git_restore(f: Path) -> bool:
+    """Restore a single file from git HEAD. Returns True on success."""
+    try:
+        r = subprocess.run(
+            f'git -C "{AGENT_DIR}" checkout HEAD -- "{f.relative_to(AGENT_DIR)}"',
+            shell=True, capture_output=True, text=True
+        )
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
 def _health_check_files():
     """
-    On startup: scan key agent files for corruption (empty, truncated mid-JSON,
-    or leftover .tmp files from a previous interrupted write).
-    Restore from git if broken.
+    On startup:
+    1. Remove leftover .tmp files from interrupted writes.
+    2. Validate all .json files — restore from git if broken.
+    3. Validate all .py files in autoagent/ — restore from git if syntax error.
+    4. Release any stale file locks (from a previous crash).
     """
-    critical = [
-        AGENT_DIR / "run.py",
-        AGENT_DIR / "config.json",
-        AGENT_DIR / "knowledge.md",
-    ]
-    restored = []
-
-    # Clean up any leftover .tmp files from interrupted atomic writes
+    # 1. Remove leftover .tmp files
     for tmp in AGENT_DIR.rglob("*.tmp"):
         try:
             tmp.unlink()
@@ -436,30 +443,71 @@ def _health_check_files():
         except Exception:
             pass
 
-    # Check JSON files are valid
+    # 2. Release stale locks — if a previous run crashed holding a lock
+    for lock in AGENT_DIR.rglob("*.lock"):
+        try:
+            lock.unlink()
+            print(f"  [Health] Released stale lock: {lock.name}")
+        except Exception:
+            pass
+
+    # 3. Validate JSON files
     for f in AGENT_DIR.rglob("*.json"):
         if f.name.startswith("."):
             continue
         try:
             json.loads(f.read_text(encoding="utf-8", errors="ignore"))
         except (json.JSONDecodeError, Exception):
-            try:
-                r = subprocess.run(
-                    f'git -C "{AGENT_DIR}" checkout HEAD -- "{f.relative_to(AGENT_DIR)}"',
-                    shell=True, capture_output=True, text=True
-                )
-                if r.returncode == 0:
-                    print(f"  [Health] Restored corrupted file from git: {f.name}")
-                    restored.append(f.name)
-                else:
-                    print(f"  [Health] WARNING: {f.name} is invalid JSON and could not be restored.")
-            except Exception:
-                pass
+            if _git_restore(f):
+                print(f"  [Health] Restored corrupted JSON from git: {f.name}")
+            else:
+                print(f"  [Health] WARNING: {f.name} is invalid JSON and could not be restored.")
 
-    if not restored:
-        pass  # All good — silent on clean startup
+    # 4. Validate Python files — a meta-agent edit could produce a syntax error
+    import ast as _ast
+    for f in AGENT_DIR.rglob("*.py"):
+        try:
+            _ast.parse(f.read_text(encoding="utf-8", errors="ignore"))
+        except SyntaxError as e:
+            print(f"  [Health] Syntax error in {f.name}: {e} — restoring from git...")
+            if _git_restore(f):
+                print(f"  [Health] Restored {f.name} from git.")
+            else:
+                print(f"  [Health] WARNING: {f.name} has a syntax error and could not be restored. Agent may crash.")
+        except Exception:
+            pass  # Unreadable file — skip silently
 
 _health_check_files()
+
+
+# ─────────────────────── File Locking ─────────────────────────
+import contextlib
+
+@contextlib.contextmanager
+def _file_lock(path: Path, timeout: int = 10):
+    """
+    Simple lock file to prevent meta-agent and main agent from
+    writing the same shared file simultaneously.
+    Acquires .lock file, yields, releases on exit.
+    Waits up to `timeout` seconds; proceeds anyway if lock is stale.
+    """
+    lock = path.with_suffix(path.suffix + ".lock")
+    waited = 0
+    while lock.exists() and waited < timeout:
+        time.sleep(0.5)
+        waited += 0.5
+    # Acquire
+    try:
+        lock.touch()
+    except Exception:
+        pass
+    try:
+        yield
+    finally:
+        try:
+            lock.unlink(missing_ok=True)
+        except Exception:
+            pass
 
 
 def _git_rules() -> str:
@@ -849,13 +897,25 @@ def execute_tool(name: str, inputs: dict) -> str:
             return content
 
         elif name == "write_file":
+            import ast as _ast
             path = ROOT / inputs["path"]
+            content = inputs["content"]
+            # Guard: reject Python files with syntax errors before writing
+            if path.suffix == ".py":
+                try:
+                    _ast.parse(content)
+                except SyntaxError as e:
+                    return (
+                        f"ERROR: Refusing to write {inputs['path']} — syntax error on line {e.lineno}: {e.msg}. "
+                        f"Fix the syntax error first, then call write_file again."
+                    )
             path.parent.mkdir(parents=True, exist_ok=True)
             # Atomic write: write to .tmp then rename — prevents half-written files on Ctrl+C
-            tmp = path.with_suffix(path.suffix + ".tmp")
-            tmp.write_text(inputs["content"], encoding="utf-8")
-            tmp.replace(path)
-            return f"Written {len(inputs['content'])} chars to {inputs['path']}"
+            with _file_lock(path):
+                tmp = path.with_suffix(path.suffix + ".tmp")
+                tmp.write_text(content, encoding="utf-8")
+                tmp.replace(path)
+            return f"Written {len(content)} chars to {inputs['path']}"
 
         elif name == "run_command":
             cmd     = inputs["command"]
@@ -966,7 +1026,10 @@ def execute_tool(name: str, inputs: dict) -> str:
             return f"Task tracker updated. {len(completed)} done, {len(remaining)} remaining. QA attempt: {qa_attempt}/3."
 
         elif name == "update_backlog":
-            BACKLOG_FILE.write_text(inputs["content"], encoding="utf-8")
+            with _file_lock(BACKLOG_FILE):
+                tmp = BACKLOG_FILE.with_suffix(BACKLOG_FILE.suffix + ".tmp")
+                tmp.write_text(inputs["content"], encoding="utf-8")
+                tmp.replace(BACKLOG_FILE)
             return "Backlog updated."
 
         elif name == "run_experiment":
@@ -1182,7 +1245,10 @@ def execute_tool(name: str, inputs: dict) -> str:
             if "## Post-Mortems" not in knowledge:
                 knowledge += "\n\n## Post-Mortems\n"
             knowledge += entry
-            KNOWLEDGE_FILE.write_text(knowledge, encoding="utf-8")
+            with _file_lock(KNOWLEDGE_FILE):
+                tmp = KNOWLEDGE_FILE.with_suffix(KNOWLEDGE_FILE.suffix + ".tmp")
+                tmp.write_text(knowledge, encoding="utf-8")
+                tmp.replace(KNOWLEDGE_FILE)
             return f"Post-mortem written to knowledge.md: {what}"
 
         elif name == "task_complete":
