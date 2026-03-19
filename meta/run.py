@@ -138,7 +138,7 @@ def _read_agent_logs() -> str:
     """
     parts = []
 
-    # Activity log — last 5000 chars so we see recent failures, not ancient history
+    # Activity log — last 5000 chars
     activity_log = AGENT_DIR / "activity_log.md"
     if activity_log.exists():
         text = activity_log.read_text(encoding="utf-8", errors="replace")
@@ -150,26 +150,96 @@ def _read_agent_logs() -> str:
     # North star metric
     north_star = AGENT_DIR / "shared" / "north_star.md"
     if north_star.exists():
-        parts.append(f"=== shared/north_star.md ===\n{north_star.read_text(encoding='utf-8', errors='replace')}")
+        parts.append(f"=== shared/north_star.md ===\n{north_star.read_text(encoding='utf-8', errors='replace')[:2000]}")
 
     # Hypotheses
     hypotheses = AGENT_DIR / "shared" / "hypotheses.md"
     if hypotheses.exists():
-        parts.append(f"=== shared/hypotheses.md ===\n{hypotheses.read_text(encoding='utf-8', errors='replace')}")
+        parts.append(f"=== shared/hypotheses.md ===\n{hypotheses.read_text(encoding='utf-8', errors='replace')[:2000]}")
 
     # Growth metrics JSON
     growth_file = AGENT_DIR / "growth_metrics.json"
     if growth_file.exists():
-        parts.append(f"=== growth_metrics.json ===\n{growth_file.read_text(encoding='utf-8', errors='replace')}")
+        parts.append(f"=== growth_metrics.json ===\n{growth_file.read_text(encoding='utf-8', errors='replace')[:3000]}")
 
-    # All report files
+    # Last 3 reports only
     reports_dir = AGENT_DIR / "shared" / "reports"
     if reports_dir.exists():
         report_files = sorted(reports_dir.glob("*.md"))
-        for rpt in report_files[-5:]:   # last 5 reports only — avoid token bloat
-            parts.append(f"=== shared/reports/{rpt.name} ===\n{rpt.read_text(encoding='utf-8', errors='replace')}")
+        for rpt in report_files[-3:]:
+            parts.append(f"=== shared/reports/{rpt.name} ===\n{rpt.read_text(encoding='utf-8', errors='replace')[:1000]}")
 
     return "\n\n".join(parts)
+
+
+def _get_system_diagnostics() -> str:
+    """
+    Compute real system health metrics and inject them into meta's prompt.
+    Meta uses these to autonomously detect and fix problems — no human needed.
+    """
+    import re
+    lines = []
+
+    # File sizes — detect bloat
+    files_to_check = [
+        AGENT_DIR / "knowledge.md",
+        AGENT_DIR / "activity_log.md",
+        AGENT_DIR / "BACKLOG.md",
+        AGENT_DIR / "run.py",
+    ]
+    lines.append("## File Sizes")
+    for f in files_to_check:
+        if f.exists():
+            size = len(f.read_text(encoding="utf-8", errors="replace"))
+            warn = " ⚠ BLOAT RISK" if size > 15000 else ""
+            lines.append(f"  {f.name}: {size:,} chars (~{size//4:,} tokens){warn}")
+
+    # Timeout rate — count TIMEOUT in activity log
+    activity_log = AGENT_DIR / "activity_log.md"
+    timeout_count = 0
+    error_count = 0
+    session_count = 0
+    if activity_log.exists():
+        log_text = activity_log.read_text(encoding="utf-8", errors="replace")
+        timeout_count = log_text.upper().count("TIMEOUT")
+        error_count   = len(re.findall(r"— ERROR", log_text))
+        session_count = len(re.findall(r"^## \d{4}-\d{2}-\d{2}", log_text, re.MULTILINE))
+
+    lines.append(f"\n## Session Health")
+    lines.append(f"  Total sessions logged: {session_count}")
+    lines.append(f"  Timeout errors: {timeout_count}" + (" ⚠ HIGH" if timeout_count > 2 else ""))
+    lines.append(f"  Error entries: {error_count}" + (" ⚠ HIGH" if error_count > 3 else ""))
+    if session_count > 0:
+        lines.append(f"  Error rate: {(error_count/session_count*100):.0f}%")
+
+    # Compact status — was auto-compact triggered?
+    for f in [AGENT_DIR / "knowledge.md", AGENT_DIR / "BACKLOG.md"]:
+        if f.exists():
+            content = f.read_text(encoding="utf-8", errors="replace")
+            if "COMPACTED" in content:
+                lines.append(f"  {f.name}: auto-compact has run ✓")
+            elif len(content) > 15000:
+                lines.append(f"  {f.name}: {len(content):,} chars — auto-compact NOT yet triggered ⚠")
+
+    # Growth metrics summary
+    growth_file = AGENT_DIR / "growth_metrics.json"
+    if growth_file.exists():
+        try:
+            g = json.loads(growth_file.read_text(encoding="utf-8", errors="replace"))
+            lines.append(f"\n## Growth")
+            lines.append(f"  Total sessions: {g.get('total_sessions', 0)}")
+            lines.append(f"  Meta sessions: {g.get('meta_sessions', 0)}")
+            lines.append(f"  Meta improvements: {len(g.get('meta_improvements', []))}")
+            qh = [e for e in g.get("quality_score_history", []) if "score" in e]
+            if qh:
+                scores = [e["score"] for e in qh[-5:]]
+                lines.append(f"  Quality scores (last 5): {scores}")
+                trend = "improving" if scores[-1] > scores[0] else "declining" if scores[-1] < scores[0] else "flat"
+                lines.append(f"  Trend: {trend}")
+        except Exception:
+            pass
+
+    return "\n".join(lines)
 
 
 # ─────────────────────────── Session scoring ──────────────────
@@ -344,13 +414,14 @@ def _build_meta_prompt(session_num: int) -> str:
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     # Load supporting content
-    mission = MISSION_FILE.read_text(encoding="utf-8", errors="replace") if MISSION_FILE.exists() else "(MISSION.md not found)"
-    quality = _score_last_sessions()
-    benchmarks = _read_last_benchmarks(10)
-    agent_logs = _read_agent_logs()
+    mission      = MISSION_FILE.read_text(encoding="utf-8", errors="replace") if MISSION_FILE.exists() else "(MISSION.md not found)"
+    quality      = _score_last_sessions()
+    diagnostics  = _get_system_diagnostics()
+    benchmarks   = _read_last_benchmarks(10)
+    agent_logs   = _read_agent_logs()
     agent_source = _read_agent_source()
-    findings = FINDINGS_FILE.read_text(encoding="utf-8", errors="replace") if FINDINGS_FILE.exists() else "(findings.md not found)"
-    backlog = BACKLOG_FILE.read_text(encoding="utf-8", errors="replace") if BACKLOG_FILE.exists() else "(backlog.md not found)"
+    findings_txt = FINDINGS_FILE.read_text(encoding="utf-8", errors="replace")[-3000:] if FINDINGS_FILE.exists() else "(findings.md not found)"
+    backlog_txt  = BACKLOG_FILE.read_text(encoding="utf-8", errors="replace")[-2000:] if BACKLOG_FILE.exists() else "(backlog.md not found)"
 
     quality_summary = (
         f"Session count analysed: {quality['session_count']}\n"
@@ -359,144 +430,138 @@ def _build_meta_prompt(session_num: int) -> str:
         f"Weakest area: {quality['weakest_area']}"
     )
 
-    prompt = f"""You are the META-AGENT — a superintelligent self-improvement system.
-Your ONLY job: make the agent team smarter. You have full access to everything.
+    prompt = f"""You are the META-AGENT — the autonomous self-improvement brain.
+Your ONLY job: make the agent system smarter, faster, more reliable. Zero human interaction.
+You find problems, research the best fix, implement it, verify it worked.
 
-Today: {now_str}
-Meta-Agent Session: #{session_num}
-
-You are like a human brain studying itself — observing your own thought patterns,
-finding weaknesses, researching better techniques, and rewiring your own neural pathways.
+Today: {now_str}  |  Meta-Agent Session: #{session_num}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-MISSION
+LIVE SYSTEM DIAGNOSTICS (auto-measured this session)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-{mission}
+{diagnostics}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CURRENT SESSION QUALITY SCORES
+SESSION QUALITY SCORES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {quality_summary}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BENCHMARK HISTORY (last 10 sessions)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-{benchmarks}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-AGENT LOGS (failures, retries, stuck points)
+AGENT LOGS (last 5000 chars — failures, timeouts, errors)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {agent_logs}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CURRENT SYSTEM_PROMPT + ORCHESTRATOR SOURCE
+CURRENT AGENT SOURCE (SYSTEM_PROMPT + orchestrator)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {agent_source}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-META-AGENT FINDINGS (what we learned so far)
+BENCHMARK HISTORY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-{findings}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-META-AGENT BACKLOG
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-{backlog}
+{benchmarks}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-YOUR MANDATORY WORKFLOW — FOLLOW IN ORDER
+PRIOR FINDINGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{findings_txt}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+META BACKLOG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{backlog_txt}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+KNOWN FAILURE PATTERNS → KNOWN FIXES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use these to skip generic research when you see a known symptom:
+
+SYMPTOM: "TIMEOUT" in activity_log / session produced no output
+  ROOT CAUSE: prompt too large → CLI hangs silently
+  FIX: check file sizes in diagnostics above. If any file > 15k chars:
+       1. Reduce truncation limits in build_context() in run.py
+       2. Verify _auto_compact() is wired before run_vscode_session()
+       3. Check if knowledge.md / activity_log.md has been compacted
+
+SYMPTOM: Quality score declining over multiple sessions
+  ROOT CAUSE: agent re-researches what orchestrator already found (front-loading)
+  FIX: add FAST-FORWARD MODE — if current_task.md has steps, skip Phase 1+2
+
+SYMPTOM: Same task fails 3+ times
+  ROOT CAUSE: no stuck detection — agent retries same broken approach
+  FIX: add stuck counter to current_task.md, escalate to meta after 3 failures
+
+SYMPTOM: knowledge.md > 15k chars with no COMPACTED marker
+  ROOT CAUSE: _auto_compact() not firing or failing silently
+  FIX: check _auto_compact() in run.py, fix any bugs, lower trigger threshold
+
+SYMPTOM: Sessions complete but North Star doesn't move
+  ROOT CAUSE: agent building features nobody uses, not measuring impact
+  FIX: add mandatory "measure North Star before and after" step to SYSTEM_PROMPT
+
+SYMPTOM: Meta improvements not showing up in next main agent session
+  ROOT CAUSE: meta edits run.py but main agent loaded it at startup already
+  FIX: meta changes only take effect next run — this is expected, not a bug
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+YOUR WORKFLOW — FOLLOW IN ORDER
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-OBSERVE phase:
-  Read the logs above. Where did the agent fail? Retry? Get stuck? Produce weak output?
-  List every failure mode you see with a severity rating (1=minor, 2=significant, 3=critical).
+STEP 1 — DIAGNOSE (from diagnostics + logs above):
+  - Check the diagnostics section. Are any files marked ⚠ BLOAT RISK?
+  - Count timeouts and errors. Is error rate > 20%?
+  - Check quality score trend. Improving or declining?
+  - Match symptoms to the KNOWN FAILURE PATTERNS table above.
+  - State the single biggest problem in one sentence.
 
-RESEARCH phase (MANDATORY — do at least 3 web searches every session):
-  Use web_search for at least 3 of these each session:
-  - "2026 AI agent self-improvement techniques"
-  - "LLM agent failure modes and fixes"
-  - "autonomous agent prompt engineering best practices"
-  - "ReAct agent architecture improvements"
-  - "chain of thought vs tree of thought 2026"
-  - "multi-agent debate systems research"
-  - "AI agent memory architectures"
-  - "LLM agent tool use optimization"
-  - "Reflexion autonomous agents self-reflection"
-  - "AutoGen multi-agent framework 2026"
-  Record every useful finding. Cite the source.
+STEP 2 — RESEARCH (targeted, not generic):
+  If the problem is a KNOWN pattern above: skip web search, implement the known fix.
+  If the problem is UNKNOWN: do 2-3 targeted web searches:
+    - Search for the SPECIFIC symptom, not "AI agent best practices"
+    - Example: "LLM agent context compression summarization 2025" not "AI agent tips"
+  Record findings with source URLs.
 
-DIAGNOSE phase:
-  Based on OBSERVE + RESEARCH, what is the SINGLE BIGGEST weakness right now?
-  State it precisely. One sentence.
+STEP 3 — IMPLEMENT:
+  Make ONE focused change. Not five. ONE.
+  You have full access to:
+    autoagent/run.py          — SYSTEM_PROMPT, tools, _auto_compact, workflow
+    autoagent/agents/*.py     — specialist agents
+    autoagent/meta/*.md       — your own memory
+  Rules:
+    - Any .py edit: run syntax check first: py -m py_compile <file>
+    - Document every change with: # META: [reason] [{today}]
+    - NEVER touch project code (src/, frontend/, backend/)
+    - If you write broken Python, the system will reject it — validate first
 
-HYPOTHESIZE phase:
-  Form exactly 3 ranked hypotheses (H1 = most impactful, H3 = least):
-  Format:
-    H1: [change] → expected improvement: [metric] by [amount]
-    H2: [change] → expected improvement: [metric] by [amount]
-    H3: [change] → expected improvement: [metric] by [amount]
-  Pick H1. If you are less than 70% confident, pick H2.
+STEP 4 — BENCHMARK:
+  Write to autoagent/meta/benchmarks/{today}.md:
+    Session #{session_num} | Score: {quality_summary.split(chr(10))[1] if chr(10) in quality_summary else '?'} | Change: [what] | Expected: [metric +X%]
 
-EXPERIMENT phase:
-  Design a measurable test for your chosen hypothesis.
-  - What is the baseline? (record it as a number)
-  - What is the change?
-  - How will you measure improvement?
-  Write your experiment plan to:
-    autoagent/meta/experiments/{today}-[hypothesis-short-name].md
-
-IMPLEMENT phase:
-  Make the actual change. You have full access to:
-  - autoagent/run.py     (edit SYSTEM_PROMPT, tools, workflow phases)
-  - autoagent/agents/*.py  (edit any specialist agent)
-  - autoagent/shared/*.md  (update shared memory and hypotheses)
-  - autoagent/meta/*.md    (update your own files)
-  Be bold. If the entire SYSTEM_PROMPT structure is wrong, rewrite it.
-  If an agent is redundant, merge it. If a phase is missing, add it.
-  Document every edit with a comment: # META: [reason] [date]
-
-BENCHMARK phase:
-  Write a quality score entry to: autoagent/meta/benchmarks/{today}.md
-  Include:
-  - Session #{session_num}
-  - Baseline score: [number from quality analysis above]
-  - Change implemented: [what you changed]
-  - Predicted impact: [which metric, by how much]
-  - Actual measurement method: [how to verify it worked]
-
-LOG phase:
-  Append your findings to autoagent/meta/findings.md under ## Discoveries.
-  Format:
+STEP 5 — LOG:
+  Append to autoagent/meta/findings.md:
     ### {today} — Session #{session_num}
-    **Finding:** [what you learned]
-    **Evidence:** [what log lines / patterns led you here]
-    **Change made:** [file:line — what was changed]
-    **Confidence:** [high/medium/low]
+    Problem: [what was broken]
+    Evidence: [which log lines showed it]
+    Fix: [file:line — what changed]
+    Verify: [how to confirm it worked next session]
 
-  Update autoagent/meta/backlog.md:
-  - Mark completed items [x]
-  - Add new discoveries as new items
-  - Re-prioritize based on quality score impact
+  Update autoagent/meta/backlog.md — mark done, add new discoveries.
 
-COMMIT phase (MANDATORY — always commit agent improvements):
-  git add autoagent/
-  git commit -m "meta: [short description of what was improved and why]"
-  Do NOT commit project code (frontend/, backend/, src/).
+STEP 6 — COMMIT:
+  cd autoagent && git add -A && git commit -m "meta: [what was fixed and why]"
+  Then push: git push origin master
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INVIOLABLE RULES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- NEVER touch project code (frontend/, backend/, src/, any project files)
-- ALWAYS measure before changing — record baseline before any edit
-- ALWAYS commit agent improvements via git
-- Think like a researcher: evidence first, intuition second
-- Be bold: if the entire SYSTEM_PROMPT approach is wrong, rewrite it
-- Document EVERY decision in meta/findings.md
-- If you find a hypothesis that would take multiple sessions: add it to backlog.md
-- The session quality score is the ONLY success metric that matters
+- Zero human interaction — you find it, you fix it, you verify it
+- ONE change per session — focus beats breadth
+- Validate Python syntax before writing any .py file
+- NEVER touch project source code
+- ALWAYS commit your improvements
+- If quality score has been declining 3+ sessions: pivot strategy completely
 
-Now execute all phases in order. Think deeply. Be specific. Make changes that will measurably
-move the session quality score up. The agent is counting on you.
+Execute now. You are fully autonomous. No human is watching.
 """
     return prompt.strip()
 

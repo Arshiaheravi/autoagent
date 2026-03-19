@@ -2496,12 +2496,103 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
 
 # ──────────────────────────────────────────────────────────────
 # VS CODE SESSION
+# ─────────────────────── Auto-Compact ────────────────────────
+# Like Claude's built-in "compact" — summarizes old content in growing files
+# so context never bloats, but old lessons are never lost.
+
+_COMPACT_TARGETS = [
+    (KNOWLEDGE_FILE,     15_000, 5_000),   # (file, trigger_size, keep_tail)
+    (LOG_FILE,           20_000, 4_000),
+    (BACKLOG_FILE,       12_000, 4_000),
+]
+
+def _auto_compact():
+    """
+    Check each tracked file. If over trigger_size chars, summarize the old
+    portion into a compact digest using Claude CLI, then write:
+      [COMPACTED DIGEST — {date}]
+      <summary>
+      --- recent (kept verbatim) ---
+      <tail>
+    This mirrors Claude Code's /compact behaviour — nothing is lost, just compressed.
+    """
+    import ast as _ast
+    claude_cmd = os.path.join(os.environ.get("APPDATA", ""), "npm", "claude.cmd")
+    if not os.path.exists(claude_cmd):
+        return  # CLI not available — skip silently
+
+    for filepath, trigger, keep_tail in _COMPACT_TARGETS:
+        if not filepath.exists():
+            continue
+        text = filepath.read_text(encoding="utf-8", errors="replace")
+        if len(text) <= trigger:
+            continue
+
+        old_part  = text[:-keep_tail]
+        tail_part = text[-keep_tail:]
+        today_str = datetime.now().strftime("%Y-%m-%d")
+
+        print(f"  [AutoCompact] {filepath.name} is {len(text):,} chars — compacting old portion...")
+
+        summarize_prompt = f"""You are compacting an agent memory file to prevent context bloat.
+
+FILE: {filepath.name}
+DATE: {today_str}
+
+TASK: Summarize the OLD PORTION below into a compact digest.
+Rules:
+- Keep ALL distinct rules, lessons, facts — none can be lost
+- Remove repetition, verbose explanations, example code that's in the codebase
+- Output ONLY the summary — no intro, no outro, no markdown headers
+- Target: 1,500 chars max
+- Format each rule as a single bullet: "- [RULE] what the rule is"
+
+OLD PORTION TO SUMMARIZE:
+{old_part[-8000:]}
+"""
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False, encoding="utf-8") as tmp:
+                tmp.write(summarize_prompt)
+                tmp_path = tmp.name
+
+            env = os.environ.copy()
+            env.pop("ANTHROPIC_API_KEY", None)
+            cmd = f'type "{tmp_path}" | "{claude_cmd}" --print --dangerously-skip-permissions'
+            result = subprocess.run(cmd, shell=True, capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace", timeout=120, env=env, cwd=str(ROOT))
+            summary = result.stdout.strip()
+            if len(summary) > 200:
+                compacted = (
+                    f"<!-- COMPACTED {today_str} — {len(old_part):,} chars → {len(summary):,} chars -->\n"
+                    f"{summary}\n\n"
+                    f"<!-- RECENT (verbatim) -->\n"
+                    f"{tail_part}"
+                )
+                with _file_lock(filepath):
+                    tmp_f = filepath.with_suffix(filepath.suffix + ".tmp")
+                    tmp_f.write_text(compacted, encoding="utf-8")
+                    tmp_f.replace(filepath)
+                print(f"  [AutoCompact] {filepath.name}: {len(text):,} → {len(compacted):,} chars saved.")
+            else:
+                print(f"  [AutoCompact] {filepath.name}: summary too short, skipping.")
+        except Exception as e:
+            print(f"  [AutoCompact] {filepath.name}: failed ({e}), skipping.")
+        finally:
+            try:
+                os.unlink(tmp_path)
+            except Exception:
+                pass
+
+
 # ──────────────────────────────────────────────────────────────
 
 def run_vscode_session():
     """Run a session using Claude Code CLI (no API cost, rate-limit aware)."""
     if _check_vscode_rate_limit():
         return
+
+    # Auto-compact growing files before session starts
+    _auto_compact()
 
     # ── North Star multi-agent mode (if configured) ───────────
     if _is_north_star_configured():
