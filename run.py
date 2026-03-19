@@ -271,8 +271,13 @@ def run():
             break
 
         try:
-            print(f"\n  [AutoAgent] Sleeping {cfg['interval_hours']}h until next session...")
-            time.sleep(cfg["interval_hours"] * 3600)
+            if tasks_limit:
+                # --tasks mode: no wait, run sessions back to back
+                pass
+            else:
+                # forever mode: 10 min between sessions
+                print(f"\n  [AutoAgent] Sleeping 10min until next session...")
+                time.sleep(600)
         except KeyboardInterrupt:
             print("\n  [AutoAgent] Stopped."); break
 
