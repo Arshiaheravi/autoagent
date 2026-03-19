@@ -77,7 +77,9 @@ def build_status_panel() -> Panel:
     total    = metrics.get("total_sessions", 0)
     meta_s   = metrics.get("meta_sessions", 0)
     meta_i   = len(metrics.get("meta_improvements", []))
-    quality  = metrics.get("quality_score_history", [{}])[-1].get("score", "?")
+    # Find last entry that actually has a score (history mixes score + improvement entries)
+    _qh = [e for e in metrics.get("quality_score_history", []) if "score" in e]
+    quality  = _qh[-1].get("score", "?") if _qh else "?"
 
     # rate limit check
     rl_file = AGENT_DIR / "rate_limit.json"
