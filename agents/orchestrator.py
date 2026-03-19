@@ -161,15 +161,22 @@ def _read_agent_file(filename: str) -> str:
     return p.read_text(encoding="utf-8") if p.exists() else ""
 
 
+def _trim(text: str, limit: int) -> str:
+    """Take the last `limit` chars. Prefix with ellipsis if trimmed."""
+    if len(text) <= limit:
+        return text
+    return f"...(trimmed to last {limit} chars)\n" + text[-limit:]
+
+
 def build_orchestrator_prompt(session_num: int, past_reports: str) -> str:
-    north_star   = _read_shared("north_star.md") or _read_agent_file("NORTH_STAR.md")
-    hypotheses   = _read_shared("hypotheses.md")
-    decisions    = _read_shared("decisions.md")
-    debates      = _read_shared("debates.md")
-    activity_log = _read_agent_file("activity_log.md")[-3000:] if (AGENT_DIR / "activity_log.md").exists() else ""
-    knowledge    = _read_agent_file("knowledge.md")[-3000:]
-    backlog      = _read_agent_file("BACKLOG.md")
-    project      = _read_agent_file("PROJECT.md")
+    north_star   = _trim(_read_shared("north_star.md") or _read_agent_file("NORTH_STAR.md"), 2000)
+    hypotheses   = _trim(_read_shared("hypotheses.md"), 2000)
+    decisions    = _trim(_read_shared("decisions.md"),  2000)
+    debates      = _trim(_read_shared("debates.md"),    1000)
+    activity_log = _trim(_read_agent_file("activity_log.md"), 2000) if (AGENT_DIR / "activity_log.md").exists() else ""
+    knowledge    = _trim(_read_agent_file("knowledge.md"),    3000)
+    backlog      = _trim(_read_agent_file("BACKLOG.md"),      3000)
+    project      = _trim(_read_agent_file("PROJECT.md"),      1500)
     growth_raw   = _read_agent_file("growth_metrics.json")
     growth       = json.loads(growth_raw) if growth_raw else {}
 

@@ -1754,14 +1754,14 @@ def build_context() -> str:
     # Accumulated knowledge from past sessions
     if KNOWLEDGE_FILE.exists():
         km = KNOWLEDGE_FILE.read_text(encoding='utf-8')
-        km_trunc = km[-5000:] if len(km) > 5000 else km  # META: truncate to prevent context bloat [2026-03-18]
+        km_trunc = km[-3000:] if len(km) > 3000 else km  # hard cap — prevents prompt bloat on long runs
         parts.append(f"## Knowledge Base (lessons learned from past sessions)\n{km_trunc}")
 
-    # Recent activity log (last 3000 chars)
+    # Recent activity log (last 2000 chars)
     if LOG_FILE.exists():
         content = LOG_FILE.read_text(encoding="utf-8")
         if len(content) > 50:
-            parts.append(f"## Recent Activity (what was done — don't repeat)\n{content[-3000:]}")
+            parts.append(f"## Recent Activity (what was done — don't repeat)\n{content[-2000:]}")
 
     # Budget + financial efficiency
     spend     = get_today_spend()
@@ -2618,7 +2618,11 @@ IMPACT: <why this matters to users or revenue>
 FILES: <comma-separated files changed>
 """
 
-    print(f"  Calling claude CLI — running autonomously (may take 5-20 min)...")
+    prompt_chars = len(task_prompt)
+    prompt_tokens_est = prompt_chars // 4
+    if prompt_tokens_est > 15000:
+        print(f"  WARNING: prompt is large (~{prompt_tokens_est:,} tokens) — may cause timeout. Consider trimming context files.")
+    print(f"  Calling claude CLI (~{prompt_tokens_est:,} tokens) — running autonomously (may take 5-20 min)...")
     stdout, stderr = _call_vscode_claude(task_prompt, timeout=1200)
     combined       = stdout + "\n" + stderr
     combined_lower = combined.lower()
