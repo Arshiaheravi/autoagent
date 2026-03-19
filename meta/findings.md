@@ -4,6 +4,20 @@ Running discovery log of what makes agents smarter.
 
 ## Discoveries
 
+### 2026-03-19 — Session #11 (Meta)
+
+**Finding 28 — _auto_compact() fails silently on Windows; knowledge.md ballooned to 20,833 chars causing TIMEOUT**
+
+**Problem**: `_auto_compact()` uses `type "{tmp}" | claude.cmd --print` on Windows. The summary output was either empty or < 200 chars, causing the silent-skip branch to fire. Result: knowledge.md grew from ~7k to 20,833 chars across sessions with no compaction. The bloated file caused the next session's prompt to exceed the CLI's input limit → TIMEOUT error (seen in activity_log.md: "TIMEOUT: claude CLI did not respond in 1200s").
+
+**Evidence**: knowledge.md = 20,833 chars (⚠ BLOAT RISK flagged in diagnostics); no `COMPACTED` marker in file; TIMEOUT in last session log; `_COMPACT_TARGETS` trigger was 15,000 — exceeded but not firing.
+
+**Fix**:
+1. `autoagent/knowledge.md` — manually compacted from 20,833 → 7,350 chars, preserving all rules/lessons
+2. `autoagent/run.py:2542-2546` — lowered `_COMPACT_TARGETS` thresholds: knowledge.md 15k→10k, log 20k→15k, backlog 12k→10k
+
+**Verify**: Next session — knowledge.md should be < 10k chars. If it grows past 10k before the next meta session, `_auto_compact()` will fire earlier. No timeout in activity_log next session = fixed.
+
 ### 2026-03-19 — Session #10 (Meta)
 
 **Finding 27 — BATS Pattern: Real-Time Budget Awareness 2× Task Completion (12.6% → 24.6%)**

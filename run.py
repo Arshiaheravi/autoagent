@@ -2540,9 +2540,9 @@ NEXT_SESSION_PRIORITY: <what the team should focus on next>
 # so context never bloats, but old lessons are never lost.
 
 _COMPACT_TARGETS = [
-    (KNOWLEDGE_FILE,     15_000, 5_000),   # (file, trigger_size, keep_tail)
-    (LOG_FILE,           20_000, 4_000),
-    (BACKLOG_FILE,       12_000, 4_000),
+    (KNOWLEDGE_FILE,     10_000, 4_000),   # (file, trigger_size, keep_tail) META: lowered 15k→10k [2026-03-19] — 20k bloat caused timeout
+    (LOG_FILE,           15_000, 4_000),   # META: lowered 20k→15k [2026-03-19]
+    (BACKLOG_FILE,       10_000, 4_000),   # META: lowered 12k→10k [2026-03-19]
 ]
 
 def _auto_compact():
