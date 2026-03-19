@@ -2782,6 +2782,43 @@ FILES: <comma-separated files changed>
     prompt_chars = len(task_prompt)
     prompt_tokens_est = prompt_chars // 4
 
+    # ── VS Code mode: "works forever" prompt compression ─────────────────────────────────────────
+    # If the injected prompt is too large, pre-compress it using Claude CLI before the real call.
+    # This is the VS Code equivalent of API mode's rolling summarization — keeps prompt bounded
+    # at ANY token count, no matter how many sessions have run or how large context files have grown.
+    _PROMPT_TOKEN_LIMIT = 12_000  # compress anything over this before injecting
+    if prompt_tokens_est > _PROMPT_TOKEN_LIMIT:
+        print(f"  Prompt is large (~{prompt_tokens_est:,} tokens) — pre-compressing to stay under {_PROMPT_TOKEN_LIMIT:,}...")
+        _compress_prompt = f"""You are compressing an AI agent's context before a new work session.
+
+The context below may be too large. Rewrite it as a compact version under 8000 words.
+
+PRESERVE EXACTLY:
+- The full task instruction (everything after "YOUR TASK:" or "## TASK")
+- All file paths mentioned
+- All known issues and patterns
+- The backlog and current task steps
+- Any API keys, env vars, or config values mentioned
+
+COMPRESS AGGRESSIVELY:
+- Shorten background/intro paragraphs to 1-2 sentences
+- Remove repeated or obvious instructions
+- Collapse long examples to brief references
+- Keep only the last 5 entries of any log or history section
+
+Output ONLY the compressed context — no preamble, no labels.
+
+CONTEXT TO COMPRESS:
+{task_prompt}"""
+        _compressed, _err = _call_vscode_claude(_compress_prompt, timeout=300)
+        if _compressed and len(_compressed) < len(task_prompt):
+            task_prompt = _compressed
+            prompt_chars = len(task_prompt)
+            prompt_tokens_est = prompt_chars // 4
+            print(f"  Compressed to ~{prompt_tokens_est:,} tokens.")
+        else:
+            print(f"  Compression failed or made no improvement — proceeding with original.")
+
     # Dynamic timeout: scale with prompt size so large tasks get more runway.
     # <10K tokens → 1200s (20 min), 10–20K → 2400s (40 min), >20K → 3600s (60 min)
     if prompt_tokens_est < 10_000:
@@ -2790,8 +2827,6 @@ FILES: <comma-separated files changed>
         _dyn_timeout = 2400
     else:
         _dyn_timeout = 3600
-    if prompt_tokens_est > 15000:
-        print(f"  WARNING: prompt is large (~{prompt_tokens_est:,} tokens) — timeout set to {_dyn_timeout//60}m.")
 
     print(f"  Calling claude CLI (~{prompt_tokens_est:,} tokens) — timeout {_dyn_timeout//60}m — running autonomously...")
 
