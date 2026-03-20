@@ -138,8 +138,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Score weight retuning** — rebalance scoring weights based on outcome data (quarterly task, needs seeded Track Record first).
 
-- **Agent architecture review** — read run.py fully, find one improvement to the agent loop itself.
-
 ---
 
 ## AGENT SELF-GROWTH
