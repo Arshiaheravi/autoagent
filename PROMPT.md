@@ -116,8 +116,12 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
 ## API KEY PROTOCOL
 If a feature needs an API key that isn't set:
 1. Implement it anyway using `os.getenv("KEY_NAME")`
-2. Add key row to `autoagent/KEYS_NEEDED.md` with status ❌
-3. Never stop or ask. User fills it in, feature activates automatically.
+2. **MANDATORY: update `autoagent/KEYS_NEEDED.md`** — add a row to the table:
+   `| Service | KEY_NAME | ❌ | where to get it | what it unlocks |`
+3. **MANDATORY: add a line to `sessions.json` notes field** — e.g. `"notes": "⚠️ Needs RESEND_API_KEY to activate email alerts"`
+4. Never stop or ask. User fills it in, feature activates automatically.
+
+This applies to EVERY new key — Stripe, Resend, Alpaca, VAPID, anything. If you built it and it needs a key, the user must be able to see it in KEYS_NEEDED.md immediately.
 
 ## GIT REPOS — TWO SEPARATE REPOS
 - StockCards.ca code → `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca"`

@@ -1,8 +1,11 @@
 # API Keys Needed
 
-> The agent updates this file whenever it implements a feature that needs a third-party API key.
-> The agent keeps building regardless — code is ready, it just needs the key to activate.
-> Fill these in whenever you have time. Add keys to your project `.env` file (never commit it to GitHub).
+> **CHECK THIS FILE after every agent session.**
+> The agent MUST update this file whenever it builds a feature that needs a third-party API key.
+> The agent keeps building regardless — code is ready, key just needs to be filled in to activate.
+> Add keys to your project `.env` file (never commit it to GitHub).
+>
+> ❌ = built, needs key | ✅ = active | ⚠️ = optional
 
 ---
 
