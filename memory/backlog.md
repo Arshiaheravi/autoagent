@@ -7,8 +7,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 ## HIGH PRIORITY — Core / Revenue
 
 - **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
-- **Real-time PLAY alert push notification** — WebSocket or SSE push to browser when new PLAY signal appears during market hours. Competitors (Trade Ideas, TC2000) deliver in <1 second. Currently only email alerts.
-- **US screener: expand Finviz pull** — increase daily signal volume beyond 400 tickers.
 
 ---
 

@@ -125,6 +125,8 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #24 | 930 passed | Pattern backtest OddsMaker — PatternSnapshot + /api/backtest (+10 tests) |
 | #25 | 942 passed | Hero stats strip — live win rate on landing page (frontend only) |
 | #26 | 942 passed | Signal card share URL — frontend only, no new tests needed |
+| #27 | 954 passed | Real-time PLAY alert SSE broadcaster (+12 tests) |
+| #28 | 958 passed | Dual-pass Finviz screener expansion (+4 tests) |
 
 ---
 
@@ -137,6 +139,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **DIFFERENT**: Next time patching a route's service call, immediately patch at the route's namespace (`stockcards.routes.X.func_name`), not the service module. This is a known Python mock pattern I should apply first-try.
 
 **RULE**: **Always patch at the namespace where the name is looked up** — if the route does `from stockcards.services.X import func`, patch `stockcards.routes.routefile.func`, not `stockcards.services.X.func`. Applies to every service → route test.
+
+---
+
+### Session #28 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Expanded US Finviz screener from single-pass (400 cap) to dual-pass (800 cap). Primary pass: large/mid-cap ($2B+), within 10% of 52-week high. Secondary pass: small-cap ($300M+), 10-20% below 52-week high — the exact pullback zone where flags and pennants form. Results merged, deduplicated, capped at 800. 4 new tests cover: full list returned, deduplication math, cap enforcement, and exception resilience.
+
+**FAILED**: Nothing failed — clean implementation.
+
+**RULE**: **When expanding a screener, target the pullback zone explicitly** — stocks 10-20% below 52-week high are where continuation patterns are actively forming. The first pass (near-highs) catches breakout candidates; the second pass (slight pullback) catches pattern-forming candidates. Both matter for signal volume.
 
 ---
 

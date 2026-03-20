@@ -96,6 +96,13 @@ Cost: $0.00 (VS Code mode)
 
 ---
 
+## 2026-03-19 — FEATURE [session #28]
+DONE: Expanded US Finviz screener to dual-pass — primary (large/mid-cap near 52-week highs) + secondary (small-cap 10-20% pullback). Daily candidate pool doubles from 400 to 800, with deduplication and hard cap.
+IMPACT: More tickers analyzed = more potential PLAY signals per week. Secondary pass specifically targets the pullback zone where flags and pennants form — the exact setups StockCards is built to detect.
+FILES: src/stockcards/services/screener.py, tests/test_screener.py
+Tests: 954 → 958 passed
+
+---
 ## 2026-03-19 — FEATURE [session #26]
 DONE: Added signal card share URL — "Share" button on each card copies `?share=TICKER&market=US` to clipboard; visiting that URL auto-fetches the signal and opens the modal. Also confirmed fastapi-cache2 task was already done inline and marked it complete.
 IMPACT: Enables organic social sharing — a trader can send a direct link to any signal card; recipient lands on the open modal instantly. No competitor offers per-signal shareable links.

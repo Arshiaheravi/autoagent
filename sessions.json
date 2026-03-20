@@ -59,5 +59,19 @@
     "files": ["autoagent/PROMPT.md", "autoagent/memory/knowledge.md", "autoagent/memory/backlog.md"],
     "tests": {"before": 0, "after": 0, "status": "skip"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "meta session"}
+  },
+  {
+    "session": 27, "date": "2026-03-19", "time": "00:00", "type": "work",
+    "summary": "Added real-time PLAY signal alerts — open browser tabs now receive instant toast notifications when a new PLAY signal appears, without refreshing the page",
+    "files": ["src/stockcards/services/play_broadcaster.py", "src/stockcards/routes/play_alerts.py", "src/stockcards/app.py", "src/stockcards/routes/dashboard.py", "frontend/app.js", "tests/test_play_broadcaster.py"],
+    "tests": {"before": 942, "after": 954, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running — manual check needed"}
+  },
+  {
+    "session": 28, "date": "2026-03-19", "time": "00:00", "type": "work",
+    "summary": "Expanded the US stock screener from 400 to 800 daily candidates — now runs two Finviz passes so small-cap stocks forming patterns after a pullback are caught alongside large-cap names near highs",
+    "files": ["src/stockcards/services/screener.py", "tests/test_screener.py"],
+    "tests": {"before": 954, "after": 958, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
   }
 ]

@@ -6,6 +6,8 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-19
 
+- **[SESSION #28] US screener dual-pass Finviz expansion** — primary pass (large/mid-cap near highs) + secondary pass (small-cap 10-20% pullback) raises daily candidate pool from 400 to 800 tickers. 954 → 958 tests passing.
+- **[SESSION #27] Real-time PLAY alert SSE broadcaster** — persistent /api/play-alerts/live endpoint; open browser tabs get instant toast ("New PLAY: AAPL — Flag (82%)") when a new PLAY signal appears. 12 new tests, 942 → 954 passing.
 - **[SESSION #26] Signal card share URL** — Share button copies `?share=TICKER&market=US` URL to clipboard; on page load with `?share=` param auto-opens modal. 942 tests pass.
 - **[SESSION #26] fastapi-cache2 Redis decorator on `/api/dashboard`** — Already implemented inline using `cache_get`/`cache_set` (dashboard:stocks:{market} key, 5-min TTL).
 - **[SESSION #25] Public win rate display on hero/landing** — hero-stats-strip bar shows PLAY Win Rate / Avg Return / Signals Tracked below hero canvas; only renders when play_total >= 10.
