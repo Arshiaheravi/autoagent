@@ -14,8 +14,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## MEDIUM PRIORITY — User Value
 
-- **Onboarding flow** — show new subscriber what PLAY means and how to act on it.
-
 ---
 
 ## LOW PRIORITY — Polish & Signal Quality

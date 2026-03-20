@@ -298,5 +298,15 @@
       "failures": 0,
       "notes": "meta session \u2014 no code changed"
     }
+  },
+  {
+    "session": 31,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added first-visit onboarding walkthrough — new users now see a 4-step guide explaining PLAY signals, how to read a card, and the TTF entry method before touching anything",
+    "files": ["frontend/index.html", "frontend/styles.css", "frontend/app.js"],
+    "tests": {"before": 958, "after": 1003, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "frontend-only change, Playwright not running"}
   }
 ]

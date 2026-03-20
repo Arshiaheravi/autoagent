@@ -127,6 +127,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #26 | 942 passed | Signal card share URL — frontend only, no new tests needed |
 | #27 | 954 passed | Real-time PLAY alert SSE broadcaster (+12 tests) |
 | #28 | 958 passed | Dual-pass Finviz screener expansion (+4 tests) |
+| #31 | 1003 passed | Onboarding flow — frontend only, no new tests |
 
 ---
 
@@ -191,6 +192,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **DIFFERENT**: Next session: check card HTML structure before picking a feature, not after. Having the full card anatomy in mind early would have let me pick the feature faster (avoided reading 2500 lines of CSS to find no pattern on the card).
 
 **RULE**: The product's "core IP" features should be visible without a click. If a key differentiator is buried behind a modal, add it to the card face. Scan `renderCard()` first when doing UX sessions — it's the highest-leverage function in the frontend.
+
+---
+
+### Session #31 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built first-visit onboarding flow. 4-step modal overlay (Welcome → Signal Tiers → Reading a Card → TTF Entry Method) appears once per browser, stored via `localStorage.getItem('stockcards_onboarded')`. Both Skip and "Get Started" dismiss and set the key. Step navigation via clickable dots and Next button. Restores `body.overflow` on dismiss. 1003 tests pass (45 more than session #28 — prior suite growth captured). Pure frontend change.
+
+**FAILED**: Nothing failed — clean implementation.
+
+**RULE**: **For first-visit flows, use localStorage with try/catch for private-mode safety** — `try { seen = !!localStorage.getItem('key'); } catch {}` pattern handles both normal and incognito browsers. In private mode the overlay shows every visit, which is acceptable. The `.hidden` CSS class (display:none) is simpler than opacity/visibility toggle for overlays that never animate in — only use the opacity pattern when you need a fade transition.
 
 ---
 

@@ -30,6 +30,8 @@
 | Resend | `RESEND_API_KEY` | ❌ | resend.com → API Keys (free tier: 3k emails/mo) | PLAY signal email alerts to Pro+ subscribers |
 | Clerk (optional) | `CLERK_PUBLISHABLE_KEY` | ⚠️ | clerk.com → API Keys (free up to 10k MAU) | User auth / JWT gating (alternative: custom JWT) |
 | Clerk (optional) | `CLERK_SECRET_KEY` | ⚠️ | clerk.com → API Keys | Server-side JWT validation |
+| Alpaca | `ALPACA_API_KEY` | ❌ | alpaca.markets → Paper Trading → API Keys | Auto-place trades on PLAY signals (paper mode by default) |
+| Alpaca | `ALPACA_SECRET_KEY` | ❌ | alpaca.markets → Paper Trading → API Keys | Required alongside ALPACA_API_KEY |
 
 ---
 

@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-19
 
+- **[SESSION #31] Onboarding flow** — 4-step first-visit walkthrough (Welcome → Signal Tiers → Reading a Card → TTF entry method) shown once via localStorage flag; dismissable with Skip or Get Started.
 - **[SESSION #28] US screener dual-pass Finviz expansion** — primary pass (large/mid-cap near highs) + secondary pass (small-cap 10-20% pullback) raises daily candidate pool from 400 to 800 tickers. 954 → 958 tests passing.
 - **[SESSION #27] Real-time PLAY alert SSE broadcaster** — persistent /api/play-alerts/live endpoint; open browser tabs get instant toast ("New PLAY: AAPL — Flag (82%)") when a new PLAY signal appears. 12 new tests, 942 → 954 passing.
 - **[SESSION #26] Signal card share URL** — Share button copies `?share=TICKER&market=US` URL to clipboard; on page load with `?share=` param auto-opens modal. 942 tests pass.
