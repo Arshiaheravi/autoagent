@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #63]
+DONE: Completed push notifications — added `send_push_to_all()` (monitor.py was importing it but it didn't exist), `send_play_push_to_subscribers()` with 22h per-user rate cap, `last_play_push_sent` field on User model with SQLite migration, PLAY signal hook in leaderboard daily scan (after Discord, same non-critical pattern), and frontend opt-in banner that appears after a user opens 3 signal cards with a localStorage-backed "Not now" decline option.
+IMPACT: PLAY signals now deliver browser push notifications to all subscribed users automatically after each 4 PM daily scan — traders get alerted instantly even with the tab closed. The 22h cap prevents notification fatigue that causes browser revocation. The opt-in UX waits until user has seen value (3 cards) before asking — respects trust.
+FILES: src/stockcards/services/push_service.py, src/stockcards/services/leaderboard_service.py, src/stockcards/db/models.py, src/stockcards/db/session.py, frontend/app.js, frontend/styles.css, tests/test_push_play.py
+
+---
+
 ## 2026-03-20 — FEATURE [session #62]
 DONE: Added personalized weekly watchlist digest — Monday 8 AM APScheduler job queries DailyScore for each user's watchlist items over the last 7 days and sends a personalized email showing which watched stocks are PLAY ("Ready to PLAY" section) vs still building (WATCH/DECK/PASS). Email skips users with no DailyScore data for their watched tickers.
 IMPACT: Instead of a generic top-5 market email, users now see which of THEIR specific stocks changed status — far more relevant and actionable than market-wide recaps, directly reducing churn from "why am I getting this?" disengagement.

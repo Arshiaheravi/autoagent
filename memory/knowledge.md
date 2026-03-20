@@ -172,6 +172,7 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 | #59 | 1192 passed | Signal alert threshold — alert_min_score field + migration + PATCH + email filter (+7 tests) |
 | #60 | 1192 passed | DEEP BRAIN session — no Python code changes, agent-only improvements |
 | #62 | 1199 passed | Personalized weekly watchlist digest — send_personalized_watchlist_digest() + Monday 8 AM scheduler job (+7 tests) |
+| #63 | 1210 passed | Push notification PLAY hook — send_push_to_all(), send_play_push_to_subscribers() with 22h cap, leaderboard hook, opt-in banner (+11 tests) |
 
 ---
 

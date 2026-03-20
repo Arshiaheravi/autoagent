@@ -1057,5 +1057,33 @@
       "failures": 0,
       "notes": "no frontend changes"
     }
+  },
+  {
+    "session": 63,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Completed push notifications — PLAY signals now send browser pushes to all subscribed users after each daily scan, with a 22-hour per-user rate cap to prevent notification fatigue and revocation",
+    "files": [
+      "src/stockcards/services/push_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/db/models.py",
+      "src/stockcards/db/session.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_push_play.py"
+    ],
+    "tests": {
+      "before": 1199,
+      "after": 1210,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "opt-in banner is frontend-only UI; no Playwright server running"
+    },
+    "notes": "⚠️ Needs VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY to activate push notifications — see KEYS_NEEDED.md for generation command"
   }
 ]
