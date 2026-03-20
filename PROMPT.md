@@ -12,6 +12,24 @@ Loop: ACCURACY → SIGNALS → TRADES → MONEY → CUSTOMERS → REVENUE → GR
 Verified track record: IBKR +112.51%, TFSA +58.56%
 Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → $10,000
 
+## BEFORE PICKING ANY TASK — IMPACT FILTER
+
+Every task must answer YES to at least one:
+1. Does it make signals more accurate? (improves detection, scoring, or removes false positives)
+2. Does it bring more users or revenue? (new feature users see, onboarding, alerts, retention)
+3. Does it expand coverage? (more tickers, markets, patterns, data sources)
+
+If a task is pure refactor, cleanup, or "nice to have" with no user impact → skip it, pick next.
+
+## GOLDEN SET GATE — MANDATORY FOR analysis.py / signals.py CHANGES
+
+If you changed `src/stockcards/services/analysis.py` OR `src/stockcards/services/signals.py`:
+```
+py -m pytest tests/test_golden_set.py -v
+```
+- All 9 must pass before committing. If any fail, your change degraded signal quality. Fix it first.
+- Log before/after score in activity_log: "GS01 before: WATCH(63) → after: PLAY(74) ✓"
+
 ## EVERY SESSION — WHAT TO DO
 
 1. Run `git diff` and `git status` first — finish any in-progress work before starting new

@@ -2,38 +2,47 @@
 
 Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x] items here.
 
+Every task must pass the impact filter: makes signals more accurate, brings users/revenue, or expands coverage.
+
 ---
 
 ## HIGH PRIORITY — Core / Revenue
 
-- **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)* — hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
+- **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)*
+  Hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements.
+  **Expected impact**: Activates trust loop — users see real verified returns, not empty page. Direct conversion driver.
 
 ---
 
 ## MEDIUM PRIORITY — Signal Quality & UX
 
-- **Signal CSV export** — `GET /api/export/signals?market=US|CA` returns CSV (ticker, pattern, score, ATH%, R:R, stop, regime, sector_rank). Pro/Elite tier only. Single route, no new model. Useful for RRSP/TFSA trade log and backtesting in Excel.
+- **Historical signal search** — `GET /api/signals/history` with filters (ticker, pattern, score_min, days) + frontend search bar on Track Record page. Queries existing `PatternSnapshot` table.
+  **Expected impact**: Users can verify signal history on tickers they know → builds trust → retention.
 
-- **Historical signal search** — `GET /api/signals/history` with filters (ticker, pattern, score_min, days) + frontend search bar on Track Record page. Queries existing `PatternSnapshot` table. Lets users prove the system works on specific tickers they already know.
+- **Custom price target alerts** — Users set custom entry trigger price on any signal card (stored in `Alert` table with `target_type="entry"`). Alert fires when price crosses target.
+  **Expected impact**: Users who set alerts return daily → increases DAU and email engagement.
 
-- **Custom price target alerts** — Users can set a custom entry trigger price on any signal card (stored in `Alert` table with `target_type="entry"`). Alert fires when price crosses target. Extends existing alert infrastructure with no new model needed.
+- **Win rate by sector heatmap** — Table on Track Record page showing each sector's historical PLAY win rate from `PatternSnapshot + sector_rank` data. No new endpoints, just route logic + frontend table.
+  **Expected impact**: Traders focus on hot sectors → higher win rate → validates sector rotation bonus.
 
 ---
 
 ## LOW PRIORITY — Infrastructure
 
-- **Win rate by sector heatmap** — Table on Track Record page showing each sector's historical PLAY win rate from `PatternSnapshot + sector_rank` data. No new endpoints, just route logic + frontend table. Helps traders focus on hot sectors and validate sector rotation bonus.
-
-- **Install documentation-lookup skill from everything-claude-code v1.9.0** — Fetch `https://github.com/affaan-m/everything-claude-code` and install the `documentation-lookup` skill. Enables pulling live API reference docs (yfinance, alpaca-py, Anthropic SDK) in-context during coding sessions without tab-switching.
-
 - **Score weight retuning** — Rebalance scoring weights based on outcome data (quarterly task, needs seeded Track Record first).
+  **Expected impact**: PLAY win rate +3-5% if weights are re-tuned against real outcomes.
+
+- **Install documentation-lookup skill from everything-claude-code v1.9.0**
+  **Expected impact**: Agent self-improvement — faster coding sessions.
 
 ---
 
 ## AGENT SELF-GROWTH
 
-- **Fetch anthropic-cookbook patterns/agents** — Fetch `https://github.com/anthropics/anthropic-cookbook/tree/master/patterns/agents` and extract any multi-agent coordination or tool-use patterns not already in our skill files. Also check `extended_thinking/` for selective CoT patterns. Merge useful rules into coding.md or create a new agents.md skill file.
+- **Fetch anthropic-cookbook patterns/agents** — Extract multi-agent coordination or tool-use patterns not already in skill files.
+  **Expected impact**: Agent reliability — fewer stuck sessions.
 
-- **Extract hooks from everything-claude-code** — Fetch and review only the hooks section of `https://github.com/affaan-m/everything-claude-code`: `hooks.json` pattern, `session-start.js`, `session-end.js`, `pre-compact.js`, `evaluate-session.js`. Extract any patterns that improve session lifecycle management. Save useful patterns to `autoagent/meta/PROMPT.md` or create `autoagent/hooks/` directory. Skip skills — already done in session #54.
+- **Extract hooks from everything-claude-code** — Review hooks section only, extract session lifecycle patterns.
+  **Expected impact**: Agent reliability — better session start/end handling.
 
 ---
