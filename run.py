@@ -51,6 +51,80 @@ def load_config() -> dict:
 
 cfg = load_config()
 
+# ── First-run memory initialisation ────────────────────────────
+_MEMORY_STARTERS = {
+    "activity_log.md":  "# Agent Activity Log\n\n",
+    "backlog.md":       "# Agent Backlog — Open Tasks Only\n\nCompleted tasks are moved to `autoagent/memory/done.md` — never accumulate [x] items here.\n\n---\n\n",
+    "current_task.md":  "# No current task\n",
+    "done.md":          "# Completed Tasks\n\n",
+    "knowledge.md":     "# Agent Knowledge\n\n## Test Suite History\n| Session | Tests | Status |\n|---------|-------|--------|\n| 0       | 0     | —      |\n\n",
+    "north_star.md":    "# North Star Metric History\n\n",
+}
+
+def init_memory():
+    """Create missing memory files with empty starters on first run."""
+    MEMORY_DIR.mkdir(exist_ok=True)
+    for name, content in _MEMORY_STARTERS.items():
+        f = MEMORY_DIR / name
+        if not f.exists():
+            f.write_text(content, encoding="utf-8")
+
+init_memory()
+
+# ── Auto-commit framework changes ──────────────────────────────
+# These are the files that belong in the reusable autoagent template repo.
+# Memory, sessions, logs, and project-specific data are gitignored.
+_FRAMEWORK_FILES = [
+    "run.py", "launcher.py", "PROMPT.md", "README.md",
+    "NORTH_STAR.md", "PROJECT.md", "BACKLOG.md", "KEYS_NEEDED.md",
+    "config.json", "dashboard.template.html", ".gitignore",
+    "skills/", "meta/PROMPT.md", "meta/BRAIN_PROMPT.md",
+    "meta/MISSION.md", "brain/techniques.md",
+]
+
+def auto_commit_framework():
+    """Commit any changes to framework files after a session.
+
+    Only stages files in _FRAMEWORK_FILES so project-specific memory,
+    sessions, and logs are never pushed to the shared template repo.
+    Pushes if a token + repo_url are configured.
+    """
+    try:
+        def _git(*args):
+            return subprocess.run(
+                ["git", "-C", str(AGENT_DIR)] + list(args),
+                capture_output=True, text=True, encoding="utf-8", errors="replace"
+            )
+
+        # Stage framework files only
+        for f in _FRAMEWORK_FILES:
+            _git("add", f)
+
+        staged = _git("diff", "--cached", "--name-only").stdout.strip()
+        if not staged:
+            return  # Nothing changed in framework
+
+        msg = f"meta: auto-commit framework changes — {datetime.now().strftime('%Y-%m-%d %H:%M')}"
+        result = _git("commit", "-m", msg)
+        if result.returncode != 0:
+            return
+
+        print(f"  [AutoAgent] Framework committed: {', '.join(staged.splitlines()[:4])}")
+
+        # Push if configured
+        git_cfg = cfg.get("git", {}).get("autoagent", {})
+        token   = git_cfg.get("token", "").strip()
+        repo_url = git_cfg.get("repo_url", "").strip()
+        if token and repo_url:
+            auth_url = repo_url.replace("https://", f"https://{token}@")
+            _git("push", auth_url)
+        else:
+            _git("push")  # uses whatever remote is configured
+
+        print(f"  [AutoAgent] Framework pushed to autoagent repo.")
+    except Exception as e:
+        print(f"  [AutoAgent] auto_commit_framework: {e}")
+
 # ── Budget ─────────────────────────────────────────────────────
 def budget_ok() -> bool:
     today = str(date.today())
@@ -114,12 +188,18 @@ def run_session(session_type: str, session_num: int) -> bool:
     if not os.path.exists(CLAUDE):
         print("  [AutoAgent] Claude CLI not found at:", CLAUDE); return False
 
-    prompt = build_prompt(session_type)
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {datetime.now().strftime('%H:%M')}")
 
-    # Short boot prompt — Claude reads its own instruction files
+    # Write project root to a file so Claude always knows it
+    (AGENT_DIR / "memory" / "project_root.md").write_text(str(ROOT), encoding="utf-8")
+
+    # Boot prompt — Claude reads its own instruction files.
+    # PROJECT_ROOT is injected so Claude knows where the project lives.
     boot_prompt = (
+        f"PROJECT_ROOT={ROOT}\n\n"
+        f"Whenever you see {{PROJECT_ROOT}} in any file you read, replace it with: {ROOT}\n\n"
         f"Read autoagent/PROMPT.md for your instructions. "
+        f"Read autoagent/PROJECT.md for project-specific context and codebase rules. "
         f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
         f"autoagent/memory/knowledge.md, autoagent/memory/current_task.md for context. "
         f"Available skills: {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}. "
@@ -277,7 +357,12 @@ def run():
         if stype == "work" and success:
             work_done += 1
 
+        # Always commit any framework changes the agent made this session.
+        # This keeps the autoagent repo up-to-date and reusable across projects.
+        auto_commit_framework()
+
         generate_dashboard()
+
 
         # Save counter
         counter_file.write_text(json.dumps({"count": session_num + 1}))
