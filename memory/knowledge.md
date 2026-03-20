@@ -191,3 +191,13 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **DIFFERENT**: Next session: check card HTML structure before picking a feature, not after. Having the full card anatomy in mind early would have let me pick the feature faster (avoided reading 2500 lines of CSS to find no pattern on the card).
 
 **RULE**: The product's "core IP" features should be visible without a click. If a key differentiator is buried behind a modal, add it to the card face. Scan `renderCard()` first when doing UX sessions — it's the highest-leverage function in the frontend.
+
+---
+
+### Session #29 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: BRAIN session. Searched 5 topics (autonomous agent best practices, LLM self-improvement, context engineering, coding agent reliability, Anthropic agent docs). Evaluated 10+ techniques against 3 criteria. Implemented 3 in PROMPT.md: (1) Self-critique gate before tests — re-read 3 most-changed functions before running pytest; (2) ACE append rule — never overwrite knowledge.md rules, always append with date; (3) Context budget tracking — "Steps: N total | N remaining" header in current_task.md. Logged 4 new sources in brain/sources.md and 3 new techniques in brain/techniques.md.
+
+**FAILED**: WebSearch not available to subagent — used main context WebSearch directly. Minor routing inefficiency.
+
+**RULE**: **Self-critique before tests is the highest-ROI gate to add** — the multi-agent write→critique→test→validate cycle from LangChain's 2026 state-of-agent report shows critique catches a class of bugs tests can't (intent drift, missing wiring). 30 seconds of re-reading pays off more than any additional test.

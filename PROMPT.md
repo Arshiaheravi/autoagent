@@ -22,11 +22,13 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
 6. **IMMEDIATELY write your task steps to `autoagent/memory/current_task.md`** before doing anything else:
    ```
    # Current Task: [task name]
+   Steps: N total | N remaining
    - [ ] Step 1
    - [ ] Step 2
    - [ ] Step 3
    ```
-7. Build each step. Check it off `- [x]` when done.
+   Update the "remaining" count as you check off steps. If remaining > 5 and context is getting long, sub-divide the rest into a continuation task rather than trying to finish everything in one window.
+7. Build each step. Check it off `- [x]` when done. Update the remaining count.
 8. When all steps done: commit, push, update activity_log.md, clear current_task.md
 
 ## WHEN BUILDING A FEATURE
@@ -43,6 +45,14 @@ Create `autoagent/skills/[tasktype].md` with rules you discover while working.
 Example: if you hit a tricky database migration pattern, write `skills/database.md`.
 
 ## AFTER COMPLETING ANY TASK — GATE: DO NOT COMMIT UNTIL BOTH PASS
+
+### STEP 0 — Self-critique (30 seconds, before running tests)
+Re-read the 3 most-changed functions/sections you just wrote. Ask:
+1. Does this match what was intended? (compare to current_task.md step description)
+2. Is there an obvious edge case I missed?
+3. Did I wire all return values through? (model field → route → frontend)
+Fix anything found BEFORE running tests. This catches a class of bugs that tests miss.
+Skip only if: zero Python code was changed this session.
 
 ### STEP 1 — Run tests (ALL session types that touched Python code)
 ```
@@ -91,6 +101,7 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
    - ACCOMPLISHED: what you built
    - FAILED: what broke or required retry, and why
    - RULE: one concrete rule learned (even if nothing failed — confirm what worked)
+   **CRITICAL: APPEND rules, never overwrite existing ones. Each new rule gets a date. Rewriting old rules silently destroys accumulated reasoning — structured incremental updates are the only safe pattern.**
    This is mandatory, not optional. Skipping it loses the learning from every session.
 8. Update `autoagent/memory/knowledge.md` test suite history table with new test count
 

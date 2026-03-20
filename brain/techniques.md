@@ -29,3 +29,21 @@ What: Inject only last N chars of memory files — prompt stays fixed size forev
 Where: run.py build_prompt()
 Source: LLMLingua + direct observation of context growth
 Expected impact: token exhaustion → 0%, prompt always ~2700 tokens
+
+## Self-critique gate — implemented 2026-03-19
+What: Before running tests, re-read the 3 most-changed functions and ask: (a) matches intent? (b) edge cases missed? (c) all return values wired through?
+Where: PROMPT.md (STEP 0, before STEP 1 tests)
+Source: LangChain State of Agent Engineering 2026 (write→critique→test→validate cycle)
+Expected impact: Catches wiring bugs and intent drift that tests can't detect; reduces retry loops from test failures
+
+## ACE incremental append rule — implemented 2026-03-19
+What: Never overwrite existing knowledge.md rules — always append with date. Structured incremental updates prevent knowledge erosion.
+Where: PROMPT.md (session logging section, knowledge.md update instruction)
+Source: arxiv 2510.04618 (Agentic Context Engineering)
+Expected impact: Accumulated rules stay intact across sessions; historical reasoning preserved
+
+## Context budget tracking — implemented 2026-03-19
+What: Write "Steps: N total | N remaining" header in current_task.md, updated each step. If remaining > 5 and context is long, sub-divide into a continuation task.
+Where: PROMPT.md (current_task.md format)
+Source: Anthropic context engineering article + Google BATS (budget awareness improves completion)
+Expected impact: Prevents context exhaustion mid-task; agent self-regulates instead of getting truncated

@@ -17,3 +17,7 @@ Add every source you read here so you never re-read it.
 - Liu et al. 2023 (Lost in the Middle) — LLMs attend to beginning/end, middle content 40-60% less reliable — read 2026-03-17
 - HuggingFace agents course — Thought: Internal Reasoning and the ReAct Approach — read 2026-03-17
 - CSA Agentic AI Identity Management Report 2025 — read 2026-03-17
+- anthropic.com/engineering/effective-context-engineering-for-ai-agents — minimal tools, context-as-finite, just-in-time retrieval, compaction patterns — read 2026-03-19
+- arxiv 2510.04618 (ACE) — Agentic Context Engineering: evolving playbooks via generate→reflect→curate; +10.6% agent tasks, +8.6% finance benchmarks — read 2026-03-19
+- LangChain State of Agent Engineering 2026 — multi-agent write→critique→test→validate cycle; 89% have observability, only 52% have evals — read 2026-03-19
+- onereach.ai/blog/best-practices-for-ai-agent-implementations — micro-specialists, minimum permissions, behavioral boundaries — read 2026-03-19
