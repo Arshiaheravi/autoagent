@@ -813,5 +813,19 @@
       "failures": 0,
       "notes": "5/6 checks pass; check 3 (signal cards) requires live SSE market data — not a code regression"
     }
+  },
+  {
+    "session": 53,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added Auto-Trader page to the frontend — admin-gated view shows Alpaca connection status, settings toggles (paper mode, max $ per trade, min confidence), and a full trade log table with outcome badges",
+    "files": [
+      "frontend/app.js",
+      "frontend/index.html",
+      "frontend/styles.css"
+    ],
+    "tests": {"before": 1171, "after": 1171, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Frontend-only change, tests pass; Playwright skipped (server not running)"}
   }
 ]

@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #53]
+DONE: Added Auto-Trader frontend page — admin-gated nav tab with Alpaca status strip, settings panel (master switch, paper mode, max $ per trade, min confidence score, market filter), account summary stats, and trade log table with colour-coded status/outcome badges.
+IMPACT: Admins can now configure and monitor the auto-trader from the browser instead of hitting raw API endpoints — enables safe paper trading management before going live with real capital.
+FILES: frontend/app.js, frontend/index.html, frontend/styles.css
+
+---
+
 ## 2026-03-20 — FEATURE [session #52]
 DONE: Added live accuracy widget to the dashboard Opportunities header — always-visible bar showing rolling 30d/90d PLAY win rate with a 30d/90d toggle; falls back to verified IBKR +112.51% / TFSA +58.56% track record when DB has fewer than 5 resolved signals. Extended GET /api/signal-stats with ?days param (7–365, default 90).
 IMPACT: Traders see performance proof at the exact moment they're deciding whether to act on a signal — not hidden on the Track Record tab. The verified fallback ensures the trust signal is always visible even before live data accumulates, directly supporting paid conversion.

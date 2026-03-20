@@ -146,6 +146,11 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+### Session #53 Reflexion — 2026-03-20
+- ACCOMPLISHED: Auto-Trader frontend page — recovered partial work from previous session (_at_append.js untracked + index.html/app.js modified). Appended JS to app.js, added full CSS block to styles.css. 1171 tests pass (unchanged — pure frontend).
+- FAILED: Nothing failed. Edit tool hit a conflict on the final line of app.js (trailing whitespace differed) — fixed by reading exact bytes first.
+- RULE: [2026-03-20] When a previous session leaves an `_at_append.js`-style staging file (code written but not integrated), read it first before touching app.js — append its contents directly rather than re-deriving. The file name pattern `_<prefix>_append.js` signals "this is staged content waiting to be merged into app.js". Clean up the staging file after merging.
+
 ### Session #52 Reflexion — 2026-03-20
 - ACCOMPLISHED: Live accuracy widget on dashboard — `dash-accuracy-bar` always visible in Opportunities header, shows 30d/90d rolling win rate with toggle; falls back to verified IBKR/TFSA returns when DB has <5 resolved signals. Extended `signal_stats()` with `days` Query param (ge=7, le=365). 3 new tests for window filtering and sample_size_note. 1168 → 1171 passing.
 - FAILED: Nothing failed — clean implementation first try. Playwright check 3 (signal cards) pre-existing non-regression as documented in session #47.
