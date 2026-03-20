@@ -392,5 +392,20 @@
     ],
     "tests": {"before": 1028, "after": 1038, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
+  },
+  {
+    "session": 35,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Tapping the confidence score on any signal card now shows a popover listing every scoring component — traders can see exactly why a signal scored 73 vs 71 without needing to open the full detail modal",
+    "files": [
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {"before": 1038, "after": 1038, "status": "pass"},
+    "frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": ""}
   }
 ]

@@ -130,6 +130,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #31 | 1003 passed | Onboarding flow — frontend only, no new tests |
 | #32 | 1028 passed | Sector rotation overlay — 10 SPDR ETFs, calculate_sector_bonus() (+25 tests) |
 | #34 | 1038 passed | VIX regime filter — VIX penalty tiers in check_market_regime(), regime_label on StockSignal (+10 tests) |
+| #35 | 1038 passed | Score breakdown tooltip — no new tests needed (pure data pass-through + frontend) |
 
 ---
 
@@ -234,6 +235,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **FAILED**: WebSearch not available to subagent — used main context WebSearch directly. Minor routing inefficiency.
 
 **RULE**: **Self-critique before tests is the highest-ROI gate to add** — the multi-agent write→critique→test→validate cycle from LangChain's 2026 state-of-agent report shows critique catches a class of bugs tests can't (intent drift, missing wiring). 30 seconds of re-reading pays off more than any additional test.
+
+---
+
+### Session #35 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built score breakdown tooltip end-to-end. A `_breakdown` dict is constructed in dashboard.py immediately after `generate_signal()` is called, using the exact same local scoring variables (weighted_rs, vol_quality, fib_data, regime_data, etc.) to mirror the scoring logic without changing `generate_signal()`'s return type. Added `score_breakdown: dict` field to StockSignal. In app.js, `toggleScoreTooltip()` reads `data-breakdown` from the `.card-confidence` element, parses JSON, sorts by point value, and renders a global `<div id="score-breakdown-tip">` positioned below the element. A small `?` badge on the confidence number signals interactivity. 1038 tests pass, 6/6 Playwright checks pass.
+
+**FAILED**: Nothing failed — clean implementation.
+
+**RULE**: **Build score breakdown in the route, not by changing generate_signal() return type** — the route already has all scoring variables in local scope. Creating `_breakdown` dict from those vars mirrors the logic exactly without touching the signal engine's API or updating callers. Changing a heavily-called function's return type just to carry a side result is unnecessary complexity.
 
 ---
 

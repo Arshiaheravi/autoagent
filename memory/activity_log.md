@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — FEATURE [session #35]
+DONE: Added score breakdown tooltip to signal cards — tapping the confidence number shows a dark popover listing every scoring component with its point contribution (e.g. "+20 Uptrend, -10 Earnings soon, +5 Sector rotation"). Built breakdown dict in dashboard.py from live scoring vars, added score_breakdown field to StockSignal, and rendered as a positioned overlay in app.js/styles.css.
+IMPACT: Traders no longer have to guess why a signal scores 73 vs 71 — the breakdown makes the scoring system transparent and auditable at a glance, without opening the detail modal. Builds trust with serious traders who want to understand the methodology.
+FILES: src/stockcards/models/signals.py, src/stockcards/routes/dashboard.py, frontend/app.js, frontend/styles.css
+
+---
+
 ## 2026-03-19 — FEATURE [session #34]
 DONE: Added VIX to the market regime filter — check_market_regime() now penalizes signals when fear spikes (VIX 25-30 = -5 pts, VIX >30 = -10 pts, capped at -25 combined with SPY penalty). regime_label field surfaces "Uptrend/Caution/Bear/Extreme Fear" on every StockSignal. Dashboard header shows a live regime pill sourced from first SSE stock message.
 IMPACT: Traders now see macro fear context at the point of decision — a PLAY signal in Extreme Fear is a weaker setup than in Uptrend. O'Neil principle: individual stock patterns don't override market tide. 10 new branch tests lock in the penalty tiers.

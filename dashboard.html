@@ -462,6 +462,24 @@ const SESSIONS = [
       "failures": 0,
       "notes": "brain session \u2014 no code changes"
     }
+  },
+  {
+    "session": 34,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "VIX is now factored into signal scores — when market fear spikes above 25, signals get penalized up to -10 pts; dashboard header shows a live regime pill (Uptrend / Caution / Bear / Extreme Fear) so traders always see the macro context alongside individual setups",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/index.html",
+      "frontend/styles.css",
+      "frontend/app.js",
+      "tests/test_analysis_v4.py"
+    ],
+    "tests": {"before": 1028, "after": 1038, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
   }
 ];
 

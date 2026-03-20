@@ -8,8 +8,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
 
-- **Score breakdown tooltip on signal cards** — On hover/tap of the confidence score, show a small popover listing each scoring component (e.g. "+8 MA stack, +5 sector, -5 earnings, -15 regime"). Traders want to know WHY a score is 73 vs 71. Builds trust and explains the system without requiring docs. Frontend-only + model already has all component fields.
-
 - **Signal score history sparkline** — For each signal card, show a tiny 5-bar sparkline of the last 5 daily confidence scores. Traders can see if a setup is strengthening (score rising toward PLAY) or fading. Requires: store daily score per ticker in DB (new DailyScore table), backtest scheduler writes it, frontend renders it inline on card.
 
 ---
