@@ -13,6 +13,7 @@ Read this first to find the right skill file before starting any task.
 | Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria |
 | Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
 | UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns |
+| Pre-commit quality audit | `audit.md` | 8-person virtual senior dev team review — security, UX, performance, compliance |
 
 ## Common task workflows (already proven)
 

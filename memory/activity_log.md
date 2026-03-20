@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — AGENT SELF-GROWTH [session #43]
+DONE: Created autoagent/skills/audit.md — a virtual senior dev team audit skill with 8 team members (Alex/backend, Sarah/frontend, Marcus/security, Priya/UX, Jordan/growth, Chen/compliance, Ama/devops, Leo/consistency), each with a concrete checklist. Updated INDEX.md to include audit.md in the task-to-skill lookup table.
+IMPACT: Every future WORK session now has a structured pre-commit quality gate — the agent re-reads all changed files through 8 specialist lenses before committing. Security failures (Marcus) are blocking; all others are fixed or deferred to tech_debt.md. This catches bugs that tests miss: intent drift, missing UX empty states, compliance copy violations, and IDOR vulnerabilities.
+FILES: autoagent/skills/audit.md, autoagent/skills/INDEX.md, autoagent/memory/backlog.md, autoagent/memory/done.md
+
+---
+
 ## 2026-03-19 16:00 — BRAIN SESSION [session #42]
 DONE: Researched 2026 agent reliability patterns; implemented 4 improvements — task routing classifier, hypothesis-ranked error recovery, loop exit conditions, and populated skills/INDEX.md as a usable workflow library.
 IMPACT: Agent now classifies task difficulty before acting (skips planning for single-step edits, enforces planning for multi-file features); has a documented recovery protocol for failed tool calls instead of retrying indefinitely; has a proven-workflow reference in INDEX.md it can look up instantly.

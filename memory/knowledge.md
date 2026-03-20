@@ -134,6 +134,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #37 | 1048 passed | Signal score history sparkline — DailyScore table + service + leaderboard hook (+10 tests) |
 | #39 | 1054 passed | Stale consolidation penalty — calculate_stale_consolidation_penalty() +6 tests |
 | #40 | 1058 passed | Canadian ticker expansion — 23 new TSX stocks + class-suffix fix +4 tests |
+| #43 | 1058 passed | audit.md skill creation — agent-only files, no Python code changed |
 | #41 | 1058 passed | Signal comparison modal — pure frontend, no new tests needed |
 
 ---
@@ -329,6 +330,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **FAILED**: Nothing failed. Two parallel research agents ran simultaneously — efficient, no conflicts.
 
 **RULE**: **Populate INDEX.md with real task → skill mappings, not placeholder text** — an empty index is worse than no index. The 22.5% task success improvement from skill libraries requires the index to be searchable. Each new proven workflow (add scoring function, add endpoint, fix test) should be added as a scaffold in INDEX.md after the session that first established it.
+
+---
+
+### Session #43 Reflexion — 2026-03-19 (AGENT SELF-GROWTH)
+
+**ACCOMPLISHED**: Created `autoagent/skills/audit.md` — 8-person virtual senior dev team quality gate. Each team member has a named persona, a mandate, and a concrete checklist. Marcus (security) is always blocking. All others are fix-or-defer. Added audit.md reference to INDEX.md. Removed the large backlog spec (110 lines) and replaced with a one-line done.md entry.
+
+**FAILED**: Nothing failed — pure documentation task.
+
+**RULE**: **The audit.md skill is the STEP 0.5 gate — run it before every commit on any session that changed files.** The 8 specialist lenses catch bugs that tests miss: intent drift (Priya), compliance copy violations (Chen), missing try/except on external calls (Alex), and IDOR vulnerabilities (Marcus). Quick reference table at the bottom of audit.md maps change type → which team members to prioritize.
 
 ---
 
