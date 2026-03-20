@@ -33,6 +33,8 @@
 | Alpaca | `ALPACA_API_KEY` | ❌ | alpaca.markets → Paper Trading → API Keys | Auto-place trades on PLAY signals (paper mode by default) |
 | Alpaca | `ALPACA_SECRET_KEY` | ❌ | alpaca.markets → Paper Trading → API Keys | Required alongside ALPACA_API_KEY |
 | Discord | `DISCORD_WEBHOOK_URL` | ❌ | Discord channel → Edit → Integrations → Webhooks → Copy URL | Post PLAY signal alerts to a Discord channel after each daily scan |
+| Telegram | `TELEGRAM_BOT_TOKEN` | ❌ | Telegram → @BotFather → /newbot → copy token | Post PLAY signal alerts to a Telegram channel or group |
+| Telegram | `TELEGRAM_CHAT_ID` | ❌ | Add bot to channel as admin → use "@your_channel" or run `https://api.telegram.org/bot{TOKEN}/getUpdates` to find numeric group ID | Required alongside TELEGRAM_BOT_TOKEN |
 | VAPID (push) | `VAPID_PUBLIC_KEY` | ❌ | Run `py -c "from py_vapid import Vapid; v=Vapid(); v.generate_keys(); print('PUBLIC:', v.public_key); print('PRIVATE:', v.private_key)"` | Browser push notifications for PLAY signals |
 | VAPID (push) | `VAPID_PRIVATE_KEY` | ❌ | Same command as VAPID_PUBLIC_KEY (generate together as a pair) | Required alongside VAPID_PUBLIC_KEY |
 

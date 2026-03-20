@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #74]
+DONE: Added Telegram bot PLAY alerts — `telegram_service.py` posts formatted HTML messages to any Telegram channel or group after each daily scan; `score_velocity` mirrors discord_service.py exactly (same send_play_alerts/send_test_message interface, HTML parse mode, batching for oversized messages); Telegram hook added to leaderboard_service.py after Discord hook; POST /api/admin/telegram-test admin endpoint; TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID added to config.py and KEYS_NEEDED.md. 20 new tests, 1261 → 1281 passing.
+IMPACT: Traders who live on Telegram (common in Canadian/retail trader communities) now get the same PLAY signal alerts that Discord users receive — broadens the notification reach to a channel where traders already have community groups. Zero new dependencies, pure stdlib urllib.
+FILES: src/stockcards/config.py, src/stockcards/services/telegram_service.py, src/stockcards/services/leaderboard_service.py, src/stockcards/routes/admin.py, tests/test_telegram.py
+
+---
+
 ## 2026-03-20 — FEATURE [session #73]
 DONE: Added score velocity chip — `calculate_score_velocity()` pure function in daily_score_service.py computes avg daily score change over last 5 DailyScore records; `score_velocity` field wired through StockSignal model → dashboard route (both REST and SSE paths) → green "+X/day" or red "-X/day" chip on card face (suppressed when abs < 0.5). 7 new tests, 1254 → 1261 passing.
 IMPACT: Traders now see at a glance whether a signal is accelerating toward PLAY or decelerating — a WATCH at +3/day is a higher-conviction entry than a static WATCH at the same score. Directly reduces "which signal is moving?" decision friction.

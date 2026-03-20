@@ -12,8 +12,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## MEDIUM PRIORITY — Signal Quality & UX
 
-- **Telegram bot PLAY alerts** — Add Telegram as a notification channel alongside Discord. `POST https://api.telegram.org/bot{TOKEN}/sendMessage` with `TELEGRAM_BOT_TOKEN` env var (same pattern as discord_service.py). Fire after daily scan, formatted as rich text. Add to KEYS_NEEDED.md. Many traders check Telegram over Discord.
-
 - **Signal CSV export** — `GET /api/export/signals?market=US|CA` returns CSV (ticker, pattern, score, ATH%, R:R, stop, regime, sector_rank). Pro/Elite tier only. Single route, no new model. Useful for RRSP/TFSA trade log and backtesting in Excel.
 
 - **Historical signal search** — `GET /api/signals/history` with filters (ticker, pattern, score_min, days) + frontend search bar on Track Record page. Queries existing `PatternSnapshot` table. Lets users prove the system works on specific tickers they already know.

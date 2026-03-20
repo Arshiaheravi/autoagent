@@ -6,6 +6,10 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #74] Telegram bot PLAY alerts** — Added telegram_service.py that posts PLAY signals as formatted HTML messages to any Telegram channel; fires after daily scan alongside Discord; POST /api/admin/telegram-test to verify; TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID activate the feature.
+
+## 2026-03-20
+
 - **[SESSION #73] Score velocity chip** — Added score_velocity field showing avg daily score change (+X/day green, -X/day red) on signal card face so traders instantly see if a setup is strengthening toward PLAY or fading.
 
 ## 2026-03-20

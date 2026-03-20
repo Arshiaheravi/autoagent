@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #74 Reflexion — 2026-03-20
+ACCOMPLISHED: Telegram bot PLAY alerts — telegram_service.py mirrors discord_service.py (same interface: send_play_alerts/send_test_message, stdlib urllib, graceful error handling), config.py gets telegram_bot_token + telegram_chat_id, leaderboard hook added after Discord hook, admin test endpoint, KEYS_NEEDED.md updated. 20 new tests, 1261 → 1281 passing. Clean first-try.
+FAILED: First commit attempt included autoagent/ path which is in .gitignore — removed from git add list.
+RULE: [2026-03-20] When adding a second notification channel alongside an existing one (Telegram after Discord), follow the exact same hook pattern in leaderboard_service.py: non-critical try/except, intra-function import with noqa, identical signal dict construction, distinct local function name (tg_send vs send_play_alerts) to avoid shadowing the Discord import. Mirror the service module structure exactly (same public API, same error-return-False pattern) so tests can be copied and adapted with minimal changes.
+
+---
+
 ### Session #73 Reflexion — 2026-03-20
 ACCOMPLISHED: Score velocity chip — `calculate_score_velocity()` pure function (daily_score_service.py), `score_velocity: Optional[float]` on StockSignal, wired in 3 dashboard.py locations (non-SSE batch path + 2 SSE stream paths), green/red chip in frontend. 7 new tests, 1254 → 1261 passing.
 FAILED: Nothing — clean first-try. SSE fallback for import failure needed careful scoping (lambda in except block stays in scope after try/except in Python).
