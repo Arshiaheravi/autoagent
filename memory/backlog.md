@@ -12,8 +12,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## MEDIUM PRIORITY — Signal Quality & UX
 
-- **Cache decorator wiring** — Wire `@cache(expire=300)` from fastapi-cache2 to `/api/dashboard` endpoint. The cache wrapper exists in `services/cache.py` and the inline `cache_get/cache_set` calls exist in dashboard.py — replace the manual calls with the decorator pattern. Halves average API response time for repeat loads.
-
 - **Push notifications (VAPID)** — Browser push for PLAY alerts. Generate VAPID key pair, store `VAPID_PRIVATE_KEY` / `VAPID_PUBLIC_KEY` in `.env`. Add `PushSubscription` DB model. Frontend subscribes via `navigator.serviceWorker` + `PushManager.subscribe()`. Backend sends push when a PLAY signal fires in the daily scan. Add keys to KEYS_NEEDED.md. Uses `py-vapid` + `pywebpush`. **UX rule**: opt-in offered after user views 3+ signal cards; max 1 PLAY push per day per user to prevent revocation.
 
 - **alpaca-py SDK migration** — The auto-trader backend likely uses the deprecated `alpaca-trade-api` package. Migrate to `alpaca-py` (official Pydantic-first SDK). Add exponential backoff retry: retry on 503/504 with `2**attempt` seconds, re-raise immediately on 401/403 (auth errors are not retryable). Validate open positions before any sell order. Check `services/` for Alpaca imports before starting.

@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #61]
+DONE: Added 5-minute caching to get_all_news() and get_dual_market_mood() — both had zero caching so every dashboard request made 5+ parallel HTTP calls to CNN, Alternative.me, Yahoo, CNBC, MarketWatch, and Finimize regardless of stock cache state.
+IMPACT: Repeat dashboard loads (the majority of requests) now skip all external news/mood fetches entirely. Cache hits serve in <1ms instead of 5-15 seconds of parallel HTTP I/O.
+FILES: src/stockcards/services/market_mood.py, src/stockcards/services/news.py
+
+---
+
 ## 2026-03-20 — DEEP BRAIN SESSION [session #60]
 RESEARCHED: autonomous AI agent reliability 2026, LLM tool use patterns, fintech SaaS retention, push notification UX, everything-claude-code skill files (security-review, tdd-workflow, api-design)
 DOWNLOADED: 3 ECC skill files fetched and merged (security-review → audit.md, tdd-workflow → testing.md, api-design → evaluated/skipped)

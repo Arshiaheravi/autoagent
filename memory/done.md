@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #61] Cache news and mood fetches** — Added 5-min cache_get/cache_set to get_all_news() and get_dual_market_mood(); eliminates 5+ external HTTP calls on every repeat dashboard load
 - **[SESSION #58] Landing page testimonials strip** — Added 3 social proof cards below hero canvas; reuses existing pricing-testimonial-card CSS with new .hero-testimonials container class
 
 ## 2026-03-20

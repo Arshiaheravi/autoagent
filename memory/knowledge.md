@@ -42,7 +42,12 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
-## Accumulated Rules (distilled from Sessions #1–#60)
+## Accumulated Rules (distilled from Sessions #1–#61)
+
+### Session #61 Reflexion — 2026-03-20
+ACCOMPLISHED: Added 5-min cache to `get_all_news()` and `get_dual_market_mood()` — two high-call-frequency functions with zero caching that were firing 5+ HTTP calls on every dashboard request.
+FAILED: Nothing — straightforward change, all 1192 tests passed.
+RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the service level, not at the route level** — news/mood are called on every dashboard request even when the stock cache hits. Service-level caching (300s TTL) eliminates these calls entirely. Pattern: `hit = cache_get(KEY); if hit: return Model(**hit); result = ...; cache_set(KEY, result.model_dump(), TTL); return result`. Pydantic v2 reconstructs nested models correctly from `model_dump()` dicts.
 
 ### Session #60 — META additions
 - **[RULE 2026-03-20] Intra-function imports in scheduler/service — patch at origin module**: When a scheduler job or service function uses `from module import func` inside its body (not at top-level), the calling module NEVER holds a reference to `func`. Always patch at `module.func` (e.g. `email_service.send_welcome_email_2`), not at `scheduler.send_welcome_email_2`. This is a generalization of the route-level import rule — it applies to ALL call sites, not just routes.
