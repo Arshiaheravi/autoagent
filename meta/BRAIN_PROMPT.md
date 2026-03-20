@@ -8,6 +8,13 @@ Get smarter. The goal is to find 3+ improvements worth implementing.
 Read `autoagent/brain/sources.md` — don't re-read anything already there.
 Read `autoagent/brain/techniques.md` — don't re-implement what's already done.
 
+## STEP 1B — SKIM RECENT FAILURES BEFORE SEARCHING
+Before searching the web, skim the last 10 entries in `autoagent/memory/activity_log.md`.
+Look for: repeated failures, formats broken, steps skipped, retries needed.
+Ask: "Is there a pattern? What rule would have prevented it?"
+This anchors your research to REAL failure modes instead of hypothetical improvements.
+Only then proceed to web searches — you may find that a targeted fix matters more than a new technique.
+
 ## STEP 2 — SEARCH FOR IMPROVEMENTS
 
 Search these topics (use web_search tool):

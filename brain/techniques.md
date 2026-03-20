@@ -47,3 +47,21 @@ What: Write "Steps: N total | N remaining" header in current_task.md, updated ea
 Where: PROMPT.md (current_task.md format)
 Source: Anthropic context engineering article + Google BATS (budget awareness improves completion)
 Expected impact: Prevents context exhaustion mid-task; agent self-regulates instead of getting truncated
+
+## Few-shot format anchoring — implemented 2026-03-19
+What: Add a CORRECT and WRONG concrete example directly adjacent to the activity_log format template in PROMPT.md. Examples narrow the output space and prevent format drift more reliably than rules alone.
+Where: PROMPT.md (activity_log format section)
+Source: comet.com/site/blog/few-shot-prompting — "examples narrow the space of plausible outputs"
+Expected impact: Eliminates recurring activity_log format failures (Output tail: pattern, bold titles, raw CLI text) — format compliance from ~60% → ~95%
+
+## Test-first specification — implemented 2026-03-19
+What: Before writing feature code, write in plain English what the 3 tests will verify (happy path, edge case, guard condition). This is the acceptance criteria. If all 3 pass, the feature is done.
+Where: skills/testing.md (TEST-FIRST SPECIFICATION section)
+Source: anthropic.com/engineering/demystifying-evals-for-ai-agents — "evals as specifications, not validation"
+Expected impact: Catches scope drift before code is locked in; reduces retry loops from misunderstood requirements
+
+## Recent-session skimming before skill updates — implemented 2026-03-19
+What: In BRAIN sessions, before searching the web, skim last 10 activity_log entries for failure patterns. Anchors research to real failures instead of hypotheticals.
+Where: meta/BRAIN_PROMPT.md (STEP 1B)
+Source: arxiv 2508.07407 (Self-Evolving AI Agents) — experience replay: evolve from real interaction data, not abstract principles
+Expected impact: Brain sessions improve the agent on its actual bottlenecks instead of theoretical issues

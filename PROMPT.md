@@ -95,6 +95,20 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
    IMPACT: [why it matters]
    FILES: [files changed]
    ```
+   CORRECT EXAMPLE:
+   ```
+   ## 2026-03-19 14:32 — FEATURE
+   DONE: Added earnings proximity chip to signal cards — red "Earn in Xd" badge appears when earnings are within 21 days.
+   IMPACT: Traders see the earnings risk at the point of decision instead of getting a mystery score penalty.
+   FILES: models/signals.py, routes/dashboard.py, frontend/app.js, frontend/styles.css
+   ```
+   WRONG (never do this):
+   ```
+   ## 2026-03-19 14:32 — FEATURE [vscode]
+   **Added earnings chip**
+   Output tail:
+   PASSED 881 tests
+   ```
    For error/empty sessions, still write: `DONE: No work completed — [reason]. Next: [next backlog task].`
    Never write "Output tail:" or raw CLI output — that format is unreadable.
 7. Write a session reflexion in `autoagent/memory/knowledge.md` under `### Session #N Reflexion — [DATE]`:

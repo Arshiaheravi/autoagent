@@ -21,3 +21,8 @@ Add every source you read here so you never re-read it.
 - arxiv 2510.04618 (ACE) — Agentic Context Engineering: evolving playbooks via generate→reflect→curate; +10.6% agent tasks, +8.6% finance benchmarks — read 2026-03-19
 - LangChain State of Agent Engineering 2026 — multi-agent write→critique→test→validate cycle; 89% have observability, only 52% have evals — read 2026-03-19
 - onereach.ai/blog/best-practices-for-ai-agent-implementations — micro-specialists, minimum permissions, behavioral boundaries — read 2026-03-19
+- comet.com/site/blog/few-shot-prompting — few-shot examples narrow output space, reduce hallucinated formats, cost/quality tradeoff — read 2026-03-19
+- arxiv 2508.07407 (Self-Evolving AI Agents survey) — comprehensive survey of agent evolution: experience replay, reflection, domain-specific adaptation — read 2026-03-19
+- blog.replit.com/decision-time-guidance — keeping coding agents reliable via explicit decision-point instructions — read 2026-03-19
+- anthropic.com/engineering/demystifying-evals-for-ai-agents — evals as specifications: define success criteria before coding, not after — read 2026-03-19
+- codescene.com/blog/agentic-ai-coding-best-practice-patterns — explicit measurable goals improve coding agent structured planning — read 2026-03-19

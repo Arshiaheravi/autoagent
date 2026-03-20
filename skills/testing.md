@@ -6,6 +6,19 @@
 - Run `py -m pytest tests/ --collect-only -q` first — catches import errors before full run
 - Test command: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
 
+## TEST-FIRST SPECIFICATION (evals-as-specs pattern)
+Before writing any feature code, write out in plain English what the tests will verify:
+```
+# Tests for [feature]:
+# 1. returns X when input is Y (happy path)
+# 2. returns Z when edge case W occurs
+# 3. does NOT return P when guard condition Q is false
+```
+This takes 60 seconds and catches scope drift before you write a line of production code.
+The test list becomes the acceptance criteria — if all 3 pass, the feature is done.
+This matters because: agents tend to implement the first interpretation of a task, not the correct one.
+Writing tests first forces you to clarify intent before you lock it in code.
+
 ## PATCHING — MOST COMMON SOURCE OF FAILURES
 - ALWAYS patch at the namespace where the name is looked up
 - If route does `from stockcards.services.X import func` → patch `stockcards.routes.routefile.func`
