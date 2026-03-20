@@ -17,6 +17,17 @@ Read this first to find the right skill file before starting any task.
 | Pre-commit quality audit | `audit.md` | 8-person virtual senior dev team review — security, UX, performance, compliance |
 | Excel / spreadsheet output | `xlsx.md` | openpyxl formulas, pandas export, financial color coding, zero error rules |
 | PDF generation or reading | `pdf.md` | pypdf merge/split, pdfplumber extract, reportlab create, FileResponse return |
+| Word document (.docx) | `docx.md` | docx-js creation, unpack/edit XML, critical page size + table rules |
+| PowerPoint presentation (.pptx) | `pptx.md` | PptxgenJS creation, unpack/repack XML, design principles |
+| MCP server development | `mcp-builder.md` | 4-phase workflow, TypeScript SDK, tool naming, evaluation |
+| Self-contained HTML artifact | `web-artifacts.md` | React+Tailwind+shadcn bundle into single HTML file |
+| Visual themes for docs/slides | `theme-factory.md` | 10 preset themes, apply consistently, custom theme generation |
+| Generative / algorithmic art | `algorithmic-art.md` | p5.js, seeded randomness, parameter controls, single HTML output |
+| Long-form document writing | `doc-coauthoring.md` | 3-stage co-authoring, section-by-section, reader testing |
+| Internal team updates | `internal-comms.md` | 3P updates, incident reports, status reports, formatted templates |
+| Brand color + font system | `brand-guidelines.md` | StockCards palette, Anthropic palette, CSS variable rules |
+| Animated GIFs for Slack | `slack-gif.md` | PIL + imageio, emoji/message sizes, animation techniques |
+| Creating new skill files | `skill-creator.md` | Skill file format, quality checklist, when to create vs reuse |
 
 ## Common task workflows (already proven)
 
