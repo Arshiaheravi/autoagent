@@ -44,6 +44,11 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ## Accumulated Rules (distilled from Sessions #1–#61)
 
+### Session #62 Reflexion — 2026-03-20
+ACCOMPLISHED: Personalized weekly watchlist digest — `send_personalized_watchlist_digest()` email function (dark HTML email, PLAY section + Still Building section + no-data fallback), `_run_personalized_digest()` scheduler job (queries DailyScore per user watchlist over last 7 days, sorts PLAY items by score desc), registered Monday 8 AM ET. 7 new tests, 1192 → 1199 passing.
+FAILED: Nothing failed — clean first-try implementation.
+RULE: [2026-03-20] When a personalized email digest iterates over users and their related items, the inner query is per-user (N+1), which is acceptable for background scheduler jobs but not for HTTP request handlers. The distinction: scheduler jobs run async from user requests, so latency tolerance is high. For web routes, always batch with a single join query instead.
+
 ### Session #61 Reflexion — 2026-03-20
 ACCOMPLISHED: Added 5-min cache to `get_all_news()` and `get_dual_market_mood()` — two high-call-frequency functions with zero caching that were firing 5+ HTTP calls on every dashboard request.
 FAILED: Nothing — straightforward change, all 1192 tests passed.
@@ -161,6 +166,7 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 | #58 | 1185 passed | Landing page testimonials strip — pure frontend, no Python changes |
 | #59 | 1192 passed | Signal alert threshold — alert_min_score field + migration + PATCH + email filter (+7 tests) |
 | #60 | 1192 passed | DEEP BRAIN session — no Python code changes, agent-only improvements |
+| #62 | 1199 passed | Personalized weekly watchlist digest — send_personalized_watchlist_digest() + Monday 8 AM scheduler job (+7 tests) |
 
 ---
 

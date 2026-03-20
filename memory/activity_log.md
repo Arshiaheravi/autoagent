@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #62]
+DONE: Added personalized weekly watchlist digest — Monday 8 AM APScheduler job queries DailyScore for each user's watchlist items over the last 7 days and sends a personalized email showing which watched stocks are PLAY ("Ready to PLAY" section) vs still building (WATCH/DECK/PASS). Email skips users with no DailyScore data for their watched tickers.
+IMPACT: Instead of a generic top-5 market email, users now see which of THEIR specific stocks changed status — far more relevant and actionable than market-wide recaps, directly reducing churn from "why am I getting this?" disengagement.
+FILES: src/stockcards/services/email_service.py, src/stockcards/services/scheduler.py, tests/test_personalized_digest.py
+
+---
+
 ## 2026-03-20 — FEATURE [session #61]
 DONE: Added 5-minute caching to get_all_news() and get_dual_market_mood() — both had zero caching so every dashboard request made 5+ parallel HTTP calls to CNN, Alternative.me, Yahoo, CNBC, MarketWatch, and Finimize regardless of stock cache state.
 IMPACT: Repeat dashboard loads (the majority of requests) now skip all external news/mood fetches entirely. Cache hits serve in <1ms instead of 5-15 seconds of parallel HTTP I/O.

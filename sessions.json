@@ -1034,5 +1034,28 @@
       "failures": 0,
       "notes": "no frontend changes"
     }
+  },
+  {
+    "session": 62,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added personalized weekly watchlist digest — every Monday at 8 AM each user with watchlist items gets an email showing which of their stocks hit PLAY this week and which are still building",
+    "files": [
+      "src/stockcards/services/email_service.py",
+      "src/stockcards/services/scheduler.py",
+      "tests/test_personalized_digest.py"
+    ],
+    "tests": {
+      "before": 1192,
+      "after": 1199,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    }
   }
 ]

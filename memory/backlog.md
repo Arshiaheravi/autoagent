@@ -18,8 +18,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Double-sided referral program** — Add referral code to user model (UUID slug). Referrer gets 1 month Pro credit when referee upgrades. Surface CTA on Pricing page (already built). Add `GET /api/referral/code` and `POST /api/referral/apply` endpoints. Tie activation to Stripe webhook (upgrade event).
 
-- **Personalized weekly signal digest** — Weekly email showing each user's watchlist signal changes ("3 of your watched stocks moved to PLAY this week"). More engaging than generic market recaps. Requires iterating over active users with watchlist entries and checking their signals against the stored DailyScore history. Fire every Monday 8 AM via APScheduler. Uses existing Resend email infrastructure.
-
 ---
 
 ## LOW PRIORITY — Infrastructure
