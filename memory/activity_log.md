@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-20 — FEATURE [session #47]
+DONE: Built Smart Money Tracker — Pro/Elite users can view elite trader portfolios (SEC 13F filers, US Congress members, curated traders), follow individual traders, and see convergence alerts when the pattern detector and a tracked trader both agree on the same stock.
+IMPACT: Adds a second layer of alpha on top of the algorithm — when a PLAY signal AND a proven trader both agree on a ticker, that convergence is the strongest possible entry signal. Leaderboard + follow system creates subscription stickiness for Pro/Elite tier.
+FILES: src/stockcards/db/models.py, src/stockcards/services/smart_money_service.py, src/stockcards/routes/smart_money.py, src/stockcards/app.py, frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_smart_money.py
+
+---
+
 ## 2026-03-19 — META SESSION [session #46]
 DONE: Fixed untracked-files blind spot — previous WORK session wrote smart_money_service.py, routes/smart_money.py, tests/test_smart_money.py + modified 5 frontend/backend files but crashed before staging. PROMPT.md and meta/PROMPT.md now handle both staged and untracked partial-work states. current_task.md updated with NOTE for next WORK session.
 PATTERNS FOUND: Staged check (session #36 fix) only caught `M ` first-column files; `??` untracked files from a crashed session were invisible to the recovery logic — next session would have re-implemented everything from scratch.

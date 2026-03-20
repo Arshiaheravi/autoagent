@@ -138,6 +138,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #41 | 1058 passed | Signal comparison modal — pure frontend, no new tests needed |
 | #44 | 1066 passed | Account settings page — GET /api/account + PATCH /api/account/alerts (+8 tests) |
 | #45 | 1078 passed | Volume Dry-Up alert — calculate_vdu_consecutive_days() + scan + email + admin route (+12 tests) |
+| #47 | 1094 passed | Smart Money Tracker — TrackedTrader/TraderPosition/UserFollowedTrader models + 7 endpoints + frontend (+16 tests) |
+
+---
+
+### Session #47 Reflexion — 2026-03-20
+- ACCOMPLISHED: Smart Money Tracker shipped end-to-end — 3 DB models, service layer (leaderboard/profile/follow/convergence/congress fetch), 7 REST endpoints, Pro/Elite paywall, full frontend page with trader cards, follow buttons, convergence section, congress disclosure list. 16 tests, 1078 → 1094 passing.
+- FAILED: SQLAlchemy relationship warning on UserFollowedTrader.user — it conflicted with User.followed_traders (both write to user_followed_traders.user_id). Fixed by adding `overlaps="followed_traders"` to the UserFollowedTrader.user relationship.
+- RULE: [2026-03-20] When a model has a back-reference relationship (e.g. User.followed_traders) AND a forward relationship on the join table (UserFollowedTrader.user), SQLAlchemy warns about column copy conflict. Fix: add `overlaps="<back_ref_name>"` to the forward relationship. This is not an error — just a warning — but it should be fixed before committing to keep logs clean.
 
 ---
 

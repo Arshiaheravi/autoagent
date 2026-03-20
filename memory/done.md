@@ -4,6 +4,10 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ---
 
+## 2026-03-20
+
+- **[SESSION #47] Smart Money Tracker** — TrackedTrader/TraderPosition/UserFollowedTrader DB models; leaderboard, profile, follow/unfollow, convergence, congress disclosure endpoints; Pro/Elite gated frontend page; 16 new tests (1094 total).
+
 ## 2026-03-19
 
 - **[SESSION #45] Volume Dry-Up (VDU) alert** — calculate_vdu_consecutive_days() + scan_vdu_watchlist() + send_vdu_alert_email() + POST /api/admin/vdu-scan; 12 new tests (1078 total).
