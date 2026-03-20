@@ -146,6 +146,11 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+### Session #54 Reflexion — 2026-03-20 (META)
+- ACCOMPLISHED: Downloaded 3 Anthropic official skill files (frontend-design, skill-creator, claude-api). Merged frontend-design into design.md (anti-slop principles, color discipline, animation rules). Created claude_api.md (model selection, streaming, thinking params, tool use, pitfalls). Updated INDEX.md. Cleaned stale backlog — removed 10+ already-shipped items. Codebase assessed: 1171 tests passing, all major features already built (auto-trader, push notifications, Polymarket, Smart Money, challenger engine, crypto, VaR engine, etc.).
+- FAILED: Nothing failed — the Anthropic skill URLs previously had a path issue (skills/ subdirectory); subagent confirmed correct paths and fetched successfully.
+- RULE: [2026-03-20] When the backlog appears stale, verify each item against the codebase before picking a task — grep for service files and test files first. This session found 10+ "todo" items already fully implemented. The backlog must be pruned aggressively or it becomes a misleading starting point for every session.
+
 ### Session #53 Reflexion — 2026-03-20
 - ACCOMPLISHED: Auto-Trader frontend page — recovered partial work from previous session (_at_append.js untracked + index.html/app.js modified). Appended JS to app.js, added full CSS block to styles.css. 1171 tests pass (unchanged — pure frontend).
 - FAILED: Nothing failed. Edit tool hit a conflict on the final line of app.js (trailing whitespace differed) — fixed by reading exact bytes first.

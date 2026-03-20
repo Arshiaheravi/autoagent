@@ -12,7 +12,8 @@ Read this first to find the right skill file before starting any task.
 | Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
 | Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria |
 | Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
-| UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns |
+| UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns, anti-AI-slop principles |
+| Building Claude API features | `claude_api.md` | Model selection, streaming, tool use, common pitfalls |
 | Pre-commit quality audit | `audit.md` | 8-person virtual senior dev team review — security, UX, performance, compliance |
 
 ## Common task workflows (already proven)

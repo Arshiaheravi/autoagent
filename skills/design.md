@@ -31,3 +31,32 @@ Scan `renderCard()` first when doing any UX work — highest-leverage function i
 - Check dark theme renders correctly
 - Check no layout breaks when signal list is empty
 - Run tests: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
+
+## ANTHROPIC FRONTEND-DESIGN PRINCIPLES (extracted 2026-03-20)
+
+**Before adding any new UI element:**
+- Define the tonal direction: is this element utilitarian (data, precision) or atmospheric (trust, excitement)?
+- StockCards is dark/precision/urgency — every new element should feel like a Bloomberg terminal, not a consumer app
+
+**Typography rules:**
+- Use CSS variables for font stacks — never hardcode font-family inline
+- Monospace for numbers/prices/scores (already used in card confidence) — keep this consistent
+
+**Color discipline:**
+- Stick to the existing CSS variable system — never add new raw hex values
+- Accents (new badges, chips) must use existing palette: PLAY green, WATCH yellow, DECK blue, or explicit warning red
+- Never add a new color without adding it as a CSS variable in the `:root` block
+
+**Animation:**
+- High-impact moments only: PLAY signal appearing, breakout alert, convergence badge
+- Never animate anything that appears on every page load — only transitions triggered by user action or new data
+
+**Avoid (AI slop patterns):**
+- Generic purple/blue gradients on dark backgrounds
+- Predictable 3-column card grids without visual hierarchy
+- Loading spinners on every element — batch skeleton states instead
+- Cookie-cutter empty states ("No data available") — write context-specific copy
+
+**Match complexity to vision:**
+- A simple data addition (new chip on card) = clean minimal CSS, no animation
+- A new page (Auto-Trader, Smart Money) = full layout with header, stats strip, and table
