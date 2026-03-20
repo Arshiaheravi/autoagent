@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #58]
+DONE: Added testimonials strip to landing page — 3 social proof cards (TSX breakout +14%, score breakdown trust, TFSA-first) placed between the hero stats strip and the signal cards section.
+IMPACT: First-time visitors now see trader endorsements before reaching the signal grid — the most trusted social proof (specific returns + named accounts) at the highest-traffic landing zone.
+FILES: frontend/index.html, frontend/styles.css
+
+---
+
 ## 2026-03-20 — FEATURE [session #57]
 DONE: Added 3-email welcome drip sequence — Email 1 (welcome + tier explainer) fires immediately on register via BackgroundTask; Email 2 (how to read a signal card) fires on day 2; Email 3 (upgrade prompt with +112% IBKR track record) fires on day 5. Hourly APScheduler job processes pending emails. User model gets 3 sent_at timestamp fields.
 IMPACT: New users now get structured onboarding instead of landing cold on the dashboard — explains PLAY/WATCH/DECK/PASS tiers immediately, teaches card-reading mechanics on day 2, and presents the verified track record at the moment they've had enough exposure to consider upgrading.

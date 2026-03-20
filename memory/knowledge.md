@@ -147,8 +147,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #54 | 1171 passed | Meta session — agent self-improvement, no code changes |
 | #56 | 1171 passed | Pricing page — pure frontend static page, no Python changes |
 | #57 | 1185 passed | Welcome email drip — 3 send functions + hourly scheduler job (+14 tests) |
+| #58 | 1185 passed | Landing page testimonials strip — pure frontend, no Python changes |
 
 ---
+
+### Session #58 Reflexion — 2026-03-20
+- ACCOMPLISHED: Added testimonials strip to landing page — 3 static cards between hero-stats-strip and section-divider. Reused `.pricing-testimonial-card` / `.ptc-*` CSS classes; added `.hero-testimonials` container with matching grid + mobile responsive. 1185 tests unchanged.
+- FAILED: Nothing failed — single-file frontend addition.
+- RULE: [2026-03-20] When adding a testimonials strip to a second page, reuse existing card inner classes (pricing-testimonial-card, ptc-quote, ptc-author, ptc-verified) and add only a new container class for layout differences. Avoid duplicating inner-card CSS — it creates style drift risk.
 
 ### Session #57 Reflexion — 2026-03-20
 - ACCOMPLISHED: Email welcome drip — 3 send functions in email_service.py, 3 User model fields, SQLite ALTER TABLE migrations, BackgroundTask trigger on register, hourly APScheduler job for day-2 and day-5 emails. 14 new tests (1171 → 1185 passing).

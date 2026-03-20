@@ -6,6 +6,10 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #58] Landing page testimonials strip** — Added 3 social proof cards below hero canvas; reuses existing pricing-testimonial-card CSS with new .hero-testimonials container class
+
+## 2026-03-20
+
 - **[SESSION #56] Stripe pricing page** — Dedicated /pricing nav tab with hero, 3-tier cards (Free/Pro $29/Elite $79), testimonials, and FAQ; reuses modal CSS classes, CTAs wire to startCheckout().
 - **[SESSION #54] Download and integrate Anthropic official skills** — Fetched frontend-design, skill-creator, and claude-api SKILL.md files; merged frontend-design principles into skills/design.md (anti-AI-slop rules, color discipline, animation guidelines); created skills/claude_api.md (model selection, streaming, tool use, pitfalls); updated INDEX.md; cleaned stale backlog items.
 - **[SESSION #53] Auto-Trader Frontend** — Admin-gated page with Alpaca status, settings panel, account summary, and trade log table; complete UI for managing paper trading without raw API calls.

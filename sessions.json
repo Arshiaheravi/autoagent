@@ -933,5 +933,27 @@
       "failures": 0,
       "notes": "Backend-only feature — no frontend changes"
     }
+  },
+  {
+    "session": 58,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added 3 testimonial cards below the hero on the landing page so first-time visitors see social proof before scrolling to signals",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1185,
+      "after": 1185,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Pure static HTML/CSS — no Playwright check needed"
+    }
   }
 ]
