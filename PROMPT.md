@@ -76,6 +76,8 @@ Do NOT retry the same call. Instead:
 3. Try a different approach if the first hypothesis was wrong
 If the failure repeats a second time, stop and write to current_task.md: "BLOCKED: [what failed] — [hypotheses checked]". Then pick a different approach or log it as a known issue.
 
+**When feeding test/tool failure output back into a fix attempt**: Don't just paste the raw error. State: "The specific failing step was [X], it failed because [Y], and the fix should address [Z]." Structured failure articulation surfaces the real cause faster than raw stack traces. (Source: arxiv 2508.11126)
+
 ## LOOP EXIT CONDITIONS
 Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:
 - "Pass: all tests green" — concrete and measurable

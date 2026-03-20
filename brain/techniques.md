@@ -120,6 +120,12 @@ Where: skills/testing.md + knowledge.md (appended rule)
 Source: Session #57 test failure — asserted "112" in subject, actual was "113"
 Expected impact: Eliminates one-off format assertion failures in email subject line tests
 
+## Structured failure articulation — implemented 2026-03-20
+What: When feeding test/tool failure back into a fix, state "specific failing step + why + what fix should address" — not raw stack trace. Surfaces the actual cause faster than pasting error output.
+Where: PROMPT.md (WHEN A TOOL CALL FAILS section)
+Source: arxiv 2508.11126 (AI Agentic Programming Survey)
+Expected impact: Faster root-cause identification in fix-test-retry cycles; fewer misdiagnosed hypotheses
+
 ## AAA pattern + one-assert-per-test — implemented 2026-03-20
 What: Tests follow Arrange-Act-Assert structure (3 blocks, blank line between). One behavior per test so failures are pinpointed.
 Where: skills/testing.md (TEST STRUCTURE section from ECC TDD skill)

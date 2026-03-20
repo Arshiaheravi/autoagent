@@ -30,6 +30,8 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## AGENT SELF-GROWTH
 
+- **Fetch anthropic-cookbook patterns/agents** — Fetch `https://github.com/anthropics/anthropic-cookbook/tree/master/patterns/agents` and extract any multi-agent coordination or tool-use patterns not already in our skill files. Also check `extended_thinking/` for selective CoT patterns. Merge useful rules into coding.md or create a new agents.md skill file.
+
 - **Agent architecture review** — Read `autoagent/run.py` fully, find one improvement to the agent loop itself (e.g. retry on timeout, better context window management, session-type detection).
 
 - **Extract hooks from everything-claude-code** — Fetch and review only the hooks section of `https://github.com/affaan-m/everything-claude-code`: `hooks.json` pattern, `session-start.js`, `session-end.js`, `pre-compact.js`, `evaluate-session.js`. Extract any patterns that improve session lifecycle management. Save useful patterns to `autoagent/meta/PROMPT.md` or create `autoagent/hooks/` directory. Skip skills — already done in session #54.
