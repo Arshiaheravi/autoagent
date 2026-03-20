@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #59]
+DONE: Added signal alert threshold — users can set a minimum confidence score (default 70) on their account settings page; PLAY alert emails are only sent when the signal score meets or exceeds that user's threshold.
+IMPACT: Power users who only want high-conviction alerts (e.g. ≥80) no longer get notified on borderline 70-point signals — reduces alert fatigue and keeps email channel high-trust.
+FILES: src/stockcards/db/models.py, src/stockcards/db/session.py, src/stockcards/routes/account.py, src/stockcards/services/email_service.py, frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_account.py
+
+---
+
 ## 2026-03-20 — FEATURE [session #58]
 DONE: Added testimonials strip to landing page — 3 social proof cards (TSX breakout +14%, score breakdown trust, TFSA-first) placed between the hero stats strip and the signal cards section.
 IMPACT: First-time visitors now see trader endorsements before reaching the signal grid — the most trusted social proof (specific returns + named accounts) at the highest-traffic landing zone.

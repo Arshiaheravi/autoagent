@@ -16,8 +16,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Push notifications (VAPID)** — Browser push for PLAY alerts. Generate VAPID key pair, store `VAPID_PRIVATE_KEY` / `VAPID_PUBLIC_KEY` in `.env`. Add `PushSubscription` DB model. Frontend subscribes via `navigator.serviceWorker` + `PushManager.subscribe()`. Backend sends push when a PLAY signal fires in the daily scan. Add keys to KEYS_NEEDED.md. Uses `py-vapid` + `pywebpush`.
 
-- **Signal alert threshold setting** — Allow users to set a minimum confidence score for alerts (e.g. "only alert me on signals ≥75"). Add `alert_min_score` integer field (default 70) to User model. Expose on account settings page (already built). Wire into Discord + email + push alert sends: `if signal.confidence_score < user.alert_min_score: skip`.
-
 ---
 
 ## LOW PRIORITY — Polish & Signal Quality

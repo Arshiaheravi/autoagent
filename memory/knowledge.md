@@ -148,8 +148,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #56 | 1171 passed | Pricing page — pure frontend static page, no Python changes |
 | #57 | 1185 passed | Welcome email drip — 3 send functions + hourly scheduler job (+14 tests) |
 | #58 | 1185 passed | Landing page testimonials strip — pure frontend, no Python changes |
+| #59 | 1192 passed | Signal alert threshold — alert_min_score field + migration + PATCH + email filter (+7 tests) |
 
 ---
+
+### Session #59 Reflexion — 2026-03-20
+- ACCOMPLISHED: Signal alert threshold — `alert_min_score` field on User model, SQLite ALTER TABLE migration, PATCH /api/account/alerts accepts new param (clamped 0-100), `notify_play_subscribers` filters per-signal per-user, account settings page adds score input. 1185 → 1192 tests.
+- FAILED: Nothing failed — clean first-try implementation.
+- RULE: [2026-03-20] When adding a per-user filter to a batch email send, apply the guard at the inner loop (per-user × per-signal) not at the subscriber query — this allows each user to have different thresholds without needing separate DB queries. Also: always `None`-guard newly added DB columns at both the route layer and service layer since existing rows may return NULL even with a DEFAULT (SQLite ALTER TABLE fills old rows, but in-memory test fixtures may not).
 
 ### Session #58 Reflexion — 2026-03-20
 - ACCOMPLISHED: Added testimonials strip to landing page — 3 static cards between hero-stats-strip and section-divider. Reused `.pricing-testimonial-card` / `.ptc-*` CSS classes; added `.hero-testimonials` container with matching grid + mobile responsive. 1185 tests unchanged.

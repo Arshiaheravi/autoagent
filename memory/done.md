@@ -79,3 +79,5 @@ All tasks removed from backlog after completion. Most recent at top.
 ## 2026-03-20
 - **[SESSION #52] Live Signal Accuracy Widget** — Always-visible accuracy bar in dashboard header with 30d/90d toggle; verified IBKR/TFSA fallback when live data is sparse; ?days param on /api/signal-stats.
 - **[SESSION #57] Email welcome drip sequence** — New users get 3 automated emails: instant PLAY tier explainer, day-2 signal card guide, day-5 upgrade prompt with verified +112% IBKR track record.
+
+- **[SESSION #59] Signal alert threshold** — Users set minimum confidence score for PLAY alerts; signals below threshold are skipped per-user in email sends; account settings page shows score input next to email toggle.
