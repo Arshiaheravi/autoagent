@@ -14,7 +14,9 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Cache decorator wiring** — Wire `@cache(expire=300)` from fastapi-cache2 to `/api/dashboard` endpoint. The cache wrapper exists in `services/cache.py` and the inline `cache_get/cache_set` calls exist in dashboard.py — replace the manual calls with the decorator pattern. Halves average API response time for repeat loads.
 
-- **Push notifications (VAPID)** — Browser push for PLAY alerts. Generate VAPID key pair, store `VAPID_PRIVATE_KEY` / `VAPID_PUBLIC_KEY` in `.env`. Add `PushSubscription` DB model. Frontend subscribes via `navigator.serviceWorker` + `PushManager.subscribe()`. Backend sends push when a PLAY signal fires in the daily scan. Add keys to KEYS_NEEDED.md. Uses `py-vapid` + `pywebpush`.
+- **Push notifications (VAPID)** — Browser push for PLAY alerts. Generate VAPID key pair, store `VAPID_PRIVATE_KEY` / `VAPID_PUBLIC_KEY` in `.env`. Add `PushSubscription` DB model. Frontend subscribes via `navigator.serviceWorker` + `PushManager.subscribe()`. Backend sends push when a PLAY signal fires in the daily scan. Add keys to KEYS_NEEDED.md. Uses `py-vapid` + `pywebpush`. **UX rule**: opt-in offered after user views 3+ signal cards; max 1 PLAY push per day per user to prevent revocation.
+
+- **Personalized weekly signal digest** — Weekly email showing each user's watchlist signal changes ("3 of your watched stocks moved to PLAY this week"). More engaging than generic market recaps. Requires iterating over active users with watchlist entries and checking their signals against the stored DailyScore history. Fire every Monday 8 AM via APScheduler. Uses existing Resend email infrastructure.
 
 ---
 

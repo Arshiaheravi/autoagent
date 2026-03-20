@@ -102,6 +102,36 @@ Where: PROMPT.md (SKILL_LIBRARY section, after WHEN BUILDING A FEATURE)
 Source: arxiv 2512.17102 (SAGE): 59% fewer tokens, 26% fewer interaction steps on chained tasks
 Expected impact: Faster subtask execution in multi-step features; avoids redundant exploration of known patterns
 
+## Tool output validation before chaining — implemented 2026-03-20
+What: Before using the result of any tool call as input to the next step, verify it's what you expected. Confirm file writes by reading back, confirm tests by checking exit code, confirm routes by grepping.
+Where: PROMPT.md (STEP 0 — Self-critique section, tool output validation block)
+Source: claude-code-best-practices training knowledge (general reliability pattern)
+Expected impact: Prevents silent propagation of bad tool outputs through multi-step plans; surfaces failures at the step where they occur instead of several steps later
+
+## Intra-function import patching rule (expanded) — implemented 2026-03-20
+What: When ANY function (not just routes, also scheduler/service) uses `from module import func` inside the body, patch at `module.func`. The calling module never holds a reference to `func`.
+Where: skills/testing.md (PATCHING section — added "Intra-function imports" subsection)
+Source: Recurring failures sessions #48 and #57 — same bug, different call sites (polymarket_service vs scheduler)
+Expected impact: Eliminates the most repeated test failure class across 2+ sessions
+
+## Float formatting assertion safety — implemented 2026-03-20
+What: `:.0f` rounds halves up (112.51 → "113"). Test assertions for formatted numbers must use the post-rounded value or an invariant substring.
+Where: skills/testing.md + knowledge.md (appended rule)
+Source: Session #57 test failure — asserted "112" in subject, actual was "113"
+Expected impact: Eliminates one-off format assertion failures in email subject line tests
+
+## AAA pattern + one-assert-per-test — implemented 2026-03-20
+What: Tests follow Arrange-Act-Assert structure (3 blocks, blank line between). One behavior per test so failures are pinpointed.
+Where: skills/testing.md (TEST STRUCTURE section from ECC TDD skill)
+Source: github.com/affaan-m/everything-claude-code/skills/tdd-workflow/SKILL.md
+Expected impact: Cleaner test failures; easier to diagnose which assertion triggered
+
+## Marcus error-message non-disclosure check — implemented 2026-03-20
+What: HTTP error responses must use generic messages — no stack traces, DB error strings, or file paths exposed in 4xx/5xx JSON.
+Where: skills/audit.md (Marcus checklist, last item)
+Source: github.com/affaan-m/everything-claude-code/skills/security-review/SKILL.md
+Expected impact: Prevents accidental information leakage in error responses
+
 ## Recent-session skimming before skill updates — implemented 2026-03-19
 What: In BRAIN sessions, before searching the web, skim last 10 activity_log entries for failure patterns. Anchors research to real failures instead of hypotheticals.
 Where: meta/BRAIN_PROMPT.md (STEP 1B)

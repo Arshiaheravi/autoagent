@@ -104,6 +104,8 @@ Skip only if: zero Python code was changed this session.
 - Any claims you are uncertain about? If yes, mark with `UNCERTAIN:` and verify before continuing.
 - Does it contradict anything established earlier in this session? If yes, resolve the conflict first.
 
+**Tool output validation before chaining**: Before using the result of any tool call as input to the next step, verify it's what you expected — e.g., confirm a file was written by reading it back, confirm a test passed by checking the exit code, confirm a route exists by grepping for it. Never silently chain: "write code" → "run tests" without verifying the write succeeded. One unverified bad output propagates through all subsequent steps and produces confusing failures.
+
 ### STEP 0.5 — Multi-disciplinary audit (if `autoagent/skills/audit.md` exists)
 Read `autoagent/skills/audit.md` and run every checklist against the files changed this session.
 Fix all issues before proceeding. Log anything too large to fix now to `autoagent/memory/tech_debt.md`.

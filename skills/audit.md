@@ -61,6 +61,7 @@ Mandate: zero security regressions. One vuln ships = company trust destroyed.
 - [ ] JWT secret is from `settings.jwt_secret_key` — never hardcoded
 - [ ] Sensitive data (passwords, API keys, card numbers) never appear in log output
 - [ ] CORS settings not widened beyond what's in config
+- [ ] HTTP error responses use generic messages — no stack traces, DB error strings, or file paths in 4xx/5xx JSON. `{"detail": "Internal server error"}` not `{"detail": "sqlalchemy.exc.NoResultFound: ..."}`
 
 ---
 

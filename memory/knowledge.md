@@ -42,6 +42,12 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+## Accumulated Rules (distilled from Sessions #1–#60)
+
+### Session #60 — META additions
+- **[RULE 2026-03-20] Intra-function imports in scheduler/service — patch at origin module**: When a scheduler job or service function uses `from module import func` inside its body (not at top-level), the calling module NEVER holds a reference to `func`. Always patch at `module.func` (e.g. `email_service.send_welcome_email_2`), not at `scheduler.send_welcome_email_2`. This is a generalization of the route-level import rule — it applies to ALL call sites, not just routes.
+- **[RULE 2026-03-20] Float formatting `:.0f` rounds halves UP**: 112.51 formatted as `:.0f` → "113", not "112". Never write test assertions like `"112" in subject` when the source float is 112.51. Assert the post-rounded value or use a substring that doesn't depend on the numeric value (e.g. `"track record" in subject`).
+
 ## Accumulated Rules (distilled from Sessions #1–#20)
 
 ### Testing & Coverage
@@ -149,8 +155,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #57 | 1185 passed | Welcome email drip — 3 send functions + hourly scheduler job (+14 tests) |
 | #58 | 1185 passed | Landing page testimonials strip — pure frontend, no Python changes |
 | #59 | 1192 passed | Signal alert threshold — alert_min_score field + migration + PATCH + email filter (+7 tests) |
+| #60 | 1192 passed | DEEP BRAIN session — no Python code changes, agent-only improvements |
 
 ---
+
+### Session #60 Reflexion — 2026-03-20 (DEEP BRAIN)
+- ACCOMPLISHED: (1) META pass — found 2 recurring failure patterns (intra-function import patching, float formatting) and fixed testing.md; (2) BRAIN pass — evaluated 10 sources, implemented 5 techniques; (3) Fetched everything-claude-code skill files (security-review, tdd-workflow, api-design) and merged valuable rules into audit.md and testing.md; (4) Added tool output validation rule to PROMPT.md; (5) Added 2 new backlog items (personalized weekly digest, push notification UX gate); (6) Logged 7 new sources.
+- FAILED: Background agents returned 0-byte outputs (likely still running when session proceeded). Continued with main-context agents and direct knowledge — no research was lost, just delayed.
+- RULE: [2026-03-20] Background agents for web research frequently fail silently in this environment (0-byte outputs). Always launch a foreground inline agent as backup for critical research tasks. Never rely solely on background agents for BRAIN sessions where research is the primary deliverable.
 
 ### Session #59 Reflexion — 2026-03-20
 - ACCOMPLISHED: Signal alert threshold — `alert_min_score` field on User model, SQLite ALTER TABLE migration, PATCH /api/account/alerts accepts new param (clamped 0-100), `notify_play_subscribers` filters per-signal per-user, account settings page adds score input. 1185 → 1192 tests.

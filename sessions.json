@@ -891,7 +891,7 @@
     "date": "2026-03-20",
     "time": "00:00",
     "type": "work",
-    "summary": "Added a dedicated Pricing page so traders can compare tiers and upgrade without hunting through modals — full-page hero, 3-tier cards, testimonials, and FAQ reachable from nav",
+    "summary": "Added a dedicated Pricing page so traders can compare tiers and upgrade without hunting through modals \u00e2\u20ac\u201d full-page hero, 3-tier cards, testimonials, and FAQ reachable from nav",
     "files": [
       "frontend/index.html",
       "frontend/styles.css"
@@ -905,7 +905,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Pure frontend static page — no Playwright server running"
+      "notes": "Pure frontend static page \u00e2\u20ac\u201d no Playwright server running"
     }
   },
   {
@@ -931,7 +931,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Backend-only feature — no frontend changes"
+      "notes": "Backend-only feature \u00e2\u20ac\u201d no frontend changes"
     }
   },
   {
@@ -953,7 +953,35 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Pure static HTML/CSS — no Playwright check needed"
+      "notes": "Pure static HTML/CSS \u00e2\u20ac\u201d no Playwright check needed"
+    }
+  },
+  {
+    "session": 59,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added per-user alert score threshold so traders can choose to only get notified on high-conviction signals (e.g. score >= 80) instead of all PLAY alerts at 70+",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/db/session.py",
+      "src/stockcards/routes/account.py",
+      "src/stockcards/services/email_service.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_account.py"
+    ],
+    "tests": {
+      "before": 1185,
+      "after": 1192,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in this environment"
     }
   }
 ]

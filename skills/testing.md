@@ -27,9 +27,29 @@ Writing tests first forces you to clarify intent before you lock it in code.
   - CORRECT: patch `_get_resend_module`
   - WRONG: patch `resend.Emails.send`
 
+### Intra-function imports (APPLIES TO SCHEDULER/SERVICE, NOT JUST ROUTES)
+When ANY function (route, service, scheduler, job) uses `from module import func` INSIDE the function body:
+- The import runs at call time, looking up `func` from `module` directly
+- The calling module (e.g. `scheduler.py`) NEVER holds a reference to `func`
+- CORRECT: patch `stockcards.services.email_service.send_welcome_email_2`
+- WRONG: patch `stockcards.services.scheduler.send_welcome_email_2` (doesn't exist)
+- Rule: trace the import statement to its origin module, patch there
+
+### Float formatting in test assertions
+- `:.0f` uses banker's rounding in Python: 112.51 → "113", not "112"
+- NEVER assert `"112"` in subject when the value is `112.51` and format is `:.0f`
+- CORRECT: assert `"113"` in subject, or use `str(round(112.51))` to compute expected
+- Safer: assert a substring that doesn't depend on rounding (e.g. `"track record"` instead of specific number)
+
 ## E2E TESTS
 - Guard with `pytest.importorskip("selenium")` — missing selenium crashes entire collection
 - E2E tests live in `tests/test_e2e.py` — always ignore with `--ignore=tests/test_e2e.py`
+
+## TEST STRUCTURE — FROM ECC TDD SKILL
+- **One assert per test**: Each test verifies exactly one behavior. Multiple asserts hide which one failed.
+- **Arrange-Act-Assert (AAA)**: Set up → call the function → assert output. One blank line between sections.
+- **Independent tests**: No test shares mutable state with another. Each test creates its own fixtures.
+- **Test user-visible behavior, not implementation details**: Assert what a function returns, not which internal method it calls.
 
 ## WHAT "TESTS PASS" MEANS
 - Zero failures in `tests/` (excluding test_e2e.py)
