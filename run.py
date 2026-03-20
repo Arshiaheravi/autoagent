@@ -9,7 +9,7 @@ Usage:
     py -X utf8 autoagent/launcher.py --once       # run 1 session then stop
     py -X utf8 autoagent/launcher.py --status     # show today's spend
 """
-import io, json, os, subprocess, sys, time
+import io, json, os, subprocess, sys, time, webbrowser
 from datetime import date, datetime
 from pathlib import Path
 
@@ -278,6 +278,7 @@ def run():
             work_done += 1
 
         generate_dashboard()
+        webbrowser.open(str(AGENT_DIR / "dashboard.html"))
 
         # Save counter
         counter_file.write_text(json.dumps({"count": session_num + 1}))
