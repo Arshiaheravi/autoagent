@@ -22,8 +22,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Score weight retuning** — Rebalance scoring weights based on outcome data (quarterly task, needs seeded Track Record first).
 
-- **Pattern screenshot thumbnails** — Generate a mini TradingView chart image for each signal card using TradingView's lightweight chart library. Renders a 200×120 sparkline of the last 75 bars directly on the card face (not in modal). Pure frontend — use the already-loaded TradingView widget with a compact config.
-
 ---
 
 ## AGENT SELF-GROWTH

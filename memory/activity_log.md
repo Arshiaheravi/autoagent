@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #69]
+DONE: Changed signal card charts from 6-month to 3-month date range and reduced height from 170px to 120px — charts now show the consolidation pattern formation window (≈75 bars) instead of the full prior trend.
+IMPACT: Traders see the flag/pennant/triangle pattern more clearly at a glance on the card face — the structure that matters for the entry decision is front-and-centre instead of buried in 6 months of history.
+FILES: frontend/app.js, frontend/styles.css
+
+---
+
 ## 2026-03-20 — FEATURE [session #68]
 DONE: Updated run.sh to support gunicorn multi-worker production mode — set PROD=1 to launch with 4 UvicornWorker processes; default stays uvicorn --reload for local dev. Also confirmed GET /api/health endpoint already exists in app.py (lines 255-271, Redis connectivity check).
 IMPACT: Production deploys can now run with process-level fault isolation and CPU parallelism — a single hung request no longer blocks all users. Dev workflow unchanged. Both tasks removed from backlog.

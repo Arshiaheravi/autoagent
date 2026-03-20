@@ -1181,5 +1181,27 @@
       "failures": 0,
       "notes": "no frontend changes"
     }
+  },
+  {
+    "session": 69,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Signal card charts now show the 3-month pattern formation window (was 6M) and are 120px tall (was 170px) — traders see the consolidation pattern more clearly at a glance",
+    "files": [
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running locally"
+    }
   }
 ]

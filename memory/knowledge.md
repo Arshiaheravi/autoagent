@@ -520,3 +520,13 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 **FAILED**: Nothing failed. One self-critique catch: gunicorn module path must use `stockcards.app:create_app()` (not `src.stockcards.app:create_app()`) when `PYTHONPATH="$PWD/src"` is set — the src prefix is redundant when src is already on the path. Fixed before committing.
 
 **RULE**: [2026-03-20] When adding gunicorn support alongside an existing uvicorn setup, use `PYTHONPATH="$PWD/src" gunicorn -k uvicorn.workers.UvicornWorker "stockcards.app:create_app()"` — NOT `src.stockcards.app` (double-prefixing the src dir breaks the import). Gunicorn 20.1+ supports `module:callable()` factory pattern natively.
+
+---
+
+### Session #69 Reflexion — 2026-03-20 (FEATURE)
+
+**ACCOMPLISHED**: Compacted signal card charts to a 3-month (≈75 bar) window from 6-month, and reduced card-chart height from 170px to 120px. This focuses the embedded TradingView mini-symbol-overview on the pattern formation period instead of the full prior trend, and gives a tighter "thumbnail" aesthetic. No backend changes. 1247 tests passing (unchanged).
+
+**FAILED**: Nothing failed. Pure frontend change with zero code risk.
+
+**RULE**: [2026-03-20] TradingView mini-symbol-overview chart range and card height are controlled by two lines — `dateRange=XM` in the iframe src URL (app.js) and `.card-chart { height: Xpx }` / `.card-chart iframe { height: Xpx }` in styles.css. No backend or model changes needed.

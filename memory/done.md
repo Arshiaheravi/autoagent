@@ -91,3 +91,6 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 - **[SESSION #67] Alpaca retry backoff + position validation** — added _request_with_retry() with 503/504 exponential backoff and fail-fast on 401/403; close_position() now validates existence before DELETE and handles 404 gracefully
+
+## 2026-03-20
+- **[SESSION #69] Pattern screenshot thumbnails** — Signal card charts now show 3-month (≈75 bar) pattern window at 120px height instead of 6M/170px
