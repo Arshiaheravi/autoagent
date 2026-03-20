@@ -5,6 +5,8 @@ backend_mode.json
 daily_budget.json
 rate_limit.json
 meta/rate_limit.json
+meta/circuit_breaker.json
+meta/session_id.json
 session_counter.json
 growth_metrics.json
 claude_live.log
@@ -27,6 +29,7 @@ memory/done.md
 memory/knowledge.md
 memory/north_star.md
 memory/project_root.md
+memory/last_session_status.json
 
 # ── Project-specific session history ──────────────────────────
 sessions.json

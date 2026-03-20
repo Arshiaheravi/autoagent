@@ -6,6 +6,13 @@
   "interval_hours":    2,
   "session_max_turns": 50,
 
+  "circuit_breaker": {
+    "_comment": "Prevents infinite stagnant loops. CLOSED=normal, HALF_OPEN=probe, OPEN=paused.",
+    "stagnant_limit":     3,
+    "half_open_pause_min": 30,
+    "open_pause_min":     120
+  },
+
   "git": {
     "_comment": "Two separate repos. Set token + repo_url to enable auto-push. Leave blank for local-only.",
     "auto_pull": false,

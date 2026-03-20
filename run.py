@@ -7,6 +7,7 @@ Usage:
     py -X utf8 autoagent/launcher.py              # run forever
     py -X utf8 autoagent/launcher.py --tasks 5    # run 5 work sessions then stop
     py -X utf8 autoagent/launcher.py --once       # run 1 session then stop
+    py -X utf8 autoagent/launcher.py --continue   # resume interrupted session
     py -X utf8 autoagent/launcher.py --status     # show today's spend
 """
 import io, json, os, subprocess, sys, time, webbrowser
@@ -23,20 +24,36 @@ npm_bin   = os.path.join(os.environ.get("APPDATA", ""), "npm")
 CLAUDE    = os.path.join(npm_bin, "claude.cmd")
 
 # ── Paths ──────────────────────────────────────────────────────
-PROMPT_FILE   = AGENT_DIR / "PROMPT.md"
-SKILLS_DIR    = AGENT_DIR / "skills"
-MEMORY_DIR    = AGENT_DIR / "memory"
-META_DIR      = AGENT_DIR / "meta"
-BUDGET_FILE   = AGENT_DIR / "daily_budget.json"
+PROMPT_FILE        = AGENT_DIR / "PROMPT.md"
+SKILLS_DIR         = AGENT_DIR / "skills"
+MEMORY_DIR         = AGENT_DIR / "memory"
+META_DIR           = AGENT_DIR / "meta"
+BUDGET_FILE        = AGENT_DIR / "daily_budget.json"
+CB_FILE            = AGENT_DIR / "meta" / "circuit_breaker.json"
+SESSION_ID_FILE    = AGENT_DIR / "meta" / "session_id.json"
+LAST_STATUS_FILE   = MEMORY_DIR / "last_session_status.json"
 SKILLS_DIR.mkdir(exist_ok=True)
 MEMORY_DIR.mkdir(exist_ok=True)
+META_DIR.mkdir(exist_ok=True)
 
 # ── Config ─────────────────────────────────────────────────────
 def load_config() -> dict:
-    defaults = {"mode": "cli", "daily_limit_usd": 15.0, "interval_hours": 2,
-                "session_max_turns": 50, "model": "claude-opus-4-6",
-                "git": {"project": {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "agent"},
-                        "autoagent": {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "meta"}}}
+    defaults = {
+        "mode": "cli",
+        "daily_limit_usd": 15.0,
+        "interval_hours": 2,
+        "session_max_turns": 50,
+        "model": "claude-opus-4-6",
+        "circuit_breaker": {
+            "stagnant_limit": 3,
+            "half_open_pause_min": 30,
+            "open_pause_min": 120
+        },
+        "git": {
+            "project":   {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "agent"},
+            "autoagent": {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "meta"}
+        }
+    }
     cfg_file = AGENT_DIR / "config.json"
     if cfg_file.exists():
         try:
@@ -45,6 +62,8 @@ def load_config() -> dict:
                 git = saved.pop("git")
                 if "project" in git:   defaults["git"]["project"].update(git["project"])
                 if "autoagent" in git: defaults["git"]["autoagent"].update(git["autoagent"])
+            if "circuit_breaker" in saved:
+                defaults["circuit_breaker"].update(saved.pop("circuit_breaker"))
             defaults.update(saved)
         except Exception: pass
     return defaults
@@ -72,8 +91,6 @@ def init_memory():
 init_memory()
 
 # ── Auto-commit framework changes ──────────────────────────────
-# These are the files that belong in the reusable autoagent template repo.
-# Memory, sessions, logs, and project-specific data are gitignored.
 _FRAMEWORK_FILES = [
     "run.py", "launcher.py", "PROMPT.md", "README.md",
     "NORTH_STAR.md", "PROJECT.md", "BACKLOG.md", "KEYS_NEEDED.md",
@@ -83,12 +100,7 @@ _FRAMEWORK_FILES = [
 ]
 
 def auto_commit_framework():
-    """Commit any changes to framework files after a session.
-
-    Only stages files in _FRAMEWORK_FILES so project-specific memory,
-    sessions, and logs are never pushed to the shared template repo.
-    Pushes if a token + repo_url are configured.
-    """
+    """Commit any changes to framework files after a session."""
     try:
         def _git(*args):
             return subprocess.run(
@@ -96,13 +108,12 @@ def auto_commit_framework():
                 capture_output=True, text=True, encoding="utf-8", errors="replace"
             )
 
-        # Stage framework files only
         for f in _FRAMEWORK_FILES:
             _git("add", f)
 
         staged = _git("diff", "--cached", "--name-only").stdout.strip()
         if not staged:
-            return  # Nothing changed in framework
+            return
 
         msg = f"meta: auto-commit framework changes — {datetime.now().strftime('%Y-%m-%d %H:%M')}"
         result = _git("commit", "-m", msg)
@@ -111,19 +122,139 @@ def auto_commit_framework():
 
         print(f"  [AutoAgent] Framework committed: {', '.join(staged.splitlines()[:4])}")
 
-        # Push if configured
         git_cfg = cfg.get("git", {}).get("autoagent", {})
-        token   = git_cfg.get("token", "").strip()
+        token    = git_cfg.get("token", "").strip()
         repo_url = git_cfg.get("repo_url", "").strip()
         if token and repo_url:
             auth_url = repo_url.replace("https://", f"https://{token}@")
             _git("push", auth_url)
         else:
-            _git("push")  # uses whatever remote is configured
+            _git("push")
 
         print(f"  [AutoAgent] Framework pushed to autoagent repo.")
     except Exception as e:
         print(f"  [AutoAgent] auto_commit_framework: {e}")
+
+# ── Circuit Breaker ─────────────────────────────────────────────
+# States: CLOSED (normal) → HALF_OPEN (suspicious) → OPEN (paused)
+# Stagnant = session produced no git diff (no real progress).
+# After stagnant_limit consecutive stagnant sessions → OPEN.
+# After open_pause_min of rest → HALF_OPEN (try one session).
+# If that session has progress → CLOSED. If not → OPEN again.
+
+def _cb_load() -> dict:
+    if CB_FILE.exists():
+        try: return json.loads(CB_FILE.read_text(encoding="utf-8"))
+        except Exception: pass
+    return {"state": "CLOSED", "stagnant_streak": 0, "open_since": None}
+
+def _cb_save(data: dict):
+    CB_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+def _cb_check() -> tuple[bool, str]:
+    """Returns (should_run, reason). If False, caller should sleep."""
+    data = _cb_load()
+    state = data.get("state", "CLOSED")
+    cb_cfg = cfg.get("circuit_breaker", {})
+
+    if state == "CLOSED":
+        return True, "CLOSED"
+
+    if state == "HALF_OPEN":
+        return True, "HALF_OPEN — probe session"
+
+    if state == "OPEN":
+        pause_min = cb_cfg.get("open_pause_min", 120)
+        open_since = data.get("open_since")
+        if open_since:
+            elapsed = (datetime.now() - datetime.fromisoformat(open_since)).total_seconds() / 60
+            if elapsed >= pause_min:
+                data["state"] = "HALF_OPEN"
+                _cb_save(data)
+                return True, f"HALF_OPEN — rested {int(elapsed)}min"
+        return False, f"OPEN — paused (stagnant loop detected)"
+
+    return True, "CLOSED"
+
+def _cb_record(made_progress: bool):
+    """Update circuit breaker state based on whether the session made progress."""
+    data = _cb_load()
+    cb_cfg = cfg.get("circuit_breaker", {})
+    limit = cb_cfg.get("stagnant_limit", 3)
+    state = data.get("state", "CLOSED")
+
+    if made_progress:
+        data["state"] = "CLOSED"
+        data["stagnant_streak"] = 0
+        data["open_since"] = None
+    else:
+        streak = data.get("stagnant_streak", 0) + 1
+        data["stagnant_streak"] = streak
+        if state == "HALF_OPEN":
+            # Probe failed — reopen
+            data["state"] = "OPEN"
+            data["open_since"] = datetime.now().isoformat()
+            print(f"  [CB] HALF_OPEN probe had no progress → OPEN again")
+        elif streak >= limit:
+            data["state"] = "OPEN"
+            data["open_since"] = datetime.now().isoformat()
+            print(f"  [CB] {streak} stagnant sessions → OPEN (circuit tripped)")
+        else:
+            print(f"  [CB] No progress — stagnant streak: {streak}/{limit}")
+
+    _cb_save(data)
+
+# ── Session continuity ─────────────────────────────────────────
+def _load_session_id() -> str | None:
+    if SESSION_ID_FILE.exists():
+        try: return json.loads(SESSION_ID_FILE.read_text()).get("id")
+        except Exception: pass
+    return None
+
+def _save_session_id(sid: str):
+    SESSION_ID_FILE.write_text(json.dumps({"id": sid, "ts": datetime.now().isoformat()}), encoding="utf-8")
+
+def _clear_session_id():
+    if SESSION_ID_FILE.exists():
+        SESSION_ID_FILE.unlink()
+
+# ── Progress detection ─────────────────────────────────────────
+def _detect_progress() -> bool:
+    """Return True if the project repo has any changes since last commit."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "diff", "--name-only", "HEAD"],
+            capture_output=True, text=True, encoding="utf-8"
+        )
+        if result.stdout.strip():
+            return True
+        # Also check staged changes
+        result2 = subprocess.run(
+            ["git", "-C", str(ROOT), "diff", "--cached", "--name-only"],
+            capture_output=True, text=True, encoding="utf-8"
+        )
+        return bool(result2.stdout.strip())
+    except Exception:
+        return True  # Assume progress if we can't detect
+
+# ── EXIT_SIGNAL parsing ────────────────────────────────────────
+def _read_exit_signal() -> bool:
+    """Return True if Claude explicitly set EXIT_SIGNAL: true in last_session_status.json."""
+    if not LAST_STATUS_FILE.exists():
+        return True  # Default: allow exit (legacy sessions without this file)
+    try:
+        data = json.loads(LAST_STATUS_FILE.read_text(encoding="utf-8"))
+        return data.get("EXIT_SIGNAL", True)
+    except Exception:
+        return True
+
+# ── Rate-limit exponential backoff ────────────────────────────
+_BACKOFF_STEPS = [5 * 60, 10 * 60, 15 * 60]  # 5min, 10min, 15min
+
+def _backoff_sleep(attempt: int):
+    secs = _BACKOFF_STEPS[min(attempt, len(_BACKOFF_STEPS) - 1)]
+    print(f"  [AutoAgent] Rate limit — sleeping {secs//60}min (attempt {attempt+1})...")
+    time.sleep(secs)
 
 # ── Budget ─────────────────────────────────────────────────────
 def budget_ok() -> bool:
@@ -150,6 +281,20 @@ def get_session_type(session_num: int) -> str:
     if session_num % 5  == 0: return "meta"
     return "work"
 
+# ── Current task peek ──────────────────────────────────────────
+def _read_remaining_steps() -> str:
+    """Extract remaining step count from current_task.md for context injection."""
+    f = MEMORY_DIR / "current_task.md"
+    if not f.exists(): return ""
+    try:
+        content = f.read_text(encoding="utf-8")
+        unchecked = content.count("- [ ]")
+        checked   = content.count("- [x]")
+        if unchecked == 0 and checked == 0: return ""
+        return f"Current task: {checked} steps done, {unchecked} remaining."
+    except Exception:
+        return ""
+
 # ── Build prompt ───────────────────────────────────────────────
 def build_prompt(session_type: str) -> str:
     def tail(path, chars=1500):
@@ -157,7 +302,6 @@ def build_prompt(session_type: str) -> str:
         return Path(path).read_text(encoding="utf-8", errors="replace")[-chars:]
 
     base = PROMPT_FILE.read_text(encoding="utf-8") if PROMPT_FILE.exists() else ""
-
     skills_list = ", ".join(p.name for p in SKILLS_DIR.glob("*.md")) if SKILLS_DIR.exists() else ""
 
     memory = (
@@ -184,21 +328,29 @@ def build_prompt(session_type: str) -> str:
     return base + memory
 
 # ── Run one session ────────────────────────────────────────────
-def run_session(session_type: str, session_num: int) -> bool:
+def run_session(session_type: str, session_num: int, resume: bool = False) -> bool:
     if not os.path.exists(CLAUDE):
         print("  [AutoAgent] Claude CLI not found at:", CLAUDE); return False
 
-    print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {datetime.now().strftime('%H:%M')}")
+    cb_data = _cb_load()
+    cb_state = cb_data.get("state", "CLOSED")
+    stagnant = cb_data.get("stagnant_streak", 0)
+    task_ctx = _read_remaining_steps()
 
-    # Write project root to a file so Claude always knows it
+    print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {datetime.now().strftime('%H:%M')} | CB:{cb_state} streak:{stagnant}")
+
     (AGENT_DIR / "memory" / "project_root.md").write_text(str(ROOT), encoding="utf-8")
 
-    # Boot prompt — Claude reads its own instruction files.
-    # PROJECT_ROOT is injected so Claude knows where the project lives.
+    # Boot prompt with context injection (session #, CB state, remaining steps)
+    resume_note = " RESUME: You are continuing an interrupted session — read current_task.md, check what is already done, continue from first unchecked step." if resume else ""
+    cb_note = f" CIRCUIT_BREAKER_STATE={cb_state} STAGNANT_STREAK={stagnant}." if cb_state != "CLOSED" else ""
+
     boot_prompt = (
         f"PROJECT_ROOT={ROOT}\n\n"
         f"Whenever you see {{PROJECT_ROOT}} in any file you read, replace it with: {ROOT}\n\n"
-        f"Read autoagent/PROMPT.md for your instructions. "
+        f"SESSION_NUMBER={session_num} SESSION_TYPE={session_type.upper()}.{cb_note}\n"
+        + (f"{task_ctx}\n" if task_ctx else "")
+        + f"\nRead autoagent/PROMPT.md for your instructions. "
         f"Read autoagent/PROJECT.md for project-specific context and codebase rules. "
         f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
         f"autoagent/memory/knowledge.md, autoagent/memory/current_task.md for context. "
@@ -206,29 +358,49 @@ def run_session(session_type: str, session_num: int) -> bool:
         f"Session type: {session_type.upper()}. "
         + ("Read autoagent/meta/PROMPT.md for this session's instructions." if session_type == "meta" else "")
         + ("Read autoagent/meta/BRAIN_PROMPT.md for this session's instructions." if session_type in ("brain", "deep") else "")
+        + resume_note
         + " Follow the instructions exactly."
+        + " At the end of your session, write autoagent/memory/last_session_status.json with keys: STATUS, EXIT_SIGNAL (true/false), TASKS_COMPLETED, FILES_MODIFIED, TESTS_STATUS, NEXT_ACTION."
+        + " Set EXIT_SIGNAL=true only when the session goal is fully achieved and committed."
     )
+
+    # Build --continue args if resuming
+    extra_args = []
+    if resume:
+        sid = _load_session_id()
+        if sid:
+            extra_args = ["--continue", sid]
+            print(f"  [AutoAgent] Resuming session ID: {sid}")
+
     proc = None
     try:
-        # stream-json streams each event live so user sees progress in real time
+        args = [CLAUDE, "-p", boot_prompt,
+                "--output-format", "stream-json",
+                "--verbose",
+                "--dangerously-skip-permissions",
+                "--max-turns", str(cfg.get("session_max_turns", 50))]
+        args += extra_args
+
         proc = subprocess.Popen(
-            [CLAUDE, "-p", boot_prompt,
-             "--output-format", "stream-json",
-             "--verbose",
-             "--dangerously-skip-permissions",
-             "--max-turns", str(cfg.get("session_max_turns", 50))],
+            args,
             cwd=str(ROOT),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", errors="replace"
         )
         import json as _json
+        session_id_captured = None
         for raw in proc.stdout:
             raw = raw.strip()
             if not raw: continue
             try:
                 ev = _json.loads(raw)
                 t = ev.get("type", "")
+
+                # Capture session ID for continuity
+                if t == "system" and "session_id" in ev:
+                    session_id_captured = ev["session_id"]
+
                 if t == "assistant":
                     for block in ev.get("message", {}).get("content", []):
                         if block.get("type") == "text" and block.get("text","").strip():
@@ -251,8 +423,14 @@ def run_session(session_type: str, session_num: int) -> bool:
             except Exception:
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)
+
         proc.wait()
+
+        if session_id_captured:
+            _save_session_id(session_id_captured)
+
         return proc.returncode == 0
+
     except KeyboardInterrupt:
         print("\n  [AutoAgent] Stopping session... (task steps saved in current_task.md — will resume next run)")
         if proc:
@@ -283,8 +461,10 @@ def show_status():
     if BUDGET_FILE.exists():
         try: spent = json.loads(BUDGET_FILE.read_text()).get(today, 0.0)
         except Exception: pass
+    cb_data = _cb_load()
     log = MEMORY_DIR / "activity_log.md"
-    print(f"\n  Today's spend: ${spent:.4f} / ${cfg['daily_limit_usd']}")
+    print(f"\n  Today's spend : ${spent:.4f} / ${cfg['daily_limit_usd']}")
+    print(f"  Circuit breaker: {cb_data.get('state','CLOSED')} (streak: {cb_data.get('stagnant_streak',0)})")
     if log.exists():
         lines = log.read_text(encoding="utf-8").splitlines()
         print("  Recent activity:")
@@ -319,8 +499,13 @@ def run():
         print(f"  Skills found  : {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}")
         print(f"  Memory files  : {', '.join(p.name for p in MEMORY_DIR.glob('*.md'))}")
         print(f"  Claude CLI    : {'FOUND' if os.path.exists(CLAUDE) else 'NOT FOUND — install: npm install -g @anthropic-ai/claude-code'}")
+        cb = _cb_load()
+        print(f"  Circuit breaker: {cb.get('state','CLOSED')} (streak {cb.get('stagnant_streak',0)})")
         print("\n  Everything looks good. Run without --test to start.\n")
         return
+
+    # --continue flag: resume interrupted session
+    do_resume = "--continue" in args
 
     # Always ask mode at startup
     cfg["mode"] = ask_mode()
@@ -333,7 +518,6 @@ def run():
         if idx + 1 < len(args):
             tasks_limit = int(args[idx + 1])
 
-    # Load session counter from budget file to persist across restarts
     counter_file = AGENT_DIR / "session_counter.json"
     session_num = 1
     if counter_file.exists():
@@ -341,6 +525,7 @@ def run():
         except Exception: pass
 
     work_done = 0
+    rate_limit_attempts = 0
 
     while True:
         if tasks_limit and work_done >= tasks_limit:
@@ -351,20 +536,54 @@ def run():
             print(f"\n  [AutoAgent] Daily budget hit. Sleeping until tomorrow...")
             time.sleep(3600); continue
 
+        # Circuit breaker check
+        should_run, cb_reason = _cb_check()
+        if not should_run:
+            cb_cfg = cfg.get("circuit_breaker", {})
+            pause_min = cb_cfg.get("open_pause_min", 120)
+            print(f"\n  [CB] {cb_reason} — pausing {pause_min}min")
+            time.sleep(pause_min * 60)
+            continue
+
         stype = get_session_type(session_num)
-        success = run_session(stype, session_num)
+        success = run_session(stype, session_num, resume=do_resume)
+        do_resume = False  # Only resume on first session
+
+        if not success:
+            # Check if it's a rate limit (exit code non-zero)
+            if rate_limit_attempts < len(_BACKOFF_STEPS):
+                _backoff_sleep(rate_limit_attempts)
+                rate_limit_attempts += 1
+                continue
+            else:
+                rate_limit_attempts = 0  # Reset after exhausting backoff
+
+        rate_limit_attempts = 0  # Reset on success
 
         if stype == "work" and success:
             work_done += 1
 
+        # Progress detection — update circuit breaker
+        made_progress = _detect_progress()
+        # Also check EXIT_SIGNAL from Claude's written status
+        exit_signal = _read_exit_signal()
+        if exit_signal and not made_progress:
+            # Claude says done but no git diff — count as stagnant
+            _cb_record(False)
+        elif made_progress:
+            _cb_record(True)
+        else:
+            _cb_record(False)
+
+        if made_progress:
+            _clear_session_id()  # New session next time
+
         # Always commit any framework changes the agent made this session.
-        # This keeps the autoagent repo up-to-date and reusable across projects.
         auto_commit_framework()
 
         generate_dashboard()
         webbrowser.open(str(AGENT_DIR / "dashboard.html"))
 
-        # Save counter
         counter_file.write_text(json.dumps({"count": session_num + 1}))
         session_num += 1
 
@@ -374,10 +593,8 @@ def run():
 
         try:
             if tasks_limit:
-                # --tasks mode: no wait, run sessions back to back
-                pass
+                pass  # --tasks mode: no wait
             else:
-                # forever mode: 10 min between sessions
                 print(f"\n  [AutoAgent] Sleeping 10min until next session...")
                 time.sleep(600)
         except KeyboardInterrupt:
