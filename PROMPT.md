@@ -40,7 +40,15 @@ py -m pytest tests/test_golden_set.py -v
    - If neither committed nor staged nor modified, continue from the first unchecked step.
 3. If no current task, read `autoagent/memory/backlog.md` — pick the highest value unchecked task that you can complete autonomously. **Skip tasks marked "Seb action" or "blocked on external input"** — these require human action you cannot take. Pick the next autonomous task instead. Never start a session on a task you can't finish without human input.
 4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one
-5. Read skill files relevant to your task from `autoagent/skills/`
+5. **Pick the right skill file** — read `autoagent/skills/INDEX.md`, find the row that matches your task type, then read ONLY that skill file. Do not read all skill files. Examples:
+   - Writing a backend route → `coding.md`
+   - Creating an Excel export → `xlsx.md`
+   - Generating a PDF report → `pdf.md`
+   - UI change → `design.md` + `playwright.md`
+   - Committing code → `git.md`
+   - Writing tests → `testing.md`
+   - Pre-commit quality check → `audit.md`
+   If no skill matches → proceed without one, then create a new skill file if you discover a reusable pattern.
 6. **IMMEDIATELY write your task steps to `autoagent/memory/current_task.md`** before doing anything else:
    ```
    # Current Task: [task name]
