@@ -1,5 +1,13 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #71]
+DONE: Added tight base quality score — pure `calculate_tight_base()` in analysis.py detects when last 10 bars' high-low range is <3% of price (O'Neil's tight area), +10 pts in signals.py, `tight_base` field on StockSignal, amber "Tight Base" chip on card face, score_breakdown entry. 7 new tests, 1247 → 1254 passing.
+IMPACT: O'Neil's #1 breakout precursor is now scored and visible on every card — a stock coiling in an extremely narrow range signals that sellers are exhausted and institutional accumulation is complete. No competitor surfaces this at card level.
+FILES: src/stockcards/services/analysis.py, src/stockcards/models/signals.py, src/stockcards/services/signals.py, src/stockcards/routes/dashboard.py, frontend/app.js, frontend/styles.css, tests/test_analysis.py
+
+---
+
+
 ## 2026-03-20 — META [session #70]
 DONE: Fixed dead cost logging in run.py — `log_cost()` was defined but never called, making the daily budget completely unenforced. Now extracts `cost_usd` from stream-json result events. Also added `--type work|meta|brain|deep` CLI override so specific session types can be forced without waiting for the rotation schedule. Repopulated backlog with 10 new product tasks (tight base detector, score velocity chip, Telegram alerts, CSV export, historical signal search, custom price targets, sector heatmap).
 IMPACT: Daily budget now actually enforced — prevents unbounded API spend when running in --forever mode. Session type override enables targeted meta/brain sessions on demand without burning work session slots. Backlog refilled after going nearly empty.

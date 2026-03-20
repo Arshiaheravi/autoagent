@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #71 Reflexion — 2026-03-20
+ACCOMPLISHED: Tight base quality score end-to-end — `calculate_tight_base()` pure function (analysis.py), `tight_base` bool field on StockSignal, +10 pts in signals.generate_signal(), wired through dashboard.py (call → generate_signal → score_breakdown → StockSignal constructor), amber "Tight Base" chip in frontend. 7 new tests, 1247 → 1254 passing.
+FAILED: Nothing — clean first-try. Self-critique caught no issues.
+RULE: [2026-03-20] When adding a new scoring dimension, the full 8-step wiring chain is: (1) pure function in analysis.py → (2) call it in dashboard.py → (3) pass result as parameter to signals.generate_signal() → (4) add parameter to generate_signal() signature → (5) add scoring logic inside generate_signal() → (6) add to score_breakdown dict in dashboard.py → (7) pass to StockSignal() constructor → (8) add field to StockSignal model + frontend badge. Missing any step silently produces wrong scores or missing chips. Check all 8 before running tests.
+
+---
+
 ### Session #70 Reflexion — 2026-03-20
 ACCOMPLISHED: Found and fixed dead `log_cost()` in run.py — it was never called, meaning the daily budget gate (`budget_ok()`) always returned True and spend was completely unbounded. Now extracts `cost_usd` from stream-json `result` events. Added `--type` CLI override for targeted session type forcing.
 FAILED: Nothing — clean session. `py -X utf8` required for syntax check on Windows (cp1252 default encoding fails on em-dash in file).

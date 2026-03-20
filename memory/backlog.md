@@ -8,8 +8,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
 
-- **Tight base quality score** — Add `tight_base_score` to `analysis.py` — detect when consolidation price range in last 10 bars is <3% of price ("tight area" per O'Neil). Add +10 score bonus in `signals.py` and `tight_base` boolean field on `StockSignal`. Chip on card face: "Tight Base". Pure function = easily testable. O'Neil's #1 breakout precursor; directly improves signal quality and win rate.
-
 - **Score velocity chip** — Add `score_velocity` to `StockSignal` = average daily score change over last 5 `DailyScore` records (DB query, no new table). Show "+3/day" green chip or "-2/day" red chip on card face. Signals strengthening toward PLAY are the highest-conviction entries.
 
 ---
