@@ -6,6 +6,8 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #64] Double-sided referral program** — unique referral codes per user; referee upgrade credits referrer 30 days Pro; Account page referral card + Pricing page CTA; 16 new tests
+- **[SESSION #63] Push notification PLAY hook** — send_push_to_all() + 22h rate cap + opt-in banner after 3 card views; 11 new tests
 - **[SESSION #62] Personalized weekly watchlist digest** — Monday 8 AM email per user showing which of their watchlist stocks hit PLAY this week vs still building; queries DailyScore history; 7 new tests
 - **[SESSION #61] Cache news and mood fetches** — Added 5-min cache_get/cache_set to get_all_news() and get_dual_market_mood(); eliminates 5+ external HTTP calls on every repeat dashboard load
 - **[SESSION #58] Landing page testimonials strip** — Added 3 social proof cards below hero canvas; reuses existing pricing-testimonial-card CSS with new .hero-testimonials container class

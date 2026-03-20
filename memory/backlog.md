@@ -14,8 +14,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **alpaca-py SDK migration** — The auto-trader backend likely uses the deprecated `alpaca-trade-api` package. Migrate to `alpaca-py` (official Pydantic-first SDK). Add exponential backoff retry: retry on 503/504 with `2**attempt` seconds, re-raise immediately on 401/403 (auth errors are not retryable). Validate open positions before any sell order. Check `services/` for Alpaca imports before starting.
 
-- **Double-sided referral program** — Add referral code to user model (UUID slug). Referrer gets 1 month Pro credit when referee upgrades. Surface CTA on Pricing page (already built). Add `GET /api/referral/code` and `POST /api/referral/apply` endpoints. Tie activation to Stripe webhook (upgrade event).
-
 ---
 
 ## LOW PRIORITY — Infrastructure

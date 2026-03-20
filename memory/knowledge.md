@@ -44,6 +44,11 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ## Accumulated Rules (distilled from Sessions #1–#61)
 
+### Session #64 Reflexion — 2026-03-20
+ACCOMPLISHED: Double-sided referral program end-to-end — referral_code/referred_by_code/pro_credit_expires_at fields on User model, SQLite migrations, referral_service.py (get_or_create_referral_code with uniqueness retry, apply_referral_code with self-use guard, credit_referrer with stacking credit, effective_tier), routes/referral.py (GET + POST), app.py registration, stripe_service.py hook into _handle_checkout_completed, frontend Account page referral card (copy link, apply code, credit expiry display) + Pricing page CTA. 16 new tests, 1210 → 1226 passing.
+FAILED: Self-critique caught one issue (intra-function `from datetime import datetime` in route) — fixed before running tests.
+RULE: [2026-03-20] Referral codes should be generated lazily on first GET request, not at user creation — avoids migration complexity and keeps registration simple. Generate UUID4 hex[:8].upper() with a uniqueness-check retry loop (10 attempts, fall back to hex[:12]). Store in DB on first successful generation. The route that returns the code is also the code generator.
+
 ### Session #63 Reflexion — 2026-03-20
 ACCOMPLISHED: Completed push notification gaps — added `send_push_to_all()` (monitor.py was importing it but it was missing, causing ImportError), added `send_play_push_to_subscribers()` with 22h per-user rate limit + `last_play_push_sent` field on User model + SQLite migration, hooked into leaderboard daily scan (Discord hook pattern), added frontend opt-in banner after 3rd card view with localStorage decline memory. 11 new tests, 1199 → 1210 passing.
 FAILED: Nothing — self-critique caught one bug: `None > datetime` raises TypeError; fixed guard to `is not None` before the comparison.
@@ -173,6 +178,7 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 | #60 | 1192 passed | DEEP BRAIN session — no Python code changes, agent-only improvements |
 | #62 | 1199 passed | Personalized weekly watchlist digest — send_personalized_watchlist_digest() + Monday 8 AM scheduler job (+7 tests) |
 | #63 | 1210 passed | Push notification PLAY hook — send_push_to_all(), send_play_push_to_subscribers() with 22h cap, leaderboard hook, opt-in banner (+11 tests) |
+| #64 | 1226 passed | Double-sided referral program — referral_service.py, routes/referral.py, Stripe webhook hook, Account/Pricing frontend (+16 tests) |
 
 ---
 

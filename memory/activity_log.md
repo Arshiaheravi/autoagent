@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #64]
+DONE: Added double-sided referral program — every user gets a unique 8-char referral code (lazy-generated on first request); friends apply the code before upgrading; when the referee completes a paid Stripe checkout, the referrer earns 30 days of Pro credit (stacks with each referral). Account page shows the referral link and credit expiry. Pricing page has a referral CTA. 16 new tests.
+IMPACT: Traders now have a direct incentive to share StockCards — one upgrade earns the referrer a free month of Pro. Zero marginal cost per referral. Referral programs are the highest-ROI growth channel for fintech SaaS at this stage (no ad spend, viral loop).
+FILES: src/stockcards/db/models.py, src/stockcards/db/session.py, src/stockcards/services/referral_service.py, src/stockcards/routes/referral.py, src/stockcards/app.py, src/stockcards/services/stripe_service.py, frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_referral.py
+
+---
+
 ## 2026-03-20 — FEATURE [session #63]
 DONE: Completed push notifications — added `send_push_to_all()` (monitor.py was importing it but it didn't exist), `send_play_push_to_subscribers()` with 22h per-user rate cap, `last_play_push_sent` field on User model with SQLite migration, PLAY signal hook in leaderboard daily scan (after Discord, same non-critical pattern), and frontend opt-in banner that appears after a user opens 3 signal cards with a localStorage-backed "Not now" decline option.
 IMPACT: PLAY signals now deliver browser push notifications to all subscribed users automatically after each 4 PM daily scan — traders get alerted instantly even with the tab closed. The 22h cap prevents notification fatigue that causes browser revocation. The opt-in UX waits until user has seen value (3 cards) before asking — respects trust.
