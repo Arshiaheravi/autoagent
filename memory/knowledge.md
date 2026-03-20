@@ -185,6 +185,7 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 | #63 | 1210 passed | Push notification PLAY hook — send_push_to_all(), send_play_push_to_subscribers() with 22h cap, leaderboard hook, opt-in banner (+11 tests) |
 | #64 | 1226 passed | Double-sided referral program — referral_service.py, routes/referral.py, Stripe webhook hook, Account/Pricing frontend (+16 tests) |
 | #66 | 1231 passed | Auth rate limiting — sliding window rate limiter in routes/auth.py, autouse conftest reset fixture (+5 tests) |
+| #67 | 1247 passed | Alpaca retry backoff + position validation — _request_with_retry() with 503/504 backoff, 401/403 fail-fast, close_position validates existence before DELETE (+16 tests) |
 
 ---
 
@@ -499,3 +500,13 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 **FAILED**: Nothing failed.
 
 **RULE**: **Few-shot examples outperform rules for format compliance** — rules say "don't do X", examples show exactly what correct output looks like. The brain session itself demonstrated this: skimming the activity_log immediately found the real failure pattern (format drift) faster than any abstract search would have. Ground truth beats theory.
+
+---
+
+### Session #67 Reflexion — 2026-03-20 (FEATURE)
+
+**ACCOMPLISHED**: Added exponential backoff retry and position validation to `services/alpaca.py`. `_request_with_retry()` retries 503/504 up to 3 times with `2**attempt` second delays and returns immediately on 401/403. `close_position()` validates the position exists (GET before DELETE) and handles 404 gracefully (returns `{}` for already-closed positions and race conditions). 16 new tests cover retry behaviour, auth fail-fast, and position validation edge cases. 1231 → 1247 tests passing.
+
+**FAILED**: Nothing failed. The "alpaca-trade-api SDK migration" description in the backlog was misleading — the code already used raw `requests`. Identified the real task (retry logic + validation) by reading the source file first.
+
+**RULE**: [2026-03-20] When backlog says "migrate from deprecated SDK", read the source files before assuming an SDK swap is needed — the code may already use raw HTTP and only need reliability improvements (retry, validation) instead of a dependency swap.

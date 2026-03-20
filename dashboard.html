@@ -1128,7 +1128,7 @@ const SESSIONS = [
     "date": "2026-03-20",
     "time": "00:00",
     "type": "work",
-    "summary": "Added personalized weekly watchlist digest — every Monday at 8 AM each user with watchlist items gets an email showing which of their stocks hit PLAY this week and which are still building",
+    "summary": "Added personalized weekly watchlist digest \u2014 every Monday at 8 AM each user with watchlist items gets an email showing which of their stocks hit PLAY this week and which are still building",
     "files": [
       "src/stockcards/services/email_service.py",
       "src/stockcards/services/scheduler.py",
@@ -1151,7 +1151,7 @@ const SESSIONS = [
     "date": "2026-03-20",
     "time": "12:00",
     "type": "work",
-    "summary": "Completed push notifications — PLAY signals now send browser pushes to all subscribed users after each daily scan, with a 22-hour per-user rate cap to prevent notification fatigue and revocation",
+    "summary": "Completed push notifications \u2014 PLAY signals now send browser pushes to all subscribed users after each daily scan, with a 22-hour per-user rate cap to prevent notification fatigue and revocation",
     "files": [
       "src/stockcards/services/push_service.py",
       "src/stockcards/services/leaderboard_service.py",
@@ -1172,14 +1172,14 @@ const SESSIONS = [
       "failures": 0,
       "notes": "opt-in banner is frontend-only UI; no Playwright server running"
     },
-    "notes": "⚠️ Needs VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY to activate push notifications — see KEYS_NEEDED.md for generation command"
+    "notes": "\u26a0\ufe0f Needs VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY to activate push notifications \u2014 see KEYS_NEEDED.md for generation command"
   },
   {
     "session": 64,
     "date": "2026-03-20",
     "time": "14:00",
     "type": "work",
-    "summary": "Added double-sided referral program — every user gets a shareable referral link; when a referred friend upgrades to Pro or Elite, the referrer earns 30 free days of Pro, stacking with each new referral",
+    "summary": "Added double-sided referral program \u2014 every user gets a shareable referral link; when a referred friend upgrades to Pro or Elite, the referrer earns 30 free days of Pro, stacking with each new referral",
     "files": [
       "src/stockcards/db/models.py",
       "src/stockcards/db/session.py",
@@ -1192,8 +1192,40 @@ const SESSIONS = [
       "frontend/styles.css",
       "tests/test_referral.py"
     ],
-    "tests": {"before": 1210, "after": 1226, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
+    "tests": {
+      "before": 1210,
+      "after": 1226,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 66,
+    "date": "2026-03-20",
+    "time": "10:00",
+    "type": "work",
+    "summary": "Added rate limiting to login and register endpoints \u2014 brute force attacks are now blocked after 10 login attempts or 5 register attempts per minute per IP",
+    "files": [
+      "src/stockcards/routes/auth.py",
+      "tests/test_auth_rate_limit.py",
+      "tests/conftest.py"
+    ],
+    "tests": {
+      "before": 1226,
+      "after": 1231,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure backend change"
+    }
   }
 ];
 

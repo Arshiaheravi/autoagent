@@ -393,3 +393,8 @@ FILES: frontend/index.html, frontend/styles.css, frontend/app.js
 DONE: Researched 5 agent improvement topics; implemented 3 techniques in PROMPT.md — self-critique gate before tests, ACE incremental append rule for knowledge.md, context budget tracking in current_task.md format.
 IMPACT: Self-critique catches intent drift and wiring bugs before tests run; append rule prevents knowledge erosion across sessions; budget tracking lets agent self-regulate context use in long tasks.
 FILES: autoagent/PROMPT.md, autoagent/brain/sources.md, autoagent/brain/techniques.md, autoagent/memory/knowledge.md
+
+## 2026-03-20 — FEATURE [session #67]
+DONE: Added exponential backoff retry and position validation to alpaca.py — _request_with_retry() retries 503/504 up to 3 times with 2^attempt second delay, returns immediately on 401/403 auth errors; close_position() now validates position exists (GET before DELETE) and handles 404 gracefully for already-closed positions or race conditions.
+IMPACT: Alpaca broker calls are now resilient to transient server errors — a single 503 during a daily scan no longer drops trades silently. Position validation prevents AlpacaError crashes when closing trades that were already liquidated elsewhere. 16 new tests lock in all retry branches.
+FILES: src/stockcards/services/alpaca.py, tests/test_alpaca.py

@@ -87,3 +87,6 @@ All tasks removed from backlog after completion. Most recent at top.
 
 - **[SESSION #59] Signal alert threshold** — Users set minimum confidence score for PLAY alerts; signals below threshold are skipped per-user in email sends; account settings page shows score input next to email toggle.
 - **[SESSION #63] Push notifications PLAY hook** — PLAY signals now send browser push notifications to subscribed users after each daily scan; 22h per-user rate cap prevents revocation; opt-in banner appears after 3rd card view; send_push_to_all() fixed ImportError in monitor.py.
+
+## 2026-03-20
+- **[SESSION #67] Alpaca retry backoff + position validation** — added _request_with_retry() with 503/504 exponential backoff and fail-fast on 401/403; close_position() now validates existence before DELETE and handles 404 gracefully
