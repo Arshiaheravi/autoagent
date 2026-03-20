@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #66]
+DONE: Added rate limiting to auth endpoints — login capped at 10 req/min per IP, register capped at 5 req/min per IP; returns 429 with Retry-After: 60 header on breach. Also verified Haiku migration and stock cache backlog items were already complete (removed from backlog).
+IMPACT: Brute force attacks against login (credential stuffing) and register (account spam) are now blocked at the network layer without adding any new dependency. In-memory sliding window resets between process restarts, acceptable for single-instance deployment. Autouse conftest fixture ensures test isolation.
+FILES: src/stockcards/routes/auth.py, tests/test_auth_rate_limit.py, tests/conftest.py
+
+---
+
 ## 2026-03-20 — META [session #65]
 IMPROVED: (1) PROMPT.md step 3 — added rule to skip Seb-action/blocked tasks and pick next autonomous task; (2) backlog.md — removed completed "Extract skill improvements" item (done in session #60), added HIGH priority claude-3-haiku-20240307 migration (deadline April 19, 2026), added MEDIUM tasks for /api/stock/{ticker} caching and auth rate limiting.
 PATTERNS FOUND: Backlog had a completed task still listed (Extract skill improvements — done in #60 but not removed). PROMPT.md had no rule to handle Seb-blocked backlog items — agent would stall on "Seed Track Record" at session start. Claude Haiku 3 retirement deadline (April 19, 2026) was in knowledge.md but not in backlog.

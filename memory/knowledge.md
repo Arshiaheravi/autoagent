@@ -42,6 +42,11 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+### Session #66 Reflexion — 2026-03-20
+ACCOMPLISHED: Auth rate limiting — `_check_rate_limit()` sliding window function in routes/auth.py; login capped 10/min, register capped 5/min per client IP; 429 + `Retry-After: 60` header; autouse conftest fixture clears `_rate_counts` between tests; 1226 → 1231 passing. Also verified and removed 2 stale backlog items (Haiku migration and stock cache were already implemented).
+FAILED: Nothing — clean first-try. Self-critique caught test isolation issue before running tests (TestClient shares IP `"testclient"`) → fixed with autouse reset fixture.
+RULE: [2026-03-20] In-memory sliding window rate limiter is the right choice when slowapi is not installed — use `defaultdict(list)` keyed on `"{prefix}:{ip}"`, prune timestamps older than `window` seconds on each call, raise 429 with `Retry-After` header. Must export `_rate_counts` at module level and add an autouse conftest fixture (`_rate_counts.clear()`) to prevent rate limit state from leaking between tests. TestClient always uses IP `"testclient"` — without the reset fixture, one test triggering the limit would cascade 429s to all subsequent auth tests.
+
 ## Accumulated Rules (distilled from Sessions #1–#61)
 
 ### Session #64 Reflexion — 2026-03-20
@@ -179,6 +184,7 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 | #62 | 1199 passed | Personalized weekly watchlist digest — send_personalized_watchlist_digest() + Monday 8 AM scheduler job (+7 tests) |
 | #63 | 1210 passed | Push notification PLAY hook — send_push_to_all(), send_play_push_to_subscribers() with 22h cap, leaderboard hook, opt-in banner (+11 tests) |
 | #64 | 1226 passed | Double-sided referral program — referral_service.py, routes/referral.py, Stripe webhook hook, Account/Pricing frontend (+16 tests) |
+| #66 | 1231 passed | Auth rate limiting — sliding window rate limiter in routes/auth.py, autouse conftest reset fixture (+5 tests) |
 
 ---
 

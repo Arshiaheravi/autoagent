@@ -6,17 +6,11 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## HIGH PRIORITY — Core / Revenue
 
-- **Migrate away from claude-3-haiku-20240307** — DEADLINE April 19, 2026 (30 days). Grep entire codebase for `claude-3-haiku-20240307`. Migrate every occurrence to `claude-haiku-4-5-20251001`. Check `config.py`, `services/chat.py`, any auto-trader or agent runner files. Verify with import check + tests. Do NOT rename the model in knowledge.md — just update the code.
-
 - **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
 
 ---
 
 ## MEDIUM PRIORITY — Signal Quality & UX
-
-- **Cache /api/stock/{ticker} endpoint** — Individual stock lookup (called from watchlist, share links, Compare modal) has no caching. Add 5-min Redis cache keyed on `stock:{ticker}:{market}`. Same pattern as news/mood cache: `cache_get → return if hit → fetch → cache_set → return`. Check `routes/stocks.py`. One test: confirm second call returns cached result without yfinance call.
-
-- **Rate limit auth endpoints** — `/api/auth/login` and `/api/auth/register` have no rate limiting. Brute force attacks are trivial. Add `slowapi` (or manual IP-based counter in Redis) to cap login to 10 attempts/min per IP, register to 5/min per IP. Return 429 with `Retry-After` header on breach. Check `routes/auth.py`.
 
 - **alpaca-py SDK migration** — The auto-trader backend likely uses the deprecated `alpaca-trade-api` package. Migrate to `alpaca-py` (official Pydantic-first SDK). Add exponential backoff retry: retry on 503/504 with `2**attempt` seconds, re-raise immediately on 401/403 (auth errors are not retryable). Validate open positions before any sell order. Check `services/` for Alpaca imports before starting.
 
