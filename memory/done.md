@@ -1,0 +1,70 @@
+# Completed Tasks
+
+All tasks removed from backlog after completion. Most recent at top.
+
+---
+
+## 2026-03-20
+
+- **[SESSION #49] Discord Webhook Alert Integration** — discord_service.py sends PLAY signal embeds to a Discord channel after each daily scan; admin test endpoint; 15 new tests (1137 total). Set DISCORD_WEBHOOK_URL to activate.
+- **[SESSION #48] Polymarket Live Smart Money Feed** — PolymarketWallet/PolymarketBet/UserFollowedWallet DB models; fetch_top_wallets, fetch_wallet_bets, poll_followed_wallets, get_convergence_alerts, send_bet_alert_email service; 6 REST endpoints + SSE feed; APScheduler 60s polling; Pro/Elite gated frontend with wallet leaderboard, live feed, convergence alerts section; 28 new tests (1122 total).
+- **[SESSION #47] Smart Money Tracker** — TrackedTrader/TraderPosition/UserFollowedTrader DB models; leaderboard, profile, follow/unfollow, convergence, congress disclosure endpoints; Pro/Elite gated frontend page; 16 new tests (1094 total).
+
+## 2026-03-19
+
+- **[SESSION #45] Volume Dry-Up (VDU) alert** — calculate_vdu_consecutive_days() + scan_vdu_watchlist() + send_vdu_alert_email() + POST /api/admin/vdu-scan; 12 new tests (1078 total).
+- **[SESSION #44] Account settings page** — GET /api/account + PATCH /api/account/alerts; last_login + email_alerts_enabled on User; /account frontend view with tier, watchlist, alert toggle; 8 new tests (1066 total).
+- **[SESSION #43] Create autoagent/skills/audit.md** — 8-person virtual senior dev team audit skill (Alex/backend, Sarah/frontend, Marcus/security, Priya/UX, Jordan/growth, Chen/compliance, Ama/devops, Leo/consistency); STEP 0.5 in PROMPT.md was already wired; INDEX.md updated with audit.md reference.
+- **[SESSION #41] Signal comparison modal** — "Compare" button on each card pins it; pinning 2 opens a side-by-side modal with pattern, score, R:R, ATH distance, sector rank, and top score drivers. Pure frontend. 1058 tests (unchanged).
+- **[SESSION #39] Stale consolidation penalty** — >80 bar consolidations get -5 pts scoring penalty; prevents long dead bases from scoring as high as fresh patterns. 1048 → 1054 tests.
+- **[SESSION #38] Earnings calendar view** — new Earnings tab shows PLAY/WATCH signals with earnings ≤30 days, sorted by proximity with colour-coded chips. Pure frontend. 1048 tests (unchanged).
+- **[SESSION #37] Signal score history sparkline** — 5-bar inline sparkline on every signal card shows daily confidence trend; DailyScore table + batch service + leaderboard hook. 1038 → 1048 tests.
+- **[SESSION #35] Score breakdown tooltip** — tapping the confidence number on any signal card shows a popover listing every scoring component (e.g. +20 Uptrend, -10 Earnings soon, +5 Sector). Built as per-component dict in dashboard.py, wired through StockSignal model, rendered as positioned overlay in frontend. 1038 tests (unchanged).
+- **[SESSION #34] VIX market regime filter** — VIX now penalizes signal scores (-5 at VIX>25, -10 at VIX>30, capped at -25 combined); regime_label on every signal; dashboard header shows live "Market: Uptrend/Caution/Bear/Extreme Fear" pill. 1028 → 1038 tests.
+- **[SESSION #32] Sector rotation overlay** — 10 SPDR ETF 4-week strength vs SPY fetched every 4h; leading sectors add +5 pts, lagging −3 pts to signal score; sector_rank field on every StockSignal; GET /api/sectors for frontend. 1003 → 1028 tests.
+- **[SESSION #31] Onboarding flow** — 4-step first-visit walkthrough (Welcome → Signal Tiers → Reading a Card → TTF entry method) shown once via localStorage flag; dismissable with Skip or Get Started.
+- **[SESSION #28] US screener dual-pass Finviz expansion** — primary pass (large/mid-cap near highs) + secondary pass (small-cap 10-20% pullback) raises daily candidate pool from 400 to 800 tickers. 954 → 958 tests passing.
+- **[SESSION #27] Real-time PLAY alert SSE broadcaster** — persistent /api/play-alerts/live endpoint; open browser tabs get instant toast ("New PLAY: AAPL — Flag (82%)") when a new PLAY signal appears. 12 new tests, 942 → 954 passing.
+- **[SESSION #26] Signal card share URL** — Share button copies `?share=TICKER&market=US` URL to clipboard; on page load with `?share=` param auto-opens modal. 942 tests pass.
+- **[SESSION #26] fastapi-cache2 Redis decorator on `/api/dashboard`** — Already implemented inline using `cache_get`/`cache_set` (dashboard:stocks:{market} key, 5-min TTL).
+- **[SESSION #25] Public win rate display on hero/landing** — hero-stats-strip bar shows PLAY Win Rate / Avg Return / Signals Tracked below hero canvas; only renders when play_total >= 10.
+- **[SESSION #25] Kelly position sizing endpoint** — `/api/debug/kelly/{ticker}` built + half_kelly_pct shown on Elite PLAY signal cards.
+- **[SESSION #24] Pattern backtesting — "OddsMaker" equivalent** — PatternSnapshot table + GET /api/backtest + Track Record table. Per-pattern win rate from all-time historical detections (10+ trading days old). 10 new tests.
+- **[SESSION #23] Weekly digest email + transparency report page** — users can see agent track record and receive weekly signal summaries.
+- **[SESSION #22] Score distribution on dashboard** — "Top: XX" shown in Opportunities context line (e.g. "3 Play · 8 Watch · 45 scanned · Top: 91"). Full admin histogram at `/api/admin/score-distribution`.
+- **[SESSION #22] CRA/TFSA disclaimer to onboarding** — "Signals target 2–4 week continuation holds. Not financial advice. Consult a tax professional..." shown below Create Account button.
+- **[SESSION #21] Pattern type badge on signal cards** — traders see Flag/Pennant/Triangle directly on card without clicking.
+- **[SESSION #20] US screener cap: 200 → 400 tickers** — Finviz result cap doubled for more daily PLAY signals.
+- **[SESSION #20] Earnings date warning on signal cards** — red chip when stock reports within 21 days.
+- **[SESSION #19] Mobile hamburger menu** — users on phones can reach all nav links without zooming.
+- **[SESSION #13] FAQPage structured data** — 12 Q&A pairs (all 7 patterns, 4 signal tiers, TFSA/CRA, score) in JSON-LD.
+- **[SESSION #13] Organization + WebApplication schema** — E-E-A-T authority signals, upgraded from SoftwareApplication.
+- **[SESSION #13] og:image dimensions** — 1200/630 added.
+
+## 2026-03-18
+
+- **[SESSION #8] Footer YMYL disclaimer** — "Past personal returns do not guarantee future results. Not financial advice."
+- **[SESSION #8] Canadian-first hero copy** — "Built for Canadian TFSA and RRSP investors." as hero subtitle.
+- **[SESSION #8] R:R calculation per signal** — calculate_reward_risk() in analysis.py. rr_ratio/risk_pct/target_price on signal cards.
+- **[SESSION #7] Weekly accuracy report** — `GET /api/admin/accuracy-report`. Win rate by week, pattern, market. 7 new tests.
+- **[SESSION #7] Landing page SEO** — keyword-rich title, OG tags, Twitter card, canonical URL, JSON-LD schema.
+- **[SESSION #6] Volume distribution penalty** — dry_up_ratio >= 1.0 → -5pts, >= 1.50 → -10pts. 4 new tests.
+- **[SESSION #6] Backtest tagging endpoint** — PUT /api/admin/signals/{id}/outcome. Feedback loop closed. 8 new tests.
+- **[SESSION #6] Pricing modal correction** — Trade Ideas price anchor corrected to $89–$167/mo.
+- **[SESSION #5] Public signal ledger** — Track Record page + /api/signal-history built.
+- **[SESSION #5] Admin signal seed endpoint** — POST /api/admin/signals/seed. Password-protected, deduplicates. 11 tests.
+- **[SESSION #5] Pre-market scan** — 6am ET APScheduler cron, Mon–Fri.
+- **[SESSION #4] Email alerts (Resend API)** — send_play_alert(), notify_play_subscribers(), signal_alerts routes.
+- **[SESSION #2–3] Stripe subscription + frontend upgrade flow** — Free/Pro/Elite, checkout, webhook, portal, pricing modal.
+- **[SESSION #1] PLAY signal win rate endpoint** — GET /api/signal-stats. 15 tests pass.
+- **[SESSION #1] Win rate display on Track Record page** — Green headline bar with win rate, avg return, best pattern.
+- **TFSA-safe swing trading messaging on Learn tab** — CRA Ahamed v. The King (2024 TCC) context added.
+- **Canadian-first marketing angle** — TSX-70+ prominently in FAQ schema.
+
+## Agent Self-Growth
+
+- **[SESSION #20] Research queue** — 5 items populated for self-growth session.
+- **[SESSION #20] Anthropic updates** — claude-opus-4-6 current; Haiku 3 retires Apr 19 2026.
+- **[SESSION #20] Financial audit** — $0.42 total / 19 sessions; VS Code mode = free.
+- **[SESSION #20] GitHub/FastAPI best practices** — batching done, Redis decorators, Semaphore(10) for 429s.
+- **[SESSION #40] Canadian ticker expansion** — FALLBACK_CA grows from 74 to 97 tickers; fixed class-suffix bug (TECK.B, BEP.UN, GIB.A all now resolve correctly to yfinance format).

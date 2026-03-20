@@ -32,6 +32,14 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
    - [ ] Step 3
    ```
    Update the "remaining" count as you check off steps. If remaining > 5 and context is getting long, sub-divide the rest into a continuation task rather than trying to finish everything in one window.
+   **CONTEXT_SUMMARY gate**: When your context is more than half full (many tool calls made, long file reads completed), emit this block before continuing:
+   ```
+   CONTEXT_SUMMARY:
+   - Decisions made: [bullet list]
+   - Current state: [one sentence]
+   - Next step: [specific next action]
+   ```
+   This lets the session continue cleanly from a /compact or new window.
 7. Build each step. Check it off `- [x]` when done. Update the remaining count.
 8. When all steps done: commit, push, update activity_log.md, clear current_task.md
 
@@ -43,6 +51,16 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
 - Run tests: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
+
+## SKILL_LIBRARY — progressive chaining
+After each successfully completed subtask, emit a one-liner skill tag (in current_task.md or a comment):
+```
+SKILL: [name] — [one-sentence description of what worked]
+```
+On the next subtask, scan these tags before starting. If a relevant skill exists, reuse its pattern exactly instead of re-deriving it. Accumulated skill tags reduce context tokens by avoiding redundant exploration.
+Examples:
+- `SKILL: add-pure-function — pure function in analysis.py takes DataFrames in, returns dict with typed fields`
+- `SKILL: wire-model-field — add field to StockSignal, grep for similar field in dashboard.py, follow same wiring pattern`
 
 ## TASK ROUTING — classify before acting
 Before starting any task, classify it:
@@ -78,6 +96,11 @@ Re-read the 3 most-changed functions/sections you just wrote. Ask:
 3. Did I wire all return values through? (model field → route → frontend)
 Fix anything found BEFORE running tests. This catches a class of bugs that tests miss.
 Skip only if: zero Python code was changed this session.
+
+**Self-check before passing output to the next step**: Before any output that feeds into a subsequent tool call or step, verify:
+- Does it match the expected format for the next step?
+- Any claims you are uncertain about? If yes, mark with `UNCERTAIN:` and verify before continuing.
+- Does it contradict anything established earlier in this session? If yes, resolve the conflict first.
 
 ### STEP 0.5 — Multi-disciplinary audit (if `autoagent/skills/audit.md` exists)
 Read `autoagent/skills/audit.md` and run every checklist against the files changed this session.

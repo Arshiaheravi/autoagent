@@ -84,6 +84,24 @@ Where: autoagent/skills/INDEX.md
 Source: Latent.Space / 2024 in Agents — skill library +22.5% task success from reusing proven decompositions
 Expected impact: Agent finds relevant skill file in one read instead of guessing or skipping
 
+## CONTEXT_SUMMARY gate at half-full context — implemented 2026-03-20
+What: When context is more than half full, emit a structured CONTEXT_SUMMARY block (decisions, current state, next step) before continuing. Allows clean resume from /compact or new session.
+Where: PROMPT.md (current_task.md format section, step 6)
+Source: code.claude.com/docs/en/best-practices
+Expected impact: Prevents silent context truncation mid-task; session can always be resumed from the summary
+
+## Self-check block before chaining output — implemented 2026-03-20
+What: Before any output that feeds into the next step, verify (1) format matches, (2) no uncertain claims, (3) no contradictions with earlier state. Mark uncertain items with `UNCERTAIN:`.
+Where: PROMPT.md (STEP 0 — Self-critique section)
+Source: promptbuilder.cc/blog/claude-prompt-engineering-best-practices-2026
+Expected impact: Catches format drift and uncertain claims before they propagate into subsequent tool calls
+
+## SKILL_LIBRARY progressive chaining — implemented 2026-03-20
+What: After each successful subtask, emit a SKILL: tag (name + one-sentence description). On next subtask, scan accumulated tags and reuse matching patterns instead of re-deriving them.
+Where: PROMPT.md (SKILL_LIBRARY section, after WHEN BUILDING A FEATURE)
+Source: arxiv 2512.17102 (SAGE): 59% fewer tokens, 26% fewer interaction steps on chained tasks
+Expected impact: Faster subtask execution in multi-step features; avoids redundant exploration of known patterns
+
 ## Recent-session skimming before skill updates — implemented 2026-03-19
 What: In BRAIN sessions, before searching the web, skim last 10 activity_log entries for failure patterns. Anchors research to real failures instead of hypotheticals.
 Where: meta/BRAIN_PROMPT.md (STEP 1B)

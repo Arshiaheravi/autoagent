@@ -1,0 +1,41 @@
+# Brain — Sources Already Read
+
+Add every source you read here so you never re-read it.
+
+## Format
+- [URL or paper] — [what it covers] — read [date]
+
+## Sources
+
+- Shinn et al. NeurIPS 2023 (Reflexion) — verbal self-feedback improves accuracy 78.6%→97.1% — read 2026-03-17
+- arxiv 2405.06682 — self-reflection improves problem-solving 9-18.5 percentage points — read 2026-03-17
+- arxiv 2503.09572v3 (PLAN-AND-ACT) — dynamic replanning lifted WebArena-Lite 9.85%→57.58% — read 2026-03-19
+- arxiv 2503.13657v1 (Why Multi-Agent Systems Fail) — 14 failure modes; step repetition + incomplete verification top causes — read 2026-03-19
+- Google BATS arxiv 2511.17006 — real-time budget injection 24.6% vs 12.6% task completion — read 2026-03-19
+- Microsoft LLMLingua 2023 — 3-20x prompt compression with <5% quality loss — read 2026-03-17
+- datagrid.com — Fix AI Agents that Miss Critical Details From Context Windows (2025) — read 2026-03-17
+- Liu et al. 2023 (Lost in the Middle) — LLMs attend to beginning/end, middle content 40-60% less reliable — read 2026-03-17
+- HuggingFace agents course — Thought: Internal Reasoning and the ReAct Approach — read 2026-03-17
+- CSA Agentic AI Identity Management Report 2025 — read 2026-03-17
+- anthropic.com/engineering/effective-context-engineering-for-ai-agents — minimal tools, context-as-finite, just-in-time retrieval, compaction patterns — read 2026-03-19
+- arxiv 2510.04618 (ACE) — Agentic Context Engineering: evolving playbooks via generate→reflect→curate; +10.6% agent tasks, +8.6% finance benchmarks — read 2026-03-19
+- LangChain State of Agent Engineering 2026 — multi-agent write→critique→test→validate cycle; 89% have observability, only 52% have evals — read 2026-03-19
+- onereach.ai/blog/best-practices-for-ai-agent-implementations — micro-specialists, minimum permissions, behavioral boundaries — read 2026-03-19
+- comet.com/site/blog/few-shot-prompting — few-shot examples narrow output space, reduce hallucinated formats, cost/quality tradeoff — read 2026-03-19
+- arxiv 2508.07407 (Self-Evolving AI Agents survey) — comprehensive survey of agent evolution: experience replay, reflection, domain-specific adaptation — read 2026-03-19
+- blog.replit.com/decision-time-guidance — keeping coding agents reliable via explicit decision-point instructions — read 2026-03-19
+- anthropic.com/engineering/demystifying-evals-for-ai-agents — evals as specifications: define success criteria before coding, not after — read 2026-03-19
+- codescene.com/blog/agentic-ai-coding-best-practice-patterns — explicit measurable goals improve coding agent structured planning — read 2026-03-19
+- arxiv.org/abs/2502.09601 (CoT-Valve) — parameter-space control of reasoning chain length; short reasoning for easy tasks, long for hard — read 2026-03-19
+- anthropic.com/research/building-effective-agents — routing, parallelization, voting, evaluator-optimizer patterns; simplicity-first rule — read 2026-03-19
+- arxiv.org/abs/2501.12599 (Kimi k1.5) — define explicit rewards first; distill winning paths into short-form after success — read 2026-03-19
+- docs.anthropic.com/en/docs/build-with-claude/tool-use/best-practices — CoT gate before tool calls, strict schema conformance, tool search for large tool sets — read 2026-03-19
+- blog.langchain.com/memory-for-agents — background async memory writes keep latency flat while enabling cross-session learning — read 2026-03-19
+- engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea — Meta REA: hibernate-and-wake checkpoint, Validate→Combine→Exploit 3-phase plan, exploit/explore agent split — read 2026-03-20 — implemented (checkpoint pattern in PROMPT.md)
+- anthropic.com/research/measuring-agent-autonomy — confidence self-reporting before irreversible actions; deployment gap (prompts overly restrictive) — read 2026-03-20 — skipped (confidence gates add overhead for this agent)
+- arxiv 2510.07841 (TT-SI) — uncertain-case tagging + few-shot injection from weak-spot log; +5.48% accuracy gain on 68x fewer samples — read 2026-03-20 — skipped (requires fine-tune loop; agent is prompt-only)
+- yoheinakajima.com/better-ways-to-build-self-improving-ai-agents — experience replay as prompting (successful trajectories → few-shot); ALFWorld 73%→93% — read 2026-03-20 — backlogged
+- arxiv 2512.17102 (SAGE) — SKILL_LIBRARY progressive chaining: 59% fewer tokens, 26% fewer steps — read 2026-03-20 — implemented (SKILL_LIBRARY section in PROMPT.md)
+- code.claude.com/docs/en/best-practices — context window degradation; CONTEXT_SUMMARY gate at half-full — read 2026-03-20 — implemented (CONTEXT_SUMMARY gate in PROMPT.md)
+- promptbuilder.cc/blog/claude-prompt-engineering-best-practices-2026 — self-check block before chaining output; catches format/uncertainty/contradiction errors — read 2026-03-20 — implemented (self-check added to STEP 0)
+- fastercapital.com fintech growth hacking — live signal accuracy widget drives conversion; referral-gated PLAY tier access — read 2026-03-20 — backlogged in backlog.md
