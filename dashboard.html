@@ -804,6 +804,42 @@ const SESSIONS = [
     "tests": {"before": 1122, "after": 1137, "status": "pass"},
     "frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": ""},
     "notes": "⚠️ Needs DISCORD_WEBHOOK_URL in .env to activate — set to a Discord channel webhook URL"
+  },
+  {
+    "session": 50,
+    "date": "2026-03-20",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Added options sentiment chips to signal cards — US traders now see 'Calls Hot' or 'Put Protect' directly on each card based on near-money options flow, giving a second layer of confirmation no $29/mo competitor offers",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/options_service.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_options.py"
+    ],
+    "tests": {"before": 1137, "after": 1168, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "BRAIN session — recovering staged WORK; Playwright skipped"}
+  },
+  {
+    "session": 51,
+    "date": "2026-03-20",
+    "time": "15:00",
+    "type": "brain",
+    "summary": "Researched 2026 agent best practices and implemented 3 reliability improvements — context summary gate, skill library chaining, and self-check before outputs — so future sessions handle context exhaustion and maintain output quality across long tasks",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md"
+    ],
+    "tests": {"before": 1168, "after": 1168, "status": "skip"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "BRAIN session — no code changes"},
+    "notes": "14 sources evaluated, 9 new logged, 3 techniques implemented, 1 backlogged"
   }
 ];
 

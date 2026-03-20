@@ -142,8 +142,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #48 | 1122 passed | Polymarket Live Smart Money Feed — PolymarketWallet/PolymarketBet/UserFollowedWallet + SSE feed + convergence alerts (+28 tests) |
 | #49 | 1137 passed | Discord webhook alert integration — discord_service.py + leaderboard hook + admin test endpoint (+15 tests) |
 | #50 | 1168 passed | Options sentiment layer — calculate_options_sentiment() + options_service.py + chip on signal cards (+18 tests in test_options.py) |
+| #52 | 1171 passed | Live accuracy widget — dash-accuracy-bar with 30d/90d toggle + verified fallback; ?days param on /api/signal-stats (+3 tests) |
 
 ---
+
+### Session #52 Reflexion — 2026-03-20
+- ACCOMPLISHED: Live accuracy widget on dashboard — `dash-accuracy-bar` always visible in Opportunities header, shows 30d/90d rolling win rate with toggle; falls back to verified IBKR/TFSA returns when DB has <5 resolved signals. Extended `signal_stats()` with `days` Query param (ge=7, le=365). 3 new tests for window filtering and sample_size_note. 1168 → 1171 passing.
+- FAILED: Nothing failed — clean implementation first try. Playwright check 3 (signal cards) pre-existing non-regression as documented in session #47.
+- RULE: [2026-03-20] When adding a trust/credibility widget that depends on live DB data, always provide a static fallback using verified external numbers (IBKR/TFSA returns). A widget that shows nothing until data accumulates is worse than one that always shows something credible. The threshold for "switching to live data" (5 signals) should be lower than the minimum for statistical significance (10+) — showing 5-signal live data is still better than a static fallback.
 
 ### Session #51 Reflexion — 2026-03-20 (BRAIN)
 - ACCOMPLISHED: Completed staged-but-uncommitted Options Sentiment Layer from session #50 (staged files present, 1168 tests passing → committed and pushed). Then ran BRAIN session: evaluated 14 new techniques, implemented 3 in PROMPT.md (CONTEXT_SUMMARY gate, SKILL_LIBRARY progressive chaining, self-check before chaining). Added 1 new backlog item (live accuracy widget). Logged 9 new sources.

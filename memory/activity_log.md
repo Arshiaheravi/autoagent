@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #52]
+DONE: Added live accuracy widget to the dashboard Opportunities header — always-visible bar showing rolling 30d/90d PLAY win rate with a 30d/90d toggle; falls back to verified IBKR +112.51% / TFSA +58.56% track record when DB has fewer than 5 resolved signals. Extended GET /api/signal-stats with ?days param (7–365, default 90).
+IMPACT: Traders see performance proof at the exact moment they're deciding whether to act on a signal — not hidden on the Track Record tab. The verified fallback ensures the trust signal is always visible even before live data accumulates, directly supporting paid conversion.
+FILES: src/stockcards/routes/signal_stats.py, frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_signal_stats.py
+
+---
+
 ## 2026-03-20 — BRAIN SESSION [session #51]
 RESEARCHED: autonomous AI agent best practices 2026, LLM self-improvement techniques, agentic context management, Claude Code reliability patterns, fintech SaaS growth hacking 2026
 DOWNLOADED: 14 new sources evaluated (Meta REA, Anthropic autonomy research, TT-SI arxiv 2510.07841, SAGE arxiv 2512.17102, Nakajima experience-replay post, Claude Code docs)

@@ -68,3 +68,6 @@ All tasks removed from backlog after completion. Most recent at top.
 - **[SESSION #20] Financial audit** — $0.42 total / 19 sessions; VS Code mode = free.
 - **[SESSION #20] GitHub/FastAPI best practices** — batching done, Redis decorators, Semaphore(10) for 429s.
 - **[SESSION #40] Canadian ticker expansion** — FALLBACK_CA grows from 74 to 97 tickers; fixed class-suffix bug (TECK.B, BEP.UN, GIB.A all now resolve correctly to yfinance format).
+
+## 2026-03-20
+- **[SESSION #52] Live Signal Accuracy Widget** — Always-visible accuracy bar in dashboard header with 30d/90d toggle; verified IBKR/TFSA fallback when live data is sparse; ?days param on /api/signal-stats.
