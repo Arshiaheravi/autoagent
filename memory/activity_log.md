@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — FEATURE [session #41]
+DONE: Added signal comparison modal — each card now has a "Compare" button; pinning two cards opens a split modal showing pattern type, score (with winner highlight), ATH distance, R:R ratio, sector rank, volume, and top score drivers side-by-side.
+IMPACT: Traders can now decide between two competing setups in one view instead of opening each card's modal separately — directly reduces "which one do I pick?" friction at the entry decision moment.
+FILES: frontend/app.js, frontend/styles.css, frontend/index.html
+
+---
+
 ## 2026-03-19 — FEATURE [session #40]
 DONE: Expanded Canadian ticker universe from 74 to 97 tickers — added 23 new TSX stocks across REITs (DIR.UN, SRU.UN, CRT.UN, NWH.UN), consumer (MG, WN, EMP.A, KEG.UN), industrials (CAE, WSP, STN, TRI), tech (GIB.A, DSG, NVEI), financials (EQB), energy (TOU, BTE, PSK, ALA), infrastructure (BIP.UN), mining (OR, SSL). Also fixed a silent bug: tickers with class suffixes (.B, .A, .UN) were resolving as broken yfinance tickers (e.g. TECK.B.TO instead of TECK-B.TO) — now all resolve correctly.
 IMPACT: More TSX stocks scanned each dashboard load = more potential PLAY signals per week for Canadian users. The class-suffix bug fix means TECK.B, RCI.B, QBR.B, BEP.UN, CAR.UN and all other special-suffix stocks now actually return price data instead of silently failing.

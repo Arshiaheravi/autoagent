@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-19
 
+- **[SESSION #41] Signal comparison modal** — "Compare" button on each card pins it; pinning 2 opens a side-by-side modal with pattern, score, R:R, ATH distance, sector rank, and top score drivers. Pure frontend. 1058 tests (unchanged).
 - **[SESSION #39] Stale consolidation penalty** — >80 bar consolidations get -5 pts scoring penalty; prevents long dead bases from scoring as high as fresh patterns. 1048 → 1054 tests.
 - **[SESSION #38] Earnings calendar view** — new Earnings tab shows PLAY/WATCH signals with earnings ≤30 days, sorted by proximity with colour-coded chips. Pure frontend. 1048 tests (unchanged).
 - **[SESSION #37] Signal score history sparkline** — 5-bar inline sparkline on every signal card shows daily confidence trend; DailyScore table + batch service + leaderboard hook. 1038 → 1048 tests.

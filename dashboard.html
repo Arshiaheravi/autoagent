@@ -538,6 +538,16 @@ const SESSIONS = [
     "files": ["src/stockcards/services/analysis.py", "src/stockcards/services/signals.py", "src/stockcards/routes/dashboard.py", "tests/test_analysis.py"],
     "tests": {"before": 1048, "after": 1054, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "pure backend/scoring change, no frontend UI changes"}
+  },
+  {
+    "session": 40,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added 23 new TSX stocks to the Canadian scan list and fixed a long-standing bug where tickers with class suffixes like TECK.B or BEP.UN were silently broken — now correctly resolved to TECK-B.TO and BEP-UN.TO for data fetching",
+    "files": ["src/stockcards/utils/helpers.py", "src/stockcards/services/screener.py", "tests/test_helpers.py"],
+    "tests": {"before": 1054, "after": 1058, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "backend-only change, no frontend UI changes"}
   }
 ];
 

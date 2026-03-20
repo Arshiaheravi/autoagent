@@ -134,6 +134,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #37 | 1048 passed | Signal score history sparkline — DailyScore table + service + leaderboard hook (+10 tests) |
 | #39 | 1054 passed | Stale consolidation penalty — calculate_stale_consolidation_penalty() +6 tests |
 | #40 | 1058 passed | Canadian ticker expansion — 23 new TSX stocks + class-suffix fix +4 tests |
+| #41 | 1058 passed | Signal comparison modal — pure frontend, no new tests needed |
 
 ---
 
@@ -166,6 +167,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **FAILED**: Nothing failed — clean one-session implementation.
 
 **RULE**: **Before implementing a backlog task, grep the route it targets** — "wire @cache to /api/dashboard" was already done imperatively with cache_get/cache_set inline. The decorator style wasn't needed. Check the actual code before treating a backlog item as unbuilt.
+
+---
+
+### Session #41 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built signal comparison modal end-to-end. "Compare" button on each card uses `toggleCompare(event, ticker)` with `event.stopPropagation()` so the card's `onclick="openModal()"` doesn't fire. `_compareSlots` array holds up to 2 tickers. At 2, `openCompareModal()` looks up both from `stockCache`, builds a 2-column table with winner-highlight CSS (`cmp-winner`/`cmp-loser`). `_syncCompareBtns()` updates all visible compare buttons by querying `[id^="compare-btn-"]`. 6/6 Playwright checks passed. 1058 tests unchanged.
+
+**FAILED**: Nothing failed — clean implementation first try.
+
+**RULE**: **For card-level action buttons, always call `event.stopPropagation()` first** — signal cards have `onclick="openModal()"` at the div level; any button inside the card fires both the button handler AND openModal unless propagation is stopped. The share button set this pattern; any new card button must follow it.
 
 ---
 

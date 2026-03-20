@@ -380,7 +380,7 @@
     "date": "2026-03-19",
     "time": "00:00",
     "type": "work",
-    "summary": "VIX is now factored into signal scores — when market fear spikes above 25, signals get penalized up to -10 pts; dashboard header shows a live regime pill (Uptrend / Caution / Bear / Extreme Fear) so traders always see the macro context alongside individual setups",
+    "summary": "VIX is now factored into signal scores \u00e2\u20ac\u201d when market fear spikes above 25, signals get penalized up to -10 pts; dashboard header shows a live regime pill (Uptrend / Caution / Bear / Extreme Fear) so traders always see the macro context alongside individual setups",
     "files": [
       "src/stockcards/services/analysis.py",
       "src/stockcards/models/signals.py",
@@ -390,30 +390,48 @@
       "frontend/app.js",
       "tests/test_analysis_v4.py"
     ],
-    "tests": {"before": 1028, "after": 1038, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
+    "tests": {
+      "before": 1028,
+      "after": 1038,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
   },
   {
     "session": 35,
     "date": "2026-03-19",
     "time": "00:00",
     "type": "work",
-    "summary": "Tapping the confidence score on any signal card now shows a popover listing every scoring component — traders can see exactly why a signal scored 73 vs 71 without needing to open the full detail modal",
+    "summary": "Tapping the confidence score on any signal card now shows a popover listing every scoring component \u00e2\u20ac\u201d traders can see exactly why a signal scored 73 vs 71 without needing to open the full detail modal",
     "files": [
       "src/stockcards/models/signals.py",
       "src/stockcards/routes/dashboard.py",
       "frontend/app.js",
       "frontend/styles.css"
     ],
-    "tests": {"before": 1038, "after": 1038, "status": "pass"},
-    "frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": ""}
+    "tests": {
+      "before": 1038,
+      "after": 1038,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 6,
+      "failures": 0,
+      "notes": ""
+    }
   },
   {
     "session": 37,
     "date": "2026-03-19",
     "time": "00:00",
     "type": "work",
-    "summary": "Each signal card now shows a tiny sparkline of the last 5 daily confidence scores — traders can see at a glance if a setup is strengthening (score rising toward PLAY) or fading, without opening the modal",
+    "summary": "Each signal card now shows a tiny sparkline of the last 5 daily confidence scores \u00e2\u20ac\u201d traders can see at a glance if a setup is strengthening (score rising toward PLAY) or fading, without opening the modal",
     "files": [
       "src/stockcards/db/models.py",
       "src/stockcards/services/daily_score_service.py",
@@ -424,41 +442,109 @@
       "frontend/styles.css",
       "tests/test_daily_score.py"
     ],
-    "tests": {"before": 1038, "after": 1048, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
+    "tests": {
+      "before": 1038,
+      "after": 1048,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
   },
   {
     "session": 38,
     "date": "2026-03-19",
     "time": "00:00",
     "type": "work",
-    "summary": "New Earnings tab shows all PLAY and WATCH signals that have earnings within 30 days — sorted nearest-first with colour-coded day chips, so traders know which setups face the biggest binary risk before entering",
+    "summary": "New Earnings tab shows all PLAY and WATCH signals that have earnings within 30 days \u00e2\u20ac\u201d sorted nearest-first with colour-coded day chips, so traders know which setups face the biggest binary risk before entering",
     "files": [
       "frontend/index.html",
       "frontend/app.js",
       "frontend/styles.css"
     ],
-    "tests": {"before": 1048, "after": 1048, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running — pure frontend change"}
+    "tests": {
+      "before": 1048,
+      "after": 1048,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running \u00e2\u20ac\u201d pure frontend change"
+    }
   },
   {
     "session": 39,
     "date": "2026-03-19",
     "time": "00:00",
     "type": "work",
-    "summary": "Added stale consolidation penalty so patterns that have been forming for more than 80 bars get -5 points — long bases often fail to break out cleanly as early buyers give up",
-    "files": ["src/stockcards/services/analysis.py", "src/stockcards/services/signals.py", "src/stockcards/routes/dashboard.py", "tests/test_analysis.py"],
-    "tests": {"before": 1048, "after": 1054, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "pure backend/scoring change, no frontend UI changes"}
+    "summary": "Added stale consolidation penalty so patterns that have been forming for more than 80 bars get -5 points \u00e2\u20ac\u201d long bases often fail to break out cleanly as early buyers give up",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "tests/test_analysis.py"
+    ],
+    "tests": {
+      "before": 1048,
+      "after": 1054,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure backend/scoring change, no frontend UI changes"
+    }
   },
   {
     "session": 40,
     "date": "2026-03-19",
     "time": "00:00",
     "type": "work",
-    "summary": "Added 23 new TSX stocks to the Canadian scan list and fixed a long-standing bug where tickers with class suffixes like TECK.B or BEP.UN were silently broken — now correctly resolved to TECK-B.TO and BEP-UN.TO for data fetching",
-    "files": ["src/stockcards/utils/helpers.py", "src/stockcards/services/screener.py", "tests/test_helpers.py"],
-    "tests": {"before": 1054, "after": 1058, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "backend-only change, no frontend UI changes"}
+    "summary": "Added 23 new TSX stocks to the Canadian scan list and fixed a long-standing bug where tickers with class suffixes like TECK.B or BEP.UN were silently broken \u00e2\u20ac\u201d now correctly resolved to TECK-B.TO and BEP-UN.TO for data fetching",
+    "files": [
+      "src/stockcards/utils/helpers.py",
+      "src/stockcards/services/screener.py",
+      "tests/test_helpers.py"
+    ],
+    "tests": {
+      "before": 1054,
+      "after": 1058,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only change, no frontend UI changes"
+    }
+  },
+  {
+    "session": 41,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added a signal comparison modal \u2014 traders can now pin two signal cards and see them side-by-side, comparing pattern, score, R:R ratio, ATH distance, sector rank, and top score drivers at a glance",
+    "files": [
+      "frontend/app.js",
+      "frontend/styles.css",
+      "frontend/index.html"
+    ],
+    "tests": {
+      "before": 1058,
+      "after": 1058,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 6,
+      "failures": 0,
+      "notes": "all 6 playwright checks passed"
+    }
   }
 ]
