@@ -15,7 +15,7 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
 ## EVERY SESSION — WHAT TO DO
 
 1. Run `git diff` and `git status` first — finish any in-progress work before starting new
-2. Read `autoagent/memory/current_task.md` — if it has unchecked `- [ ]` steps, continue those FIRST
+2. Read `autoagent/memory/current_task.md` — if it has unchecked `- [ ]` steps, run `git log --oneline -5` to verify whether the work was already committed. If it was committed, clear current_task.md and go to step 3. If not committed, continue from the first unchecked step.
 3. If no current task, read `autoagent/memory/backlog.md` — pick the highest value unchecked task
 4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one
 5. Read skill files relevant to your task from `autoagent/skills/`
@@ -105,6 +105,11 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
    This is mandatory, not optional. Skipping it loses the learning from every session.
 8. Update `autoagent/memory/knowledge.md` test suite history table with new test count
 
+## CONFIG / IMPORT RULES
+- Before referencing any config variable (e.g. `cfg_live`, `settings.X`), grep for its definition in the codebase
+- If you add a variable that doesn't exist yet, also add it to `config.py` with a default value
+- Never assume a name is defined — always verify with grep first
+
 ## CODEBASE RULES (never break these)
 - Routes in `src/stockcards/routes/`, registered in `src/stockcards/app.py` via `app.include_router()`
 - Analysis functions in `services/analysis.py` are PURE — no yfinance, no HTTP, no I/O
@@ -141,6 +146,8 @@ If current_task.md has steps but all work looks complete (tests pass, code is co
 2. Clear current_task.md (overwrite with `# No current task`)
 3. IMMEDIATELY pick the next unchecked task from backlog.md — do NOT exit or log "no action needed"
 4. Never spend a session just confirming something was already done — that wastes a full context window
+
+**ZERO TOLERANCE FOR EMPTY SESSIONS**: If you find the current task is already done, you MUST pick and START the next task in the same session. "No action needed" is never a valid session outcome. The session ends when new code is committed or a concrete investigation is logged.
 
 ## WHAT "DONE" MEANS
 A task is done when ALL of the following are true — in this order:

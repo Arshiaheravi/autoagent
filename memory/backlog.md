@@ -8,11 +8,12 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
 
+- **Auto-trader — Alpaca paper trading first** — When a PLAY signal fires, automatically place a trade via Alpaca API using the signal's position size. Phase 1: paper trading only (Alpaca sandbox). Needs: broker connection per user (store API keys), trade executor service (order on PLAY detection), position monitor (daily check for stop loss hit or signal window expired → auto-exit + log outcome back to Track Record), user settings page (enable/disable, max $ per trade, min confidence threshold, market filter), trade log view. Use `os.getenv("ALPACA_API_KEY")` + `os.getenv("ALPACA_SECRET_KEY")` — add to KEYS_NEEDED.md. Start with paper mode, manual approval option before going live.
+
 ---
 
 ## MEDIUM PRIORITY — User Value
 
-- **Watchlist feature** — subscriber pins tickers, gets alerted on any tier change (WATCH → PLAY).
 - **Onboarding flow** — show new subscriber what PLAY means and how to act on it.
 
 ---

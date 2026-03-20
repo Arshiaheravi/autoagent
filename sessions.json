@@ -272,5 +272,31 @@
       "failures": 0,
       "notes": "brain session \u2014 no code changed"
     }
+  },
+  {
+    "session": 30,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Meta session: fixed 3 systemic agent failures — stale current_task.md blocking sessions, empty sessions on already-done tasks, and config var undefined errors causing runtime crashes",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/memory/current_task.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/sessions.json"
+    ],
+    "tests": {
+      "before": 958,
+      "after": 958,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "meta session \u2014 no code changed"
+    }
   }
 ]

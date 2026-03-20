@@ -4,6 +4,11 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — META SESSION [session #30]
+IMPROVED: (1) PROMPT.md step 2 — now requires `git log --oneline -5` check before continuing unchecked steps; (2) Added ZERO TOLERANCE rule — empty sessions forbidden, agent must pick next task when current appears done; (3) Added CONFIG/IMPORT RULES section — grep before referencing any config variable; (4) Cleared stale current_task.md (watchlist shipped at 4687c96 but never cleared); (5) Removed watchlist from backlog (already shipped).
+PATTERNS FOUND: current_task.md not cleared after commit (systemic); agent exits on "already done" without picking next task (repeated in 04:26, 04:38 sessions); cfg_live undefined error (config var used before defined).
+PREDICTED IMPACT: No more stale current_task.md blocking future sessions. No more empty sessions. Config reference errors caught at grep stage before they cause runtime crashes.
+
 ---
 ## 2026-03-19 — META SESSION
 DONE: Fixed 3 systemic failure patterns found in sessions 03:22–04:38: wasted sessions that exited without picking next task, dropped reflexion habit after #22, malformed activity log entries.

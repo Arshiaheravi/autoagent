@@ -194,6 +194,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+### Session #30 Reflexion — 2026-03-19 (META)
+
+**ACCOMPLISHED**: Meta session analyzing sessions #22–#29. Found 3 systemic failure patterns: (1) current_task.md not cleared after commit — watchlist shipped at 4687c96 but 8 unchecked steps remained, blocking next sessions; (2) Agent exits on "already done" without picking next task (happened twice: 04:26, 04:38); (3) `cfg_live` NameError at 14:51 from referencing undefined config var. Fixed: step 2 in PROMPT now requires git log check before continuing unchecked steps; added ZERO TOLERANCE empty-session rule; added CONFIG/IMPORT RULES section requiring grep-before-reference; cleared stale current_task.md; removed shipped watchlist from backlog.
+
+**FAILED**: Nothing failed in meta session itself.
+
+**RULE**: **Always verify current_task.md against git log before continuing unchecked steps** — unchecked ≠ uncommitted. A session that committed but didn't clear current_task.md will silently block the next N sessions. The 2-second git log check catches this immediately.
+
+---
+
 ### Session #29 Reflexion — 2026-03-19
 
 **ACCOMPLISHED**: BRAIN session. Searched 5 topics (autonomous agent best practices, LLM self-improvement, context engineering, coding agent reliability, Anthropic agent docs). Evaluated 10+ techniques against 3 criteria. Implemented 3 in PROMPT.md: (1) Self-critique gate before tests — re-read 3 most-changed functions before running pytest; (2) ACE append rule — never overwrite knowledge.md rules, always append with date; (3) Context budget tracking — "Steps: N total | N remaining" header in current_task.md. Logged 4 new sources in brain/sources.md and 3 new techniques in brain/techniques.md.
