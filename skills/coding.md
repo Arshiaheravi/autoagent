@@ -28,6 +28,20 @@ When a function returns a dict with new keys:
 3. Frontend uses same key names
 Missing any layer = silent bug
 
+## EXTERNAL API ERROR HANDLING PATTERNS
+
+**Alpaca Trading API** — wrap order submission in exponential backoff:
+- Retry on 503/504: `time.sleep(2**attempt)` up to 3 attempts
+- Re-raise immediately on 401/403: auth errors are not retryable, stop and alert
+- Always call `get_open_position(ticker)` before any sell order to avoid position-not-found errors
+- Use `alpaca-py` SDK (not deprecated `alpaca-trade-api`) — Pydantic-first, cleaner error messages
+
+**Production startup** — use Gunicorn + Uvicorn workers instead of raw `uvicorn`:
+```
+gunicorn -k uvicorn.workers.UvicornWorker -w 4 src.stockcards.app:create_app --factory --port 8000
+```
+This adds process-level fault isolation and CPU parallelism — critical for concurrent screener calls.
+
 ## AFTER WRITING CODE
 - Import check: `py -c "from src.stockcards.app import create_app; print('OK')"`
 - Run tests: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`

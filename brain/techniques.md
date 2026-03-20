@@ -120,6 +120,18 @@ Where: skills/testing.md + knowledge.md (appended rule)
 Source: Session #57 test failure — asserted "112" in subject, actual was "113"
 Expected impact: Eliminates one-off format assertion failures in email subject line tests
 
+## Alpaca API retry pattern + alpaca-py — implemented 2026-03-20
+What: Exponential backoff on 503/504 (`2**attempt` sleep), immediate re-raise on 401/403, `get_open_position` before sell. Use `alpaca-py` SDK not deprecated `alpaca-trade-api`.
+Where: skills/coding.md (EXTERNAL API ERROR HANDLING section)
+Source: alpaca.markets/learn/how-to-fix-common-trading-api-errors + alpaca.markets/sdks/python
+Expected impact: Prevents silent order failures and Alpaca 401 retry loops in auto-trader
+
+## Gunicorn multi-worker production startup — implemented 2026-03-20
+What: Use `gunicorn -k uvicorn.workers.UvicornWorker -w 4` instead of plain `uvicorn` for production. Process fault isolation + CPU parallelism at zero code cost.
+Where: skills/coding.md (PRODUCTION STARTUP section)
+Source: fastlaunchapi.dev/blog/fastapi-best-practices-production-2026
+Expected impact: `/api/dashboard` screener resilient under concurrent users; process crash doesn't kill all workers
+
 ## Structured failure articulation — implemented 2026-03-20
 What: When feeding test/tool failure back into a fix, state "specific failing step + why + what fix should address" — not raw stack trace. Surfaces the actual cause faster than pasting error output.
 Where: PROMPT.md (WHEN A TOOL CALL FAILS section)

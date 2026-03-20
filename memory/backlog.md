@@ -16,9 +16,21 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Push notifications (VAPID)** — Browser push for PLAY alerts. Generate VAPID key pair, store `VAPID_PRIVATE_KEY` / `VAPID_PUBLIC_KEY` in `.env`. Add `PushSubscription` DB model. Frontend subscribes via `navigator.serviceWorker` + `PushManager.subscribe()`. Backend sends push when a PLAY signal fires in the daily scan. Add keys to KEYS_NEEDED.md. Uses `py-vapid` + `pywebpush`. **UX rule**: opt-in offered after user views 3+ signal cards; max 1 PLAY push per day per user to prevent revocation.
 
+- **alpaca-py SDK migration** — The auto-trader backend likely uses the deprecated `alpaca-trade-api` package. Migrate to `alpaca-py` (official Pydantic-first SDK). Add exponential backoff retry: retry on 503/504 with `2**attempt` seconds, re-raise immediately on 401/403 (auth errors are not retryable). Validate open positions before any sell order. Check `services/` for Alpaca imports before starting.
+
+- **Double-sided referral program** — Add referral code to user model (UUID slug). Referrer gets 1 month Pro credit when referee upgrades. Surface CTA on Pricing page (already built). Add `GET /api/referral/code` and `POST /api/referral/apply` endpoints. Tie activation to Stripe webhook (upgrade event).
+
 - **Personalized weekly signal digest** — Weekly email showing each user's watchlist signal changes ("3 of your watched stocks moved to PLAY this week"). More engaging than generic market recaps. Requires iterating over active users with watchlist entries and checking their signals against the stored DailyScore history. Fire every Monday 8 AM via APScheduler. Uses existing Resend email infrastructure.
 
 ---
+
+## LOW PRIORITY — Infrastructure
+
+- **GET /health endpoint** — Add `GET /health` route in `routes/admin.py` (or a new `routes/health.py`) that checks Redis connectivity (`services/cache.py`) and returns `{"status": "ok"}` or `{"status": "degraded", "reason": "..."}`. Enables load balancer health checks and fast incident diagnosis. Zero user impact, minimal effort.
+
+- **Gunicorn multi-worker startup** — Update `run.sh` to use `gunicorn -k uvicorn.workers.UvicornWorker -w 4 ...` instead of plain `uvicorn`. Adds process-level fault isolation and CPU parallelism — makes `/api/dashboard` screener calls resilient under concurrent users. Zero code changes, just run command.
+
+- **Install documentation-lookup skill from everything-claude-code v1.9.0** — Fetch `https://github.com/affaan-m/everything-claude-code` and install the `documentation-lookup` skill. Enables pulling live API reference docs (yfinance, alpaca-py, Anthropic SDK) in-context during coding sessions without tab-switching.
 
 ## LOW PRIORITY — Polish & Signal Quality
 
