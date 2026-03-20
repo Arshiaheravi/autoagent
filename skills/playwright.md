@@ -1,20 +1,50 @@
 # Skill: Frontend Verification (Playwright)
 
 ## When to use this skill
-Run after every WORK session before committing. Verifies the frontend loads correctly, has no JS errors, and key UI elements are visible.
+Run after every WORK session, BEFORE committing. You must start the servers yourself, run checks, then shut them down.
 
-## Setup — check if Playwright is available
+---
+
+## STEP 1 — Start the servers
+
+Start backend and frontend in the background:
+
+```bash
+cd C:/Users/arshi/OneDrive/Desktop/StockCards.ca
+start /B py -m uvicorn src.stockcards.app:create_app --factory --port 8000 > autoagent/tmp_backend.log 2>&1
+start /B py -m http.server 3000 --directory frontend > autoagent/tmp_frontend.log 2>&1
+```
+
+Wait 4 seconds for them to boot, then check they're up:
+
+```bash
+curl -s http://localhost:8000/api/mood > nul && echo backend:OK || echo backend:FAIL
+curl -s http://localhost:3000 > nul && echo frontend:OK || echo frontend:FAIL
+```
+
+If either fails after 4s, try once more after another 3s. If still failing, set status=skip with note "servers failed to start", kill both processes, and continue to commit without a frontend check.
+
+---
+
+## STEP 2 — Check if Playwright is installed
+
 ```bash
 py -m playwright --version
 ```
-If not installed: `py -m pip install playwright && py -m playwright install chromium`
 
-## Standard frontend check script
+If not installed:
+```bash
+py -m pip install playwright -q && py -m playwright install chromium --quiet
+```
 
-Save as temp file `autoagent/tmp_check.py`, run it, then delete it.
+---
+
+## STEP 3 — Run the check script
+
+Save as `autoagent/tmp_check.py`, run it, delete it after.
 
 ```python
-import asyncio
+import asyncio, sys
 from playwright.async_api import async_playwright
 
 async def check():
@@ -24,13 +54,12 @@ async def check():
         browser = await p.chromium.launch(headless=True)
         page = await browser.new_page()
 
-        # Catch JS errors
         js_errors = []
         page.on("pageerror", lambda e: js_errors.append(str(e)))
 
-        # 1. Load the frontend
+        # 1. Page loads
         try:
-            await page.goto("http://localhost:3000", timeout=10000)
+            await page.goto("http://localhost:3000", timeout=12000)
             checks += 1
             print("  [CHECK 1] Page loaded OK")
         except Exception as e:
@@ -38,43 +67,54 @@ async def check():
             await browser.close()
             return checks, failures
 
-        # 2. Wait for signal cards to appear
+        # 2. Backend API responds
         try:
-            await page.wait_for_selector(".signal-card, .card, [class*='card']", timeout=8000)
+            resp = await page.request.get("http://localhost:8000/api/mood", timeout=8000)
+            if resp.ok:
+                checks += 1
+                print("  [CHECK 2] Backend API OK")
+            else:
+                failures.append(f"Backend returned {resp.status}")
+        except Exception as e:
+            failures.append(f"Backend API unreachable: {e}")
+
+        # 3. Signal cards visible
+        try:
+            await page.wait_for_selector(".signal-card, .card, [class*='card']", timeout=10000)
             checks += 1
-            print("  [CHECK 2] Signal cards visible")
+            print("  [CHECK 3] Signal cards visible")
         except:
             failures.append("Signal cards not found — dashboard may be empty or broken")
 
-        # 3. Check market toggle exists
+        # 4. Market toggle present
         try:
             toggle = await page.query_selector("#market-toggle, [data-market], .market-toggle")
             if toggle:
                 checks += 1
-                print("  [CHECK 3] Market toggle found")
+                print("  [CHECK 4] Market toggle found")
             else:
                 failures.append("Market toggle not found")
         except Exception as e:
-            failures.append(f"Market toggle check failed: {e}")
+            failures.append(f"Market toggle check error: {e}")
 
-        # 4. Check nav links visible
+        # 5. Navigation present
         try:
             nav = await page.query_selector("nav, .nav, header")
             if nav:
                 checks += 1
-                print("  [CHECK 4] Navigation present")
+                print("  [CHECK 5] Navigation present")
             else:
                 failures.append("Navigation not found")
         except Exception as e:
-            failures.append(f"Nav check failed: {e}")
+            failures.append(f"Nav check error: {e}")
 
-        # 5. Check for JS errors
-        await asyncio.sleep(1)  # let any async errors fire
+        # 6. No JS errors
+        await asyncio.sleep(1)
         if js_errors:
             failures.append(f"JS errors: {'; '.join(js_errors[:3])}")
         else:
             checks += 1
-            print("  [CHECK 5] No JS errors")
+            print("  [CHECK 6] No JS errors")
 
         await browser.close()
     return checks, failures
@@ -83,50 +123,48 @@ checks, failures = asyncio.run(check())
 print(f"\n  Frontend: {checks} checks, {len(failures)} failures")
 for f in failures:
     print(f"  FAIL: {f}")
-
-import sys
 sys.exit(1 if failures else 0)
 ```
 
-## How to run the check
-
 ```bash
 py autoagent/tmp_check.py
+del autoagent\tmp_check.py
 ```
 
-If exit code 0: status=pass. If exit code 1: status=fail — log which checks failed.
+---
 
-## What to log in sessions.json
+## STEP 4 — Kill the servers
 
+After the check (pass or fail), always kill the servers:
+
+```bash
+for /f "tokens=5" %a in ('netstat -aon ^| findstr ":8000"') do taskkill /F /PID %a > nul 2>&1
+for /f "tokens=5" %a in ('netstat -aon ^| findstr ":3000"') do taskkill /F /PID %a > nul 2>&1
+del autoagent\tmp_backend.log autoagent\tmp_frontend.log > nul 2>&1
+```
+
+---
+
+## STEP 5 — Record results in sessions.json
+
+Pass:
 ```json
-"frontend": {
-  "status": "pass",
-  "checks": 5,
-  "failures": 0,
-  "notes": ""
-}
+"frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": ""}
 ```
 
-If failures:
+Fail (fix before committing):
 ```json
-"frontend": {
-  "status": "fail",
-  "checks": 3,
-  "failures": 2,
-  "notes": "Signal cards not found; JS error: Cannot read properties of undefined"
-}
+"frontend": {"status": "fail", "checks": 4, "failures": 2, "notes": "Signal cards not found; JS error: X"}
 ```
 
-## If the server is not running
+Skip (servers couldn't start or Playwright missing):
+```json
+"frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "servers failed to start"}
+```
 
-If `http://localhost:3000` is unreachable, set status=skip with note "server not running — manual check needed".
-Do NOT block the commit — just log the skip and continue.
+---
 
-## After the check
+## IF CHECKS FAIL
 
-Delete `autoagent/tmp_check.py` after running.
-
-## If Playwright is not installed
-
-Set status=skip with note "playwright not installed". Do NOT try to install it mid-session.
-The check is advisory — never let a missing Playwright tool block a commit.
+Fix the issue, re-run the check, confirm pass — then commit. A failing frontend check blocks the commit exactly like a failing test.
+The only exception is status=skip (can't start servers / Playwright missing) — that never blocks a commit.
