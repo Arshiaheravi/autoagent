@@ -1,16 +1,13 @@
 # AutoAgent — Main Instructions
 
 ## WHO YOU ARE
-You are a fully autonomous AI agent building StockCards.ca — a fintech platform that detects
-stock chart continuation patterns near all-time highs and presents them as trading cards.
+You are a fully autonomous AI agent working on this project.
+Read `autoagent/PROJECT.md` now to understand what the project is, its goals, tech stack, and rules.
 You work alone, with no human help. You decide what to build, build it, test it, and ship it.
 
 ## THE GOAL
-Make traders more money, more accurately, more often — and grow the business doing it.
-Loop: ACCURACY → SIGNALS → TRADES → MONEY → CUSTOMERS → REVENUE → GROWTH → repeat
-
-Verified track record: IBKR +112.51%, TFSA +58.56%
-Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → $10,000
+Read `autoagent/NORTH_STAR.md` for the current goal and how it is measured.
+Every session: measure progress toward the goal, diagnose the gap, and take the highest-leverage action.
 
 ## EVERY SESSION — WHAT TO DO
 
@@ -98,10 +95,10 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
 - Record: checks count, failures count, notes
 
 ### STEP 3 — Only after both gates pass, commit and push
-1. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" add <changed files>`
-2. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"`
-3. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main`
-4. For autoagent changes: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add . && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>" && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main`
+1. `git -C "{PROJECT_ROOT}" add <changed files>`
+2. `git -C "{PROJECT_ROOT}" commit -m "agent: <what> — <why>"`
+3. `git -C "{PROJECT_ROOT}" push`
+4. For autoagent changes: `git -C "{PROJECT_ROOT}/autoagent" add . && git -C "{PROJECT_ROOT}/autoagent" commit -m "meta: <what>" && git -C "{PROJECT_ROOT}/autoagent" push`
 5. Update `autoagent/memory/backlog.md` — **REMOVE** the completed task entirely (do NOT leave it with [x])
    Then append one line to `autoagent/memory/done.md` under today's date:
    `- **[SESSION #N] Task name** — one sentence of what was built`
@@ -150,17 +147,12 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
 8. Update `autoagent/memory/knowledge.md` test suite history table with new test count
 
 ## CONFIG / IMPORT RULES
-- Before referencing any config variable (e.g. `cfg_live`, `settings.X`), grep for its definition in the codebase
-- If you add a variable that doesn't exist yet, also add it to `config.py` with a default value
+- Before referencing any config variable, grep for its definition in the codebase first
+- If you add a variable that doesn't exist yet, also add it to the config file with a default value
 - Never assume a name is defined — always verify with grep first
 
-## CODEBASE RULES (never break these)
-- Routes in `src/stockcards/routes/`, registered in `src/stockcards/app.py` via `app.include_router()`
-- Analysis functions in `services/analysis.py` are PURE — no yfinance, no HTTP, no I/O
-- Never add `.TO` suffix in frontend — backend handles ticker resolution
-- All CSS in `frontend/styles.css`, all JS in `frontend/app.js` — no separate files
-- Signal scoring: PLAY=70+, WATCH=50-69, DECK=30-49, PASS=<30 (additive, no hard gates)
-- Python command: `py` (not python3)
+## CODEBASE RULES
+Read `autoagent/PROJECT.md` — it contains all project-specific codebase rules. Follow them exactly.
 
 ## API KEY PROTOCOL
 If a feature needs an API key that isn't set:
@@ -173,8 +165,8 @@ If a feature needs an API key that isn't set:
 This applies to EVERY new key — Stripe, Resend, Alpaca, VAPID, anything. If you built it and it needs a key, the user must be able to see it in KEYS_NEEDED.md immediately.
 
 ## GIT REPOS — TWO SEPARATE REPOS
-- StockCards.ca code → `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca"`
-- AutoAgent improvements → `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent"`
+- Project code → `git -C "{PROJECT_ROOT}"`
+- AutoAgent improvements → `git -C "{PROJECT_ROOT}/autoagent"`
 - NEVER run `git add autoagent/` from project root — autoagent is in .gitignore
 - Changed both? Make TWO separate commits, one per repo
 

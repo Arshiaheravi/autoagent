@@ -38,19 +38,19 @@ Only then proceed to web searches.
 - `https://github.com/kyegomez/swarms` — multi-agent patterns
 - arXiv: search "autonomous agent 2025 2026" for new papers
 
-### 2C — Search specifically for StockCards improvements:
-1. "fintech SaaS growth hacking 2026"
-2. "stock screener UX best practices"
-3. "trading signal web app features competitors"
-4. "Polymarket API integration examples"
-5. "SEC 13F filing parser python"
-6. "Alpaca trading API best practices python"
+### 2C — Search specifically for this project's domain improvements:
+Read `autoagent/PROJECT.md` to understand the project domain.
+Then search for the most relevant improvement topics for this specific project:
+- "[project domain] best practices 2026"
+- "[tech stack] production patterns 2026"
+- Competitors, tools, or APIs relevant to the project's core problem
+(Derive 3–5 specific queries from PROJECT.md — don't use generic queries here)
 
 ---
 
 ## STEP 3 — DOWNLOAD AND INTEGRATE USEFUL RESOURCES
 
-For any repo, skill file, or tool found that could improve the agent or StockCards:
+For any repo, skill file, or tool found that could improve the agent or this project:
 
 ### If it's a skill file (SKILL.md from a GitHub repo):
 ```bash
@@ -63,7 +63,7 @@ Then read it, extract what's relevant, merge into existing skill files or save a
 Extract the core rule in 1-2 sentences. Add to the relevant skill file or PROMPT.md.
 Do NOT copy the full paper — extract the actionable rule only.
 
-### If it's a tool or library useful for StockCards:
+### If it's a tool or library useful for this project:
 Add it to `autoagent/memory/backlog.md` under the relevant priority with a description of what it does and why it's useful.
 
 ### If it's a new search term or resource to revisit:
@@ -74,7 +74,7 @@ Add to `autoagent/brain/sources.md` so you remember to check it next BRAIN sessi
 ## STEP 4 — EVALUATE EACH FINDING
 For each technique or resource found, ask:
 - Does it make sessions faster, more reliable, or produce better output?
-- Is it directly applicable to StockCards or the agent itself?
+- Is it directly applicable to this project or the agent itself?
 - Can it be implemented by editing a markdown or Python file?
 - Is the complexity worth the benefit?
 
@@ -89,7 +89,7 @@ Only implement if it passes all 4. Log everything else in sources.md so you don'
 ### If it's a new type of task → create `autoagent/skills/[newtype].md`
 ### If it improves the meta-agent → update `autoagent/meta/PROMPT.md`
 ### If it improves the brain session itself → update this file (`autoagent/meta/BRAIN_PROMPT.md`)
-### If it's useful for StockCards features → add to `autoagent/memory/backlog.md`
+### If it's useful for project features → add to `autoagent/memory/backlog.md`
 ### If it's a downloaded skill → save to `autoagent/skills/` and reference in PROMPT.md available skills list
 
 ---
@@ -114,9 +114,9 @@ Expected impact: [what should improve]
 
 ## STEP 7 — COMMIT AND LOG
 ```bash
-git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add .
-git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "brain: [techniques implemented]"
-git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin master
+git -C "{PROJECT_ROOT}/autoagent" add .
+git -C "{PROJECT_ROOT}/autoagent" commit -m "brain: [techniques implemented]"
+git -C "{PROJECT_ROOT}/autoagent" push
 ```
 
 Write to `autoagent/memory/activity_log.md`:
