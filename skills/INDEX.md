@@ -10,11 +10,13 @@ Read this first to find the right skill file before starting any task.
 | Writing tests or fixing test failures | `testing.md` | Test-first spec, patching rules, what "tests pass" means |
 | Git commits and pushes | `git.md` | Two-repo protocol, commit message format, pre-commit checks |
 | Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
-| Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria |
+| Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria, recon-then-action pattern |
 | Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
 | UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns, anti-AI-slop principles |
 | Building Claude API features | `claude_api.md` | Model selection, streaming, tool use, common pitfalls |
 | Pre-commit quality audit | `audit.md` | 8-person virtual senior dev team review — security, UX, performance, compliance |
+| Excel / spreadsheet output | `xlsx.md` | openpyxl formulas, pandas export, financial color coding, zero error rules |
+| PDF generation or reading | `pdf.md` | pypdf merge/split, pdfplumber extract, reportlab create, FileResponse return |
 
 ## Common task workflows (already proven)
 
