@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — META [session #65]
+IMPROVED: (1) PROMPT.md step 3 — added rule to skip Seb-action/blocked tasks and pick next autonomous task; (2) backlog.md — removed completed "Extract skill improvements" item (done in session #60), added HIGH priority claude-3-haiku-20240307 migration (deadline April 19, 2026), added MEDIUM tasks for /api/stock/{ticker} caching and auth rate limiting.
+PATTERNS FOUND: Backlog had a completed task still listed (Extract skill improvements — done in #60 but not removed). PROMPT.md had no rule to handle Seb-blocked backlog items — agent would stall on "Seed Track Record" at session start. Claude Haiku 3 retirement deadline (April 19, 2026) was in knowledge.md but not in backlog.
+PREDICTED IMPACT: Next WORK session skips "Seed Track Record" and picks the Haiku migration (30-day deadline) or stock cache task instead. No more stalled sessions on human-action tasks. Haiku 3 migration happens before the April 19 deadline.
+
+---
+
 ## 2026-03-20 — FEATURE [session #64]
 DONE: Added double-sided referral program — every user gets a unique 8-char referral code (lazy-generated on first request); friends apply the code before upgrading; when the referee completes a paid Stripe checkout, the referrer earns 30 days of Pro credit (stacks with each referral). Account page shows the referral link and credit expiry. Pricing page has a referral CTA. 16 new tests.
 IMPACT: Traders now have a direct incentive to share StockCards — one upgrade earns the referrer a free month of Pro. Zero marginal cost per referral. Referral programs are the highest-ROI growth channel for fintech SaaS at this stage (no ad spend, viral loop).

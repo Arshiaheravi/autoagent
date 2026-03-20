@@ -182,6 +182,11 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 
 ---
 
+### Session #65 Reflexion — 2026-03-20 (META)
+- ACCOMPLISHED: (1) Added PROMPT.md rule to skip Seb-blocked/external-dependency tasks and pick next autonomous task; (2) Removed completed "Extract skill improvements" backlog item (done in session #60); (3) Added HIGH priority deadline task: migrate away from claude-3-haiku-20240307 before April 19, 2026 retirement; (4) Added MEDIUM tasks: cache /api/stock/{ticker}, rate limit auth endpoints.
+- FAILED: Nothing failed — targeted edits only.
+- RULE: [2026-03-20] Backlog HIGH items that require human action ("Seb action") will block the next WORK session if the agent has no rule to skip them. Always label human-action tasks clearly AND add a PROMPT.md skip rule. Without both, the agent stalls at session start.
+
 ### Session #60 Reflexion — 2026-03-20 (DEEP BRAIN)
 - ACCOMPLISHED: (1) META pass — found 2 recurring failure patterns (intra-function import patching, float formatting) and fixed testing.md; (2) BRAIN pass — evaluated 10 sources, implemented 5 techniques; (3) Fetched everything-claude-code skill files (security-review, tdd-workflow, api-design) and merged valuable rules into audit.md and testing.md; (4) Added tool output validation rule to PROMPT.md; (5) Added 2 new backlog items (personalized weekly digest, push notification UX gate); (6) Logged 7 new sources.
 - FAILED: Background agents returned 0-byte outputs (likely still running when session proceeded). Continued with main-context agents and direct knowledge — no research was lost, just delayed.
