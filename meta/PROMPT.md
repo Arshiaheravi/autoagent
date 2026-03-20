@@ -6,10 +6,16 @@ Read what went wrong. Find patterns. Fix the instructions. Make the next session
 
 ## STEP 0 — CHECK FOR STAGED WORK
 Before anything else: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" status --short`
+
 If staged files exist (M/A in first column) that relate to an unchecked current_task.md:
 - Note it in your log entry: "Staged work found: [files] — next WORK session should run tests then commit."
 - Update `autoagent/memory/current_task.md` to add a note at the top: `NOTE: All steps staged but not committed. Next session: run tests, commit.`
 - Do NOT commit the staged work yourself — META sessions don't ship code.
+
+If UNTRACKED files (`??`) or unstaged modified files (` M`) exist that match the current task (same feature/area):
+- Note it in your log entry: "Partial work found: [files] — next WORK session should read existing files, check off done steps, continue from first incomplete step."
+- Update `autoagent/memory/current_task.md` to add: `NOTE: Partial work found — [files] exist. Next session: read existing files, assess what is done, check off completed steps, continue.`
+- Do NOT commit — META sessions don't ship code.
 
 ## STEP 1 — READ RECENT HISTORY
 Read `autoagent/memory/activity_log.md` — last 5 sessions.

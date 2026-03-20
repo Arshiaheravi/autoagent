@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — META SESSION [session #46]
+DONE: Fixed untracked-files blind spot — previous WORK session wrote smart_money_service.py, routes/smart_money.py, tests/test_smart_money.py + modified 5 frontend/backend files but crashed before staging. PROMPT.md and meta/PROMPT.md now handle both staged and untracked partial-work states. current_task.md updated with NOTE for next WORK session.
+PATTERNS FOUND: Staged check (session #36 fix) only caught `M ` first-column files; `??` untracked files from a crashed session were invisible to the recovery logic — next session would have re-implemented everything from scratch.
+PREDICTED IMPACT: Next WORK session reads existing Smart Money files first, checks off completed steps, and resumes from the first incomplete step instead of overwriting 400+ lines of already-written code.
+
+---
+
 ## 2026-03-19 18:30 — FEATURE [session #45]
 DONE: Added Volume Dry-Up (VDU) alert — calculate_vdu_consecutive_days() pure function in analysis.py; scan_vdu_watchlist() fetches volume via yfinance and returns tickers with 3+ day VDU; send_vdu_alert_email() sends dark-themed email with O'Neil VDU explanation; POST /api/admin/vdu-scan triggers scan for all active users with alerts on.
 IMPACT: Traders now get notified when a watchlist stock's volume dries up for 3+ consecutive days — the O'Neil signal that sellers are exhausted and a breakout is imminent. Previously traders had to check charts manually every day.

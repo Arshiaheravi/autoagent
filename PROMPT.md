@@ -18,7 +18,8 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
 2. Read `autoagent/memory/current_task.md` — if it has unchecked `- [ ]` steps:
    - Run `git log --oneline -5` — if work is committed, clear current_task.md and go to step 3.
    - Run `git status --short` — if relevant files are STAGED (M/A in first column) but not committed, the previous session staged but crashed before commit. **Do NOT re-implement.** Skip directly to Step 8: run tests, fix failures, then commit the staged work.
-   - If neither committed nor staged, continue from the first unchecked step.
+   - Run `git status --short` — if relevant files are UNTRACKED (`??`) or modified (` M`) but match the task, the previous session wrote code but crashed before staging. **Do NOT re-implement.** Read the existing files first to assess what is already done, check off those steps, and continue from the first genuinely incomplete step.
+   - If neither committed nor staged nor modified, continue from the first unchecked step.
 3. If no current task, read `autoagent/memory/backlog.md` — pick the highest value unchecked task
 4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one
 5. Read skill files relevant to your task from `autoagent/skills/`

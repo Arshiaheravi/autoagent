@@ -141,6 +141,13 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+### Session #46 Reflexion — 2026-03-19 (META)
+- ACCOMPLISHED: Fixed untracked-files blind spot in PROMPT.md and meta/PROMPT.md — added rule to detect when a previous session wrote files but never staged/committed them; updated current_task.md with NOTE about Smart Money partial work.
+- FAILED: Previous WORK session wrote smart_money_service.py, routes/smart_money.py, tests/test_smart_money.py and modified 5 other files but never updated current_task.md checkmarks or staged/committed — the "staged files" check (added in session #36) didn't catch this because files were untracked, not staged.
+- RULE: [2026-03-19] STAGED and UNTRACKED are two different partial-work states. Check both: `??` untracked files matching the task = session wrote files but crashed before `git add`. ` M` modified = session edited existing files. Both need the "read first, assess, continue" pattern — not "start from scratch".
+
+---
+
 ### Session #45 Reflexion — 2026-03-19
 - ACCOMPLISHED: Full VDU alert pipeline — pure analysis function, watchlist scanner (yfinance), email (Resend pattern), admin trigger endpoint, 12 tests.
 - FAILED: One test assertion wrong — assumed 2-ticker subject contained first ticker's name, but the multi-ticker path uses generic "N watchlist tickers" message. Fixed in test.
