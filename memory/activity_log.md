@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — FEATURE [session #34]
+DONE: Added VIX to the market regime filter — check_market_regime() now penalizes signals when fear spikes (VIX 25-30 = -5 pts, VIX >30 = -10 pts, capped at -25 combined with SPY penalty). regime_label field surfaces "Uptrend/Caution/Bear/Extreme Fear" on every StockSignal. Dashboard header shows a live regime pill sourced from first SSE stock message.
+IMPACT: Traders now see macro fear context at the point of decision — a PLAY signal in Extreme Fear is a weaker setup than in Uptrend. O'Neil principle: individual stock patterns don't override market tide. 10 new branch tests lock in the penalty tiers.
+FILES: src/stockcards/services/analysis.py, src/stockcards/models/signals.py, src/stockcards/routes/dashboard.py, frontend/index.html, frontend/styles.css, frontend/app.js, tests/test_analysis_v4.py
+
+---
+
 ## 2026-03-19 — BRAIN SESSION [session #33]
 DONE: Researched 2026 agent reliability techniques and implemented 3 improvements to PROMPT.md, skills/testing.md, and meta/BRAIN_PROMPT.md.
 IMPACT: (1) Few-shot format examples in PROMPT.md eliminate recurring activity_log format failures; (2) Test-first specification rule in testing.md prevents scope drift before code is written; (3) Session-skimming step in BRAIN_PROMPT.md anchors future brain sessions to real failure patterns instead of hypotheticals.

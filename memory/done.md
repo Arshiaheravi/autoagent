@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-19
 
+- **[SESSION #34] VIX market regime filter** — VIX now penalizes signal scores (-5 at VIX>25, -10 at VIX>30, capped at -25 combined); regime_label on every signal; dashboard header shows live "Market: Uptrend/Caution/Bear/Extreme Fear" pill. 1028 → 1038 tests.
 - **[SESSION #32] Sector rotation overlay** — 10 SPDR ETF 4-week strength vs SPY fetched every 4h; leading sectors add +5 pts, lagging −3 pts to signal score; sector_rank field on every StockSignal; GET /api/sectors for frontend. 1003 → 1028 tests.
 - **[SESSION #31] Onboarding flow** — 4-step first-visit walkthrough (Welcome → Signal Tiers → Reading a Card → TTF entry method) shown once via localStorage flag; dismissable with Skip or Get Started.
 - **[SESSION #28] US screener dual-pass Finviz expansion** — primary pass (large/mid-cap near highs) + secondary pass (small-cap 10-20% pullback) raises daily candidate pool from 400 to 800 tickers. 954 → 958 tests passing.

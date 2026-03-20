@@ -129,6 +129,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #28 | 958 passed | Dual-pass Finviz screener expansion (+4 tests) |
 | #31 | 1003 passed | Onboarding flow — frontend only, no new tests |
 | #32 | 1028 passed | Sector rotation overlay — 10 SPDR ETFs, calculate_sector_bonus() (+25 tests) |
+| #34 | 1038 passed | VIX regime filter — VIX penalty tiers in check_market_regime(), regime_label on StockSignal (+10 tests) |
 
 ---
 
@@ -233,6 +234,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **FAILED**: WebSearch not available to subagent — used main context WebSearch directly. Minor routing inefficiency.
 
 **RULE**: **Self-critique before tests is the highest-ROI gate to add** — the multi-agent write→critique→test→validate cycle from LangChain's 2026 state-of-agent report shows critique catches a class of bugs tests can't (intent drift, missing wiring). 30 seconds of re-reading pays off more than any additional test.
+
+---
+
+### Session #34 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built VIX component for market regime filter end-to-end. `check_market_regime()` now accepts `vix_value` param with three tiers: VIX≤25 no penalty, VIX 25-30 = -5 pts, VIX>30 = -10 pts, capped at -25 combined with existing SPY -15 penalty. `regime_label` field added ("Uptrend"/"Caution"/"Bear"/"Extreme Fear"). Dashboard fetches `^VIX` concurrently with SPY via ThreadPoolExecutor; passed as new param through `analyze_stock()`. Frontend: `_updateRegimePill()` reads `regime_label` from first SSE stock message and renders a colored pill in the dashboard header (only set once per load, reset on market toggle). 10 new tests cover all VIX branches and combined penalties. 1028 → 1038 tests.
+
+**FAILED**: Nothing failed — clean implementation continuing from partial work already in uncommitted diff.
+
+**RULE**: **When continuing from uncommitted partial work, read the diff first before touching any code** — the 3 backend files (analysis.py, signals.py, dashboard.py) were already done. Jumping to the right step (frontend + tests) instead of redoing backend saved 20 minutes and avoided conflicts.
 
 ---
 
