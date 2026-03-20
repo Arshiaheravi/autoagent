@@ -89,13 +89,15 @@ Example: if you hit a tricky database migration pattern, write `skills/database.
 
 ## AFTER COMPLETING ANY TASK — GATE: DO NOT COMMIT UNTIL BOTH PASS
 
-### STEP 0 — Self-critique (30 seconds, before running tests)
+### STEP 0 — Self-critique + draft reflexion RULE (before running tests)
 Re-read the 3 most-changed functions/sections you just wrote. Ask:
 1. Does this match what was intended? (compare to current_task.md step description)
 2. Is there an obvious edge case I missed?
 3. Did I wire all return values through? (model field → route → frontend)
 Fix anything found BEFORE running tests. This catches a class of bugs that tests miss.
 Skip only if: zero Python code was changed this session.
+
+**IMMEDIATELY after self-critique, write your reflexion RULE into knowledge.md** — do this NOW, before tests, before commit. If the session runs out of context later, the rule is already saved. The full reflexion (ACCOMPLISHED/FAILED/RULE) can be completed in Step 4, but the RULE line must be captured here. Format: `RULE: [2026-MM-DD] [concrete rule learned]`
 
 **Self-check before passing output to the next step**: Before any output that feeds into a subsequent tool call or step, verify:
 - Does it match the expected format for the next step?

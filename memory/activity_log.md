@@ -1,5 +1,13 @@
 # Agent Activity Log
 
+## 2026-03-20 — META [session #55]
+IMPROVED: (1) Added missing Session #50 reflexion to knowledge.md (options sentiment rule: guard options calls with market==US, Neutral chip is noise); (2) Rebuilt backlog from 4 thin items to 10 concrete agent-buildable tasks (Stripe pricing page, email welcome sequence, push notifications, testimonials strip, alert threshold setting, cache decorators, pattern thumbnails, hooks extraction, skill extraction); (3) Broke the monolithic `everything-claude-code` task into 2 focused subtasks; (4) Added early-capture rule to PROMPT.md Step 0 — reflexion RULE must be written to knowledge.md before running tests, not deferred to Step 4 when context may be exhausted.
+PATTERNS FOUND: Session #50 reflexion was missing — the step-4-last ordering means reflexion gets dropped when context is tight. Backlog had drifted to 4 items (2 blocked on Seb), risking agent stalls. The `everything-claude-code` task was too large to start.
+PREDICTED IMPACT: No more missing reflexion rules (early capture at Step 0 is cheaper than writing late). Next sessions have 10 concrete tasks to pick from. `everything-claude-code` is now two focused fetch-and-merge tasks.
+FILES: autoagent/PROMPT.md, autoagent/memory/knowledge.md, autoagent/memory/backlog.md, autoagent/memory/activity_log.md
+
+---
+
 ## 2026-03-20 — META [session #54]
 DONE: Downloaded Anthropic official skills (frontend-design, skill-creator, claude-api) and integrated into autoagent skill library — design.md now has anti-AI-slop rules and color discipline; new claude_api.md has model selection, streaming, tool use patterns; INDEX.md updated; stale backlog cleaned.
 IMPACT: Future sessions have richer design guidance (avoid generic purple gradients, match complexity to vision) and Claude API best practices (adaptive thinking, streaming defaults, deprecated params to avoid) available instantly without re-fetching from GitHub.

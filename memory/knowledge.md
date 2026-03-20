@@ -143,8 +143,15 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #49 | 1137 passed | Discord webhook alert integration — discord_service.py + leaderboard hook + admin test endpoint (+15 tests) |
 | #50 | 1168 passed | Options sentiment layer — calculate_options_sentiment() + options_service.py + chip on signal cards (+18 tests in test_options.py) |
 | #52 | 1171 passed | Live accuracy widget — dash-accuracy-bar with 30d/90d toggle + verified fallback; ?days param on /api/signal-stats (+3 tests) |
+| #53 | 1171 passed | Auto-Trader frontend page — pure frontend, no new tests |
+| #54 | 1171 passed | Meta session — agent self-improvement, no code changes |
 
 ---
+
+### Session #55 Reflexion — 2026-03-20 (META)
+- ACCOMPLISHED: Fixed 4 issues — added missing #50 reflexion, rebuilt backlog (4→10 tasks), broke `everything-claude-code` into 2 focused tasks, added early-capture rule for RULE line in PROMPT.md Step 0.
+- FAILED: Nothing failed — pure doc/instruction changes.
+- RULE: [2026-03-20] Reflexion RULE must be written before tests run (Step 0), not after commit (Step 4). Context budget shrinks between Step 0 and Step 4; by Step 4 the key insight from self-critique is either forgotten or context is exhausted. Pattern: write the RULE immediately after self-critique, then proceed to tests — the rest of the reflexion (ACCOMPLISHED/FAILED) can be filled in at Step 4.
 
 ### Session #54 Reflexion — 2026-03-20 (META)
 - ACCOMPLISHED: Downloaded 3 Anthropic official skill files (frontend-design, skill-creator, claude-api). Merged frontend-design into design.md (anti-slop principles, color discipline, animation rules). Created claude_api.md (model selection, streaming, thinking params, tool use, pitfalls). Updated INDEX.md. Cleaned stale backlog — removed 10+ already-shipped items. Codebase assessed: 1171 tests passing, all major features already built (auto-trader, push notifications, Polymarket, Smart Money, challenger engine, crypto, VaR engine, etc.).
@@ -160,6 +167,11 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 - ACCOMPLISHED: Live accuracy widget on dashboard — `dash-accuracy-bar` always visible in Opportunities header, shows 30d/90d rolling win rate with toggle; falls back to verified IBKR/TFSA returns when DB has <5 resolved signals. Extended `signal_stats()` with `days` Query param (ge=7, le=365). 3 new tests for window filtering and sample_size_note. 1168 → 1171 passing.
 - FAILED: Nothing failed — clean implementation first try. Playwright check 3 (signal cards) pre-existing non-regression as documented in session #47.
 - RULE: [2026-03-20] When adding a trust/credibility widget that depends on live DB data, always provide a static fallback using verified external numbers (IBKR/TFSA returns). A widget that shows nothing until data accumulates is worse than one that always shows something credible. The threshold for "switching to live data" (5 signals) should be lower than the minimum for statistical significance (10+) — showing 5-signal live data is still better than a static fallback.
+
+### Session #50 Reflexion — 2026-03-20
+- ACCOMPLISHED: Options sentiment layer end-to-end — `calculate_options_sentiment()` pure function in analysis.py (ATM-band vol/OI ratio + put/call ratio → "Calls Hot"/"Put Protect"/"Neutral"); `options_service.py` fetches 7-45 DTE chain from yfinance; `calls_sentiment`/`puts_sentiment` fields on StockSignal; frontend chips on US signal cards. 18 new tests (1150 → 1168 passing).
+- FAILED: Nothing failed — clean implementation.
+- RULE: [2026-03-20] Options sentiment is US-only — yfinance options chain is not reliably available for Canadian TSX tickers. Always guard with `if market == "US"` before calling options_service, and set both sentiment fields to `None` (not empty string) for CA signals. The frontend chip check must be `if (s.calls_sentiment && s.calls_sentiment !== 'Neutral')` — showing "Neutral" everywhere is noise.
 
 ### Session #51 Reflexion — 2026-03-20 (BRAIN)
 - ACCOMPLISHED: Completed staged-but-uncommitted Options Sentiment Layer from session #50 (staged files present, 1168 tests passing → committed and pushed). Then ran BRAIN session: evaluated 14 new techniques, implemented 3 in PROMPT.md (CONTEXT_SUMMARY gate, SKILL_LIBRARY progressive chaining, self-check before chaining). Added 1 new backlog item (live accuracy widget). Logged 9 new sources.
