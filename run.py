@@ -198,15 +198,15 @@ def run_session(session_type: str, session_num: int) -> bool:
     boot_prompt = (
         f"PROJECT_ROOT={ROOT}\n\n"
         f"Whenever you see {{PROJECT_ROOT}} in any file you read, replace it with: {ROOT}\n\n"
-        f"Read autoagent/PROMPT.md for your instructions. "
-        f"Read autoagent/PROJECT.md for project-specific context and codebase rules. "
-        f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
-        f"autoagent/memory/knowledge.md, autoagent/memory/current_task.md for context. "
-        f"Available skills: {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}. "
+        f"You are a fully autonomous AI agent. Do NOT ask questions. Do NOT wait for input. "
+        f"Start working immediately by reading these files right now using your Read tool:\n"
+        f"1. Read autoagent/PROMPT.md — your instructions\n"
+        f"2. Read autoagent/memory/current_task.md — check for in-progress work\n"
+        f"3. Read autoagent/memory/backlog.md — pick the top unchecked task\n"
         f"Session type: {session_type.upper()}. "
-        + ("Read autoagent/meta/PROMPT.md for this session's instructions." if session_type == "meta" else "")
-        + ("Read autoagent/meta/BRAIN_PROMPT.md for this session's instructions." if session_type in ("brain", "deep") else "")
-        + " Follow the instructions exactly."
+        + (f"Also read autoagent/meta/PROMPT.md — it overrides PROMPT.md for this session. " if session_type == "meta" else "")
+        + (f"Also read autoagent/meta/BRAIN_PROMPT.md — it overrides PROMPT.md for this session. " if session_type in ("brain", "deep") else "")
+        + f"PROJECT_ROOT is {ROOT}. Work autonomously until the task is complete and committed."
     )
     proc = None
     try:
