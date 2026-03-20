@@ -528,6 +528,16 @@ const SESSIONS = [
     ],
     "tests": {"before": 1048, "after": 1048, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running — pure frontend change"}
+  },
+  {
+    "session": 39,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added stale consolidation penalty so patterns that have been forming for more than 80 bars get -5 points — long bases often fail to break out cleanly as early buyers give up",
+    "files": ["src/stockcards/services/analysis.py", "src/stockcards/services/signals.py", "src/stockcards/routes/dashboard.py", "tests/test_analysis.py"],
+    "tests": {"before": 1048, "after": 1054, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "pure backend/scoring change, no frontend UI changes"}
   }
 ];
 

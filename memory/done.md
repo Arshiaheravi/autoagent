@@ -57,3 +57,4 @@ All tasks removed from backlog after completion. Most recent at top.
 - **[SESSION #20] Anthropic updates** — claude-opus-4-6 current; Haiku 3 retires Apr 19 2026.
 - **[SESSION #20] Financial audit** — $0.42 total / 19 sessions; VS Code mode = free.
 - **[SESSION #20] GitHub/FastAPI best practices** — batching done, Redis decorators, Semaphore(10) for 429s.
+- **[SESSION #40] Canadian ticker expansion** — FALLBACK_CA grows from 74 to 97 tickers; fixed class-suffix bug (TECK.B, BEP.UN, GIB.A all now resolve correctly to yfinance format).

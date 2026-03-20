@@ -133,6 +133,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #35 | 1038 passed | Score breakdown tooltip — no new tests needed (pure data pass-through + frontend) |
 | #37 | 1048 passed | Signal score history sparkline — DailyScore table + service + leaderboard hook (+10 tests) |
 | #39 | 1054 passed | Stale consolidation penalty — calculate_stale_consolidation_penalty() +6 tests |
+| #40 | 1058 passed | Canadian ticker expansion — 23 new TSX stocks + class-suffix fix +4 tests |
 
 ---
 
@@ -165,6 +166,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **FAILED**: Nothing failed — clean one-session implementation.
 
 **RULE**: **Before implementing a backlog task, grep the route it targets** — "wire @cache to /api/dashboard" was already done imperatively with cache_get/cache_set inline. The decorator style wasn't needed. Check the actual code before treating a backlog item as unbuilt.
+
+---
+
+### Session #40 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Expanded FALLBACK_CA from 74 to 97 TSX tickers. Fixed silent bug in `resolve_yf_ticker` — class-suffix tickers like TECK.B, BEP.UN, RCI.B were resolving to invalid yfinance formats (TECK.B.TO instead of TECK-B.TO). Fix: `ticker.replace(".", "-")` before appending `.TO` for CA market. 4 new tests. 1054 → 1058 tests.
+
+**FAILED**: Nothing failed — clean implementation. Self-critique confirmed `display_ticker` is called on the display ticker (not yfinance format) in dashboard.py, so no change needed there.
+
+**RULE**: **CA class-suffix tickers use dot format for display (TECK.B) but dash format for yfinance (TECK-B.TO)** — when adding TSX tickers to FALLBACK_CA, store them in dot format. The fix in `resolve_yf_ticker` handles all conversions automatically: `.replace(".", "-")` before appending `.TO`. `display_ticker` is called on the display ticker directly (not after yfinance resolution), so it doesn't need updating.
 
 ---
 

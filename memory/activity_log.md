@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — FEATURE [session #40]
+DONE: Expanded Canadian ticker universe from 74 to 97 tickers — added 23 new TSX stocks across REITs (DIR.UN, SRU.UN, CRT.UN, NWH.UN), consumer (MG, WN, EMP.A, KEG.UN), industrials (CAE, WSP, STN, TRI), tech (GIB.A, DSG, NVEI), financials (EQB), energy (TOU, BTE, PSK, ALA), infrastructure (BIP.UN), mining (OR, SSL). Also fixed a silent bug: tickers with class suffixes (.B, .A, .UN) were resolving as broken yfinance tickers (e.g. TECK.B.TO instead of TECK-B.TO) — now all resolve correctly.
+IMPACT: More TSX stocks scanned each dashboard load = more potential PLAY signals per week for Canadian users. The class-suffix bug fix means TECK.B, RCI.B, QBR.B, BEP.UN, CAR.UN and all other special-suffix stocks now actually return price data instead of silently failing.
+FILES: src/stockcards/utils/helpers.py, src/stockcards/services/screener.py, tests/test_helpers.py
+
+---
+
 ## 2026-03-19 — FEATURE [session #39]
 DONE: Added stale consolidation penalty — patterns with >80 bars of consolidation now receive -5 pts in signal scoring; wired through analysis.py → signals.py → dashboard.py with score breakdown tooltip support. Used lookback=120 for stale detection since default lookback=75 would cap raw_consol below the 80-bar threshold.
 IMPACT: Long bases that have gone stale no longer score as high as fresh setups — O'Neil principle that extended bases fail more often as institutional conviction fades. Prevents assigning PLAY tier to a 4-month sideways drift that looks like a flag.
