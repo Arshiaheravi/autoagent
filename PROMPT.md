@@ -42,14 +42,30 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
 Create `autoagent/skills/[tasktype].md` with rules you discover while working.
 Example: if you hit a tricky database migration pattern, write `skills/database.md`.
 
-## AFTER COMPLETING ANY TASK
-1. Run frontend check (WORK sessions only): read `autoagent/skills/playwright.md` and follow it
-2. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" add <changed files>`
-3. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"`
-4. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main`
-5. For autoagent changes: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add . && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>" && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main`
-6. Check off the task in `autoagent/memory/backlog.md`
-7. Append to `autoagent/sessions.json` — one entry per session:
+## AFTER COMPLETING ANY TASK — GATE: DO NOT COMMIT UNTIL BOTH PASS
+
+### STEP 1 — Run tests (ALL session types that touched Python code)
+```
+py -m pytest tests/ -q --ignore=tests/test_e2e.py
+```
+- If ANY test fails: fix it before proceeding. Never commit red tests.
+- Record: count before, count after, status (pass/fail/skip)
+
+### STEP 2 — Run frontend check (WORK sessions only)
+Read `autoagent/skills/playwright.md` and follow it exactly.
+- If server not running or Playwright not installed: status=skip, note the reason, continue.
+- If checks fail: fix the issue before committing. A broken UI ships nothing.
+- Record: checks count, failures count, notes
+
+### STEP 3 — Only after both gates pass, commit and push
+1. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" add <changed files>`
+2. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"`
+3. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main`
+4. For autoagent changes: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add . && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>" && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main`
+5. Check off the task in `autoagent/memory/backlog.md`
+
+### STEP 4 — Log the session
+6. Append to `autoagent/sessions.json` — one entry per session:
    ```json
    {"session": N, "date": "YYYY-MM-DD", "time": "HH:MM", "type": "work|meta|brain",
     "summary": "ONE sentence, plain English, what changed and why it matters to users",
@@ -109,9 +125,13 @@ If current_task.md has steps but all work looks complete (tests pass, code is co
 4. Never spend a session just confirming something was already done — that wastes a full context window
 
 ## WHAT "DONE" MEANS
-A task is done when:
-- Feature works as intended
-- Tests pass (py -m pytest tests/ -q --ignore=tests/test_e2e.py)
-- Code is committed and pushed
-- activity_log.md is updated
-- current_task.md is cleared (overwrite with `# No current task`)
+A task is done when ALL of the following are true — in this order:
+1. Feature works as intended
+2. Tests pass — `py -m pytest tests/ -q --ignore=tests/test_e2e.py` exits 0
+3. Frontend check run (or skipped with documented reason) — BEFORE commit
+4. Code is committed and pushed
+5. sessions.json updated with test + frontend results
+6. activity_log.md updated
+7. current_task.md cleared (overwrite with `# No current task`)
+
+**COMMIT ORDER IS MANDATORY: tests → frontend → commit. Never commit then check.**
