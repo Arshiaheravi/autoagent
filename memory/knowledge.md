@@ -146,8 +146,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #53 | 1171 passed | Auto-Trader frontend page — pure frontend, no new tests |
 | #54 | 1171 passed | Meta session — agent self-improvement, no code changes |
 | #56 | 1171 passed | Pricing page — pure frontend static page, no Python changes |
+| #57 | 1185 passed | Welcome email drip — 3 send functions + hourly scheduler job (+14 tests) |
 
 ---
+
+### Session #57 Reflexion — 2026-03-20
+- ACCOMPLISHED: Email welcome drip — 3 send functions in email_service.py, 3 User model fields, SQLite ALTER TABLE migrations, BackgroundTask trigger on register, hourly APScheduler job for day-2 and day-5 emails. 14 new tests (1171 → 1185 passing).
+- FAILED: Two test classes needed fixes — `test_verified_return_in_subject` checked for "112" but `:.0f` rounds 112.51 to 113; drip tests patched at `scheduler.send_welcome_email_2` which doesn't exist (intra-function import) — fixed to patch at `email_service.send_welcome_email_2`.
+- RULE: [2026-03-20] When a scheduler job uses `from module import func` inside its body, patch at `module.func` — not at the scheduler module. The known-rule "patch at the namespace where the name is looked up" applies: intra-function imports look up the name from the original module each call, so the scheduler module never holds a reference. Also: `:.0f` rounds halves up — 112.51 → "113", not "112". Assert rounded values, not the raw float string.
 
 ### Session #56 Reflexion — 2026-03-20
 - ACCOMPLISHED: Pricing page — `page-pricing` section in index.html with hero, 3-tier cards, testimonials (3 static quotes), FAQ (4 items). Added nav link in desktop + mobile drawer. Added `.pricing-page-*` CSS layout classes. `startCheckout()` already handles unauthenticated users (redirects to signup) so CTAs work safely from the page context too.

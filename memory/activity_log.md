@@ -1,5 +1,14 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #57]
+DONE: Added 3-email welcome drip sequence — Email 1 (welcome + tier explainer) fires immediately on register via BackgroundTask; Email 2 (how to read a signal card) fires on day 2; Email 3 (upgrade prompt with +112% IBKR track record) fires on day 5. Hourly APScheduler job processes pending emails. User model gets 3 sent_at timestamp fields.
+IMPACT: New users now get structured onboarding instead of landing cold on the dashboard — explains PLAY/WATCH/DECK/PASS tiers immediately, teaches card-reading mechanics on day 2, and presents the verified track record at the moment they've had enough exposure to consider upgrading.
+FILES: src/stockcards/db/models.py, src/stockcards/db/session.py, src/stockcards/services/email_service.py, src/stockcards/services/scheduler.py, src/stockcards/routes/auth.py, tests/test_welcome_drip.py
+
+---
+
+
+
 ## 2026-03-20 — FEATURE [session #56]
 DONE: Added dedicated Pricing nav page — `/pricing` tab with hero section, 3-tier cards (Free / Pro $29 / Elite $79), static testimonials row, and FAQ grid. Reuses existing `.pricing-col` and `.pricing-cta` CSS classes from the modal; adds `.pricing-page-*` layout classes for full-page structure. All CTAs wire to `startCheckout()` (unauthenticated users redirected to signup).
 IMPACT: Traders can now navigate directly to a conversion-optimised pricing page instead of relying on a popup modal — shareable URL, better SEO, and clearer upgrade path at the moment a user decides to subscribe.

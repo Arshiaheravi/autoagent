@@ -907,5 +907,31 @@
       "failures": 0,
       "notes": "Pure frontend static page — no Playwright server running"
     }
+  },
+  {
+    "session": 57,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "New users now receive a 3-email welcome sequence: an instant welcome explaining PLAY tiers, a day-2 guide on reading signal cards, and a day-5 upgrade prompt showing the verified +112% IBKR return",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/db/session.py",
+      "src/stockcards/services/email_service.py",
+      "src/stockcards/services/scheduler.py",
+      "src/stockcards/routes/auth.py",
+      "tests/test_welcome_drip.py"
+    ],
+    "tests": {
+      "before": 1171,
+      "after": 1185,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only feature — no frontend changes"
+    }
   }
 ]
