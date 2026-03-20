@@ -62,7 +62,10 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
 2. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"`
 3. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main`
 4. For autoagent changes: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add . && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>" && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main`
-5. Check off the task in `autoagent/memory/backlog.md`
+5. Update `autoagent/memory/backlog.md` — **REMOVE** the completed task entirely (do NOT leave it with [x])
+   Then append one line to `autoagent/memory/done.md` under today's date:
+   `- **[SESSION #N] Task name** — one sentence of what was built`
+   Backlog stays lean. done.md is the permanent record.
 
 ### STEP 4 — Log the session
 6. Append to `autoagent/sessions.json` — one entry per session:

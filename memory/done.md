@@ -1,0 +1,50 @@
+# Completed Tasks
+
+All tasks removed from backlog after completion. Most recent at top.
+
+---
+
+## 2026-03-19
+
+- **[SESSION #26] Signal card share URL** — Share button copies `?share=TICKER&market=US` URL to clipboard; on page load with `?share=` param auto-opens modal. 942 tests pass.
+- **[SESSION #26] fastapi-cache2 Redis decorator on `/api/dashboard`** — Already implemented inline using `cache_get`/`cache_set` (dashboard:stocks:{market} key, 5-min TTL).
+- **[SESSION #25] Public win rate display on hero/landing** — hero-stats-strip bar shows PLAY Win Rate / Avg Return / Signals Tracked below hero canvas; only renders when play_total >= 10.
+- **[SESSION #25] Kelly position sizing endpoint** — `/api/debug/kelly/{ticker}` built + half_kelly_pct shown on Elite PLAY signal cards.
+- **[SESSION #24] Pattern backtesting — "OddsMaker" equivalent** — PatternSnapshot table + GET /api/backtest + Track Record table. Per-pattern win rate from all-time historical detections (10+ trading days old). 10 new tests.
+- **[SESSION #23] Weekly digest email + transparency report page** — users can see agent track record and receive weekly signal summaries.
+- **[SESSION #22] Score distribution on dashboard** — "Top: XX" shown in Opportunities context line (e.g. "3 Play · 8 Watch · 45 scanned · Top: 91"). Full admin histogram at `/api/admin/score-distribution`.
+- **[SESSION #22] CRA/TFSA disclaimer to onboarding** — "Signals target 2–4 week continuation holds. Not financial advice. Consult a tax professional..." shown below Create Account button.
+- **[SESSION #21] Pattern type badge on signal cards** — traders see Flag/Pennant/Triangle directly on card without clicking.
+- **[SESSION #20] US screener cap: 200 → 400 tickers** — Finviz result cap doubled for more daily PLAY signals.
+- **[SESSION #20] Earnings date warning on signal cards** — red chip when stock reports within 21 days.
+- **[SESSION #19] Mobile hamburger menu** — users on phones can reach all nav links without zooming.
+- **[SESSION #13] FAQPage structured data** — 12 Q&A pairs (all 7 patterns, 4 signal tiers, TFSA/CRA, score) in JSON-LD.
+- **[SESSION #13] Organization + WebApplication schema** — E-E-A-T authority signals, upgraded from SoftwareApplication.
+- **[SESSION #13] og:image dimensions** — 1200/630 added.
+
+## 2026-03-18
+
+- **[SESSION #8] Footer YMYL disclaimer** — "Past personal returns do not guarantee future results. Not financial advice."
+- **[SESSION #8] Canadian-first hero copy** — "Built for Canadian TFSA and RRSP investors." as hero subtitle.
+- **[SESSION #8] R:R calculation per signal** — calculate_reward_risk() in analysis.py. rr_ratio/risk_pct/target_price on signal cards.
+- **[SESSION #7] Weekly accuracy report** — `GET /api/admin/accuracy-report`. Win rate by week, pattern, market. 7 new tests.
+- **[SESSION #7] Landing page SEO** — keyword-rich title, OG tags, Twitter card, canonical URL, JSON-LD schema.
+- **[SESSION #6] Volume distribution penalty** — dry_up_ratio >= 1.0 → -5pts, >= 1.50 → -10pts. 4 new tests.
+- **[SESSION #6] Backtest tagging endpoint** — PUT /api/admin/signals/{id}/outcome. Feedback loop closed. 8 new tests.
+- **[SESSION #6] Pricing modal correction** — Trade Ideas price anchor corrected to $89–$167/mo.
+- **[SESSION #5] Public signal ledger** — Track Record page + /api/signal-history built.
+- **[SESSION #5] Admin signal seed endpoint** — POST /api/admin/signals/seed. Password-protected, deduplicates. 11 tests.
+- **[SESSION #5] Pre-market scan** — 6am ET APScheduler cron, Mon–Fri.
+- **[SESSION #4] Email alerts (Resend API)** — send_play_alert(), notify_play_subscribers(), signal_alerts routes.
+- **[SESSION #2–3] Stripe subscription + frontend upgrade flow** — Free/Pro/Elite, checkout, webhook, portal, pricing modal.
+- **[SESSION #1] PLAY signal win rate endpoint** — GET /api/signal-stats. 15 tests pass.
+- **[SESSION #1] Win rate display on Track Record page** — Green headline bar with win rate, avg return, best pattern.
+- **TFSA-safe swing trading messaging on Learn tab** — CRA Ahamed v. The King (2024 TCC) context added.
+- **Canadian-first marketing angle** — TSX-70+ prominently in FAQ schema.
+
+## Agent Self-Growth
+
+- **[SESSION #20] Research queue** — 5 items populated for self-growth session.
+- **[SESSION #20] Anthropic updates** — claude-opus-4-6 current; Haiku 3 retires Apr 19 2026.
+- **[SESSION #20] Financial audit** — $0.42 total / 19 sessions; VS Code mode = free.
+- **[SESSION #20] GitHub/FastAPI best practices** — batching done, Redis decorators, Semaphore(10) for 429s.
