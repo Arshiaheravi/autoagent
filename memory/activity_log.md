@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — META [session #70]
+DONE: Fixed dead cost logging in run.py — `log_cost()` was defined but never called, making the daily budget completely unenforced. Now extracts `cost_usd` from stream-json result events. Also added `--type work|meta|brain|deep` CLI override so specific session types can be forced without waiting for the rotation schedule. Repopulated backlog with 10 new product tasks (tight base detector, score velocity chip, Telegram alerts, CSV export, historical signal search, custom price targets, sector heatmap).
+IMPACT: Daily budget now actually enforced — prevents unbounded API spend when running in --forever mode. Session type override enables targeted meta/brain sessions on demand without burning work session slots. Backlog refilled after going nearly empty.
+FILES: autoagent/run.py, autoagent/memory/backlog.md
+
+---
+
 ## 2026-03-20 — FEATURE [session #69]
 DONE: Changed signal card charts from 6-month to 3-month date range and reduced height from 170px to 120px — charts now show the consolidation pattern formation window (≈75 bars) instead of the full prior trend.
 IMPACT: Traders see the flag/pennant/triangle pattern more clearly at a glance on the card face — the structure that matters for the entry decision is front-and-centre instead of buried in 6 months of history.

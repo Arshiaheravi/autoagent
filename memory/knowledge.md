@@ -2,6 +2,11 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #70 Reflexion — 2026-03-20
+ACCOMPLISHED: Found and fixed dead `log_cost()` in run.py — it was never called, meaning the daily budget gate (`budget_ok()`) always returned True and spend was completely unbounded. Now extracts `cost_usd` from stream-json `result` events. Added `--type` CLI override for targeted session type forcing.
+FAILED: Nothing — clean session. `py -X utf8` required for syntax check on Windows (cp1252 default encoding fails on em-dash in file).
+RULE: [2026-03-20] When reviewing an agent loop, check that every "log" or "track" function is actually called — dead utility functions (like `log_cost()`) are a common pattern where the function is written but never wired in. The budget gate downstream is only as good as the cost data feeding it. Also: always run Python syntax checks with `-X utf8` on Windows or use `encoding='utf-8'` explicitly.
+
 ---
 
 ## Project Patterns

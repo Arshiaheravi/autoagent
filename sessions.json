@@ -1144,7 +1144,7 @@
     "date": "2026-03-20",
     "time": "00:00",
     "type": "work",
-    "summary": "Alpaca broker calls now retry on server errors and validate positions before closing — prevents silent trade drops on 503s and crashes on already-closed positions",
+    "summary": "Alpaca broker calls now retry on server errors and validate positions before closing \u2014 prevents silent trade drops on 503s and crashes on already-closed positions",
     "files": [
       "src/stockcards/services/alpaca.py",
       "tests/test_alpaca.py"
@@ -1166,7 +1166,7 @@
     "date": "2026-03-20",
     "time": "00:00",
     "type": "work",
-    "summary": "Production startup now uses gunicorn with 4 uvicorn workers when PROD=1 — keeps hot-reload for dev, adds process isolation and CPU parallelism for production deploys",
+    "summary": "Production startup now uses gunicorn with 4 uvicorn workers when PROD=1 \u2014 keeps hot-reload for dev, adds process isolation and CPU parallelism for production deploys",
     "files": [
       "run.sh"
     ],
@@ -1187,7 +1187,7 @@
     "date": "2026-03-20",
     "time": "00:00",
     "type": "work",
-    "summary": "Signal card charts now show the 3-month pattern formation window (was 6M) and are 120px tall (was 170px) — traders see the consolidation pattern more clearly at a glance",
+    "summary": "Signal card charts now show the 3-month pattern formation window (was 6M) and are 120px tall (was 170px) \u2014 traders see the consolidation pattern more clearly at a glance",
     "files": [
       "frontend/app.js",
       "frontend/styles.css"
@@ -1203,5 +1203,28 @@
       "failures": 0,
       "notes": "server not running locally"
     }
+  },
+  {
+    "session": 70,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Fixed dead cost logging in run.py (log_cost was never called \u2014 daily budget was completely unenforced), added --type CLI override for targeted session runs, and repopulated backlog with 10 new product tasks",
+    "files": [
+      "autoagent/run.py",
+      "autoagent/memory/backlog.md"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no Python code changed in stockcards package"
+    },
+    "notes": "run.py only \u2014 agent loop improvement"
   }
 ]
