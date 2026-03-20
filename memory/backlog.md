@@ -6,9 +6,9 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## HIGH PRIORITY — Core / Revenue
 
-- **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
-
 - **Score velocity chip** — Add `score_velocity` to `StockSignal` = average daily score change over last 5 `DailyScore` records (DB query, no new table). Show "+3/day" green chip or "-2/day" red chip on card face. Signals strengthening toward PLAY are the highest-conviction entries.
+
+- **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)* — hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
 
 ---
 
@@ -37,8 +37,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 ## AGENT SELF-GROWTH
 
 - **Fetch anthropic-cookbook patterns/agents** — Fetch `https://github.com/anthropics/anthropic-cookbook/tree/master/patterns/agents` and extract any multi-agent coordination or tool-use patterns not already in our skill files. Also check `extended_thinking/` for selective CoT patterns. Merge useful rules into coding.md or create a new agents.md skill file.
-
-- **Agent architecture review** — DONE this session (run.py cost logging fix + --type override). Next: read `autoagent/meta/PROMPT.md` and `autoagent/meta/BRAIN_PROMPT.md` for one improvement each.
 
 - **Extract hooks from everything-claude-code** — Fetch and review only the hooks section of `https://github.com/affaan-m/everything-claude-code`: `hooks.json` pattern, `session-start.js`, `session-end.js`, `pre-compact.js`, `evaluate-session.js`. Extract any patterns that improve session lifecycle management. Save useful patterns to `autoagent/meta/PROMPT.md` or create `autoagent/hooks/` directory. Skip skills — already done in session #54.
 

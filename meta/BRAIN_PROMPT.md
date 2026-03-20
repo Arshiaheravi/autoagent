@@ -116,7 +116,7 @@ Expected impact: [what should improve]
 ```bash
 git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add .
 git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "brain: [techniques implemented]"
-git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin master
+git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main
 ```
 
 Write to `autoagent/memory/activity_log.md`:

@@ -170,7 +170,7 @@ This makes the gate state explicit and checkable. A "NO" on any line blocks the 
    ```
    Summary must be plain English — e.g. "Added backtesting page so traders can see historical win rates per pattern"
    NOT technical jargon — write it like you're telling a non-developer what changed
-6. Write to `autoagent/memory/activity_log.md` — FORMAT IS MANDATORY:
+7. Write to `autoagent/memory/activity_log.md` — FORMAT IS MANDATORY:
    ```
    ## [DATE TIME] — [TASK TYPE]
    DONE: [what you built in one sentence]
@@ -193,13 +193,13 @@ This makes the gate state explicit and checkable. A "NO" on any line blocks the 
    ```
    For error/empty sessions, still write: `DONE: No work completed — [reason]. Next: [next backlog task].`
    Never write "Output tail:" or raw CLI output — that format is unreadable.
-7. Write a session reflexion in `autoagent/memory/knowledge.md` under `### Session #N Reflexion — [DATE]`:
+8. Write a session reflexion in `autoagent/memory/knowledge.md` under `### Session #N Reflexion — [DATE]`:
    - ACCOMPLISHED: what you built
    - FAILED: what broke or required retry, and why
    - RULE: one concrete rule learned (even if nothing failed — confirm what worked)
    **CRITICAL: APPEND rules, never overwrite existing ones. Each new rule gets a date. Rewriting old rules silently destroys accumulated reasoning — structured incremental updates are the only safe pattern.**
    This is mandatory, not optional. Skipping it loses the learning from every session.
-8. Update `autoagent/memory/knowledge.md` test suite history table with new test count
+9. Update `autoagent/memory/knowledge.md` test suite history table with new test count
 
 ## CONFIG / IMPORT RULES
 - Before referencing any config variable (e.g. `cfg_live`, `settings.X`), grep for its definition in the codebase
