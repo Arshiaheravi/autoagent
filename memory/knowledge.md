@@ -44,6 +44,11 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ## Accumulated Rules (distilled from Sessions #1–#61)
 
+### Session #63 Reflexion — 2026-03-20
+ACCOMPLISHED: Completed push notification gaps — added `send_push_to_all()` (monitor.py was importing it but it was missing, causing ImportError), added `send_play_push_to_subscribers()` with 22h per-user rate limit + `last_play_push_sent` field on User model + SQLite migration, hooked into leaderboard daily scan (Discord hook pattern), added frontend opt-in banner after 3rd card view with localStorage decline memory. 11 new tests, 1199 → 1210 passing.
+FAILED: Nothing — self-critique caught one bug: `None > datetime` raises TypeError; fixed guard to `is not None` before the comparison.
+RULE: [2026-03-20] When comparing a nullable datetime column against a cutoff, ALWAYS guard with `is not None` before the comparison — `None > datetime.utcnow()` raises TypeError in Python (unlike some other languages where it's falsy). Pattern: `if col is not None and col > cutoff: skip`. Also: before adding "missing" functions, check monitor.py and other call sites to understand the full expected signature — monitor.py's usage revealed `send_push_to_all(db, title, body, url)` signature without me having to design it from scratch.
+
 ### Session #62 Reflexion — 2026-03-20
 ACCOMPLISHED: Personalized weekly watchlist digest — `send_personalized_watchlist_digest()` email function (dark HTML email, PLAY section + Still Building section + no-data fallback), `_run_personalized_digest()` scheduler job (queries DailyScore per user watchlist over last 7 days, sorts PLAY items by score desc), registered Monday 8 AM ET. 7 new tests, 1192 → 1199 passing.
 FAILED: Nothing failed — clean first-try implementation.
