@@ -1,53 +1,8 @@
-# ── Secrets / runtime state ────────────────────────────────────
 credentials.env
 .env
 backend_mode.json
 daily_budget.json
-rate_limit.json
-meta/rate_limit.json
-meta/circuit_breaker.json
-meta/session_id.json
-session_counter.json
-growth_metrics.json
-claude_live.log
-*.log
-tmp_*.py
-tmp_*.log
-
-# ── Python bytecode ────────────────────────────────────────────
 __pycache__/
 *.pyc
-*.pyo
-
-# ── Project-specific memory (stays local, never pushed to template repo) ──
-# These files accumulate project-specific knowledge and history.
-# They are gitignored so the autoagent template stays clean for new projects.
-memory/activity_log.md
-memory/backlog.md
-memory/current_task.md
-memory/done.md
-memory/knowledge.md
-memory/north_star.md
-memory/project_root.md
-memory/last_session_status.json
-
-# ── Project-specific session history ──────────────────────────
-sessions.json
-activity_log.md
-current_task.md
-knowledge.md
-research_queue.md
-
-# ── Project-specific reports and logs ─────────────────────────
-reports/
-meta/session_log.md
-meta/backlog.md
-meta/benchmarks/*.md
-meta/experiments/*.md
-
-# Keep the README files in benchmarks/experiments (they're framework docs)
-!meta/benchmarks/README.md
-!meta/experiments/README.md
-
-# ── Generated files ────────────────────────────────────────────
-dashboard.html
+rate_limit.json
+meta/rate_limit.json
