@@ -1,10 +1,18 @@
 # Skill: Coding
 
-## BEFORE WRITING ANY CODE
+## BEFORE WRITING ANY CODE — EVIDENCE FIRST
 - Run `git diff` — check if there's in-progress work to finish first
 - Check `autoagent/memory/knowledge.md` for existing patterns
-- Read only files you need — don't read the whole codebase
+- **Read the file you're about to change before touching it** — never modify code you haven't read
+- Find the existing pattern for what you're building and follow it exactly
 - If current_task.md has unchecked steps, continue those — don't restart
+
+## MINIMAL CHANGE PRINCIPLE
+Make the smallest change that solves the problem. Before every edit ask:
+- "Does this file actually need to change, or just the one I'm already editing?"
+- "Is this logic already somewhere else I can call instead of duplicate?"
+- "Am I adding an abstraction for ONE use case?" → don't, just write the code
+Over-engineering is the #1 agent failure mode. 3 lines that work > 30 that are "cleaner".
 
 ## PYTHON BACKEND PATTERNS
 - New route: create in `src/stockcards/routes/`, register in `src/stockcards/app.py`
