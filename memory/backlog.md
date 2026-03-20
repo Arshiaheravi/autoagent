@@ -257,6 +257,50 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
   5. Never commit with a known security issue (Marcus's list) — those are always blocking
   6. All other issues: fix if <30 min, defer to tech_debt.md if larger
 
+- **Download and integrate `everything-claude-code` repo — pick what's useful, skip the rest** — Fetch and review `https://github.com/affaan-m/everything-claude-code` (a production-grade Claude Code harness with 26 agents, 108+ skills, 57+ commands, hooks, and rules). Do NOT blindly copy everything — read each section and only pull in what directly improves how the autoagent works on StockCards. Specific things to extract and integrate:
+
+  **Hooks** — high value, extract immediately:
+  - `hooks.json` pattern: PreToolUse / PostToolUse / Stop hooks for session lifecycle
+  - `session-start.js` + `session-end.js` scripts: load/save context between sessions
+  - `pre-compact.js` + `suggest-compact.js`: context compaction management
+  - `evaluate-session.js`: post-session quality scoring
+  - Adapt these hooks for the autoagent's own session loop in `run.py` — not Claude Code hooks, but equivalent logic
+
+  **Skills to extract** (save relevant ones to `autoagent/skills/`):
+  - `security-review` → merge into `autoagent/skills/audit.md` (security checklist)
+  - `tdd-workflow` → merge into `autoagent/skills/testing.md`
+  - `api-design` → merge into `autoagent/skills/coding.md`
+  - `backend-patterns` → merge into `autoagent/skills/coding.md`
+  - `frontend-patterns` → merge into `autoagent/skills/design.md`
+  - `verification-loop` → extract the retry/exit-condition logic into `autoagent/PROMPT.md`
+  - `continuous-learning` → extract the instinct/learning pattern into knowledge.md format
+  - `autonomous-loops` → extract any loop-control patterns useful for the session runner
+  - `search-first` → extract research-before-coding discipline into `autoagent/skills/research.md`
+  - `plankton-code-quality` → extract code quality rules into `autoagent/skills/audit.md`
+
+  **Commands to adapt** (not slash commands — adapt the logic into PROMPT.md or skills):
+  - `/code-review` logic → add to audit.md review checklist
+  - `/refactor-clean` logic → add to audit.md Leo (code quality) section
+  - `/security-scan` logic → add to audit.md Marcus (security) section
+  - `/update-docs` logic → remind agent to update CLAUDE.md after architectural changes
+  - `/checkpoint` logic → already handled by current_task.md but improve the format
+
+  **Rules to extract** (language/framework guidelines):
+  - Python rules → merge relevant ones into `autoagent/skills/coding.md`
+  - Git workflow rules → merge into `autoagent/skills/git.md`
+  - Testing rules → merge into `autoagent/skills/testing.md`
+  - Security rules → merge into `autoagent/skills/audit.md`
+  - Performance rules → merge into `autoagent/skills/audit.md` Ama section
+
+  **Skip entirely** (not relevant to StockCards):
+  - TypeScript, Go, C++, Swift, Java, PHP, Rust skills (wrong language)
+  - Next.js, Laravel, Django, Spring Boot framework skills (wrong stack)
+  - iOS/Apple capabilities (liquid-glass-design, foundation-models-on-device)
+  - MCP server configs for GitHub/Supabase/Vercel/Railway (not used)
+  - frontend-slides, article-writing, content-engine (not relevant)
+
+  Fetch raw files directly from GitHub: `https://raw.githubusercontent.com/affaan-m/everything-claude-code/main/skills/[skill-name]/SKILL.md`. No cloning needed.
+
 - **Download and integrate all Anthropic official skills** — Clone or download all 17 skills from `https://github.com/anthropics/skills` into `autoagent/skills/anthropic/`. Read each one and extract the rules/patterns into the agent's own skill files so they are available every session without needing to re-fetch. The most useful ones for this project are:
   - `webapp-testing` → merge into `autoagent/skills/playwright.md` (Playwright patterns for testing the frontend)
   - `frontend-design` → merge into `autoagent/skills/design.md` (production-grade UI patterns)
