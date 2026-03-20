@@ -8,42 +8,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
 
-- **Polymarket Live Smart Money Feed — track top wallets in real time (Pro/Elite only)** — A live feed inside StockCards that watches the top-performing Polymarket wallets 24/7. The moment an elite wallet places or updates a bet, it appears instantly in the subscriber's feed and triggers an in-app + email notification. No Telegram, no delay — everything live in the web app.
-
-  **HOW IT WORKS — LIVE POLLING**
-  Polymarket's REST API and WebSocket feed are fully public (no API key needed, all on-chain). The backend runs a background worker that:
-  1. Every 60 seconds: fetches the top 50 wallets by all-time ROI from `https://data-api.polymarket.com/profiles?limit=50&sortBy=profit`
-  2. For each followed wallet: polls their recent trades via `https://data-api.polymarket.com/activity?user={address}&limit=20`
-  3. Detects NEW trades since last check (compare trade IDs) → stores in DB → pushes to all SSE subscribers instantly
-  4. Background task runs forever via APScheduler (same pattern as pre-market scan already in the codebase)
-
-  **WHAT SUBSCRIBERS SEE**
-  - **Wallet Leaderboard** (`/polymarket`): top wallets ranked by verified all-time profit, 30d ROI, win rate. Each card: wallet address (shortened), total profit, win rate, # active positions, last bet timestamp. "Follow" toggle.
-  - **Live Feed** (SSE stream, updates without refresh): each new bet from a followed wallet appears as a card showing — market question (e.g. "Will Fed cut rates in June?"), YES/NO side, amount bet ($), implied odds (%), wallet's historical win rate on similar markets, time ago. Cards sorted newest first.
-  - **Convergence Alert** (gold card, killer feature): when a top wallet bets on a macro event that directly affects a current StockCards PLAY signal — e.g. wallet bets "Fed cuts rates" → highlight all rate-sensitive PLAY signals (utilities, REITs, bonds). Show: "Smart Money on Polymarket predicts X → impacts these PLAY signals."
-  - **Wallet Profile page**: full bet history, active positions, cumulative P&L chart, win rate by category (politics / economics / crypto / sports).
-
-  **INSTANT NOTIFICATIONS**
-  - In-app: live SSE card appears immediately in feed
-  - Email (Resend): "🎯 [Wallet 0x1a2b] just bet $12,000 YES on 'Fed cuts June' (72% odds)" — sent within 60 seconds of the trade
-  - Push notification (VAPID): same message, one click opens the feed
-
-  **GATING**
-  - Free: see leaderboard blurred, 0 followed wallets, upgrade CTA "See what smart money is betting — upgrade to Pro"
-  - Pro ($29/mo): full leaderboard, follow up to 5 wallets, email alerts
-  - Elite ($79/mo): unlimited follows, convergence alerts, push notifications, CSV export of bet history
-
-  **BACKEND NEEDED**
-  - `PolymarketWallet` model: address, display_name, total_profit_usd, roi_30d, win_rate, last_synced
-  - `PolymarketBet` model: wallet_address, market_id, market_question, side (YES/NO), amount_usd, odds_pct, placed_at, outcome (WIN/LOSS/OPEN)
-  - `UserFollowedWallet` model: user_id, wallet_address, followed_at
-  - APScheduler job (every 60s): poll Polymarket API for new trades on followed wallets, store deltas, trigger SSE push + email
-  - `GET /api/polymarket/wallets` — top wallet leaderboard (Pro/Elite gated)
-  - `GET /api/polymarket/feed` — SSE stream of live bets from followed wallets
-  - `GET /api/polymarket/wallets/{address}` — full wallet profile
-  - `POST /api/polymarket/follow/{address}` — follow/unfollow
-  - `GET /api/polymarket/convergence` — macro bets that overlap with current PLAY signals
-  - No external API key needed — Polymarket API is fully public
 
 ## MEDIUM PRIORITY — User Value
 

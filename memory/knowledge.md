@@ -139,6 +139,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #44 | 1066 passed | Account settings page — GET /api/account + PATCH /api/account/alerts (+8 tests) |
 | #45 | 1078 passed | Volume Dry-Up alert — calculate_vdu_consecutive_days() + scan + email + admin route (+12 tests) |
 | #47 | 1094 passed | Smart Money Tracker — TrackedTrader/TraderPosition/UserFollowedTrader models + 7 endpoints + frontend (+16 tests) |
+| #48 | 1122 passed | Polymarket Live Smart Money Feed — PolymarketWallet/PolymarketBet/UserFollowedWallet + SSE feed + convergence alerts (+28 tests) |
+
+---
+
+### Session #48 Reflexion — 2026-03-20
+- ACCOMPLISHED: Polymarket Live Smart Money Feed shipped end-to-end — 3 DB models, full service layer (fetch/upsert/save/follow/poll/convergence/email), APScheduler 60s job, 6 REST endpoints + SSE stream, Pro/Elite paywall, wallet leaderboard + live feed + convergence section frontend. 28 tests, 1094 → 1122 passing.
+- FAILED: Two email tests patched at the wrong namespace. `send_bet_alert_email` does `from stockcards.services.email_service import _get_resend_module` inside the function, so the name is bound at `email_service._get_resend_module`. Patching `polymarket_service._get_resend_module` raised AttributeError. Fixed by patching `stockcards.services.email_service._get_resend_module`.
+- RULE: [2026-03-20] When a function uses a local `from module import name` inside its body, patch at `module.name` — not at the calling module. The `from X import Y` inside a function body looks up `Y` from `X` each call; the calling module never holds a reference to `Y`. This is a refinement of the "patch at the namespace where the name is looked up" rule — for intra-function imports, the original module is always the right target.
 
 ---
 

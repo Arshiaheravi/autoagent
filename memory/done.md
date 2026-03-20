@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #48] Polymarket Live Smart Money Feed** — PolymarketWallet/PolymarketBet/UserFollowedWallet DB models; fetch_top_wallets, fetch_wallet_bets, poll_followed_wallets, get_convergence_alerts, send_bet_alert_email service; 6 REST endpoints + SSE feed; APScheduler 60s polling; Pro/Elite gated frontend with wallet leaderboard, live feed, convergence alerts section; 28 new tests (1122 total).
 - **[SESSION #47] Smart Money Tracker** — TrackedTrader/TraderPosition/UserFollowedTrader DB models; leaderboard, profile, follow/unfollow, convergence, congress disclosure endpoints; Pro/Elite gated frontend page; 16 new tests (1094 total).
 
 ## 2026-03-19

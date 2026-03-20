@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-20 — FEATURE [session #48]
+DONE: Built Polymarket Live Smart Money Feed — Pro/Elite users track top prediction market wallets, follow them, and see a live SSE bet feed; Elite users get convergence alerts when a macro bet aligns with PLAY signals; Resend email notifications fire within 60 seconds of a new bet.
+IMPACT: Adds a cross-asset intelligence layer — a wallet betting "Fed cuts rates" auto-surfaces rate-sensitive PLAY signals (REITs, Utilities) for Elite users. No competitor links prediction market smart money to stock chart signals. Drives Elite tier stickiness and differentiation.
+FILES: src/stockcards/db/models.py, src/stockcards/services/polymarket_service.py, src/stockcards/routes/polymarket.py, src/stockcards/services/scheduler.py, src/stockcards/app.py, frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_polymarket.py
+
+---
+
 ## 2026-03-20 — FEATURE [session #47]
 DONE: Built Smart Money Tracker — Pro/Elite users can view elite trader portfolios (SEC 13F filers, US Congress members, curated traders), follow individual traders, and see convergence alerts when the pattern detector and a tracked trader both agree on the same stock.
 IMPACT: Adds a second layer of alpha on top of the algorithm — when a PLAY signal AND a proven trader both agree on a ticker, that convergence is the strongest possible entry signal. Leaderboard + follow system creates subscription stickiness for Pro/Elite tier.
