@@ -120,6 +120,12 @@ Where: skills/testing.md + knowledge.md (appended rule)
 Source: Session #57 test failure — asserted "112" in subject, actual was "113"
 Expected impact: Eliminates one-off format assertion failures in email subject line tests
 
+## Verification report format (STEP 2.5) — implemented 2026-03-20
+What: Before committing, emit a structured PASS/FAIL report: Import check / Tests / Frontend / Audit (Marcus) / READY TO COMMIT. Makes the gate state explicit and prevents silent "commit anyway" without confirming all checks passed.
+Where: PROMPT.md (STEP 2.5, between frontend check and commit)
+Source: github.com/affaan-m/everything-claude-code/skills/verification-loop/SKILL.md
+Expected impact: No more ambiguous "tests passed, committing" without explicit gate confirmation — each check is named and its status is stated
+
 ## Alpaca API retry pattern + alpaca-py — implemented 2026-03-20
 What: Exponential backoff on 503/504 (`2**attempt` sleep), immediate re-raise on 401/403, `get_open_position` before sell. Use `alpaca-py` SDK not deprecated `alpaca-trade-api`.
 Where: skills/coding.md (EXTERNAL API ERROR HANDLING section)

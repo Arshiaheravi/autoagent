@@ -59,3 +59,4 @@ Add every source you read here so you never re-read it.
 - madx.digital/learn/growth-saas — guide users to "aha moment" within first session via in-app tooltips — read 2026-03-20 — skipped (email drip already serves onboarding; in-app tooltips low priority)
 - saashero.net B2B SaaS benchmarks 2026 — AI-driven personalization +25% conversion using real-time intent signals — read 2026-03-20 — skipped (no ML infra; personalized digest covers this partially)
 - refontelearning.com growth hacking 2026 — double-sided referral (both parties benefit); tie to plan upgrade credit — read 2026-03-20 — backlogged: referral program in backlog.md
+- github.com/affaan-m/everything-claude-code/skills/verification-loop/SKILL.md — 6-phase verification loop (Build/TypeCheck/Lint/Tests/SecurityScan/DiffReview); structured PASS/FAIL report format; READY/NOT READY gate before commit — read 2026-03-20 — implemented: condensed verification report (STEP 2.5) added to PROMPT.md commit gate

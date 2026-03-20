@@ -126,6 +126,19 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
 - If checks fail: fix the issue before committing. A broken UI ships nothing.
 - Record: checks count, failures count, notes
 
+### STEP 2.5 — Emit verification report before committing
+After STEP 1 and STEP 2 complete, emit this block explicitly. Do not commit without it:
+```
+VERIFICATION REPORT:
+- Import check: PASS / FAIL
+- Tests: PASS (N passed) / FAIL (N failed)
+- Frontend: PASS / SKIP (reason) / FAIL
+- Audit (Marcus): PASS / FAIL (blocking issue: ...)
+READY TO COMMIT: YES / NO
+```
+This makes the gate state explicit and checkable. A "NO" on any line blocks the commit.
+(Source: everything-claude-code verification-loop/SKILL.md)
+
 ### STEP 3 — Only after both gates pass, commit and push
 1. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" add <changed files>`
 2. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"`
