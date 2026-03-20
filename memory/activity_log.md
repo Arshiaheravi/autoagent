@@ -130,6 +130,11 @@ FILES: src/stockcards/db/models.py, src/stockcards/services/backtest_service.py,
 Tests: 898 → 930 passed (+32)
 
 ---
+## 2026-03-19 — FEATURE [session #32]
+DONE: Built sector rotation overlay — 10 SPDR ETF 4-week relative strength vs SPY (4h cache); calculate_sector_bonus() scores each signal +5/+2/0/-3 based on sector macro tailwind; sector_rank field on StockSignal; GET /api/sectors endpoint; 25 new tests.
+IMPACT: Signals in leading sectors now surface higher on the dashboard — aligns StockCards with O'Neil/IBD sector rotation principle that separates 65%+ win rate from 50% win rate over a cycle.
+FILES: src/stockcards/services/sector_rotation.py, src/stockcards/routes/sector_rotation.py, src/stockcards/services/analysis.py, src/stockcards/services/signals.py, src/stockcards/models/signals.py, src/stockcards/routes/dashboard.py, src/stockcards/app.py, tests/test_sector_rotation.py
+
 ## 2026-03-19 — FEATURE [session #31]
 DONE: Built onboarding flow — 4-step first-visit modal (Welcome → Signal Tiers → Reading a Card → TTF entry method) shown once per browser via localStorage; Skip and Get Started both dismiss and set the seen flag.
 IMPACT: New visitors now understand what PLAY means and how to act on it before they interact with any signal card — reduces the "what do I do now?" drop-off that kills conversion for first-time users.

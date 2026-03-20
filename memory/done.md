@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-19
 
+- **[SESSION #32] Sector rotation overlay** — 10 SPDR ETF 4-week strength vs SPY fetched every 4h; leading sectors add +5 pts, lagging −3 pts to signal score; sector_rank field on every StockSignal; GET /api/sectors for frontend. 1003 → 1028 tests.
 - **[SESSION #31] Onboarding flow** — 4-step first-visit walkthrough (Welcome → Signal Tiers → Reading a Card → TTF entry method) shown once via localStorage flag; dismissable with Skip or Get Started.
 - **[SESSION #28] US screener dual-pass Finviz expansion** — primary pass (large/mid-cap near highs) + secondary pass (small-cap 10-20% pullback) raises daily candidate pool from 400 to 800 tickers. 954 → 958 tests passing.
 - **[SESSION #27] Real-time PLAY alert SSE broadcaster** — persistent /api/play-alerts/live endpoint; open browser tabs get instant toast ("New PLAY: AAPL — Flag (82%)") when a new PLAY signal appears. 12 new tests, 942 → 954 passing.

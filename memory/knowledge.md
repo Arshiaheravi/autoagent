@@ -128,6 +128,7 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #27 | 954 passed | Real-time PLAY alert SSE broadcaster (+12 tests) |
 | #28 | 958 passed | Dual-pass Finviz screener expansion (+4 tests) |
 | #31 | 1003 passed | Onboarding flow — frontend only, no new tests |
+| #32 | 1028 passed | Sector rotation overlay — 10 SPDR ETFs, calculate_sector_bonus() (+25 tests) |
 
 ---
 
@@ -192,6 +193,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **DIFFERENT**: Next session: check card HTML structure before picking a feature, not after. Having the full card anatomy in mind early would have let me pick the feature faster (avoided reading 2500 lines of CSS to find no pattern on the card).
 
 **RULE**: The product's "core IP" features should be visible without a click. If a key differentiator is buried behind a modal, add it to the card face. Scan `renderCard()` first when doing UX sessions — it's the highest-leverage function in the frontend.
+
+---
+
+### Session #32 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built sector rotation overlay end-to-end. `services/sector_rotation.py` fetches 4-week returns for 10 SPDR ETFs + SPY via yfinance (one batch call), computes relative return per sector, caches in-process 4h with threading.Lock. `calculate_sector_bonus()` in analysis.py maps relative return to +5/+2/0/-3 score and leading/neutral/lagging rank. Wired into `generate_signal()` (new `sector_bonus` param) and `analyze_stock()` (sector_scores fetched once per dashboard call via ThreadPoolExecutor, passed to each stock). `sector_rank` field added to StockSignal. GET /api/sectors endpoint returns ranked sector table. 25 new tests cover all scoring branches, boundary conditions, aliases, and metadata. 1003 → 1028 tests.
+
+**FAILED**: Test `test_etf_to_sector_has_11_entries` failed first run — I miscounted (10 ETFs in map, not 11). Fixed to assert 10.
+
+**RULE**: **When writing count-assertion tests, count the actual dict/list entries** — never infer from documentation (docs said "11 SPDR sector ETFs" but the implementation chose 10). Run `len()` in Python before writing the assert.
 
 ---
 

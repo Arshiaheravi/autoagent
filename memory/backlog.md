@@ -19,7 +19,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 ## LOW PRIORITY — Polish & Signal Quality
 
 - **Market regime filter** — suppress signals during high VIX / bear trend periods.
-- **Sector rotation overlay** — weight signals higher in leading sectors.
 - **Score weight retuning** — rebalance scoring weights based on outcome data (quarterly task).
 
 ---

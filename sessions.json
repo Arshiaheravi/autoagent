@@ -308,5 +308,15 @@
     "files": ["frontend/index.html", "frontend/styles.css", "frontend/app.js"],
     "tests": {"before": 958, "after": 1003, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "frontend-only change, Playwright not running"}
+  },
+  {
+    "session": 32,
+    "date": "2026-03-19",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Signal cards now score higher when their stock is in a leading sector — a stock in a sector outperforming SPY by 3%+ gets +5 pts; one in a lagging sector loses 3 pts. Sector strength data is fetched live and shown via /api/sectors.",
+    "files": ["src/stockcards/services/sector_rotation.py", "src/stockcards/routes/sector_rotation.py", "src/stockcards/services/analysis.py", "src/stockcards/services/signals.py", "src/stockcards/models/signals.py", "src/stockcards/routes/dashboard.py", "src/stockcards/app.py", "tests/test_sector_rotation.py"],
+    "tests": {"before": 1003, "after": 1028, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no frontend changes this session"}
   }
 ]
