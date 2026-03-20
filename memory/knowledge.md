@@ -131,6 +131,8 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #32 | 1028 passed | Sector rotation overlay — 10 SPDR ETFs, calculate_sector_bonus() (+25 tests) |
 | #34 | 1038 passed | VIX regime filter — VIX penalty tiers in check_market_regime(), regime_label on StockSignal (+10 tests) |
 | #35 | 1038 passed | Score breakdown tooltip — no new tests needed (pure data pass-through + frontend) |
+| #37 | 1048 passed | Signal score history sparkline — DailyScore table + service + leaderboard hook (+10 tests) |
+| #39 | 1054 passed | Stale consolidation penalty — calculate_stale_consolidation_penalty() +6 tests |
 
 ---
 
@@ -163,6 +165,36 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **FAILED**: Nothing failed — clean one-session implementation.
 
 **RULE**: **Before implementing a backlog task, grep the route it targets** — "wire @cache to /api/dashboard" was already done imperatively with cache_get/cache_set inline. The decorator style wasn't needed. Check the actual code before treating a backlog item as unbuilt.
+
+---
+
+### Session #39 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Added stale consolidation penalty end-to-end. `calculate_stale_consolidation_penalty(raw_consol_bars)` in analysis.py returns -5 pts when raw_consol > 80. Wired through signals.py (new `stale_consolidation_penalty` param), dashboard.py (raw_consol computed with lookback=120, stale_data passed to generate_signal, added to _breakdown). 6 new tests. 1048 → 1054 tests.
+
+**FAILED**: Self-critique caught a design flaw before tests ran — `_raw_consolidation_bars(lookback=75)` caps raw_consol at 75, making `>80` unreachable. Fixed by calling with `lookback=120` specifically for stale detection.
+
+**RULE**: **When adding a threshold gate, verify the input range is reachable** — if the measurement function caps its output at N (e.g. lookback=75 → max=75), a threshold of >80 can never fire. Always check: what is the maximum value this input can produce? Then verify the threshold is within that range. Fix: use a wider lookback (120) explicitly for the stale check.
+
+---
+
+### Session #38 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built Earnings Calendar tab end-to-end in one pass. Added Earnings nav link (desktop + mobile), `page-earnings` section in index.html with three states (empty/none/table), `loadEarningsCalendar()` in app.js that reads `stockCache`, filters PLAY/WATCH signals with `days_to_earnings ≤30`, sorts ascending, renders table with colour-coded chips. Added full CSS block. Caught pattern_type `"None"` string edge case in self-critique before tests ran.
+
+**FAILED**: Nothing failed — self-critique caught one edge case (pattern_type `"None"` rendering as text instead of dash) before running tests.
+
+**RULE**: **When rendering model enum defaults as strings, check the default value explicitly** — `pattern_type` defaults to string `"None"`, not JS `null`. `s.pattern_type || '—'` would show "None" as the pattern label. Always compare against the sentinel string: `(s.pattern_type && s.pattern_type !== 'None')`.
+
+---
+
+### Session #37 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Completed signal score history sparkline — committed the work staged by a prior interrupted session. Ran 1048 tests (1038 before), all passing. DailyScore table, daily_score_service (save + batch query), leaderboard hook, score_history model field, dashboard batch fetch, and 5-bar frontend sparkline all landed cleanly.
+
+**FAILED**: Nothing failed — the task was a staged-not-committed pickup session. Tests passed first run.
+
+**RULE**: **When current_task.md says "ALL CODE STAGED, NOT COMMITTED", the only work is: run tests → fix failures → commit. Never re-read the feature spec or re-implement. The staged diff is ground truth.**
 
 ---
 

@@ -4,6 +4,27 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — FEATURE [session #39]
+DONE: Added stale consolidation penalty — patterns with >80 bars of consolidation now receive -5 pts in signal scoring; wired through analysis.py → signals.py → dashboard.py with score breakdown tooltip support. Used lookback=120 for stale detection since default lookback=75 would cap raw_consol below the 80-bar threshold.
+IMPACT: Long bases that have gone stale no longer score as high as fresh setups — O'Neil principle that extended bases fail more often as institutional conviction fades. Prevents assigning PLAY tier to a 4-month sideways drift that looks like a flag.
+FILES: src/stockcards/services/analysis.py, src/stockcards/services/signals.py, src/stockcards/routes/dashboard.py, tests/test_analysis.py
+
+---
+
+## 2026-03-19 — FEATURE [session #38]
+DONE: Built Earnings Calendar view — new "Earnings" nav tab lists all PLAY and WATCH signals with earnings in the next 30 days, sorted by proximity, with colour-coded day chips (red ≤7d, orange ≤14d, yellow ≤30d). Clicking a row opens the signal modal. Pure frontend, no backend changes.
+IMPACT: Traders can now scan all upcoming earnings risk across every signal in one view, instead of manually checking each card. Prevents entering a PLAY setup 3 days before earnings — O'Neil's key entry rule.
+FILES: frontend/index.html, frontend/app.js, frontend/styles.css
+
+---
+
+## 2026-03-19 — FEATURE [session #37]
+DONE: Built signal score history sparkline — each signal card now shows a 5-bar inline chart of the last 5 daily confidence scores, colour-coded green (rising) or red (falling), so traders see momentum at a glance without opening the detail modal.
+IMPACT: Traders can distinguish a WATCH signal strengthening toward PLAY from one that peaked and is fading — directly reduces missed entries and false breakout holds. New DailyScore table + batch query service + leaderboard hook all feed it automatically.
+FILES: src/stockcards/db/models.py, src/stockcards/services/daily_score_service.py, src/stockcards/services/leaderboard_service.py, src/stockcards/models/signals.py, src/stockcards/routes/dashboard.py, frontend/app.js, frontend/styles.css, tests/test_daily_score.py
+
+---
+
 ## 2026-03-19 — META SESSION [session #36]
 IMPROVED: (1) PROMPT.md step 2 — added `git status --short` check alongside git log to detect staged-but-uncommitted work; added explicit rule to skip re-implementation when files are already staged; (2) meta/PROMPT.md — added STEP 0 git status check so META sessions flag staged work and update current_task.md accordingly; (3) current_task.md — updated to reflect all sparkline steps are staged (all [x]) with only Step 8 (test + commit) remaining.
 PATTERNS FOUND: WORK session staged all sparkline files (446 insertions) but crashed before running tests or committing; current_task.md was never updated with checkmarks; git log check alone (step 2) was blind to staged-not-committed state.

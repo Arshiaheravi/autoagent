@@ -407,5 +407,48 @@
     ],
     "tests": {"before": 1038, "after": 1038, "status": "pass"},
     "frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": ""}
+  },
+  {
+    "session": 37,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Each signal card now shows a tiny sparkline of the last 5 daily confidence scores — traders can see at a glance if a setup is strengthening (score rising toward PLAY) or fading, without opening the modal",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/services/daily_score_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_daily_score.py"
+    ],
+    "tests": {"before": 1038, "after": 1048, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
+  },
+  {
+    "session": 38,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "New Earnings tab shows all PLAY and WATCH signals that have earnings within 30 days — sorted nearest-first with colour-coded day chips, so traders know which setups face the biggest binary risk before entering",
+    "files": [
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {"before": 1048, "after": 1048, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running — pure frontend change"}
+  },
+  {
+    "session": 39,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added stale consolidation penalty so patterns that have been forming for more than 80 bars get -5 points — long bases often fail to break out cleanly as early buyers give up",
+    "files": ["src/stockcards/services/analysis.py", "src/stockcards/services/signals.py", "src/stockcards/routes/dashboard.py", "tests/test_analysis.py"],
+    "tests": {"before": 1048, "after": 1054, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "pure backend/scoring change, no frontend UI changes"}
   }
 ]

@@ -6,6 +6,9 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-19
 
+- **[SESSION #39] Stale consolidation penalty** — >80 bar consolidations get -5 pts scoring penalty; prevents long dead bases from scoring as high as fresh patterns. 1048 → 1054 tests.
+- **[SESSION #38] Earnings calendar view** — new Earnings tab shows PLAY/WATCH signals with earnings ≤30 days, sorted by proximity with colour-coded chips. Pure frontend. 1048 tests (unchanged).
+- **[SESSION #37] Signal score history sparkline** — 5-bar inline sparkline on every signal card shows daily confidence trend; DailyScore table + batch service + leaderboard hook. 1038 → 1048 tests.
 - **[SESSION #35] Score breakdown tooltip** — tapping the confidence number on any signal card shows a popover listing every scoring component (e.g. +20 Uptrend, -10 Earnings soon, +5 Sector). Built as per-component dict in dashboard.py, wired through StockSignal model, rendered as positioned overlay in frontend. 1038 tests (unchanged).
 - **[SESSION #34] VIX market regime filter** — VIX now penalizes signal scores (-5 at VIX>25, -10 at VIX>30, capped at -25 combined); regime_label on every signal; dashboard header shows live "Market: Uptrend/Caution/Bear/Extreme Fear" pill. 1028 → 1038 tests.
 - **[SESSION #32] Sector rotation overlay** — 10 SPDR ETF 4-week strength vs SPY fetched every 4h; leading sectors add +5 pts, lagging −3 pts to signal score; sector_rank field on every StockSignal; GET /api/sectors for frontend. 1003 → 1028 tests.
