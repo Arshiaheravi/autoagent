@@ -168,3 +168,15 @@ Skip (servers couldn't start or Playwright missing):
 
 Fix the issue, re-run the check, confirm pass — then commit. A failing frontend check blocks the commit exactly like a failing test.
 The only exception is status=skip (can't start servers / Playwright missing) — that never blocks a commit.
+
+---
+
+## RECONNAISSANCE-THEN-ACTION PATTERN (from Anthropic webapp-testing skill)
+
+When debugging a failing check, use this order — never skip to action:
+1. **Screenshot first**: `await page.screenshot(path="autoagent/tmp_debug.png")` — see what the page actually shows
+2. **DOM inspect**: `await page.content()` — see raw HTML to verify selectors exist
+3. **Identify correct selectors** from DOM, then act
+4. **Always wait for networkidle** on dynamic apps before inspecting: `await page.wait_for_load_state("networkidle")`
+
+Source: Anthropic skills/webapp-testing/SKILL.md (2026-03-20)

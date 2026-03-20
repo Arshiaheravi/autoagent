@@ -88,6 +88,8 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
   Fetch raw files directly from GitHub: `https://raw.githubusercontent.com/affaan-m/everything-claude-code/main/skills/[skill-name]/SKILL.md`. No cloning needed.
 
+- **Download and integrate all Anthropic official skills** — Correct URL pattern confirmed 2026-03-20: `https://raw.githubusercontent.com/anthropics/skills/main/skills/[skill-name]/SKILL.md` (note: `skills/` subdirectory, not repo root). webapp-testing skill already extracted into playwright.md. Remaining high-value skills to fetch: `frontend-design`, `mcp-builder`, `claude-api`, `skill-creator`.
+
 - **Download and integrate all Anthropic official skills** — Clone or download all 17 skills from `https://github.com/anthropics/skills` into `autoagent/skills/anthropic/`. Read each one and extract the rules/patterns into the agent's own skill files so they are available every session without needing to re-fetch. The most useful ones for this project are:
   - `webapp-testing` → merge into `autoagent/skills/playwright.md` (Playwright patterns for testing the frontend)
   - `frontend-design` → merge into `autoagent/skills/design.md` (production-grade UI patterns)

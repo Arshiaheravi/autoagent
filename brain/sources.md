@@ -38,4 +38,6 @@ Add every source you read here so you never re-read it.
 - arxiv 2512.17102 (SAGE) — SKILL_LIBRARY progressive chaining: 59% fewer tokens, 26% fewer steps — read 2026-03-20 — implemented (SKILL_LIBRARY section in PROMPT.md)
 - code.claude.com/docs/en/best-practices — context window degradation; CONTEXT_SUMMARY gate at half-full — read 2026-03-20 — implemented (CONTEXT_SUMMARY gate in PROMPT.md)
 - promptbuilder.cc/blog/claude-prompt-engineering-best-practices-2026 — self-check block before chaining output; catches format/uncertainty/contradiction errors — read 2026-03-20 — implemented (self-check added to STEP 0)
+- github.com/anthropics/skills/skills/webapp-testing/SKILL.md — Playwright reconnaisance-then-action pattern; networkidle wait; screenshot before DOM inspect — read 2026-03-20 — implemented in playwright.md
+- github.com/anthropics/skills/skills/skill-creator/SKILL.md — skill creation workflow: intent→interview→write→eval (parallel subagent runs, evals.json, benchmark.json); keep SKILL.md under 500 lines — read 2026-03-20 — skipped (eval infrastructure not present)
 - fastercapital.com fintech growth hacking — live signal accuracy widget drives conversion; referral-gated PLAY tier access — read 2026-03-20 — backlogged in backlog.md
