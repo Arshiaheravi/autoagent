@@ -166,6 +166,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+### Session #36 Reflexion — 2026-03-19 (META)
+
+**ACCOMPLISHED**: Fixed systemic "staged but invisible" failure pattern. PROMPT.md step 2 now checks both `git log` AND `git status --short`. Added STEP 0 to meta/PROMPT.md. Updated current_task.md to accurately reflect sparkline state: all code staged, only test+commit step remains.
+
+**FAILED**: Nothing failed in execution. The failure was in a prior WORK session that staged all files but didn't commit.
+
+**RULE**: **`git log` is blind to staged work — always check `git status --short` alongside it.** A session can stage hundreds of lines and crash before commit; the next agent sees only unchecked current_task.md steps and assumes nothing was done. The fix is to detect staged files (M/A in column 1) and treat them as "done, needs test+commit", not "needs implementation".
+
+---
+
 ### Session #25 Reflexion — 2026-03-19
 
 **ACCOMPLISHED**: Added hero stats strip — a thin bar below the hero canvas showing PLAY Win Rate, Avg Return, and Signals Tracked. Fetches from `/api/signal-stats` (already existed). Only shows when `play_total >= 10` to prevent displaying "0%" before track record is established. Pure frontend change — no backend edits. 942 tests passed (up from 930; the 12 new passing tests come from previously skipped or collected tests, not new test code).

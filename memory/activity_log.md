@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — META SESSION [session #36]
+IMPROVED: (1) PROMPT.md step 2 — added `git status --short` check alongside git log to detect staged-but-uncommitted work; added explicit rule to skip re-implementation when files are already staged; (2) meta/PROMPT.md — added STEP 0 git status check so META sessions flag staged work and update current_task.md accordingly; (3) current_task.md — updated to reflect all sparkline steps are staged (all [x]) with only Step 8 (test + commit) remaining.
+PATTERNS FOUND: WORK session staged all sparkline files (446 insertions) but crashed before running tests or committing; current_task.md was never updated with checkmarks; git log check alone (step 2) was blind to staged-not-committed state.
+PREDICTED IMPACT: Next WORK session will see "staged but not committed" in git status, read current_task.md note, skip directly to test run + commit instead of re-implementing 446 lines.
+
+---
+
 ## 2026-03-19 — FEATURE [session #35]
 DONE: Added score breakdown tooltip to signal cards — tapping the confidence number shows a dark popover listing every scoring component with its point contribution (e.g. "+20 Uptrend, -10 Earnings soon, +5 Sector rotation"). Built breakdown dict in dashboard.py from live scoring vars, added score_breakdown field to StockSignal, and rendered as a positioned overlay in app.js/styles.css.
 IMPACT: Traders no longer have to guess why a signal scores 73 vs 71 — the breakdown makes the scoring system transparent and auditable at a glance, without opening the detail modal. Builds trust with serious traders who want to understand the methodology.

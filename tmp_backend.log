@@ -1,0 +1,32 @@
+2026-03-19 22:03:45,857 | src.stockcards.app | WARNING | CORS is open to all origins ('*'). Set CORS_ORIGINS=https://yourdomain.com in production.
+INFO:     Started server process [25316]
+INFO:     Waiting for application startup.
+2026-03-19 22:03:45,901 | stockcards.services.screener | INFO | Background screener started (market=US)...
+2026-03-19 22:03:45,901 | stockcards.services.screener | INFO | Running market screener (market=US)...
+2026-03-19 22:03:45,901 | stockcards.services.screener | INFO | Using fallback universe while screener runs (200 tickers)
+2026-03-19 22:03:46,001 | apscheduler.scheduler | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-03-19 22:03:46,001 | apscheduler.scheduler | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-03-19 22:03:46,001 | apscheduler.scheduler | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-03-19 22:03:46,002 | apscheduler.scheduler | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-03-19 22:03:46,002 | apscheduler.scheduler | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-03-19 22:03:46,002 | apscheduler.scheduler | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-03-19 22:03:46,002 | apscheduler.scheduler | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-03-19 22:03:46,002 | apscheduler.scheduler | INFO | Added job "_run_alert_check" to job store "default"
+2026-03-19 22:03:46,002 | apscheduler.scheduler | INFO | Added job "_run_premarket_scan" to job store "default"
+2026-03-19 22:03:46,003 | apscheduler.scheduler | INFO | Added job "_run_leaderboard_snapshot" to job store "default"
+2026-03-19 22:03:46,003 | apscheduler.scheduler | INFO | Added job "_run_monitor_check" to job store "default"
+2026-03-19 22:03:46,003 | apscheduler.scheduler | INFO | Added job "_run_watchlist_upgrade_check" to job store "default"
+2026-03-19 22:03:46,003 | apscheduler.scheduler | INFO | Added job "_run_auto_trade_monitor" to job store "default"
+2026-03-19 22:03:46,003 | apscheduler.scheduler | INFO | Added job "_run_weekly_digest" to job store "default"
+2026-03-19 22:03:46,003 | apscheduler.scheduler | INFO | Scheduler started
+2026-03-19 22:03:46,003 | stockcards.services.scheduler | INFO | Scheduler started (alerts: Mon-Fri 9:30-16:00 ET every 5min | monitor: Mon-Fri 9:30-16:00 ET every 15min | pre-market scan: Mon-Fri 06:00 ET | leaderboard: Mon-Fri 16:05 ET | watchlist upgrade: Mon-Fri 16:10 ET | auto-trade monitor: Mon-Fri 16:15 ET | weekly digest: Sunday 08:00 ET)
+INFO:     Application startup complete.
+ERROR:    [Errno 10048] error while attempting to bind on address ('127.0.0.1', 8000): only one usage of each socket address (protocol/network address/port) is normally permitted
+INFO:     Waiting for application shutdown.
+2026-03-19 22:03:46,004 | apscheduler.scheduler | INFO | Scheduler has been shut down
+2026-03-19 22:03:46,004 | stockcards.services.scheduler | INFO | Alert scheduler stopped
+INFO:     Application shutdown complete.
+2026-03-19 22:03:46,479 | stockcards.routes.dashboard | INFO | Batch prefetching 30 tickers...
+[Info] loading page [####--------------------------] 1/8 2026-03-19 22:03:47,523 | stockcards.routes.dashboard | INFO | Batch prefetch complete: 30/30 tickers have data
+2026-03-19 22:03:47,523 | src.stockcards.app | INFO | Pre-warm complete (30 tickers seeded)
+[Info] loading page [########----------------------] 2/8 [Info] loading page [###########-------------------] 3/8 [Info] loading page [###############---------------] 4/8 [Info] loading page [###################-----------] 5/8 [Info] loading page [######################--------] 6/8 [Info] loading page [##########################----] 7/8 
