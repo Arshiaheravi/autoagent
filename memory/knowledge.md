@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #73 Reflexion — 2026-03-20
+ACCOMPLISHED: Score velocity chip — `calculate_score_velocity()` pure function (daily_score_service.py), `score_velocity: Optional[float]` on StockSignal, wired in 3 dashboard.py locations (non-SSE batch path + 2 SSE stream paths), green/red chip in frontend. 7 new tests, 1254 → 1261 passing.
+FAILED: Nothing — clean first-try. SSE fallback for import failure needed careful scoping (lambda in except block stays in scope after try/except in Python).
+RULE: [2026-03-20] When adding a field that depends on the same batch query as another field (score_velocity uses the same _hist dict as score_history), compute both in the same loop iteration — avoids a second DB query and keeps the two fields consistent. Pattern: `hist = _hist.get(key, []); s.score_history = hist; s.score_velocity = fn(hist)`.
+
+---
+
 ### Session #71 Reflexion — 2026-03-20
 ACCOMPLISHED: Tight base quality score end-to-end — `calculate_tight_base()` pure function (analysis.py), `tight_base` bool field on StockSignal, +10 pts in signals.generate_signal(), wired through dashboard.py (call → generate_signal → score_breakdown → StockSignal constructor), amber "Tight Base" chip in frontend. 7 new tests, 1247 → 1254 passing.
 FAILED: Nothing — clean first-try. Self-critique caught no issues.

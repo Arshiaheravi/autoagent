@@ -1232,9 +1232,52 @@
     "date": "2026-03-20",
     "time": "00:00",
     "type": "work",
-    "summary": "Added Tight Base chip to signal cards — when a stock coils in a narrow price range for 2 weeks (O'Neil's #1 breakout precursor), traders now see an amber 'Tight Base' badge and the signal gets +10 confidence points",
-    "files": ["src/stockcards/services/analysis.py", "src/stockcards/models/signals.py", "src/stockcards/services/signals.py", "src/stockcards/routes/dashboard.py", "frontend/app.js", "frontend/styles.css", "tests/test_analysis.py"],
-    "tests": {"before": 1247, "after": 1254, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
+    "summary": "Added Tight Base chip to signal cards \u00e2\u20ac\u201d when a stock coils in a narrow price range for 2 weeks (O'Neil's #1 breakout precursor), traders now see an amber 'Tight Base' badge and the signal gets +10 confidence points",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/services/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_analysis.py"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1254,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 73,
+    "date": "2026-03-20",
+    "time": "10:00",
+    "type": "work",
+    "summary": "Added score velocity chip \u2014 each signal card now shows +X/day or -X/day indicating if the setup is strengthening toward PLAY or fading, so traders can prioritize signals with improving momentum",
+    "files": [
+      "src/stockcards/models/signals.py",
+      "src/stockcards/services/daily_score_service.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_daily_score.py"
+    ],
+    "tests": {
+      "before": 1254,
+      "after": 1261,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
   }
 ]

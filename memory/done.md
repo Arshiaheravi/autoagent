@@ -6,6 +6,10 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #73] Score velocity chip** — Added score_velocity field showing avg daily score change (+X/day green, -X/day red) on signal card face so traders instantly see if a setup is strengthening toward PLAY or fading.
+
+## 2026-03-20
+
 - **[SESSION #71] Tight base quality score** — pure calculate_tight_base() detects last 10-bar range <3% of price; +10 pts in scoring; amber "Tight Base" chip on card face; 7 new tests
 - **[SESSION #68] Gunicorn multi-worker + health endpoint** — PROD=1 in run.sh launches 4 gunicorn UvicornWorkers; confirmed GET /api/health already existed; 1247 tests passing
 - **[SESSION #66] Auth rate limiting** — 10/min login, 5/min register per IP, 429 + Retry-After; in-memory sliding window, no new dependency; 5 new tests

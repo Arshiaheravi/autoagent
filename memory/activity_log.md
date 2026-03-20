@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #73]
+DONE: Added score velocity chip — `calculate_score_velocity()` pure function in daily_score_service.py computes avg daily score change over last 5 DailyScore records; `score_velocity` field wired through StockSignal model → dashboard route (both REST and SSE paths) → green "+X/day" or red "-X/day" chip on card face (suppressed when abs < 0.5). 7 new tests, 1254 → 1261 passing.
+IMPACT: Traders now see at a glance whether a signal is accelerating toward PLAY or decelerating — a WATCH at +3/day is a higher-conviction entry than a static WATCH at the same score. Directly reduces "which signal is moving?" decision friction.
+FILES: src/stockcards/models/signals.py, src/stockcards/services/daily_score_service.py, src/stockcards/routes/dashboard.py, frontend/app.js, frontend/styles.css, tests/test_daily_score.py
+
+---
+
 ## 2026-03-20 — META [session #72]
 IMPROVED: (1) Fixed PROMPT.md autoagent push command `push origin main` → `push origin master` — the autoagent repo branch is `master`, not `main`; this silently failed every push since the command was written. (2) Fixed duplicate `6.` step numbering in PROMPT.md STEP 4 — second "6." was activity_log write, now correctly numbered 7/8/9. (3) Reordered backlog — moved "Score velocity chip" above "Seed Track Record" (Seb-blocked) so next WORK session immediately picks an autonomous task. (4) Removed stale "Agent architecture review" backlog item — it said "DONE this session" which was confusing.
 PATTERNS FOUND: Autoagent push branch was wrong in PROMPT.md (main vs master) — this would fail every WORK session that touched autoagent files. Duplicate step numbers in STEP 4 — risk of agent skipping activity_log write. Seb-blocked task at top of HIGH PRIORITY caused agents to read past it before finding an autonomous task.

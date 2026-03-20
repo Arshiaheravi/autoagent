@@ -6,8 +6,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## HIGH PRIORITY — Core / Revenue
 
-- **Score velocity chip** — Add `score_velocity` to `StockSignal` = average daily score change over last 5 `DailyScore` records (DB query, no new table). Show "+3/day" green chip or "-2/day" red chip on card face. Signals strengthening toward PLAY are the highest-conviction entries.
-
 - **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)* — hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
 
 ---
