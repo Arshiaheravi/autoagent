@@ -1,5 +1,10 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #68]
+DONE: Updated run.sh to support gunicorn multi-worker production mode — set PROD=1 to launch with 4 UvicornWorker processes; default stays uvicorn --reload for local dev. Also confirmed GET /api/health endpoint already exists in app.py (lines 255-271, Redis connectivity check).
+IMPACT: Production deploys can now run with process-level fault isolation and CPU parallelism — a single hung request no longer blocks all users. Dev workflow unchanged. Both tasks removed from backlog.
+FILES: run.sh
+
 ## 2026-03-20 — FEATURE [session #66]
 DONE: Added rate limiting to auth endpoints — login capped at 10 req/min per IP, register capped at 5 req/min per IP; returns 429 with Retry-After: 60 header on breach. Also verified Haiku migration and stock cache backlog items were already complete (removed from backlog).
 IMPACT: Brute force attacks against login (credential stuffing) and register (account spam) are now blocked at the network layer without adding any new dependency. In-memory sliding window resets between process restarts, acceptable for single-instance deployment. Autouse conftest fixture ensures test isolation.

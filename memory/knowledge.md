@@ -510,3 +510,13 @@ RULE: **[RULE 2026-03-20] Cache external HTTP aggregation functions at the servi
 **FAILED**: Nothing failed. The "alpaca-trade-api SDK migration" description in the backlog was misleading — the code already used raw `requests`. Identified the real task (retry logic + validation) by reading the source file first.
 
 **RULE**: [2026-03-20] When backlog says "migrate from deprecated SDK", read the source files before assuming an SDK swap is needed — the code may already use raw HTTP and only need reliability improvements (retry, validation) instead of a dependency swap.
+
+---
+
+### Session #68 Reflexion — 2026-03-20 (FEATURE)
+
+**ACCOMPLISHED**: Confirmed `GET /api/health` already existed inline in `create_app()` (lines 255-271, Redis ping check). Updated `run.sh` to add gunicorn multi-worker production mode — `PROD=1` launches 4 `UvicornWorker` processes via gunicorn; default keeps `uvicorn --reload` for dev. Tests: 1247 passed (unchanged).
+
+**FAILED**: Nothing failed. One self-critique catch: gunicorn module path must use `stockcards.app:create_app()` (not `src.stockcards.app:create_app()`) when `PYTHONPATH="$PWD/src"` is set — the src prefix is redundant when src is already on the path. Fixed before committing.
+
+**RULE**: [2026-03-20] When adding gunicorn support alongside an existing uvicorn setup, use `PYTHONPATH="$PWD/src" gunicorn -k uvicorn.workers.UvicornWorker "stockcards.app:create_app()"` — NOT `src.stockcards.app` (double-prefixing the src dir breaks the import). Gunicorn 20.1+ supports `module:callable()` factory pattern natively.

@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #68] Gunicorn multi-worker + health endpoint** — PROD=1 in run.sh launches 4 gunicorn UvicornWorkers; confirmed GET /api/health already existed; 1247 tests passing
 - **[SESSION #66] Auth rate limiting** — 10/min login, 5/min register per IP, 429 + Retry-After; in-memory sliding window, no new dependency; 5 new tests
 - **[SESSION #64] Double-sided referral program** — unique referral codes per user; referee upgrade credits referrer 30 days Pro; Account page referral card + Pricing page CTA; 16 new tests
 - **[SESSION #63] Push notification PLAY hook** — send_push_to_all() + 22h rate cap + opt-in banner after 3 card views; 11 new tests

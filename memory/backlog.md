@@ -16,10 +16,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## LOW PRIORITY — Infrastructure
 
-- **GET /health endpoint** — Add `GET /health` route in `routes/admin.py` (or a new `routes/health.py`) that checks Redis connectivity (`services/cache.py`) and returns `{"status": "ok"}` or `{"status": "degraded", "reason": "..."}`. Enables load balancer health checks and fast incident diagnosis. Zero user impact, minimal effort.
-
-- **Gunicorn multi-worker startup** — Update `run.sh` to use `gunicorn -k uvicorn.workers.UvicornWorker -w 4 ...` instead of plain `uvicorn`. Adds process-level fault isolation and CPU parallelism — makes `/api/dashboard` screener calls resilient under concurrent users. Zero code changes, just run command.
-
 - **Install documentation-lookup skill from everything-claude-code v1.9.0** — Fetch `https://github.com/affaan-m/everything-claude-code` and install the `documentation-lookup` skill. Enables pulling live API reference docs (yfinance, alpaca-py, Anthropic SDK) in-context during coding sessions without tab-switching.
 
 ## LOW PRIORITY — Polish & Signal Quality

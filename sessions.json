@@ -1160,5 +1160,26 @@
       "failures": 0,
       "notes": "pure backend change"
     }
+  },
+  {
+    "session": 68,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Production startup now uses gunicorn with 4 uvicorn workers when PROD=1 — keeps hot-reload for dev, adds process isolation and CPU parallelism for production deploys",
+    "files": [
+      "run.sh"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    }
   }
 ]

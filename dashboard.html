@@ -1226,6 +1226,28 @@ const SESSIONS = [
       "failures": 0,
       "notes": "pure backend change"
     }
+  },
+  {
+    "session": 67,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Alpaca broker calls now retry on server errors and validate positions before closing — prevents silent trade drops on 503s and crashes on already-closed positions",
+    "files": [
+      "src/stockcards/services/alpaca.py",
+      "tests/test_alpaca.py"
+    ],
+    "tests": {
+      "before": 1231,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure backend change"
+    }
   }
 ];
 
