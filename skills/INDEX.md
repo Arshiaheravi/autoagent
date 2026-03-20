@@ -28,6 +28,7 @@ Read this first to find the right skill file before starting any task.
 | Brand color + font system | `brand-guidelines.md` | StockCards palette, Anthropic palette, CSS variable rules |
 | Animated GIFs for Slack | `slack-gif.md` | PIL + imageio, emoji/message sizes, animation techniques |
 | Creating new skill files | `skill-creator.md` | Skill file format, quality checklist, when to create vs reuse |
+| Visual art / posters / design images | `canvas-design.md` | 2-phase: philosophy (.md) then canvas (.png/.pdf), 90% visual 10% text |
 
 ## Common task workflows (already proven)
 
