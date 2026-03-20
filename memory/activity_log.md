@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #49]
+DONE: Built Discord webhook alert integration — PLAY signals are posted to a configured Discord channel after each daily 4:05 PM scan via rich embeds (ticker, pattern type, score, ATH distance, R:R ratio, sector rank). Admin test endpoint verifies the webhook. No new dependency — uses stdlib urllib.
+IMPACT: Traders can subscribe to a free #stockcards-alerts Discord channel for instant PLAY alerts, creating a viral organic growth loop at zero marginal cost. Community Discord servers drive word-of-mouth without any paid acquisition. Set DISCORD_WEBHOOK_URL in .env to activate.
+FILES: src/stockcards/config.py, src/stockcards/services/discord_service.py, src/stockcards/services/leaderboard_service.py, src/stockcards/routes/admin.py, tests/test_discord.py
+
+---
+
 This file tracks what the agent has done across all sessions.
 
 ---

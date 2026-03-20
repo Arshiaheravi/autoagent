@@ -32,6 +32,7 @@
 | Clerk (optional) | `CLERK_SECRET_KEY` | ⚠️ | clerk.com → API Keys | Server-side JWT validation |
 | Alpaca | `ALPACA_API_KEY` | ❌ | alpaca.markets → Paper Trading → API Keys | Auto-place trades on PLAY signals (paper mode by default) |
 | Alpaca | `ALPACA_SECRET_KEY` | ❌ | alpaca.markets → Paper Trading → API Keys | Required alongside ALPACA_API_KEY |
+| Discord | `DISCORD_WEBHOOK_URL` | ❌ | Discord channel → Edit → Integrations → Webhooks → Copy URL | Post PLAY signal alerts to a Discord channel after each daily scan |
 
 ---
 

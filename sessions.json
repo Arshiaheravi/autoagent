@@ -699,5 +699,22 @@
     ],
     "tests": {"before": 1094, "after": 1122, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright skipped — server not running during session"}
+  },
+  {
+    "session": 49,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Added Discord webhook integration so PLAY signals are automatically posted to a Discord channel after each daily scan — traders can subscribe to a #stockcards-alerts channel for free, driving organic community growth",
+    "files": [
+      "src/stockcards/config.py",
+      "src/stockcards/services/discord_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/routes/admin.py",
+      "tests/test_discord.py"
+    ],
+    "tests": {"before": 1122, "after": 1137, "status": "pass"},
+    "frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": ""},
+    "notes": "⚠️ Needs DISCORD_WEBHOOK_URL in .env to activate — set to a Discord channel webhook URL"
   }
 ]

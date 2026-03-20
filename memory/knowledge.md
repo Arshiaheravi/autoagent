@@ -140,8 +140,14 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #45 | 1078 passed | Volume Dry-Up alert — calculate_vdu_consecutive_days() + scan + email + admin route (+12 tests) |
 | #47 | 1094 passed | Smart Money Tracker — TrackedTrader/TraderPosition/UserFollowedTrader models + 7 endpoints + frontend (+16 tests) |
 | #48 | 1122 passed | Polymarket Live Smart Money Feed — PolymarketWallet/PolymarketBet/UserFollowedWallet + SSE feed + convergence alerts (+28 tests) |
+| #49 | 1137 passed | Discord webhook alert integration — discord_service.py + leaderboard hook + admin test endpoint (+15 tests) |
 
 ---
+
+### Session #49 Reflexion — 2026-03-20
+- ACCOMPLISHED: Discord webhook alert integration — `discord_service.py` with `send_play_alerts()` (embed builder, batch logic, stdlib urllib), hook into `leaderboard_service.py` as non-critical block (same pattern as AutoTrade hook), `POST /api/admin/discord-test` endpoint, 15 tests (1122 → 1137).
+- FAILED: Nothing failed — self-critique caught one design detail before coding: the `_post_to_webhook` function uses a context manager on `urlopen`, so test mocks needed `__enter__`/`__exit__` setup. Fixed in test design before running.
+- RULE: [2026-03-20] When using `urllib.request.urlopen` as a context manager in production code, test mocks must implement `__enter__` and `__exit__`. Pattern: `mock_resp.__enter__ = lambda s: s; mock_resp.__exit__ = MagicMock(return_value=False)`. Simpler alternative: use `requests` library which returns a plain response object (no context manager needed) — but stdlib urllib avoids adding a dependency.
 
 ### Session #48 Reflexion — 2026-03-20
 - ACCOMPLISHED: Polymarket Live Smart Money Feed shipped end-to-end — 3 DB models, full service layer (fetch/upsert/save/follow/poll/convergence/email), APScheduler 60s job, 6 REST endpoints + SSE stream, Pro/Elite paywall, wallet leaderboard + live feed + convergence section frontend. 28 tests, 1094 → 1122 passing.

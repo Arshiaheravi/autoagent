@@ -767,6 +767,26 @@ const SESSIONS = [
       "failures": 0,
       "notes": "5/6 checks pass; check 3 (signal cards) requires live SSE market data \u2014 not a code regression"
     }
+  },
+  {
+    "session": 48,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Added Polymarket Live Smart Money Feed — Pro/Elite users can now follow prediction market wallets, watch a live bet feed, and receive email alerts when followed wallets place new bets; Elite users see convergence alerts when a macro bet aligns with current PLAY signals",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/services/polymarket_service.py",
+      "src/stockcards/routes/polymarket.py",
+      "src/stockcards/services/scheduler.py",
+      "src/stockcards/app.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_polymarket.py"
+    ],
+    "tests": {"before": 1094, "after": 1122, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright skipped — server not running during session"}
   }
 ];
 
