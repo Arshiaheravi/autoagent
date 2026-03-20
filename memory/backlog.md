@@ -145,3 +145,67 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 ## AGENT SELF-GROWTH
 
 - **Agent architecture review** — read run.py fully, find one improvement to the agent loop itself.
+
+- **Create `autoagent/skills/audit.md` — full-project audit skill, run after every WORK session** — Write a comprehensive skill file that acts as a senior multi-disciplinary review of changed files before every commit. This is the quality gate that catches everything tests miss. The agent reads this skill and runs through every checklist item on files changed this session only (not a full codebase scan — that's too slow). Full codebase scan runs on BRAIN/DEEP sessions only.
+
+  The skill file must cover ALL of these lenses:
+
+  **1. Senior Backend Engineer**
+  - No N+1 queries, no missing DB indexes, no raw SQL injection vectors
+  - All routes have proper auth gating (free vs Pro vs Elite vs admin)
+  - No secrets or API keys hardcoded in source files
+  - Every external call (yfinance, Stripe, Resend, Alpaca, Polymarket) wrapped in try/except with graceful fallback
+  - No blocking I/O on the async event loop
+  - All new DB models have auto-create on startup
+
+  **2. Senior Frontend Engineer**
+  - No JS errors in console
+  - All API calls have loading states and error states — never leaves user staring at blank
+  - Mobile responsive at 375px width
+  - No broken links, no missing assets
+  - Consistent dark theme — no white flash, no unstyled elements
+
+  **3. Security (OWASP Top 10)**
+  - No XSS: user-supplied content escaped before rendering
+  - No SQL injection: all DB queries use ORM or parameterized statements
+  - No IDOR: users can only access their own data
+  - JWT validated server-side on every protected route
+  - Admin endpoints require password — never exposed unauthenticated
+  - No sensitive data in logs
+
+  **4. UX / Product Designer**
+  - Every new feature has an empty state
+  - Every action has feedback (spinner, success toast, error message)
+  - One primary CTA per screen — no competing buttons
+  - New pages follow existing dark theme card style and color tokens
+  - Free tier limits shown gracefully with upgrade prompt, not a crash
+
+  **5. Growth Hacker / Marketer**
+  - Every new Pro/Elite feature has a visible locked state for free users with upgrade CTA
+  - Track Record / signal stats always visible on landing — social proof above the fold
+  - Any new page that could rank on Google has `<title>` and `<meta description>`
+  - Email alerts include StockCards branding + link back to app
+  - New viral features have a share button or referral hook
+
+  **6. Financial Compliance (Canadian market)**
+  - No page promises guaranteed returns or uses language like "will go up"
+  - Signal cards include "Not financial advice" where legally required
+  - TFSA/RRSP messaging is accurate — no CRA compliance violations
+  - Track Record shows verified returns with proper disclaimer
+
+  **7. Performance**
+  - No new endpoint takes >2s on warm cache
+  - All new DB queries use indexed columns
+  - Background jobs don't block the main event loop
+
+  **After the audit:** fix any issues found before committing. Log anything too large to fix now to `autoagent/memory/tech_debt.md` with a one-line description. Never commit knowing there is a security issue.
+
+- **Download and integrate all Anthropic official skills** — Clone or download all 17 skills from `https://github.com/anthropics/skills` into `autoagent/skills/anthropic/`. Read each one and extract the rules/patterns into the agent's own skill files so they are available every session without needing to re-fetch. The most useful ones for this project are:
+  - `webapp-testing` → merge into `autoagent/skills/playwright.md` (Playwright patterns for testing the frontend)
+  - `frontend-design` → merge into `autoagent/skills/design.md` (production-grade UI patterns)
+  - `mcp-builder` → save as `autoagent/skills/mcp.md` (for future MCP integrations)
+  - `claude-api` → save as `autoagent/skills/claude_api.md` (when building Claude-powered features)
+  - `pdf`, `xlsx`, `docx` → save as `autoagent/skills/office.md` (for any export features)
+  - `skill-creator` → read and use to improve the agent's own skill files
+  - Download approach: use `curl` or `WebFetch` to fetch each raw SKILL.md file directly from GitHub raw URLs (e.g. `https://raw.githubusercontent.com/anthropics/skills/main/webapp-testing/SKILL.md`). No cloning needed — just fetch the markdown and save locally.
+  - After saving, update `autoagent/PROMPT.md` AVAILABLE SKILLS list so the agent knows they exist and reads them when relevant.

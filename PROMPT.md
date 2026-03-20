@@ -57,6 +57,11 @@ Re-read the 3 most-changed functions/sections you just wrote. Ask:
 Fix anything found BEFORE running tests. This catches a class of bugs that tests miss.
 Skip only if: zero Python code was changed this session.
 
+### STEP 0.5 — Multi-disciplinary audit (if `autoagent/skills/audit.md` exists)
+Read `autoagent/skills/audit.md` and run every checklist against the files changed this session.
+Fix all issues before proceeding. Log anything too large to fix now to `autoagent/memory/tech_debt.md`.
+Skip only if: zero files were changed this session.
+
 ### STEP 1 — Run tests (ALL session types that touched Python code)
 ```
 py -m pytest tests/ -q --ignore=tests/test_e2e.py
