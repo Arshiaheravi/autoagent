@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — META [session #72]
+IMPROVED: (1) Fixed PROMPT.md autoagent push command `push origin main` → `push origin master` — the autoagent repo branch is `master`, not `main`; this silently failed every push since the command was written. (2) Fixed duplicate `6.` step numbering in PROMPT.md STEP 4 — second "6." was activity_log write, now correctly numbered 7/8/9. (3) Reordered backlog — moved "Score velocity chip" above "Seed Track Record" (Seb-blocked) so next WORK session immediately picks an autonomous task. (4) Removed stale "Agent architecture review" backlog item — it said "DONE this session" which was confusing.
+PATTERNS FOUND: Autoagent push branch was wrong in PROMPT.md (main vs master) — this would fail every WORK session that touched autoagent files. Duplicate step numbers in STEP 4 — risk of agent skipping activity_log write. Seb-blocked task at top of HIGH PRIORITY caused agents to read past it before finding an autonomous task.
+PREDICTED IMPACT: Autoagent pushes no longer silently fail. STEP 4 logging is unambiguous. Next WORK session picks "Score velocity chip" immediately.
+
+---
+
 ## 2026-03-20 — FEATURE [session #71]
 DONE: Added tight base quality score — pure `calculate_tight_base()` in analysis.py detects when last 10 bars' high-low range is <3% of price (O'Neil's tight area), +10 pts in signals.py, `tight_base` field on StockSignal, amber "Tight Base" chip on card face, score_breakdown entry. 7 new tests, 1247 → 1254 passing.
 IMPACT: O'Neil's #1 breakout precursor is now scored and visible on every card — a stock coiling in an extremely narrow range signals that sellers are exhausted and institutional accumulation is complete. No competitor surfaces this at card level.
