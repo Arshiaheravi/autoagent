@@ -136,6 +136,22 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 | #40 | 1058 passed | Canadian ticker expansion — 23 new TSX stocks + class-suffix fix +4 tests |
 | #43 | 1058 passed | audit.md skill creation — agent-only files, no Python code changed |
 | #41 | 1058 passed | Signal comparison modal — pure frontend, no new tests needed |
+| #44 | 1066 passed | Account settings page — GET /api/account + PATCH /api/account/alerts (+8 tests) |
+| #45 | 1078 passed | Volume Dry-Up alert — calculate_vdu_consecutive_days() + scan + email + admin route (+12 tests) |
+
+---
+
+### Session #45 Reflexion — 2026-03-19
+- ACCOMPLISHED: Full VDU alert pipeline — pure analysis function, watchlist scanner (yfinance), email (Resend pattern), admin trigger endpoint, 12 tests.
+- FAILED: One test assertion wrong — assumed 2-ticker subject contained first ticker's name, but the multi-ticker path uses generic "N watchlist tickers" message. Fixed in test.
+- RULE: [2026-03-19] When testing email subject lines with multi-item inputs, always check which branch (1 vs N items) your test data triggers — assert the shared invariant (e.g. "VDU" in subject), not an item-specific value.
+
+---
+
+### Session #44 Reflexion — 2026-03-19
+- ACCOMPLISHED: Account settings page — backend (account.py), model fields, frontend page, 8 tests. Previous session staged all work but didn't commit.
+- FAILED: Nothing failed this session — inherited fully staged, passing work and committed it.
+- RULE: [2026-03-19] When git status shows staged files (M/A in first column) alongside unchecked current_task.md steps — skip re-implementing, run tests directly, then commit. The staged state is the prior session's output.
 
 ---
 

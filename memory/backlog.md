@@ -128,10 +128,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## MEDIUM PRIORITY — User Value
 
-- **Volume dry-up alert** — Watchlist feature: alert user when a watched WATCH/DECK signal shows VDU (volume < 50% of 50-day avg) for 3+ consecutive days — O'Neil VDU signal that breakout is imminent. New check in watchlist scan logic + email.
-
-- **Account settings page** — Dedicated /account view showing: current subscription tier, watchlist, alert preferences (email on/off), API key status, last login. Currently this info is scattered or unavailable. Needed before first paying user.
-
 ---
 
 ## LOW PRIORITY — Polish & Signal Quality

@@ -4,6 +4,20 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 18:30 — FEATURE [session #45]
+DONE: Added Volume Dry-Up (VDU) alert — calculate_vdu_consecutive_days() pure function in analysis.py; scan_vdu_watchlist() fetches volume via yfinance and returns tickers with 3+ day VDU; send_vdu_alert_email() sends dark-themed email with O'Neil VDU explanation; POST /api/admin/vdu-scan triggers scan for all active users with alerts on.
+IMPACT: Traders now get notified when a watchlist stock's volume dries up for 3+ consecutive days — the O'Neil signal that sellers are exhausted and a breakout is imminent. Previously traders had to check charts manually every day.
+FILES: src/stockcards/services/analysis.py, src/stockcards/services/watchlist_service.py, src/stockcards/services/email_service.py, src/stockcards/routes/admin.py, tests/test_vdu.py
+
+---
+
+## 2026-03-19 18:00 — FEATURE [session #44]
+DONE: Built account settings page — GET /api/account and PATCH /api/account/alerts endpoints; last_login and email_alerts_enabled fields on User model; last_login stamped on every successful login; /account frontend page with subscription tier, watchlist count, alert toggle, and member-since date.
+IMPACT: Before this, traders had no single place to see their account status. Now subscription tier, alert preferences, and last login are visible in one view — required before any paying user onboards.
+FILES: src/stockcards/db/models.py, src/stockcards/routes/auth.py, src/stockcards/routes/account.py, src/stockcards/app.py, frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_account.py
+
+---
+
 ## 2026-03-19 — AGENT SELF-GROWTH [session #43]
 DONE: Created autoagent/skills/audit.md — a virtual senior dev team audit skill with 8 team members (Alex/backend, Sarah/frontend, Marcus/security, Priya/UX, Jordan/growth, Chen/compliance, Ama/devops, Leo/consistency), each with a concrete checklist. Updated INDEX.md to include audit.md in the task-to-skill lookup table.
 IMPACT: Every future WORK session now has a structured pre-commit quality gate — the agent re-reads all changed files through 8 specialist lenses before committing. Security failures (Marcus) are blocking; all others are fixed or deferred to tech_debt.md. This catches bugs that tests miss: intent drift, missing UX empty states, compliance copy violations, and IDOR vulnerabilities.

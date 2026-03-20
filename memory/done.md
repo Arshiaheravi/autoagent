@@ -6,6 +6,8 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-19
 
+- **[SESSION #45] Volume Dry-Up (VDU) alert** — calculate_vdu_consecutive_days() + scan_vdu_watchlist() + send_vdu_alert_email() + POST /api/admin/vdu-scan; 12 new tests (1078 total).
+- **[SESSION #44] Account settings page** — GET /api/account + PATCH /api/account/alerts; last_login + email_alerts_enabled on User; /account frontend view with tier, watchlist, alert toggle; 8 new tests (1066 total).
 - **[SESSION #43] Create autoagent/skills/audit.md** — 8-person virtual senior dev team audit skill (Alex/backend, Sarah/frontend, Marcus/security, Priya/UX, Jordan/growth, Chen/compliance, Ama/devops, Leo/consistency); STEP 0.5 in PROMPT.md was already wired; INDEX.md updated with audit.md reference.
 - **[SESSION #41] Signal comparison modal** — "Compare" button on each card pins it; pinning 2 opens a side-by-side modal with pattern, score, R:R, ATH distance, sector rank, and top score drivers. Pure frontend. 1058 tests (unchanged).
 - **[SESSION #39] Stale consolidation penalty** — >80 bar consolidations get -5 pts scoring penalty; prevents long dead bases from scoring as high as fresh patterns. 1048 → 1054 tests.

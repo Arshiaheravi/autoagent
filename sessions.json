@@ -598,5 +598,58 @@
       "failures": 0,
       "notes": "agent self-growth session — no Python or frontend code changed"
     }
+  },
+  {
+    "session": 44,
+    "date": "2026-03-19",
+    "time": "18:00",
+    "type": "work",
+    "summary": "Added account settings page so traders can view their subscription tier, watchlist, alert preferences, and last login in one dedicated /account view",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/routes/auth.py",
+      "src/stockcards/routes/account.py",
+      "src/stockcards/app.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_account.py"
+    ],
+    "tests": {
+      "before": 1058,
+      "after": 1066,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running in this environment"
+    }
+  },
+  {
+    "session": 45,
+    "date": "2026-03-19",
+    "time": "18:30",
+    "type": "work",
+    "summary": "Added Volume Dry-Up (VDU) alert — when a watchlist stock shows volume below 50% of its 50-day average for 3+ consecutive days, traders get an email warning that a breakout may be imminent",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/watchlist_service.py",
+      "src/stockcards/services/email_service.py",
+      "src/stockcards/routes/admin.py",
+      "tests/test_vdu.py"
+    ],
+    "tests": {
+      "before": 1066,
+      "after": 1078,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only feature, no frontend changes"
+    }
   }
 ]
