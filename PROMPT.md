@@ -49,6 +49,12 @@ Before starting any task, classify its complexity tier:
 
 For COMPLEX tasks: spawn a mental sub-investigation before touching any code. "What does the code currently do?" must be answered before "What should I change?"
 
+**For retried/resumed tasks** (current_task.md has checked AND unchecked steps — task was attempted before):
+1. Read the previous session's failure in `activity_log.md` — what approach was tried and why it failed
+2. Check `knowledge.md` for any recorded dead_ends on this task
+3. Explicitly choose a DIFFERENT approach than what failed — write it at the top of your new plan
+4. Never repeat a failing approach hoping it works this time
+
 This prevents wasted planning turns on trivial changes and prevents unplanned execution on complex ones.
 
 ## WHEN A TOOL CALL FAILS OR RETURNS UNEXPECTED RESULTS
@@ -147,6 +153,13 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
    - RULE: one concrete rule learned (even if nothing failed — confirm what worked)
    **CRITICAL: APPEND rules, never overwrite existing ones. Each new rule gets a date. Rewriting old rules silently destroys accumulated reasoning — structured incremental updates are the only safe pattern.**
    This is mandatory, not optional. Skipping it loses the learning from every session.
+
+   **Use these structured memory types when logging:**
+   - `[GOTCHA]` — Non-obvious constraint or trap. Example: `[GOTCHA] yfinance uses adjusted close by default — RSI must use close, not adj_close`
+   - `[PATTERN]` — Reusable implementation pattern. Example: `[PATTERN] All analysis.py functions are pure — no I/O, no yfinance, no side effects`
+   - `[DEAD_END]` — Failed approach + why + what worked instead. Example: `[DEAD_END] Measuring pole across 75 bars → false positives. Use concentrated 35-bar window instead.`
+   - `[RECIPE]` — Step-by-step procedure for recurring task. Example: `[RECIPE] Add CA ticker: 1. FALLBACK_CA 2. resolve_yf_ticker() suffix check 3. test`
+   - `[RULE]` — Standard rule discovered. Example: `[RULE] Never commit red tests — fix all failures first`
 8. Update `autoagent/memory/knowledge.md` test suite history table with new test count
 
 ## CONFIG / IMPORT RULES

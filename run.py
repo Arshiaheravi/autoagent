@@ -251,6 +251,17 @@ def _read_exit_signal() -> bool:
 # ── Rate-limit exponential backoff ────────────────────────────
 _BACKOFF_STEPS = [5 * 60, 10 * 60, 15 * 60]  # 5min, 10min, 15min
 
+# Billing errors are non-retryable (different from rate limits even if both return 429)
+_BILLING_ERROR_PATTERNS = [
+    "insufficient balance", "no credits", "credits exhausted",
+    "subscription expired", "payment required", "please recharge",
+    "no resource package", "billing",
+]
+
+def _is_billing_error(text: str) -> bool:
+    lower = text.lower()
+    return any(p in lower for p in _BILLING_ERROR_PATTERNS)
+
 def _backoff_sleep(attempt: int):
     secs = _BACKOFF_STEPS[min(attempt, len(_BACKOFF_STEPS) - 1)]
     print(f"  [AutoAgent] Rate limit — sleeping {secs//60}min (attempt {attempt+1})...")
@@ -550,7 +561,18 @@ def run():
         do_resume = False  # Only resume on first session
 
         if not success:
-            # Check if it's a rate limit (exit code non-zero)
+            # Check stderr/stdout for billing error (non-retryable) vs rate limit (retryable)
+            # Read last_session_status.json for clues if Claude wrote it
+            last_status_text = ""
+            if LAST_STATUS_FILE.exists():
+                try: last_status_text = LAST_STATUS_FILE.read_text(encoding="utf-8")
+                except Exception: pass
+
+            if _is_billing_error(last_status_text):
+                print("\n  [AutoAgent] BILLING ERROR detected — not retryable. Check your Anthropic account balance.")
+                print("  Stopping until manually restarted.")
+                break
+
             if rate_limit_attempts < len(_BACKOFF_STEPS):
                 _backoff_sleep(rate_limit_attempts)
                 rate_limit_attempts += 1
