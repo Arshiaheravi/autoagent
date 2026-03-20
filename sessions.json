@@ -885,5 +885,27 @@
       "failures": 0,
       "notes": "No code changes -- meta session only"
     }
+  },
+  {
+    "session": 56,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added a dedicated Pricing page so traders can compare tiers and upgrade without hunting through modals — full-page hero, 3-tier cards, testimonials, and FAQ reachable from nav",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1171,
+      "after": 1171,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Pure frontend static page — no Playwright server running"
+    }
   }
 ]

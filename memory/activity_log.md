@@ -1,5 +1,13 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #56]
+DONE: Added dedicated Pricing nav page — `/pricing` tab with hero section, 3-tier cards (Free / Pro $29 / Elite $79), static testimonials row, and FAQ grid. Reuses existing `.pricing-col` and `.pricing-cta` CSS classes from the modal; adds `.pricing-page-*` layout classes for full-page structure. All CTAs wire to `startCheckout()` (unauthenticated users redirected to signup).
+IMPACT: Traders can now navigate directly to a conversion-optimised pricing page instead of relying on a popup modal — shareable URL, better SEO, and clearer upgrade path at the moment a user decides to subscribe.
+FILES: frontend/index.html, frontend/styles.css
+
+---
+
+
 ## 2026-03-20 — META [session #55]
 IMPROVED: (1) Added missing Session #50 reflexion to knowledge.md (options sentiment rule: guard options calls with market==US, Neutral chip is noise); (2) Rebuilt backlog from 4 thin items to 10 concrete agent-buildable tasks (Stripe pricing page, email welcome sequence, push notifications, testimonials strip, alert threshold setting, cache decorators, pattern thumbnails, hooks extraction, skill extraction); (3) Broke the monolithic `everything-claude-code` task into 2 focused subtasks; (4) Added early-capture rule to PROMPT.md Step 0 — reflexion RULE must be written to knowledge.md before running tests, not deferred to Step 4 when context may be exhausted.
 PATTERNS FOUND: Session #50 reflexion was missing — the step-4-last ordering means reflexion gets dropped when context is tight. Backlog had drifted to 4 items (2 blocked on Seb), risking agent stalls. The `everything-claude-code` task was too large to start.

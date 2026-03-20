@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #56] Stripe pricing page** — Dedicated /pricing nav tab with hero, 3-tier cards (Free/Pro $29/Elite $79), testimonials, and FAQ; reuses modal CSS classes, CTAs wire to startCheckout().
 - **[SESSION #54] Download and integrate Anthropic official skills** — Fetched frontend-design, skill-creator, and claude-api SKILL.md files; merged frontend-design principles into skills/design.md (anti-AI-slop rules, color discipline, animation guidelines); created skills/claude_api.md (model selection, streaming, tool use, pitfalls); updated INDEX.md; cleaned stale backlog items.
 - **[SESSION #53] Auto-Trader Frontend** — Admin-gated page with Alpaca status, settings panel, account summary, and trade log table; complete UI for managing paper trading without raw API calls.
 - **[SESSION #49] Discord Webhook Alert Integration** — discord_service.py sends PLAY signal embeds to a Discord channel after each daily scan; admin test endpoint; 15 new tests (1137 total). Set DISCORD_WEBHOOK_URL to activate.

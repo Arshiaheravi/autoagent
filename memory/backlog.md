@@ -6,8 +6,6 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 ## HIGH PRIORITY — Core / Revenue
 
-- **Stripe pricing page (frontend)** — Add a `/pricing` nav tab with three tiers (Free / Pro $29/mo / Elite $79/mo). Cards show feature list per tier, highlight Pro, and have a "Get Started" CTA that links to signup. Pure frontend, no Stripe API calls yet — just the conversion page. Add `STRIPE_SECRET_KEY` to KEYS_NEEDED.md when implementing backend later.
-
 - **Email welcome sequence** — When a user signs up (POST /api/auth/register already exists), trigger a 3-email drip via Resend: (1) welcome + what PLAY means (immediate), (2) how to read a signal card (day 2), (3) upgrade prompt with track record (day 5). Use `APScheduler` for scheduled sends. Store sent_at timestamps in User model. Uses existing `email_service.py` patterns.
 
 - **Seed Track Record with real historical data** — Seb action: hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements (ticker, entry price, entry date, pattern type, confidence score). Activates the trust loop.
