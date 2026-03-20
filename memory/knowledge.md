@@ -233,3 +233,13 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 **FAILED**: WebSearch not available to subagent — used main context WebSearch directly. Minor routing inefficiency.
 
 **RULE**: **Self-critique before tests is the highest-ROI gate to add** — the multi-agent write→critique→test→validate cycle from LangChain's 2026 state-of-agent report shows critique catches a class of bugs tests can't (intent drift, missing wiring). 30 seconds of re-reading pays off more than any additional test.
+
+---
+
+### Session #33 Reflexion — 2026-03-19 (BRAIN)
+
+**ACCOMPLISHED**: Brain session researching 2026 agent reliability techniques. Skimmed activity_log (the new STEP 1B) — confirmed format failures in activity_log are the most repeated issue. Searched 4 topics. Evaluated ~10 techniques. Implemented 3: (1) Few-shot format anchoring — added CORRECT/WRONG examples directly in PROMPT.md next to the activity_log template; (2) Test-first specification rule in skills/testing.md — write what 3 tests will check before writing code; (3) Session-skimming step in BRAIN_PROMPT.md as STEP 1B before web searches. Logged 6 new sources.
+
+**FAILED**: Nothing failed.
+
+**RULE**: **Few-shot examples outperform rules for format compliance** — rules say "don't do X", examples show exactly what correct output looks like. The brain session itself demonstrated this: skimming the activity_log immediately found the real failure pattern (format drift) faster than any abstract search would have. Ground truth beats theory.

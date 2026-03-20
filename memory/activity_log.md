@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 — BRAIN SESSION [session #33]
+DONE: Researched 2026 agent reliability techniques and implemented 3 improvements to PROMPT.md, skills/testing.md, and meta/BRAIN_PROMPT.md.
+IMPACT: (1) Few-shot format examples in PROMPT.md eliminate recurring activity_log format failures; (2) Test-first specification rule in testing.md prevents scope drift before code is written; (3) Session-skimming step in BRAIN_PROMPT.md anchors future brain sessions to real failure patterns instead of hypotheticals.
+FILES: autoagent/PROMPT.md, autoagent/skills/testing.md, autoagent/meta/BRAIN_PROMPT.md, autoagent/brain/sources.md, autoagent/brain/techniques.md
+
+---
+
 ## 2026-03-19 — META SESSION [session #30]
 IMPROVED: (1) PROMPT.md step 2 — now requires `git log --oneline -5` check before continuing unchecked steps; (2) Added ZERO TOLERANCE rule — empty sessions forbidden, agent must pick next task when current appears done; (3) Added CONFIG/IMPORT RULES section — grep before referencing any config variable; (4) Cleared stale current_task.md (watchlist shipped at 4687c96 but never cleared); (5) Removed watchlist from backlog (already shipped).
 PATTERNS FOUND: current_task.md not cleared after commit (systemic); agent exits on "already done" without picking next task (repeated in 04:26, 04:38 sessions); cfg_live undefined error (config var used before defined).

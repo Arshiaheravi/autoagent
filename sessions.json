@@ -278,7 +278,7 @@
     "date": "2026-03-19",
     "time": "00:00",
     "type": "meta",
-    "summary": "Meta session: fixed 3 systemic agent failures — stale current_task.md blocking sessions, empty sessions on already-done tasks, and config var undefined errors causing runtime crashes",
+    "summary": "Meta session: fixed 3 systemic agent failures \u00e2\u20ac\u201d stale current_task.md blocking sessions, empty sessions on already-done tasks, and config var undefined errors causing runtime crashes",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/memory/current_task.md",
@@ -304,19 +304,75 @@
     "date": "2026-03-19",
     "time": "00:00",
     "type": "work",
-    "summary": "Added first-visit onboarding walkthrough — new users now see a 4-step guide explaining PLAY signals, how to read a card, and the TTF entry method before touching anything",
-    "files": ["frontend/index.html", "frontend/styles.css", "frontend/app.js"],
-    "tests": {"before": 958, "after": 1003, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "frontend-only change, Playwright not running"}
+    "summary": "Added first-visit onboarding walkthrough \u00e2\u20ac\u201d new users now see a 4-step guide explaining PLAY signals, how to read a card, and the TTF entry method before touching anything",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css",
+      "frontend/app.js"
+    ],
+    "tests": {
+      "before": 958,
+      "after": 1003,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "frontend-only change, Playwright not running"
+    }
   },
   {
     "session": 32,
     "date": "2026-03-19",
     "time": "14:00",
     "type": "work",
-    "summary": "Signal cards now score higher when their stock is in a leading sector — a stock in a sector outperforming SPY by 3%+ gets +5 pts; one in a lagging sector loses 3 pts. Sector strength data is fetched live and shown via /api/sectors.",
-    "files": ["src/stockcards/services/sector_rotation.py", "src/stockcards/routes/sector_rotation.py", "src/stockcards/services/analysis.py", "src/stockcards/services/signals.py", "src/stockcards/models/signals.py", "src/stockcards/routes/dashboard.py", "src/stockcards/app.py", "tests/test_sector_rotation.py"],
-    "tests": {"before": 1003, "after": 1028, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no frontend changes this session"}
+    "summary": "Signal cards now score higher when their stock is in a leading sector \u00e2\u20ac\u201d a stock in a sector outperforming SPY by 3%+ gets +5 pts; one in a lagging sector loses 3 pts. Sector strength data is fetched live and shown via /api/sectors.",
+    "files": [
+      "src/stockcards/services/sector_rotation.py",
+      "src/stockcards/routes/sector_rotation.py",
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/signals.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "src/stockcards/app.py",
+      "tests/test_sector_rotation.py"
+    ],
+    "tests": {
+      "before": 1003,
+      "after": 1028,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes this session"
+    }
+  },
+  {
+    "session": 33,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "brain",
+    "summary": "Researched 2026 agent techniques and added three reliability improvements: few-shot format examples prevent log format drift, test-first specification rule stops scope drift before code is written, and session-skimming step anchors brain sessions to real failures",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/skills/testing.md",
+      "autoagent/meta/BRAIN_PROMPT.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md"
+    ],
+    "tests": {
+      "before": 0,
+      "after": 0,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "brain session \u2014 no code changes"
+    }
   }
 ]
