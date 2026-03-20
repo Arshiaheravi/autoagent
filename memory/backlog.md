@@ -146,59 +146,116 @@ Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x]
 
 - **Agent architecture review** — read run.py fully, find one improvement to the agent loop itself.
 
-- **Create `autoagent/skills/audit.md` — full-project audit skill, run after every WORK session** — Write a comprehensive skill file that acts as a senior multi-disciplinary review of changed files before every commit. This is the quality gate that catches everything tests miss. The agent reads this skill and runs through every checklist item on files changed this session only (not a full codebase scan — that's too slow). Full codebase scan runs on BRAIN/DEEP sessions only.
+- **Create `autoagent/skills/audit.md` — Virtual Senior Dev Team audit after every WORK session** — Write a skill file that simulates a full senior engineering team reviewing every change before it ships. The agent reads this file after every WORK session and methodically goes through each team member's checklist on the files changed that session. Any issue found must be fixed before committing. Issues too large to fix now go to `autoagent/memory/tech_debt.md`. This is the single most important quality gate in the entire system.
 
-  The skill file must cover ALL of these lenses:
+  The skill defines 8 virtual senior team members. For each one, the agent re-reads the changed files through that lens and asks: "Would this person approve this PR?"
 
-  **1. Senior Backend Engineer**
-  - No N+1 queries, no missing DB indexes, no raw SQL injection vectors
-  - All routes have proper auth gating (free vs Pro vs Elite vs admin)
-  - No secrets or API keys hardcoded in source files
-  - Every external call (yfinance, Stripe, Resend, Alpaca, Polymarket) wrapped in try/except with graceful fallback
-  - No blocking I/O on the async event loop
-  - All new DB models have auto-create on startup
+  ---
 
-  **2. Senior Frontend Engineer**
-  - No JS errors in console
-  - All API calls have loading states and error states — never leaves user staring at blank
-  - Mobile responsive at 375px width
-  - No broken links, no missing assets
-  - Consistent dark theme — no white flash, no unstyled elements
+  **TEAM MEMBER 1 — Alex, Staff Backend Engineer (10 years Python/FastAPI)**
+  Mandate: the backend must be bulletproof, consistent, and scalable.
+  Checklist:
+  - Every new route follows the pattern: routes/ imports services/, services/ imports nothing from routes/. One-way dependency only.
+  - No logic in routes — routes call service functions, services do the work
+  - Every external network call (yfinance, Stripe, Resend, Alpaca, Polymarket, SEC) is wrapped in try/except with a logged warning and graceful fallback — never crashes the endpoint
+  - No N+1 DB queries — batch queries where multiple rows are needed
+  - No blocking I/O on the async event loop — use `run_in_executor` for all sync calls
+  - All new Pydantic models have `model_config` set correctly
+  - New DB models auto-create on `create_app()` startup — never require manual migration
+  - Config variables go in `config.py` with a default — never `os.getenv()` scattered in routes
+  - API responses always snake_case. No camelCase in JSON responses.
+  - New endpoints added to `app.py` via `app.include_router()`
 
-  **3. Security (OWASP Top 10)**
-  - No XSS: user-supplied content escaped before rendering
-  - No SQL injection: all DB queries use ORM or parameterized statements
-  - No IDOR: users can only access their own data
-  - JWT validated server-side on every protected route
-  - Admin endpoints require password — never exposed unauthenticated
-  - No sensitive data in logs
+  **TEAM MEMBER 2 — Sarah, Senior Frontend Engineer (8 years JS/CSS)**
+  Mandate: the UI must be polished, consistent, and never leave the user confused.
+  Checklist:
+  - All JS in `frontend/app.js`, all CSS in `frontend/styles.css` — no new separate files ever
+  - Every API call has: loading state (spinner or skeleton), success state, error state with user-friendly message
+  - No `.TO` suffix added in frontend — backend handles all ticker resolution
+  - New UI elements use existing CSS variables and card patterns — no one-off inline styles
+  - Dark theme consistent: background `#0d1117`, card `#161b22`, text `#c9d1d9`, accent `#388bfd`
+  - Mobile-first: every new element tested at 375px, 768px, 1280px breakpoints
+  - No `console.error` left in production code
+  - New interactive elements have hover states and cursor:pointer
+  - Loading skeletons shown immediately — never a blank white flash
 
-  **4. UX / Product Designer**
-  - Every new feature has an empty state
-  - Every action has feedback (spinner, success toast, error message)
-  - One primary CTA per screen — no competing buttons
-  - New pages follow existing dark theme card style and color tokens
-  - Free tier limits shown gracefully with upgrade prompt, not a crash
+  **TEAM MEMBER 3 — Marcus, Application Security Engineer (OWASP certified)**
+  Mandate: zero security regressions. One vuln ships = company trust destroyed.
+  Checklist:
+  - No hardcoded secrets, API keys, passwords, or tokens anywhere in source files
+  - All user-supplied input rendered via textContent or escaped — never `innerHTML` with user data (XSS)
+  - All DB queries use SQLAlchemy ORM or parameterized statements — never f-string SQL (injection)
+  - No IDOR: every DB query that returns user data filters by `current_user.id` — users cannot access other users' data
+  - Admin routes check password/JWT — never accessible unauthenticated
+  - JWT secret is from `settings.jwt_secret_key` — never hardcoded
+  - Sensitive data (passwords, API keys, card numbers) never appear in log output
+  - No new `--dangerously-skip-permissions` or security-bypassing flags added anywhere
+  - CORS settings not widened beyond what's in config
 
-  **5. Growth Hacker / Marketer**
-  - Every new Pro/Elite feature has a visible locked state for free users with upgrade CTA
-  - Track Record / signal stats always visible on landing — social proof above the fold
-  - Any new page that could rank on Google has `<title>` and `<meta description>`
-  - Email alerts include StockCards branding + link back to app
-  - New viral features have a share button or referral hook
+  **TEAM MEMBER 4 — Priya, Senior UX Engineer + Product Designer (fintech specialist)**
+  Mandate: every user interaction must feel intentional, clear, and trustworthy — especially for financial data.
+  Checklist:
+  - Every new feature has an empty state design (what does the page look like with zero data?)
+  - Every destructive action (cancel subscription, delete watchlist) has a confirmation step
+  - Error messages are human-readable — "Could not load signals — try refreshing" not "500 Internal Server Error"
+  - Success actions have a visible confirmation (toast, green badge, updated number)
+  - Free-tier paywalls are respectful — show value first, then the lock. Never hide content without explaining why.
+  - New pages have a clear page title and one primary action per screen
+  - Signal cards maintain consistent anatomy: tier badge, ticker, confidence, pattern, R:R, earnings chip
+  - No layout shift when data loads — reserve space with skeletons before content arrives
 
-  **6. Financial Compliance (Canadian market)**
-  - No page promises guaranteed returns or uses language like "will go up"
-  - Signal cards include "Not financial advice" where legally required
-  - TFSA/RRSP messaging is accurate — no CRA compliance violations
-  - Track Record shows verified returns with proper disclaimer
+  **TEAM MEMBER 5 — Jordan, Growth Engineer + Performance Marketer**
+  Mandate: every feature must either acquire users, retain users, or convert free→paid.
+  Checklist:
+  - Every Pro/Elite feature visible to free users with a locked overlay and upgrade CTA — free users should always know what they're missing
+  - New pages that could rank on Google have `<title>`, `<meta name="description">`, and JSON-LD structured data
+  - Track Record / verified returns always visible above the fold on landing — this is the #1 conversion driver
+  - Email alerts include StockCards logo, signal summary, and a "View on StockCards" button — every email is a re-engagement touchpoint
+  - New features that could be shared (signal cards, trade results) have a share/copy button
+  - Upgrade modal shown after free user hits any gated feature — never a 403, always a conversion opportunity
+  - Any new metric tracked (win rate, avg return, # signals) shown publicly on the landing page if it makes the product look good
 
-  **7. Performance**
-  - No new endpoint takes >2s on warm cache
-  - All new DB queries use indexed columns
-  - Background jobs don't block the main event loop
+  **TEAM MEMBER 6 — Chen, Financial Analyst + Compliance Officer (Canadian securities)**
+  Mandate: no legal exposure. StockCards must never cross the line into financial advice.
+  Checklist:
+  - No copy promises specific returns: "AAPL will go up", "guaranteed 15%", "buy now" — these are illegal
+  - All signal cards and emails include "Not financial advice" or "For educational purposes only"
+  - TFSA/RRSP copy is legally accurate — no statements that could mislead on CRA rules
+  - Track Record shows verified personal returns with disclaimer: "Past personal returns do not guarantee future results"
+  - No new features that automatically execute trades without explicit user consent and confirmation
+  - Win rate displayed with sample size: "65% (n=42)" not just "65%"
+  - Any new auto-trade feature defaults to paper trading — live trading requires explicit opt-in
 
-  **After the audit:** fix any issues found before committing. Log anything too large to fix now to `autoagent/memory/tech_debt.md` with a one-line description. Never commit knowing there is a security issue.
+  **TEAM MEMBER 7 — Ama, Staff DevOps + Reliability Engineer**
+  Mandate: the system must stay up, stay fast, and never silently fail.
+  Checklist:
+  - No new endpoint exceeds 2s response time on warm cache — check with curl timing
+  - New background jobs use APScheduler (already in codebase) — never raw threads or bare asyncio tasks
+  - All background jobs have error logging — silent failures are invisible failures
+  - New DB queries hit indexed columns — no full table scans on large tables
+  - Cache TTL set appropriately: market data 5min, user data 1min, static data 1hr
+  - No infinite loops or unbounded retries in background jobs
+  - New yfinance/external calls respect rate limits — use batch endpoints, not individual calls in loops
+
+  **TEAM MEMBER 8 — Leo, Senior Technical Writer + Code Consistency Enforcer**
+  Mandate: the codebase must be readable and consistent — a new developer should understand any file in 5 minutes.
+  Checklist:
+  - No dead code left behind — removed features fully deleted, not commented out
+  - No duplicate logic — if the same calculation appears twice, it's in a shared service function
+  - Function names are verbs: `calculate_rsi()`, `get_screened_tickers()`, `send_play_alert()` — not `rsi()` or `tickers()`
+  - New files follow existing naming convention: routes use router noun (dashboard.py, admin.py), services use service noun (analysis.py, signals.py)
+  - No TODO comments left in committed code — either fix it or add to tech_debt.md
+  - `CLAUDE.md` updated if any new architectural pattern, convention, or file structure was introduced this session
+
+  ---
+
+  **HOW THE AGENT USES THIS SKILL:**
+  1. Get list of changed files: `git diff --name-only HEAD`
+  2. For each team member: re-read the changed files and check their list
+  3. Fix every issue found immediately
+  4. If an issue is too large to fix this session: append one line to `autoagent/memory/tech_debt.md`: `[DATE] [FILE] [TEAM MEMBER] — [issue description]`
+  5. Never commit with a known security issue (Marcus's list) — those are always blocking
+  6. All other issues: fix if <30 min, defer to tech_debt.md if larger
 
 - **Download and integrate all Anthropic official skills** — Clone or download all 17 skills from `https://github.com/anthropics/skills` into `autoagent/skills/anthropic/`. Read each one and extract the rules/patterns into the agent's own skill files so they are available every session without needing to re-fetch. The most useful ones for this project are:
   - `webapp-testing` → merge into `autoagent/skills/playwright.md` (Playwright patterns for testing the frontend)
