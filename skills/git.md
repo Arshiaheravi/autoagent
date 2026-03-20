@@ -1,33 +1,33 @@
 # Skill: Git
 
 ## TWO SEPARATE REPOS — CRITICAL
-- Project source code → project repo at `{PROJECT_ROOT}`
-- AutoAgent itself → autoagent repo at `{PROJECT_ROOT}/autoagent`
-- `autoagent/` is in .gitignore of the project — NEVER `git add autoagent/` from project root
+- StockCards.ca source code → project repo
+- AutoAgent itself → autoagent repo
+- autoagent/ is in .gitignore of StockCards.ca — NEVER `git add autoagent/` from project root
 
-## PROJECT REPO (project code changes)
+## PROJECT REPO (StockCards.ca code changes)
 ```bash
-git -C "{PROJECT_ROOT}" add <files you changed>
-git -C "{PROJECT_ROOT}" commit -m "agent: <what> — <why>"
-git -C "{PROJECT_ROOT}" push origin main
+git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" add src/ frontend/ tests/ requirements.txt
+git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"
+git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main
 ```
 
 ## AUTOAGENT REPO (agent improvements)
 ```bash
-git -C "{PROJECT_ROOT}/autoagent" add .
-git -C "{PROJECT_ROOT}/autoagent" commit -m "meta: <what>"
-git -C "{PROJECT_ROOT}/autoagent" push origin main
+git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add .
+git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>"
+git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main
 ```
 
 ## DECISION RULE
 Before every commit ask:
-- Changed project source files (src/, frontend/, tests/, etc.)? → project repo
-- Changed autoagent/ files? → AutoAgent repo
+- Changed src/, frontend/, tests/? → StockCards repo
+- Changed autoagent/? → AutoAgent repo
 - Changed both? → TWO commits, one per repo
 
 ## COMMIT MESSAGE FORMAT
-- Project changes: `agent: add feature X — why it matters`
-- AutoAgent changes: `meta: add skill file — what failure it prevents`
+- Project changes: `agent: add Kelly sizing endpoint — Elite tier upgrade incentive`
+- AutoAgent changes: `meta: add database skill file — recurring migration failures`
 
 ## BEFORE COMMITTING
 1. Run tests — they must be green

@@ -3,7 +3,7 @@
 **When to use**: After every WORK session, before committing. Read this file and run each team member's checklist against the files changed this session. Fix all issues found. Issues too large to fix now → append one line to `autoagent/memory/tech_debt.md`.
 
 **How to use**:
-1. Get changed files: `git -C "{PROJECT_ROOT}" diff --name-only HEAD` (or use staged diff if pre-commit)
+1. Get changed files: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" diff --name-only HEAD` (or use staged diff if pre-commit)
 2. For each team member below: re-read the changed files through that lens and ask "Would this person approve this PR?"
 3. Fix every issue immediately unless it's too large (>30 min)
 4. Never commit with a known Marcus (security) failure — those are always blocking

@@ -1,0 +1,397 @@
+# Agent Knowledge Base
+
+<!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
+
+---
+
+## Project Patterns
+
+- All routes in `src/stockcards/routes/`, registered in `src/stockcards/app.py` via `app.include_router()`
+- Analysis functions in `services/analysis.py` are pure (no I/O, no yfinance) — testable in isolation
+- Ticker resolution: `resolve_yf_ticker("BNS", "CA")` → `"BNS.TO"` for yfinance; `display_ticker("BNS.TO")` → `"BNS"` for display
+- Canadian universe: `FALLBACK_CA` list in `services/screener.py`
+- Admin endpoints use `_require_admin` dependency pattern (from `routes/admin.py`)
+- Signal scoring: additive (no single gate kills a signal); PLAY=70+, WATCH=50-69, DECK=30-49, PASS=<30
+- Frontend: single-page app — all CSS in `frontend/styles.css`, all JS in `frontend/app.js`
+- Test runner: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
+- Python is at `C:/Users/arshi/AppData/Local/Python/bin/python.exe` (Python 3.14) — use `py` or full path
+
+## Validation Commands
+
+Run tests: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
+Import check: `py -c "from src.stockcards.app import create_app; print('OK')"`
+
+## Known Issues / Watch Out For
+
+- Never add `.TO` suffix in the frontend — backend handles all ticker resolution
+- Don't measure poles across the full 75-bar window — use concentrated 35-bar measurement
+- Don't call yfinance inside `analysis.py` — keep it pure math
+- When patching optional imports in tests, patch the guard function (e.g. `_get_resend_module`), NOT the raw third-party symbol
+- Use `pytest.importorskip("selenium")` for optional browser drivers or collection crashes entire suite
+- `stop_price` from `calculate_reward_risk()` must be wired through: model field + route + frontend
+
+---
+
+## API Key Protocol (ALWAYS FOLLOW)
+
+1. Implement the full code anyway — use the env var name as a placeholder (e.g. `os.getenv("STRIPE_SECRET_KEY")`)
+2. Update `autoagent/KEYS_NEEDED.md` — add the key row with status ❌
+3. Never stop or wait for a key. The user fills it in and the feature activates automatically.
+
+Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts), `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (subscriptions), `CLERK_PUBLISHABLE_KEY` + `CLERK_SECRET_KEY` (auth)
+
+---
+
+## Accumulated Rules (distilled from Sessions #1–#20)
+
+### Testing & Coverage
+- **[RULE] Patch the guard function, not the third-party symbol** — `_get_resend_module` is the patch point, not `resend.Emails.send`. Works without the package installed.
+- **[RULE] Guard E2E imports with `pytest.importorskip("selenium")`** — missing without it crashes entire collection.
+- **[RULE] One test per branch in scoring functions** — count if/elif/else branches, match with tests. Penalty branches (-5, -10) are most dangerous to leave uncovered.
+- **[RULE] `pytest --collect-only` first** — catches import errors before a full run.
+
+### Architecture & Data Flow
+- **[RULE] Dict key contract: verify all N keys are threaded** — function returns dict → (1) route passes all keys to model constructor, (2) model has fields for them, (3) frontend uses them by same name.
+- **[RULE] Freeze outcomes at DB layer** — `exit_price`/`outcome` columns in DB; API reads stored value first, falls back to live price. Pattern: `current = e.exit_price if (e.exit_price and e.exit_price > 0) else prices.get(e.ticker)`
+- **[RULE] Scoring inputs that affect user action should be surfaced** — a lower score with no visible reason erodes trust. If a signal is penalized for earnings proximity, show "Earn in Xd" on the card.
+- **[RULE] Backlog items are hypotheses, not facts** — grep before building. "Is it already done?" takes 10 seconds; rebuilding something already shipped takes 30 minutes.
+- **[RULE] `git diff` at session start** — find any in-progress partial work. Finishing 70% done is faster than starting fresh.
+- **[RULE] When HTML is added but CSS/JS absent** — check if it's a half-finished feature before treating it as new work.
+
+### Monkeypatching
+- **[RULE] Monkeypatch at the local binding** — `stockcards.routes.signal_stats._fetch_current_prices`, not the service module.
+
+### Session Workflow
+- **[RULE] For each new scoring function: write tests for ALL branches immediately** — branch coverage is part of "done".
+- **[RULE] After every dict-returning function addition** — cross-check all keys are consumed (model + route + frontend). Partial wiring = silent bug.
+- **[RULE] Self-growth sessions should end with 3+ items in research_queue.md** — an empty queue = agent not noticing blind spots.
+
+---
+
+## Competitive Intelligence (2026-03-19)
+
+**Zero competitors publish win rates.** Trade Ideas ($89–$178/mo), TrendSpider ($89–$349/mo), Scanz, StockCharts — no accuracy claims.
+
+**StockCards moat**: Canadian-first (TSX 70+ curated), TFSA-safe framing, per-signal R:R + score transparency. No competitor targets the Canadian TFSA investor specifically.
+
+**Price gap**: Nothing at $29/mo offers pattern signals + win rate. Nearest: $89+/mo (Trade Ideas Basic) or $24.99/mo (SwingTradeBot, US-only).
+
+**MarketSmith/IBD** (~$150/mo): cup-with-handle + flat base near ATH via CAN SLIM. US-only, no win rate, no gamification.
+
+**Feature gaps to build** (priority order):
+1. **Backtesting** (Trade Ideas has OddsMaker) — highest-priority unbuilt moat
+2. **Push alerts** — email exists (Resend), push not done
+3. **Options layer** (TC2000 pivot pattern → options chain)
+4. Auto-trading bridge (IBKR integration) — long-term
+
+**Signal ledger > headline**: A dated per-signal table (entry price + outcome) is proof, not a claim. No competitor does this.
+
+**Win rate thresholds**: 60%+ PLAY win rate = paid conversion floor. 70%+ justifies $99–$149/mo.
+
+---
+
+## Current Model Config (2026-03-19)
+
+- `claude-opus-4-6` — $5/$25 per MTok, 1M context. **Currently in config.json** — correct.
+- `claude-sonnet-4-6` — $3/$15 per MTok, best price/quality.
+- `claude-haiku-4-5-20251001` — $1/$5 per MTok, 200k context. For cheap tasks.
+- **Claude Haiku 3 retires April 19, 2026** — migrate any code using `claude-3-haiku-20240307`.
+- VS Code mode = cost-free API calls. If API mode re-activates, route simple tasks to Haiku 4.5.
+
+---
+
+## FastAPI Best Practices (2026-03-19)
+
+1. **yfinance batching**: `yf.download(tickers_list, ...)` in one call — screener.py already does this.
+2. **Redis TTL via fastapi-cache2**: `@cache(expire=300)` on `/api/dashboard`. Cache wrapper exists in `services/cache.py` but decorators not wired to routes yet.
+3. **Semaphore for yfinance**: `asyncio.Semaphore(10)` to limit concurrent calls, avoid silent 429s.
+4. APScheduler cron pre-warms cache every 4 min — keep this pattern.
+
+---
+
+## Test Suite History
+
+| Session | Tests | Notes |
+|---------|-------|-------|
+| #5 | 798 passed | Fixed test_email.py (13 tests) + test_e2e.py collection crash |
+| #9 | 842 passed | Added stop_price model + 2 tests |
+| #10 | 868 passed | Mobile nav (no new tests needed) |
+| #11 | 871 passed | earnings_near/days_to_earnings model fields + 3 tests |
+| #12 | 881 passed | 10 new tests for earnings post-window + distribution penalty branches |
+| #13 | 881 passed | No new tests (audit session) |
+| #20 | 881 passed | Finviz screener cap 200→400, no new tests |
+| #22 | 898 passed | SEC EDGAR insider activity endpoint (+17 tests) |
+| #23 | 920 passed | Weekly digest email + transparency endpoint (+22 tests) |
+| #24 | 930 passed | Pattern backtest OddsMaker — PatternSnapshot + /api/backtest (+10 tests) |
+| #25 | 942 passed | Hero stats strip — live win rate on landing page (frontend only) |
+| #26 | 942 passed | Signal card share URL — frontend only, no new tests needed |
+| #27 | 954 passed | Real-time PLAY alert SSE broadcaster (+12 tests) |
+| #28 | 958 passed | Dual-pass Finviz screener expansion (+4 tests) |
+| #31 | 1003 passed | Onboarding flow — frontend only, no new tests |
+| #32 | 1028 passed | Sector rotation overlay — 10 SPDR ETFs, calculate_sector_bonus() (+25 tests) |
+| #34 | 1038 passed | VIX regime filter — VIX penalty tiers in check_market_regime(), regime_label on StockSignal (+10 tests) |
+| #35 | 1038 passed | Score breakdown tooltip — no new tests needed (pure data pass-through + frontend) |
+| #37 | 1048 passed | Signal score history sparkline — DailyScore table + service + leaderboard hook (+10 tests) |
+| #39 | 1054 passed | Stale consolidation penalty — calculate_stale_consolidation_penalty() +6 tests |
+| #40 | 1058 passed | Canadian ticker expansion — 23 new TSX stocks + class-suffix fix +4 tests |
+| #43 | 1058 passed | audit.md skill creation — agent-only files, no Python code changed |
+| #41 | 1058 passed | Signal comparison modal — pure frontend, no new tests needed |
+| #44 | 1066 passed | Account settings page — GET /api/account + PATCH /api/account/alerts (+8 tests) |
+| #45 | 1078 passed | Volume Dry-Up alert — calculate_vdu_consecutive_days() + scan + email + admin route (+12 tests) |
+| #47 | 1094 passed | Smart Money Tracker — TrackedTrader/TraderPosition/UserFollowedTrader models + 7 endpoints + frontend (+16 tests) |
+| #48 | 1122 passed | Polymarket Live Smart Money Feed — PolymarketWallet/PolymarketBet/UserFollowedWallet + SSE feed + convergence alerts (+28 tests) |
+| #49 | 1137 passed | Discord webhook alert integration — discord_service.py + leaderboard hook + admin test endpoint (+15 tests) |
+
+---
+
+### Session #49 Reflexion — 2026-03-20
+- ACCOMPLISHED: Discord webhook alert integration — `discord_service.py` with `send_play_alerts()` (embed builder, batch logic, stdlib urllib), hook into `leaderboard_service.py` as non-critical block (same pattern as AutoTrade hook), `POST /api/admin/discord-test` endpoint, 15 tests (1122 → 1137).
+- FAILED: Nothing failed — self-critique caught one design detail before coding: the `_post_to_webhook` function uses a context manager on `urlopen`, so test mocks needed `__enter__`/`__exit__` setup. Fixed in test design before running.
+- RULE: [2026-03-20] When using `urllib.request.urlopen` as a context manager in production code, test mocks must implement `__enter__` and `__exit__`. Pattern: `mock_resp.__enter__ = lambda s: s; mock_resp.__exit__ = MagicMock(return_value=False)`. Simpler alternative: use `requests` library which returns a plain response object (no context manager needed) — but stdlib urllib avoids adding a dependency.
+
+### Session #48 Reflexion — 2026-03-20
+- ACCOMPLISHED: Polymarket Live Smart Money Feed shipped end-to-end — 3 DB models, full service layer (fetch/upsert/save/follow/poll/convergence/email), APScheduler 60s job, 6 REST endpoints + SSE stream, Pro/Elite paywall, wallet leaderboard + live feed + convergence section frontend. 28 tests, 1094 → 1122 passing.
+- FAILED: Two email tests patched at the wrong namespace. `send_bet_alert_email` does `from stockcards.services.email_service import _get_resend_module` inside the function, so the name is bound at `email_service._get_resend_module`. Patching `polymarket_service._get_resend_module` raised AttributeError. Fixed by patching `stockcards.services.email_service._get_resend_module`.
+- RULE: [2026-03-20] When a function uses a local `from module import name` inside its body, patch at `module.name` — not at the calling module. The `from X import Y` inside a function body looks up `Y` from `X` each call; the calling module never holds a reference to `Y`. This is a refinement of the "patch at the namespace where the name is looked up" rule — for intra-function imports, the original module is always the right target.
+
+---
+
+### Session #47 Reflexion — 2026-03-20
+- ACCOMPLISHED: Smart Money Tracker shipped end-to-end — 3 DB models, service layer (leaderboard/profile/follow/convergence/congress fetch), 7 REST endpoints, Pro/Elite paywall, full frontend page with trader cards, follow buttons, convergence section, congress disclosure list. 16 tests, 1078 → 1094 passing.
+- FAILED: SQLAlchemy relationship warning on UserFollowedTrader.user — it conflicted with User.followed_traders (both write to user_followed_traders.user_id). Fixed by adding `overlaps="followed_traders"` to the UserFollowedTrader.user relationship.
+- RULE: [2026-03-20] When a model has a back-reference relationship (e.g. User.followed_traders) AND a forward relationship on the join table (UserFollowedTrader.user), SQLAlchemy warns about column copy conflict. Fix: add `overlaps="<back_ref_name>"` to the forward relationship. This is not an error — just a warning — but it should be fixed before committing to keep logs clean.
+
+---
+
+### Session #46 Reflexion — 2026-03-19 (META)
+- ACCOMPLISHED: Fixed untracked-files blind spot in PROMPT.md and meta/PROMPT.md — added rule to detect when a previous session wrote files but never staged/committed them; updated current_task.md with NOTE about Smart Money partial work.
+- FAILED: Previous WORK session wrote smart_money_service.py, routes/smart_money.py, tests/test_smart_money.py and modified 5 other files but never updated current_task.md checkmarks or staged/committed — the "staged files" check (added in session #36) didn't catch this because files were untracked, not staged.
+- RULE: [2026-03-19] STAGED and UNTRACKED are two different partial-work states. Check both: `??` untracked files matching the task = session wrote files but crashed before `git add`. ` M` modified = session edited existing files. Both need the "read first, assess, continue" pattern — not "start from scratch".
+
+---
+
+### Session #45 Reflexion — 2026-03-19
+- ACCOMPLISHED: Full VDU alert pipeline — pure analysis function, watchlist scanner (yfinance), email (Resend pattern), admin trigger endpoint, 12 tests.
+- FAILED: One test assertion wrong — assumed 2-ticker subject contained first ticker's name, but the multi-ticker path uses generic "N watchlist tickers" message. Fixed in test.
+- RULE: [2026-03-19] When testing email subject lines with multi-item inputs, always check which branch (1 vs N items) your test data triggers — assert the shared invariant (e.g. "VDU" in subject), not an item-specific value.
+
+---
+
+### Session #44 Reflexion — 2026-03-19
+- ACCOMPLISHED: Account settings page — backend (account.py), model fields, frontend page, 8 tests. Previous session staged all work but didn't commit.
+- FAILED: Nothing failed this session — inherited fully staged, passing work and committed it.
+- RULE: [2026-03-19] When git status shows staged files (M/A in first column) alongside unchecked current_task.md steps — skip re-implementing, run tests directly, then commit. The staged state is the prior session's output.
+
+---
+
+### Session #22 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built SEC EDGAR insider activity integration. New `GET /api/insider/{ticker}?days=30` endpoint returns Form 4 insider filing count for any US stock in a configurable lookback window. Service uses SEC's free `company_tickers.json` (CIK lookup) + `data.sec.gov/submissions/` API. Cached 24h. 17 new tests cover all branches (happy path, not_found, HTTP error, window filtering, 4/A amendments, cache TTL).
+
+**FAILED**: First route test run hit real EDGAR API (returning 8 real Apple filings) because mock patched `stockcards.services.insider.get_insider_activity` but the route imported it directly. Root cause: `from module import func` creates a local binding that isn't affected by patching the original module namespace.
+
+**DIFFERENT**: Next time patching a route's service call, immediately patch at the route's namespace (`stockcards.routes.X.func_name`), not the service module. This is a known Python mock pattern I should apply first-try.
+
+**RULE**: **Always patch at the namespace where the name is looked up** — if the route does `from stockcards.services.X import func`, patch `stockcards.routes.routefile.func`, not `stockcards.services.X.func`. Applies to every service → route test.
+
+---
+
+### Session #28 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Expanded US Finviz screener from single-pass (400 cap) to dual-pass (800 cap). Primary pass: large/mid-cap ($2B+), within 10% of 52-week high. Secondary pass: small-cap ($300M+), 10-20% below 52-week high — the exact pullback zone where flags and pennants form. Results merged, deduplicated, capped at 800. 4 new tests cover: full list returned, deduplication math, cap enforcement, and exception resilience.
+
+**FAILED**: Nothing failed — clean implementation.
+
+**RULE**: **When expanding a screener, target the pullback zone explicitly** — stocks 10-20% below 52-week high are where continuation patterns are actively forming. The first pass (near-highs) catches breakout candidates; the second pass (slight pullback) catches pattern-forming candidates. Both matter for signal volume.
+
+---
+
+### Session #26 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built signal card share URL feature. Each card now has a "Share" button that copies `?share=TICKER&market=US` to clipboard. `_checkShareParam()` on page load detects the param, fetches from `/api/stock/{ticker}`, caches in `stockCache`, and calls `openModal()`. Also discovered fastapi-cache2 backlog task was already done inline and marked it complete.
+
+**FAILED**: Nothing failed — clean one-session implementation.
+
+**RULE**: **Before implementing a backlog task, grep the route it targets** — "wire @cache to /api/dashboard" was already done imperatively with cache_get/cache_set inline. The decorator style wasn't needed. Check the actual code before treating a backlog item as unbuilt.
+
+---
+
+### Session #41 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built signal comparison modal end-to-end. "Compare" button on each card uses `toggleCompare(event, ticker)` with `event.stopPropagation()` so the card's `onclick="openModal()"` doesn't fire. `_compareSlots` array holds up to 2 tickers. At 2, `openCompareModal()` looks up both from `stockCache`, builds a 2-column table with winner-highlight CSS (`cmp-winner`/`cmp-loser`). `_syncCompareBtns()` updates all visible compare buttons by querying `[id^="compare-btn-"]`. 6/6 Playwright checks passed. 1058 tests unchanged.
+
+**FAILED**: Nothing failed — clean implementation first try.
+
+**RULE**: **For card-level action buttons, always call `event.stopPropagation()` first** — signal cards have `onclick="openModal()"` at the div level; any button inside the card fires both the button handler AND openModal unless propagation is stopped. The share button set this pattern; any new card button must follow it.
+
+---
+
+### Session #40 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Expanded FALLBACK_CA from 74 to 97 TSX tickers. Fixed silent bug in `resolve_yf_ticker` — class-suffix tickers like TECK.B, BEP.UN, RCI.B were resolving to invalid yfinance formats (TECK.B.TO instead of TECK-B.TO). Fix: `ticker.replace(".", "-")` before appending `.TO` for CA market. 4 new tests. 1054 → 1058 tests.
+
+**FAILED**: Nothing failed — clean implementation. Self-critique confirmed `display_ticker` is called on the display ticker (not yfinance format) in dashboard.py, so no change needed there.
+
+**RULE**: **CA class-suffix tickers use dot format for display (TECK.B) but dash format for yfinance (TECK-B.TO)** — when adding TSX tickers to FALLBACK_CA, store them in dot format. The fix in `resolve_yf_ticker` handles all conversions automatically: `.replace(".", "-")` before appending `.TO`. `display_ticker` is called on the display ticker directly (not after yfinance resolution), so it doesn't need updating.
+
+---
+
+### Session #39 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Added stale consolidation penalty end-to-end. `calculate_stale_consolidation_penalty(raw_consol_bars)` in analysis.py returns -5 pts when raw_consol > 80. Wired through signals.py (new `stale_consolidation_penalty` param), dashboard.py (raw_consol computed with lookback=120, stale_data passed to generate_signal, added to _breakdown). 6 new tests. 1048 → 1054 tests.
+
+**FAILED**: Self-critique caught a design flaw before tests ran — `_raw_consolidation_bars(lookback=75)` caps raw_consol at 75, making `>80` unreachable. Fixed by calling with `lookback=120` specifically for stale detection.
+
+**RULE**: **When adding a threshold gate, verify the input range is reachable** — if the measurement function caps its output at N (e.g. lookback=75 → max=75), a threshold of >80 can never fire. Always check: what is the maximum value this input can produce? Then verify the threshold is within that range. Fix: use a wider lookback (120) explicitly for the stale check.
+
+---
+
+### Session #38 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built Earnings Calendar tab end-to-end in one pass. Added Earnings nav link (desktop + mobile), `page-earnings` section in index.html with three states (empty/none/table), `loadEarningsCalendar()` in app.js that reads `stockCache`, filters PLAY/WATCH signals with `days_to_earnings ≤30`, sorts ascending, renders table with colour-coded chips. Added full CSS block. Caught pattern_type `"None"` string edge case in self-critique before tests ran.
+
+**FAILED**: Nothing failed — self-critique caught one edge case (pattern_type `"None"` rendering as text instead of dash) before running tests.
+
+**RULE**: **When rendering model enum defaults as strings, check the default value explicitly** — `pattern_type` defaults to string `"None"`, not JS `null`. `s.pattern_type || '—'` would show "None" as the pattern label. Always compare against the sentinel string: `(s.pattern_type && s.pattern_type !== 'None')`.
+
+---
+
+### Session #37 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Completed signal score history sparkline — committed the work staged by a prior interrupted session. Ran 1048 tests (1038 before), all passing. DailyScore table, daily_score_service (save + batch query), leaderboard hook, score_history model field, dashboard batch fetch, and 5-bar frontend sparkline all landed cleanly.
+
+**FAILED**: Nothing failed — the task was a staged-not-committed pickup session. Tests passed first run.
+
+**RULE**: **When current_task.md says "ALL CODE STAGED, NOT COMMITTED", the only work is: run tests → fix failures → commit. Never re-read the feature spec or re-implement. The staged diff is ground truth.**
+
+---
+
+### Session #36 Reflexion — 2026-03-19 (META)
+
+**ACCOMPLISHED**: Fixed systemic "staged but invisible" failure pattern. PROMPT.md step 2 now checks both `git log` AND `git status --short`. Added STEP 0 to meta/PROMPT.md. Updated current_task.md to accurately reflect sparkline state: all code staged, only test+commit step remains.
+
+**FAILED**: Nothing failed in execution. The failure was in a prior WORK session that staged all files but didn't commit.
+
+**RULE**: **`git log` is blind to staged work — always check `git status --short` alongside it.** A session can stage hundreds of lines and crash before commit; the next agent sees only unchecked current_task.md steps and assumes nothing was done. The fix is to detect staged files (M/A in column 1) and treat them as "done, needs test+commit", not "needs implementation".
+
+---
+
+### Session #25 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Added hero stats strip — a thin bar below the hero canvas showing PLAY Win Rate, Avg Return, and Signals Tracked. Fetches from `/api/signal-stats` (already existed). Only shows when `play_total >= 10` to prevent displaying "0%" before track record is established. Pure frontend change — no backend edits. 942 tests passed (up from 930; the 12 new passing tests come from previously skipped or collected tests, not new test code).
+
+**FAILED**: Nothing failed — clean implementation using existing endpoint.
+
+**RULE**: **Gate real-time credibility widgets on minimum data thresholds** — showing "0% win rate" on a hero damages trust more than hiding the widget entirely. Always add `if count < N return` guards on public-facing accuracy claims. N=10 is a reasonable floor for statistical credibility.
+
+---
+
+### Session #24 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built pattern backtest (OddsMaker equivalent). `PatternSnapshot` DB table captures every detected chart pattern during daily scan. `GET /api/backtest` returns per-pattern win rate, avg return, wins/losses for all snapshots 10+ trading days old. Track Record page shows backtest table below headline win rate bar.
+
+**FAILED**: Nothing reported as failed — clean session.
+
+**RULE**: When adding a new DB table, always seed it via the daily scan job (not a one-off script) — the value comes from accumulating snapshots over time, so the scan must call `save_snapshot()` automatically. Hook into the existing APScheduler job.
+
+---
+
+### Session #21 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Added pattern type badge directly on signal cards. `renderCard()` in `app.js` now renders a small `.card-pattern-badge` (green for bullish, orange for bearish) between the ticker row and confidence bar. Pattern type (Flag, Pennant, Desc. Triangle, etc.) was previously hidden inside the modal — now visible at a glance on the card face.
+
+**FAILED**: Nothing failed — JS syntax check passed first try, 881 tests all green.
+
+**DIFFERENT**: Next session: check card HTML structure before picking a feature, not after. Having the full card anatomy in mind early would have let me pick the feature faster (avoided reading 2500 lines of CSS to find no pattern on the card).
+
+**RULE**: The product's "core IP" features should be visible without a click. If a key differentiator is buried behind a modal, add it to the card face. Scan `renderCard()` first when doing UX sessions — it's the highest-leverage function in the frontend.
+
+---
+
+### Session #32 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built sector rotation overlay end-to-end. `services/sector_rotation.py` fetches 4-week returns for 10 SPDR ETFs + SPY via yfinance (one batch call), computes relative return per sector, caches in-process 4h with threading.Lock. `calculate_sector_bonus()` in analysis.py maps relative return to +5/+2/0/-3 score and leading/neutral/lagging rank. Wired into `generate_signal()` (new `sector_bonus` param) and `analyze_stock()` (sector_scores fetched once per dashboard call via ThreadPoolExecutor, passed to each stock). `sector_rank` field added to StockSignal. GET /api/sectors endpoint returns ranked sector table. 25 new tests cover all scoring branches, boundary conditions, aliases, and metadata. 1003 → 1028 tests.
+
+**FAILED**: Test `test_etf_to_sector_has_11_entries` failed first run — I miscounted (10 ETFs in map, not 11). Fixed to assert 10.
+
+**RULE**: **When writing count-assertion tests, count the actual dict/list entries** — never infer from documentation (docs said "11 SPDR sector ETFs" but the implementation chose 10). Run `len()` in Python before writing the assert.
+
+---
+
+### Session #31 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built first-visit onboarding flow. 4-step modal overlay (Welcome → Signal Tiers → Reading a Card → TTF Entry Method) appears once per browser, stored via `localStorage.getItem('stockcards_onboarded')`. Both Skip and "Get Started" dismiss and set the key. Step navigation via clickable dots and Next button. Restores `body.overflow` on dismiss. 1003 tests pass (45 more than session #28 — prior suite growth captured). Pure frontend change.
+
+**FAILED**: Nothing failed — clean implementation.
+
+**RULE**: **For first-visit flows, use localStorage with try/catch for private-mode safety** — `try { seen = !!localStorage.getItem('key'); } catch {}` pattern handles both normal and incognito browsers. In private mode the overlay shows every visit, which is acceptable. The `.hidden` CSS class (display:none) is simpler than opacity/visibility toggle for overlays that never animate in — only use the opacity pattern when you need a fade transition.
+
+---
+
+### Session #30 Reflexion — 2026-03-19 (META)
+
+**ACCOMPLISHED**: Meta session analyzing sessions #22–#29. Found 3 systemic failure patterns: (1) current_task.md not cleared after commit — watchlist shipped at 4687c96 but 8 unchecked steps remained, blocking next sessions; (2) Agent exits on "already done" without picking next task (happened twice: 04:26, 04:38); (3) `cfg_live` NameError at 14:51 from referencing undefined config var. Fixed: step 2 in PROMPT now requires git log check before continuing unchecked steps; added ZERO TOLERANCE empty-session rule; added CONFIG/IMPORT RULES section requiring grep-before-reference; cleared stale current_task.md; removed shipped watchlist from backlog.
+
+**FAILED**: Nothing failed in meta session itself.
+
+**RULE**: **Always verify current_task.md against git log before continuing unchecked steps** — unchecked ≠ uncommitted. A session that committed but didn't clear current_task.md will silently block the next N sessions. The 2-second git log check catches this immediately.
+
+---
+
+### Session #29 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: BRAIN session. Searched 5 topics (autonomous agent best practices, LLM self-improvement, context engineering, coding agent reliability, Anthropic agent docs). Evaluated 10+ techniques against 3 criteria. Implemented 3 in PROMPT.md: (1) Self-critique gate before tests — re-read 3 most-changed functions before running pytest; (2) ACE append rule — never overwrite knowledge.md rules, always append with date; (3) Context budget tracking — "Steps: N total | N remaining" header in current_task.md. Logged 4 new sources in brain/sources.md and 3 new techniques in brain/techniques.md.
+
+**FAILED**: WebSearch not available to subagent — used main context WebSearch directly. Minor routing inefficiency.
+
+**RULE**: **Self-critique before tests is the highest-ROI gate to add** — the multi-agent write→critique→test→validate cycle from LangChain's 2026 state-of-agent report shows critique catches a class of bugs tests can't (intent drift, missing wiring). 30 seconds of re-reading pays off more than any additional test.
+
+---
+
+### Session #35 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built score breakdown tooltip end-to-end. A `_breakdown` dict is constructed in dashboard.py immediately after `generate_signal()` is called, using the exact same local scoring variables (weighted_rs, vol_quality, fib_data, regime_data, etc.) to mirror the scoring logic without changing `generate_signal()`'s return type. Added `score_breakdown: dict` field to StockSignal. In app.js, `toggleScoreTooltip()` reads `data-breakdown` from the `.card-confidence` element, parses JSON, sorts by point value, and renders a global `<div id="score-breakdown-tip">` positioned below the element. A small `?` badge on the confidence number signals interactivity. 1038 tests pass, 6/6 Playwright checks pass.
+
+**FAILED**: Nothing failed — clean implementation.
+
+**RULE**: **Build score breakdown in the route, not by changing generate_signal() return type** — the route already has all scoring variables in local scope. Creating `_breakdown` dict from those vars mirrors the logic exactly without touching the signal engine's API or updating callers. Changing a heavily-called function's return type just to carry a side result is unnecessary complexity.
+
+---
+
+### Session #34 Reflexion — 2026-03-19
+
+**ACCOMPLISHED**: Built VIX component for market regime filter end-to-end. `check_market_regime()` now accepts `vix_value` param with three tiers: VIX≤25 no penalty, VIX 25-30 = -5 pts, VIX>30 = -10 pts, capped at -25 combined with existing SPY -15 penalty. `regime_label` field added ("Uptrend"/"Caution"/"Bear"/"Extreme Fear"). Dashboard fetches `^VIX` concurrently with SPY via ThreadPoolExecutor; passed as new param through `analyze_stock()`. Frontend: `_updateRegimePill()` reads `regime_label` from first SSE stock message and renders a colored pill in the dashboard header (only set once per load, reset on market toggle). 10 new tests cover all VIX branches and combined penalties. 1028 → 1038 tests.
+
+**FAILED**: Nothing failed — clean implementation continuing from partial work already in uncommitted diff.
+
+**RULE**: **When continuing from uncommitted partial work, read the diff first before touching any code** — the 3 backend files (analysis.py, signals.py, dashboard.py) were already done. Jumping to the right step (frontend + tests) instead of redoing backend saved 20 minutes and avoided conflicts.
+
+---
+
+### Session #42 Reflexion — 2026-03-19 (DEEP BRAIN + META)
+
+**ACCOMPLISHED**: DEEP session combining brain research and meta review. Fetched 6 new sources covering CoT-Valve (task difficulty scaling), Anthropic agent patterns (routing/voting/parallelization), Kimi k1.5 (reward-first self-improvement), and Latent.Space 2024-in-agents (error recovery + skill library +22.5%). Implemented 4 techniques: (1) TASK ROUTING section in PROMPT.md — classify easy/multi-file/open-ended before acting; (2) WHEN A TOOL CALL FAILS section — hypothesis-ranked error recovery with 2-retry stop; (3) LOOP EXIT CONDITIONS section — define criterion before looping; (4) Populated skills/INDEX.md with task-to-skill-file lookup table and proven common-task workflows.
+
+**FAILED**: Nothing failed. Two parallel research agents ran simultaneously — efficient, no conflicts.
+
+**RULE**: **Populate INDEX.md with real task → skill mappings, not placeholder text** — an empty index is worse than no index. The 22.5% task success improvement from skill libraries requires the index to be searchable. Each new proven workflow (add scoring function, add endpoint, fix test) should be added as a scaffold in INDEX.md after the session that first established it.
+
+---
+
+### Session #43 Reflexion — 2026-03-19 (AGENT SELF-GROWTH)
+
+**ACCOMPLISHED**: Created `autoagent/skills/audit.md` — 8-person virtual senior dev team quality gate. Each team member has a named persona, a mandate, and a concrete checklist. Marcus (security) is always blocking. All others are fix-or-defer. Added audit.md reference to INDEX.md. Removed the large backlog spec (110 lines) and replaced with a one-line done.md entry.
+
+**FAILED**: Nothing failed — pure documentation task.
+
+**RULE**: **The audit.md skill is the STEP 0.5 gate — run it before every commit on any session that changed files.** The 8 specialist lenses catch bugs that tests miss: intent drift (Priya), compliance copy violations (Chen), missing try/except on external calls (Alex), and IDOR vulnerabilities (Marcus). Quick reference table at the bottom of audit.md maps change type → which team members to prioritize.
+
+---
+
+### Session #33 Reflexion — 2026-03-19 (BRAIN)
+
+**ACCOMPLISHED**: Brain session researching 2026 agent reliability techniques. Skimmed activity_log (the new STEP 1B) — confirmed format failures in activity_log are the most repeated issue. Searched 4 topics. Evaluated ~10 techniques. Implemented 3: (1) Few-shot format anchoring — added CORRECT/WRONG examples directly in PROMPT.md next to the activity_log template; (2) Test-first specification rule in skills/testing.md — write what 3 tests will check before writing code; (3) Session-skimming step in BRAIN_PROMPT.md as STEP 1B before web searches. Logged 6 new sources.
+
+**FAILED**: Nothing failed.
+
+**RULE**: **Few-shot examples outperform rules for format compliance** — rules say "don't do X", examples show exactly what correct output looks like. The brain session itself demonstrated this: skimming the activity_log immediately found the real failure pattern (format drift) faster than any abstract search would have. Ground truth beats theory.

@@ -10,7 +10,7 @@ Run after every WORK session, BEFORE committing. You must start the servers your
 Start backend and frontend in the background:
 
 ```bash
-cd "{PROJECT_ROOT}"
+cd C:/Users/arshi/OneDrive/Desktop/StockCards.ca
 start /B py -m uvicorn src.stockcards.app:create_app --factory --port 8000 > autoagent/tmp_backend.log 2>&1
 start /B py -m http.server 3000 --directory frontend > autoagent/tmp_frontend.log 2>&1
 ```
