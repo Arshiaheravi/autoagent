@@ -71,9 +71,18 @@ This prevents wasted planning turns on trivial changes and prevents unplanned ex
 
 ## WHEN A TOOL CALL FAILS OR RETURNS UNEXPECTED RESULTS
 Do NOT retry the same call. Instead:
+
+**Step 1 — Classify the failure type** (Source: arxiv 2601.16280):
+- **Initialization**: tool/import/config not available → fix setup first
+- **Parameter**: wrong argument format or value → re-read the API signature
+- **Execution**: tool ran but produced wrong output → check the logic, not the call
+- **Result-interpretation**: output was correct but you misread it → re-read the raw output
+
+**Step 2 — Recover with the right approach for the category**:
 1. List 2–3 hypotheses for the failure, ranked by likelihood
 2. Check the most likely hypothesis first (read the error message literally — it usually names the cause)
-3. Try a different approach if the first hypothesis was wrong
+3. **Anchor recovery to known-good patterns**: before guessing a fix, scan `autoagent/memory/knowledge.md` for a matching RULE — a past successful recovery is stronger evidence than a hypothesis. (Source: SWE-RL arxiv 2502.18449)
+4. Try a different approach if the first hypothesis was wrong
 If the failure repeats a second time, stop and write to current_task.md: "BLOCKED: [what failed] — [hypotheses checked]". Then pick a different approach or log it as a known issue.
 
 **When feeding test/tool failure output back into a fix attempt**: Don't just paste the raw error. State: "The specific failing step was [X], it failed because [Y], and the fix should address [Z]." Structured failure articulation surfaces the real cause faster than raw stack traces. (Source: arxiv 2508.11126)
@@ -96,6 +105,7 @@ Re-read the 3 most-changed functions/sections you just wrote. Ask:
 1. Does this match what was intended? (compare to current_task.md step description)
 2. Is there an obvious edge case I missed?
 3. Did I wire all return values through? (model field → route → frontend)
+4. **Global consistency check**: Does what I just built invalidate any remaining steps in current_task.md? If yes, update the plan before continuing — a mid-task discovery can make a future step wrong. (Source: PARC arxiv 2512.03549)
 Fix anything found BEFORE running tests. This catches a class of bugs that tests miss.
 Skip only if: zero Python code was changed this session.
 

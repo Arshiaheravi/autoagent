@@ -120,6 +120,24 @@ Where: skills/testing.md + knowledge.md (appended rule)
 Source: Session #57 test failure — asserted "112" in subject, actual was "113"
 Expected impact: Eliminates one-off format assertion failures in email subject line tests
 
+## Global-plan consistency check in self-critique — implemented 2026-03-20
+What: In STEP 0 self-critique, add question 4: "Does what I just built invalidate any remaining steps?" A mid-task discovery can make a future step wrong; catching it at critique time is cheaper than at test time.
+Where: PROMPT.md (STEP 0 self-critique, question 4)
+Source: arxiv 2512.03549 (PARC Self-Reflective Coding Agent) — 2-level reflection: local + global
+Expected impact: Catches plan invalidation before executing stale steps; prevents downstream confusion
+
+## Typed tool-failure taxonomy (4 categories) — implemented 2026-03-20
+What: Classify failures as initialization/parameter/execution/result-interpretation before attempting recovery. Each category implies a different fix strategy.
+Where: PROMPT.md (WHEN A TOOL CALL FAILS — Step 1 classification)
+Source: arxiv 2601.16280 (Tool Invocation Reliability Diagnostic Framework)
+Expected impact: Faster root-cause identification; prevents applying wrong fix category to a failure
+
+## Few-shot success-pattern anchoring in recovery — implemented 2026-03-20
+What: Before guessing a fix for a failure, scan knowledge.md for a matching RULE from past successes. Prior successful recovery is stronger evidence than a hypothesis.
+Where: PROMPT.md (WHEN A TOOL CALL FAILS — Step 2, item 3)
+Source: arxiv 2502.18449 (SWE-RL) — score candidates by similarity to known-good patterns
+Expected impact: Faster convergence on correct fix; leverages accumulated session rules directly
+
 ## Verification report format (STEP 2.5) — implemented 2026-03-20
 What: Before committing, emit a structured PASS/FAIL report: Import check / Tests / Frontend / Audit (Marcus) / READY TO COMMIT. Makes the gate state explicit and prevents silent "commit anyway" without confirming all checks passed.
 Where: PROMPT.md (STEP 2.5, between frontend check and commit)
