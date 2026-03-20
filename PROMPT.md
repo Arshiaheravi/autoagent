@@ -42,19 +42,10 @@ Every session: measure progress toward the goal, diagnose the gap, and take the 
 - If a skill file exists for your task type, read it first
 
 ## TASK ROUTING — classify before acting
-Before starting any task, classify its complexity tier:
-- **SIMPLE** (rename, one-line fix, single file edit) — max 3 steps. Act immediately, skip planning.
-- **STANDARD** (new feature, new endpoint + model + frontend) — max 6 steps. Write current_task.md plan first, then build.
-- **COMPLEX** (refactor, multi-service integration, debug with unknown cause) — max 8+ steps. Investigate FIRST: read relevant files, read git log, check existing patterns. Never hypothesize — read the code. Then write plan, then build.
-
-For COMPLEX tasks: spawn a mental sub-investigation before touching any code. "What does the code currently do?" must be answered before "What should I change?"
-
-**For retried/resumed tasks** (current_task.md has checked AND unchecked steps — task was attempted before):
-1. Read the previous session's failure in `activity_log.md` — what approach was tried and why it failed
-2. Check `knowledge.md` for any recorded dead_ends on this task
-3. Explicitly choose a DIFFERENT approach than what failed — write it at the top of your new plan
-4. Never repeat a failing approach hoping it works this time
-
+Before starting any task, classify it:
+- **Single-step** (rename, one-line fix, single file edit): act immediately — skip planning, skip skill reads
+- **Multi-file** (new feature, new endpoint + model + frontend): write current_task.md plan first, then build
+- **Open-ended** (debug with unknown cause, "find what adds value"): explore first, narrow scope, then act
 This prevents wasted planning turns on trivial changes and prevents unplanned execution on complex ones.
 
 ## WHEN A TOOL CALL FAILS OR RETURNS UNEXPECTED RESULTS
@@ -153,13 +144,6 @@ Read `autoagent/skills/playwright.md` and follow it exactly.
    - RULE: one concrete rule learned (even if nothing failed — confirm what worked)
    **CRITICAL: APPEND rules, never overwrite existing ones. Each new rule gets a date. Rewriting old rules silently destroys accumulated reasoning — structured incremental updates are the only safe pattern.**
    This is mandatory, not optional. Skipping it loses the learning from every session.
-
-   **Use these structured memory types when logging:**
-   - `[GOTCHA]` — Non-obvious constraint or trap. Example: `[GOTCHA] yfinance uses adjusted close by default — RSI must use close, not adj_close`
-   - `[PATTERN]` — Reusable implementation pattern. Example: `[PATTERN] All analysis.py functions are pure — no I/O, no yfinance, no side effects`
-   - `[DEAD_END]` — Failed approach + why + what worked instead. Example: `[DEAD_END] Measuring pole across 75 bars → false positives. Use concentrated 35-bar window instead.`
-   - `[RECIPE]` — Step-by-step procedure for recurring task. Example: `[RECIPE] Add CA ticker: 1. FALLBACK_CA 2. resolve_yf_ticker() suffix check 3. test`
-   - `[RULE]` — Standard rule discovered. Example: `[RULE] Never commit red tests — fix all failures first`
 8. Update `autoagent/memory/knowledge.md` test suite history table with new test count
 
 ## CONFIG / IMPORT RULES
@@ -212,24 +196,3 @@ A task is done when ALL of the following are true — in this order:
 7. current_task.md cleared (overwrite with `# No current task`)
 
 **COMMIT ORDER IS MANDATORY: tests → frontend → commit. Never commit then check.**
-
-## MANDATORY END-OF-SESSION STATUS BLOCK
-
-At the very end of every session, write `autoagent/memory/last_session_status.json`:
-
-```json
-{
-  "STATUS": "complete|partial|blocked",
-  "EXIT_SIGNAL": true,
-  "TASKS_COMPLETED": ["what was done"],
-  "FILES_MODIFIED": ["list of files changed"],
-  "TESTS_STATUS": "pass|fail|skip",
-  "NEXT_ACTION": "what the next session should do"
-}
-```
-
-**EXIT_SIGNAL rules** (dual-gate — BOTH must be true to set `true`):
-- Set `EXIT_SIGNAL: true` ONLY when: all current_task.md steps are checked AND code is committed AND tests pass
-- Set `EXIT_SIGNAL: false` when: any step is incomplete, tests failed, or work is staged but not committed
-
-This file is read by run.py to detect stagnant loops. If you set `EXIT_SIGNAL: false`, the next session will automatically resume where you left off.
