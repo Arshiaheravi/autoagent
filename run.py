@@ -4,10 +4,12 @@
 AutoAgent — Fully Autonomous, Self-Improving Project Agent
 
 Usage:
-    py -X utf8 autoagent/launcher.py              # run forever
-    py -X utf8 autoagent/launcher.py --tasks 5    # run 5 work sessions then stop
-    py -X utf8 autoagent/launcher.py --once       # run 1 session then stop
-    py -X utf8 autoagent/launcher.py --status     # show today's spend
+    py -X utf8 autoagent/launcher.py                        # run forever
+    py -X utf8 autoagent/launcher.py --tasks 5              # run 5 sessions then stop
+    py -X utf8 autoagent/launcher.py --once                 # run 1 session then stop
+    py -X utf8 autoagent/launcher.py --once --type meta     # force a meta session
+    py -X utf8 autoagent/launcher.py --once --type brain    # force a brain session
+    py -X utf8 autoagent/launcher.py --status               # show today's spend
 """
 import io, json, os, subprocess, sys, time, webbrowser
 from datetime import date, datetime
@@ -167,7 +169,12 @@ def run_session(session_type: str, session_num: int) -> bool:
                             else:
                                 print(f"  → {name}", flush=True)
                 elif t == "result":
-                    print(f"\n  [Session complete]", flush=True)
+                    cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
+                    if isinstance(cost, (int, float)) and cost > 0:
+                        log_cost(cost)
+                        print(f"\n  [Session complete] Cost: ${cost:.4f}", flush=True)
+                    else:
+                        print(f"\n  [Session complete]", flush=True)
             except Exception:
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)
@@ -253,6 +260,15 @@ def run():
         if idx + 1 < len(args):
             tasks_limit = int(args[idx + 1])
 
+    # Optional forced session type: --type work|meta|brain|deep
+    forced_type = None
+    if "--type" in args:
+        idx = args.index("--type")
+        if idx + 1 < len(args):
+            forced_type = args[idx + 1]
+            if forced_type not in ("work", "meta", "brain", "deep"):
+                print(f"  [AutoAgent] Unknown session type '{forced_type}'. Use: work|meta|brain|deep"); return
+
     # Load session counter from budget file to persist across restarts
     counter_file = AGENT_DIR / "session_counter.json"
     session_num = 1
@@ -271,7 +287,7 @@ def run():
             print(f"\n  [AutoAgent] Daily budget hit. Sleeping until tomorrow...")
             time.sleep(3600); continue
 
-        stype = get_session_type(session_num)
+        stype = forced_type if forced_type else get_session_type(session_num)
         success = run_session(stype, session_num)
 
         if stype == "work" and success:
