@@ -43,6 +43,27 @@ Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → 
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
 
+## TASK ROUTING — classify before acting
+Before starting any task, classify it:
+- **Single-step** (rename, one-line fix, single file edit): act immediately — skip planning, skip skill reads
+- **Multi-file** (new feature, new endpoint + model + frontend): write current_task.md plan first, then build
+- **Open-ended** (debug with unknown cause, "find what adds value"): explore first, narrow scope, then act
+This prevents wasted planning turns on trivial changes and prevents unplanned execution on complex ones.
+
+## WHEN A TOOL CALL FAILS OR RETURNS UNEXPECTED RESULTS
+Do NOT retry the same call. Instead:
+1. List 2–3 hypotheses for the failure, ranked by likelihood
+2. Check the most likely hypothesis first (read the error message literally — it usually names the cause)
+3. Try a different approach if the first hypothesis was wrong
+If the failure repeats a second time, stop and write to current_task.md: "BLOCKED: [what failed] — [hypotheses checked]". Then pick a different approach or log it as a known issue.
+
+## LOOP EXIT CONDITIONS
+Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:
+- "Pass: all tests green" — concrete and measurable
+- "Pass: Playwright check returns 0 failures" — concrete and measurable
+- "Pass: feature works as described in current_task.md step N" — concrete
+If no criterion exists, stop looping after 2 retries and log the blocker to current_task.md instead of looping indefinitely.
+
 ## IF NO RELEVANT SKILL EXISTS
 Create `autoagent/skills/[tasktype].md` with rules you discover while working.
 Example: if you hit a tricky database migration pattern, write `skills/database.md`.

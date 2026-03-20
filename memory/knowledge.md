@@ -322,6 +322,16 @@ Keys to add: `RESEND_API_KEY` (Resend.com, 3k/mo free, PLAY signal email alerts)
 
 ---
 
+### Session #42 Reflexion — 2026-03-19 (DEEP BRAIN + META)
+
+**ACCOMPLISHED**: DEEP session combining brain research and meta review. Fetched 6 new sources covering CoT-Valve (task difficulty scaling), Anthropic agent patterns (routing/voting/parallelization), Kimi k1.5 (reward-first self-improvement), and Latent.Space 2024-in-agents (error recovery + skill library +22.5%). Implemented 4 techniques: (1) TASK ROUTING section in PROMPT.md — classify easy/multi-file/open-ended before acting; (2) WHEN A TOOL CALL FAILS section — hypothesis-ranked error recovery with 2-retry stop; (3) LOOP EXIT CONDITIONS section — define criterion before looping; (4) Populated skills/INDEX.md with task-to-skill-file lookup table and proven common-task workflows.
+
+**FAILED**: Nothing failed. Two parallel research agents ran simultaneously — efficient, no conflicts.
+
+**RULE**: **Populate INDEX.md with real task → skill mappings, not placeholder text** — an empty index is worse than no index. The 22.5% task success improvement from skill libraries requires the index to be searchable. Each new proven workflow (add scoring function, add endpoint, fix test) should be added as a scaffold in INDEX.md after the session that first established it.
+
+---
+
 ### Session #33 Reflexion — 2026-03-19 (BRAIN)
 
 **ACCOMPLISHED**: Brain session researching 2026 agent reliability techniques. Skimmed activity_log (the new STEP 1B) — confirmed format failures in activity_log are the most repeated issue. Searched 4 topics. Evaluated ~10 techniques. Implemented 3: (1) Few-shot format anchoring — added CORRECT/WRONG examples directly in PROMPT.md next to the activity_log template; (2) Test-first specification rule in skills/testing.md — write what 3 tests will check before writing code; (3) Session-skimming step in BRAIN_PROMPT.md as STEP 1B before web searches. Logged 6 new sources.

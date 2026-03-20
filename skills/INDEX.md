@@ -1,5 +1,38 @@
-# Skill Library
+# Skill Library — Quick Reference
 
-Reusable patterns saved by the agent. Check here before writing from scratch.
+Read this first to find the right skill file before starting any task.
 
-[The agent will populate this as it builds reusable patterns]
+## When to use each skill
+
+| Task type | Skill file | Key workflow it provides |
+|---|---|---|
+| Writing Python backend code | `coding.md` | Route/service/model patterns, dict-key contract, import check |
+| Writing tests or fixing test failures | `testing.md` | Test-first spec, patching rules, what "tests pass" means |
+| Git commits and pushes | `git.md` | Two-repo protocol, commit message format, pre-commit checks |
+| Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
+| Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria |
+| Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
+| UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns |
+
+## Common task workflows (already proven)
+
+**Add a new scoring function:**
+1. Write function in `services/analysis.py` (pure — no I/O)
+2. Write tests for ALL branches immediately (see testing.md)
+3. Wire through: `signals.py` param → `dashboard.py` call → `StockSignal` field → frontend
+
+**Add a new API endpoint:**
+1. Create route in `src/stockcards/routes/newroute.py`
+2. Register with `app.include_router()` in `src/stockcards/app.py`
+3. Write 3 tests: happy path, not-found, error case
+
+**Add a frontend-only feature:**
+1. Edit `frontend/index.html` for HTML structure
+2. Edit `frontend/app.js` for behavior
+3. Edit `frontend/styles.css` for styling
+4. Run Playwright check (see playwright.md)
+
+**Fix a broken test:**
+1. Run `py -m pytest tests/ --collect-only -q` — check for import errors first
+2. Read the assertion error literally — it usually names the cause
+3. Patch at the namespace where the name is looked up (see testing.md)

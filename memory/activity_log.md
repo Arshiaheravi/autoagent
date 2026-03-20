@@ -4,6 +4,13 @@ This file tracks what the agent has done across all sessions.
 
 ---
 
+## 2026-03-19 16:00 — BRAIN SESSION [session #42]
+DONE: Researched 2026 agent reliability patterns; implemented 4 improvements — task routing classifier, hypothesis-ranked error recovery, loop exit conditions, and populated skills/INDEX.md as a usable workflow library.
+IMPACT: Agent now classifies task difficulty before acting (skips planning for single-step edits, enforces planning for multi-file features); has a documented recovery protocol for failed tool calls instead of retrying indefinitely; has a proven-workflow reference in INDEX.md it can look up instantly.
+FILES: autoagent/PROMPT.md, autoagent/skills/INDEX.md, autoagent/brain/sources.md, autoagent/brain/techniques.md
+
+---
+
 ## 2026-03-19 — FEATURE [session #41]
 DONE: Added signal comparison modal — each card now has a "Compare" button; pinning two cards opens a split modal showing pattern type, score (with winner highlight), ATH distance, R:R ratio, sector rank, volume, and top score drivers side-by-side.
 IMPACT: Traders can now decide between two competing setups in one view instead of opening each card's modal separately — directly reduces "which one do I pick?" friction at the entry decision moment.

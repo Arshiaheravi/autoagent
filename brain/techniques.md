@@ -60,6 +60,30 @@ Where: skills/testing.md (TEST-FIRST SPECIFICATION section)
 Source: anthropic.com/engineering/demystifying-evals-for-ai-agents — "evals as specifications, not validation"
 Expected impact: Catches scope drift before code is locked in; reduces retry loops from misunderstood requirements
 
+## Task routing / difficulty classifier — implemented 2026-03-19
+What: Before acting, classify request as single-step (act directly), multi-file (plan first), or open-ended (explore first). Skip planning turns on trivial tasks; enforce planning on complex ones.
+Where: PROMPT.md (TASK ROUTING section, after WHEN BUILDING A FEATURE)
+Source: arxiv.org/abs/2502.09601 (CoT-Valve) + anthropic.com/research/building-effective-agents
+Expected impact: Fewer wasted planning turns on simple edits; fewer unplanned executions on complex features
+
+## Hypothesis-ranked error recovery — implemented 2026-03-19
+What: When a tool call fails, list 2-3 hypotheses ranked by likelihood, check the most likely one first, try a different approach rather than retrying the same call. Stop after 2 retries and log the blocker.
+Where: PROMPT.md (WHEN A TOOL CALL FAILS section)
+Source: Latent.Space / 2024 in Agents
+Expected impact: Eliminates infinite retry loops; blocked states get logged instead of looping indefinitely
+
+## Loop exit conditions — implemented 2026-03-19
+What: Before entering any refinement loop (fix-test-retry), define the acceptance criterion explicitly. Stop after 2 retries if no concrete criterion exists.
+Where: PROMPT.md (LOOP EXIT CONDITIONS section)
+Source: anthropic.com/research/building-effective-agents (evaluator-optimizer pattern)
+Expected impact: Prevents indefinite test-fix-retry spirals that exhaust context windows
+
+## Skill Library INDEX — implemented 2026-03-19
+What: Populated skills/INDEX.md with a quick-reference table (task type → skill file → key workflow) plus proven common task workflows (add scoring function, add endpoint, add frontend feature, fix test).
+Where: autoagent/skills/INDEX.md
+Source: Latent.Space / 2024 in Agents — skill library +22.5% task success from reusing proven decompositions
+Expected impact: Agent finds relevant skill file in one read instead of guessing or skipping
+
 ## Recent-session skimming before skill updates — implemented 2026-03-19
 What: In BRAIN sessions, before searching the web, skim last 10 activity_log entries for failure patterns. Anchors research to real failures instead of hypotheticals.
 Where: meta/BRAIN_PROMPT.md (STEP 1B)
