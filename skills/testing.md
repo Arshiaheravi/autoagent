@@ -51,6 +51,25 @@ When ANY function (route, service, scheduler, job) uses `from module import func
 - **Independent tests**: No test shares mutable state with another. Each test creates its own fixtures.
 - **Test user-visible behavior, not implementation details**: Assert what a function returns, not which internal method it calls.
 
+## VERIFICATION CONTRACT — state before coding (from research 2025)
+Before writing ANY feature code, state the full verification criteria:
+```
+# Verifying [feature]:
+# 1. curl http://localhost:8000/api/endpoint → includes new_field in response
+# 2. py -m pytest tests/test_X.py::test_new_feature → passes
+# 3. frontend renders correctly (Playwright check if UI changed)
+```
+Feature is done when ALL criteria pass — not when the code looks correct.
+Provide expected outputs upfront: concrete values, not vague descriptions.
+
+## END-TO-END VERIFICATION (not just unit tests)
+After unit tests pass, verify as a real user would:
+```bash
+# Start backend, hit the actual endpoint
+curl -s http://localhost:8000/api/dashboard?market=CA | python -m json.tool | grep new_field
+```
+Unit tests passing ≠ feature working. Always verify the full flow at least once.
+
 ## WHAT "TESTS PASS" MEANS
 - Zero failures in `tests/` (excluding test_e2e.py)
 - No collection errors

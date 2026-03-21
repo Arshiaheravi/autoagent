@@ -30,6 +30,9 @@ py -m pytest tests/test_golden_set.py -v
 - All 9 must pass before committing. If any fail, your change degraded signal quality. Fix it first.
 - Log before/after score in activity_log: "GS01 before: WATCH(63) → after: PLAY(74) ✓"
 
+## EVERY SESSION — READ FIRST
+Read `autoagent/skills/agent-patterns.md` at the start of every session. It contains the failure modes that kill sessions. Takes 60 seconds. Do it before picking a task.
+
 ## EVERY SESSION — WHAT TO DO
 
 1. Run `git diff` and `git status` first — finish any in-progress work before starting new

@@ -72,9 +72,19 @@ py -m pytest tests/ -q --ignore=tests/test_e2e.py
 4. Search for similar patterns: `grep -r "same_function_name" src/`
 5. Add logging at every step in the call chain and run again
 
+## Self-critique before fixing (from research 2025)
+
+After writing the fix but BEFORE running tests, re-read what you changed and ask:
+1. Does this fix the root cause or just suppress the symptom?
+2. Could this fix break something else? (check callers with `grep -r "function_name" src/`)
+3. Is there an edge case (None, empty list, zero) this fix doesn't handle?
+
+This 90-second check catches ~20% of fixes that would fail on the next test run.
+
 ## Never do
 
 - Never comment out a failing test to make the suite pass
 - Never catch `Exception` broadly without logging what you caught
 - Never fix a symptom when the root cause is unknown
 - Never assume — verify every assumption with a print or test
+- Never stop after "tests pass" — also verify the endpoint works end-to-end
