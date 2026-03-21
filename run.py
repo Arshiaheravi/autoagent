@@ -125,6 +125,7 @@ def run_session(session_type: str, session_num: int) -> bool:
     boot_prompt = (
         f"Read autoagent/PROMPT.md for your instructions. "
         f"Read autoagent/PROJECT.md for project-specific rules, codebase conventions, git paths, and test commands. "
+        f"Read autoagent/NORTH_STAR.md for the mission and success metrics. "
         f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
         f"autoagent/memory/knowledge.md, autoagent/memory/current_task.md for context. "
         f"Available skills: {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}. "

@@ -27,12 +27,33 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 - **Custom price target alerts** — Users set custom entry trigger price on any signal card (stored in `Alert` table with `target_type="entry"`). Alert fires when price crosses target.
   **Expected impact**: Users who set alerts return daily → increases DAU and email engagement.
 
+- **US screener: expand Finviz pull, increase daily signal volume** — Increase the number of US tickers pulled from Finviz to surface more PLAY signals daily for Pro subscribers.
+  **Expected impact**: More daily PLAY signals = higher subscriber value perception.
+
+- **Signal card share URL** — `/signal/{ticker}/{date}` renders a shareable signal card (OG-image friendly). Enables organic growth via social sharing.
+  **Expected impact**: Network effect — organic growth via TradingView community and social sharing.
+
+- **Pattern backtesting — OddsMaker equivalent** — Store historical pattern detections + N-day-forward returns. Show users "this pattern has a 72% win rate over 20 trading days" at point of detection.
+  **Expected impact**: #1 unbuilt moat vs Trade Ideas — trust + conversion driver.
+
+- **Real-time PLAY alert push notification** — WebSocket or SSE push to browser tab when a new PLAY signal appears during market hours. Currently only email alerts (Resend).
+  **Expected impact**: Matches competitor alert speed (Trade Ideas, TC2000 deliver <1 second alerts).
+
+- **Public win rate display on hero/landing** — Show verified win rate on hero/landing page (not just Track Record). Only show if n >= 10 resolved signals to avoid showing "0%".
+  **Expected impact**: Top-of-funnel trust signal — converts visitors who never reach the Track Record tab.
+
 ---
 
 ## LOW PRIORITY — Infrastructure
 
 - **Score weight retuning** — Rebalance scoring weights based on outcome data (quarterly task, needs seeded Track Record first).
   **Expected impact**: PLAY win rate +3-5% if weights are re-tuned against real outcomes.
+
+- **Onboarding: show new subscriber what PLAY means** — After signup, show new subscriber an explainer of what PLAY means and how to act on it (entry, stop, target).
+  **Expected impact**: Reduces churn from confused new users who don't know what to do with signals.
+
+- **Market regime filter: suppress signals during high VIX / bear trend periods** — Add a regime filter that reduces signal output (or flags warnings) when VIX is elevated or market is in downtrend.
+  **Expected impact**: Fewer false positives during bear markets — improves PLAY win rate quality.
 
 - **Install documentation-lookup skill from everything-claude-code v1.9.0**
   **Expected impact**: Agent self-improvement — faster coding sessions.
