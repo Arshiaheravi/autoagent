@@ -1450,5 +1450,35 @@
       "failures": 0,
       "notes": "pure frontend changes, server not running"
     }
+  },
+  {
+    "session": 83,
+    "date": "2026-03-21",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added institutional ownership score modifier so signals backed by smart money (>=50% institutions) get a confidence boost and a visible chip on the card — directly improves signal accuracy",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/institutional_service.py",
+      "src/stockcards/services/signals.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "src/stockcards/routes/admin.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_institutional.py"
+    ],
+    "tests": {
+      "before": 1308,
+      "after": 1325,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
   }
 ]

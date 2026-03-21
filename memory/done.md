@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-21
 
+- **[SESSION #83] Institutional ownership score modifier** — Quarterly batch refresh (POST /api/admin/institutional/refresh) pulls yfinance inst % per ticker, stores in DB. calculate_institutional_score() pure function: >=70%→+8, >=50%→+5, >=30%→+3, <10%→-3. Wired into generate_signal(). "Inst: 65% +5" chip shown on signal cards. 17 new tests, 1308→1325.
 - **[SESSION #82] Cancellation pause-before-cancel flow** — 3-step cancel intercept modal added: support offer → pause offer (1 or 3 months) → exit feedback form → billing portal. Cancel link shown only for paid subscribers. Pure frontend, reduces churn by adding structured off-ramp before Stripe portal.
 - **[SESSION #81] Per-pattern win rate chip on signal cards** — Each signal card now shows e.g. "Flag: 68% wins (n=12)" next to the pattern badge when backtest data has n≥3 resolved signals; loaded from /api/backtest on init, re-renders cards preserving active filter.
 - **[SESSION #80] Gamified activation progress bar** — 3-step first-session tracker (view card / switch market / open score breakdown) with localStorage persistence, dismissable gold bar, auto-hides on completion with fade animation.

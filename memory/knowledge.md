@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #83 Reflexion — 2026-03-21
+ACCOMPLISHED: Institutional ownership score modifier — `calculate_institutional_score(inst_pct)` pure function in analysis.py, `InstitutionalHolding` DB table, `institutional_service.py` with batch refresh and scores dict lookup, `POST /api/admin/institutional/refresh` admin endpoint, wired through dashboard.py (regular + SSE paths), `institutional_score` param added to `generate_signal()`, `institutional_score`/`institutional_pct` fields on StockSignal, "Inst: 65% +5" chip on cards. 1308 → 1325 tests passing.
+FAILED: Test `test_high_institutional_raises_confidence` used a high base score that hit the 95-cap, so `high == base + 8` failed (95 != 98). Fixed by using a lower-scoring BASE setup in the test so the delta lands inside the cap.
+RULE: [2026-03-21] When adding a score modifier that depends on pre-fetched data (not live HTTP), the cleanest pattern is: (1) pre-fetch dict at dashboard route level via `try/except`, (2) pass `Optional[dict]` into `analyze_stock()` as new param with default None, (3) `(dict or {}).get(ticker, 0.0)` inside the hot path — zero DB code in the thread pool. SSE stream has its own scope and needs the same pre-fetch added separately. Also: when writing score-delta tests, always verify base score leaves room for the delta before hitting the confidence cap (max 95).
+
+---
+
 ### Session #82 Reflexion — 2026-03-21
 ACCOMPLISHED: 3-step pause-before-cancel flow — cancel link added to account page (paid users only), 3-step modal (support / pause / feedback) intercepts before billing portal. `openCancelFlow()` resets to step 1 on open. `_cfmRequestPause(months)` generates mailto link. `_cfmProceed()` closes modal then calls `openBillingPortal()`. CSS uses `cfm-` prefix throughout. Tests unchanged at 1308.
 FAILED: Session started by finding 4 backlog items already fully implemented (hero win rate strip, signal card share URL, market regime filter, real-time PLAY alerts). Cleaned stale backlog entries. No code failures.

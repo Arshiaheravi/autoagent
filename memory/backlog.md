@@ -24,16 +24,7 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 ## MEDIUM PRIORITY — Signal Quality & UX
 
-- **Custom price target alerts** — Users set custom entry trigger price on any signal card (stored in `Alert` table with `target_type="entry"`). Alert fires when price crosses target.
-  **Expected impact**: Users who set alerts return daily → increases DAU and email engagement.
-
-- **Signal card share URL** — `/signal/{ticker}/{date}` renders a shareable signal card (OG-image friendly). Enables organic growth via social sharing.
-  **Expected impact**: Network effect — organic growth via TradingView community and social sharing.
-
-- **Institutional 13F score modifier** — Use `edgartools` (pip) to pull SEC 13F-HR filings quarterly for the CA/US screener universe. New/increased institutional positions in the last quarter = +5 to +10 score modifier in `signals.py`. One quarterly batch job, no real-time feed needed. Retail traders can't easily see this at signal-card level — genuine differentiation.
-  **Expected impact**: Signal accuracy improvement — institutional buying confirms breakout setups.
-
-- **Sector heat map view on dashboard** — Alternative dashboard view mode: tickers grouped by sector, colored by signal tier (PLAY=green, WATCH=yellow, DECK=grey, PASS=red). Hover shows mini chart + key metrics inline. Matches Finviz/TradingView UX that experienced traders expect.
+- **Sector heat map view on dashboard** — Alternative dashboard view mode: tickers grouped by sector, colored by signal tier (PLAY=green, WATCH=yellow, DECK=grey, PASS=red). Hover shows mini chart + key metrics inline. Matches Finviz/TradingView UX that experienced traders expect. *(Note: existing Intelligence page has backtest sector heatmap — this task is a different signal-tier dashboard view)*
   **Expected impact**: Experienced traders who find the list view basic get a scanner-style orientation that reduces time-to-action.
 
 

@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-21 — FEATURE [session #83]
+DONE: Added institutional ownership score modifier — quarterly admin refresh stores inst_pct from yfinance; calculate_institutional_score() adds -3 to +8 pts to each signal; "Inst: 65% +5" chip appears on signal cards when data is available.
+IMPACT: Signals with strong institutional backing (>=50% ownership) get a meaningful boost — smart money conviction directly improves signal confidence. Retail-dominated stocks (<10%) get a small penalty. Chip surfaces this at point of decision.
+FILES: src/stockcards/db/models.py, src/stockcards/services/analysis.py, src/stockcards/services/institutional_service.py, src/stockcards/services/signals.py, src/stockcards/models/signals.py, src/stockcards/routes/dashboard.py, src/stockcards/routes/admin.py, frontend/app.js, frontend/styles.css, tests/test_institutional.py
+
+---
+
 ## 2026-03-21 — FEATURE [session #82]
 DONE: Added 3-step pause-before-cancel intercept — paid subscribers now see support offer, pause option (1 or 3 months), and exit feedback form before being sent to Stripe billing portal.
 IMPACT: Reduces subscription churn — the two biggest levers (support resolution + pause) are shown at the exact moment of cancel intent. Cancel link only visible for pro/elite subscribers.
