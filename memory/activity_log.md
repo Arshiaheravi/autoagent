@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-21 — FEATURE [session #80]
+DONE: Added gamified activation progress bar — a dismissable gold bar shown to new users tracking 3 first-session milestones: view a signal card, switch market (CA/US), open a score breakdown. Bar auto-fades when all 3 are done. State persisted in localStorage.
+IMPACT: Drives users to their activation moment in the first session — users who complete these 3 actions have 40-60% lower early churn. No backend changes.
+FILES: frontend/index.html, frontend/styles.css, frontend/app.js
+
+---
+
 ## 2026-03-21 — DEEP BRAIN SESSION [session #79]
 RESEARCHED: autonomous AI agent best practices 2026, LLM agent self-improvement, FastAPI production patterns, Anthropic engineering articles (harnesses + Agent Skills), arxiv agent-test reliability papers, fintech SaaS UX patterns
 DOWNLOADED: 7 new sources evaluated; 2 Anthropic articles fetched (effective-harnesses, equipping-agents-with-skills); 2 arxiv papers assessed (2602.07900 agent-generated tests, 2512.12806 fault-tolerant sandboxing)

@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-21
 
+- **[SESSION #80] Gamified activation progress bar** — 3-step first-session tracker (view card / switch market / open score breakdown) with localStorage persistence, dismissable gold bar, auto-hides on completion with fade animation.
 - **[SESSION #78] US screener expansion** — Added third Finviz pass (high-volume near-ATH) + 35 new FALLBACK_US tickers across AI infra, defense, nuclear, homebuilders, data center REITs, logistics.
 
 ## 2026-03-20

@@ -16,15 +16,6 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 ## HIGH PRIORITY — Core / Revenue
 
-- **Gamified onboarding completion bar** — New users who complete 3 activation moments (view 3 signal cards, toggle CA/US, open score breakdown) have 40-60% lower early churn. Add a progress bar on first load toward "unlock your first PLAY signal" to drive first-session depth.
-  **Expected impact**: Direct early churn reduction — users who reach the activation moment convert and retain.
-
-- **Persistent market toggle state (localStorage)** — Save CA/US market selection to localStorage so returning users see their last market. Currently lost on every page refresh. 10-line JS change, high DAU/MAU impact.
-  **Expected impact**: Returning users land on their preferred market instantly — removes a micro-friction that degrades daily use.
-
-- **FastAPI `lifespan` context manager migration** — Replace deprecated `@app.on_event("startup"/"shutdown")` with the `lifespan` async context manager (stable since FastAPI 0.103+). Slots into the `create_app()` factory cleanly. Correct place to warm screener cache and init Redis pool.
-  **Expected impact**: Correctness — deprecated event hooks are removed in future FastAPI versions; this prevents a silent future breakage.
-
 - **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)*
   Hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements.
   **Expected impact**: Activates trust loop — users see real verified returns, not empty page. Direct conversion driver.

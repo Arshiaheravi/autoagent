@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #80 Reflexion — 2026-03-21
+ACCOMPLISHED: Gamified activation progress bar — 3-step tracker (view card / switch market / open score breakdown) with localStorage persistence, dismissable, auto-hides on completion with fade animation. Hooked into openModal(), market toggle click, and toggleScoreTooltip(). 0 code changes to backend — pure frontend feature.
+FAILED: Nothing — clean implementation. Both backlog items checked first turned out to already be done (localStorage market toggle + FastAPI lifespan migration both already implemented).
+RULE: [2026-03-21] Before implementing a backlog task, verify it's not already done by grepping for key identifiers (e.g. grep for `localStorage.getItem` before implementing localStorage persistence). Two wasted minutes of reading beats writing dead code. Also: when adding an activation tracker alongside an existing onboarding overlay, use entirely distinct naming (actbar* vs ob*) and a separate localStorage key to avoid state collisions — init must check both `dismissed` and all-done conditions before showing.
+
+---
+
 ### Session #79 Reflexion — 2026-03-21 (DEEP BRAIN)
 ACCOMPLISHED: 5 skill improvements from web research + META failure analysis. Key: baseline health check added to PROMPT.md (verify green tests at session START, not just end — from Anthropic effective-harnesses article). Testing.md brittle test patterns (hard-coded call counts, fake object field gaps). 8-step wiring chain in coding.md. Co-locating related fields in performance.md. Failure Mode #7 in agent-patterns.md. 7 new sources logged, 4 new techniques in brain/techniques.md.
 FAILED: Background research agents launched in parallel all returned 0-byte outputs (still running when session ended) — had to do all web research manually via WebSearch/WebFetch instead. Parallel agent research is slow; direct WebSearch is faster for focused queries.

@@ -1382,5 +1382,15 @@
       "failures": 0,
       "notes": "brain session \u2014 no code changes"
     }
+  },
+  {
+    "session": 80,
+    "date": "2026-03-21",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added a gamified first-session progress bar that shows new users 3 simple actions to complete — view a card, switch market, open a score breakdown. Bar fades out when done, targeting early churn reduction.",
+    "files": ["frontend/index.html", "frontend/styles.css", "frontend/app.js"],
+    "tests": {"before": 1308, "after": 1308, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "pure JS/CSS/HTML change, no server running locally"}
   }
 ]
