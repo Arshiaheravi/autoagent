@@ -102,6 +102,11 @@ The agent will stop automatically when the daily limit is reached and resume the
 
 ### Step 1 — Fill in PROJECT.md
 
+Copy the template and fill it in:
+```bash
+cp autoagent/PROJECT.example.md autoagent/PROJECT.md
+```
+
 Open `autoagent/PROJECT.md` and answer:
 - What is this project? What problem does it solve?
 - How do you run it? (exact commands)
@@ -112,6 +117,11 @@ Open `autoagent/PROJECT.md` and answer:
 The more detail you give, the better the agent understands your project. If you skip this, the agent will explore your codebase and write it for you automatically.
 
 ### Step 2 — Fill in NORTH_STAR.md
+
+Copy the template and fill it in:
+```bash
+cp autoagent/NORTH_STAR.example.md autoagent/NORTH_STAR.md
+```
 
 Open `autoagent/NORTH_STAR.md` and define:
 
@@ -264,32 +274,38 @@ GitHub → Settings → Developer Settings → Personal Access Tokens → Tokens
 
 ## Files You Manage
 
+These files are **gitignored** — they belong to your project instance, not the reusable framework. Copy from the `.example.md` templates to get started.
+
 | File | Required | Purpose |
 |---|---|---|
-| `PROJECT.md` | Recommended | What the project is, how to run it, goals. Agent auto-discovers if missing. |
-| `NORTH_STAR.md` | Recommended | ONE goal + ONE measurement command. Agent works blindly without this. |
-| `config.json` | No | Override any default. Delete entirely and defaults kick in. |
-| `BACKLOG.md` | No | Starting tasks. Agent generates its own if empty or missing. |
-| `knowledge.md` | No | Pre-seed with project gotchas, known issues, commands that work. |
+| `PROJECT.md` | Recommended | What the project is, how to run it, goals. Copy from `PROJECT.example.md`. |
+| `NORTH_STAR.md` | Recommended | ONE goal + ONE measurement command. Copy from `NORTH_STAR.example.md`. |
+| `KEYS_NEEDED.md` | No | API keys the agent needs. Copy from `KEYS_NEEDED.example.md`. Agent updates this automatically. |
+| `config.json` | No | Override any default. Copy from `config.example.json`. Delete entirely and defaults kick in. |
+| `memory/backlog.md` | No | Starting tasks. Agent generates its own if empty or missing. |
+| `memory/knowledge.md` | No | Pre-seed with project gotchas, known issues, commands that work. |
 
 ---
 
 ## Files the Agent Manages
 
-Do not edit these manually — the agent owns them.
+Do not edit these manually — the agent owns them. All runtime files live in `memory/` and are gitignored.
 
 | File | Purpose |
 |---|---|
-| `activity_log.md` | Full history of every session |
-| `current_task.md` | Active task — auto-resumed if agent is restarted mid-task |
-| `BACKLOG.md` | Agent reads, marks done, adds new tasks it invents |
-| `knowledge.md` | Lessons learned — grows every session automatically |
+| `memory/activity_log.md` | Full history of every session |
+| `memory/current_task.md` | Active task — auto-resumed if agent is restarted mid-task |
+| `memory/backlog.md` | Agent reads, marks done, adds new tasks it invents |
+| `memory/done.md` | Completed tasks log |
+| `memory/knowledge.md` | Lessons learned — grows every session automatically |
+| `memory/north_star.md` | Live metric measurement history (copy of NORTH_STAR.md for quick reference) |
+| `memory/project_root.md` | Absolute path to the project root on this machine |
 | `growth_metrics.json` | Sessions, cost, categories, self-improvement log |
 | `backend_mode.json` | Saved mode choice (VS Code or API) |
+| `sessions.json` | Session counter |
 | `experiment_results.tsv` | Hypothesis test results — what worked, what didn't |
 | `skills/` | Reusable code patterns the agent saves and reuses |
-| `reports/` | Daily session reports |
-| `shared/north_star.md` | Live metric measurement history |
+| `reports/` | Daily session reports (gitignored) |
 | `shared/hypotheses.md` | Active / confirmed / rejected theories |
 | `shared/debates.md` | Where specialists disagreed and how it was resolved |
 | `shared/decisions.md` | Every major pivot and architectural decision |
@@ -414,16 +430,16 @@ Then: `claude` and log in.
 Normal in VS Code mode. Agent detects it, saves the retry time, sleeps automatically, and resumes when the limit resets. No action needed.
 
 **Agent is doing the wrong things**
-Edit `BACKLOG.md` — remove tasks you don't want, add tasks you do want. Agent picks up changes on next session.
+Edit `memory/backlog.md` — remove tasks you don't want, add tasks you do want. Agent picks up changes on next session.
 
 **Agent keeps failing the same thing**
-Check `knowledge.md` — add the fix as a rule so the agent never repeats the mistake.
+Check `memory/knowledge.md` — add the fix as a rule so the agent never repeats the mistake.
 
 **Want to start fresh**
 ```bash
 del autoagent\backend_mode.json
-del autoagent\current_task.md
-del autoagent\activity_log.md
+del autoagent\memory\current_task.md
+del autoagent\memory\activity_log.md
 ```
 
 **Switch from VS Code to API mode (or back)**
@@ -438,49 +454,60 @@ py -X utf8 autoagent/run.py
 
 ```
 autoagent/
-  run.py                  ← Master runner — start here
-  setup.py                ← One-time dependency installer
-  PROJECT.md              ← YOU fill this in (what the project is)
-  NORTH_STAR.md           ← YOU fill this in (ONE goal + measurement)
-  config.json             ← Optional overrides
-  BACKLOG.md              ← Task queue (agent manages, you can seed)
-  knowledge.md            ← Lessons learned (agent writes, you can seed)
-  activity_log.md         ← Session history
-  current_task.md         ← Active task tracker
-  growth_metrics.json     ← Stats across all sessions
-  e2e_check.py            ← Playwright browser smoke test
-  research_queue.md       ← Topics to research next
+  run.py                      ← Master runner — start here
+  setup.py                    ← One-time dependency installer
+  e2e_check.py                ← Playwright browser smoke test
+
+  ── Templates (committed — copy these to get started) ──
+  PROJECT.example.md          ← Copy → PROJECT.md and fill in
+  NORTH_STAR.example.md       ← Copy → NORTH_STAR.md and fill in
+  KEYS_NEEDED.example.md      ← Copy → KEYS_NEEDED.md (agent manages)
+  config.example.json         ← Copy → config.json (optional overrides)
+
+  ── Your project files (gitignored — not committed) ──
+  PROJECT.md                  ← What the project is, how to run it
+  NORTH_STAR.md               ← ONE goal + ONE measurement command
+  KEYS_NEEDED.md              ← API keys the agent needs
+  config.json                 ← Optional overrides
+
+  ── Runtime memory (gitignored — agent manages these) ──
+  memory/
+    README.md                 ← Explains every file in this directory
+    backlog.md                ← Task queue (agent manages, you can seed)
+    current_task.md           ← Active task — auto-resumed on restart
+    done.md                   ← Completed tasks log
+    activity_log.md           ← Session-by-session history
+    knowledge.md              ← Lessons learned — grows every session
+    north_star.md             ← Live metric history copy
+    project_root.md           ← Absolute path to project root
 
   agents/
-    orchestrator.py       ← CEO brain
-    engineer.py           ← Builds code
-    researcher.py         ← Web research + independent ideation
-    designer.py           ← UI/UX + screenshots
-    strategist.py         ← Business strategy + pivot detection
-    qa.py                 ← Testing + quality gate
+    orchestrator.py           ← CEO brain
+    engineer.py               ← Builds code
+    researcher.py             ← Web research + independent ideation
+    designer.py               ← UI/UX + screenshots
+    strategist.py             ← Business strategy + pivot detection
+    qa.py                     ← Testing + quality gate
 
   shared/
-    north_star.md         ← Live metric history
-    hypotheses.md         ← Theory log
-    debates.md            ← Specialist disagreements
-    decisions.md          ← Major decisions log
-    mission_brief.md      ← Orchestrator's brief each session
-    reports/              ← Specialist reports each session
+    hypotheses.md             ← Theory log
+    debates.md                ← Specialist disagreements
+    decisions.md              ← Major decisions log
+    mission_brief.md          ← Orchestrator's brief each session
 
   meta/
-    run.py                ← Meta-agent runner
-    MISSION.md            ← Meta-agent charter
-    findings.md           ← What makes agents smarter
-    backlog.md            ← Meta-agent's own improvement queue
-    benchmarks/           ← Daily quality scores
-    experiments/          ← A/B test results
+    run.py                    ← Meta-agent runner
+    MISSION.md                ← Meta-agent charter
+    findings.md               ← What makes agents smarter (gitignored)
+    backlog.md                ← Meta-agent's own improvement queue (gitignored)
+    benchmarks/               ← Daily quality scores (gitignored)
+    experiments/              ← A/B test results
 
   skills/
-    INDEX.md              ← Index of saved patterns
-    *.py                  ← Reusable code patterns
+    INDEX.md                  ← Index of saved patterns
+    *.md                      ← Reusable skill files
 
-  reports/
-    YYYY-MM-DD.md         ← Daily session reports
+  reports/                    ← Daily session reports (gitignored)
 ```
 
 ---
