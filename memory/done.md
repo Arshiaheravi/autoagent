@@ -6,6 +6,7 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-21
 
+- **[SESSION #82] Cancellation pause-before-cancel flow** — 3-step cancel intercept modal added: support offer → pause offer (1 or 3 months) → exit feedback form → billing portal. Cancel link shown only for paid subscribers. Pure frontend, reduces churn by adding structured off-ramp before Stripe portal.
 - **[SESSION #81] Per-pattern win rate chip on signal cards** — Each signal card now shows e.g. "Flag: 68% wins (n=12)" next to the pattern badge when backtest data has n≥3 resolved signals; loaded from /api/backtest on init, re-renders cards preserving active filter.
 - **[SESSION #80] Gamified activation progress bar** — 3-step first-session tracker (view card / switch market / open score breakdown) with localStorage persistence, dismissable gold bar, auto-hides on completion with fade animation.
 - **[SESSION #78] US screener expansion** — Added third Finviz pass (high-volume near-ATH) + 35 new FALLBACK_US tickers across AI infra, defense, nuclear, homebuilders, data center REITs, logistics.

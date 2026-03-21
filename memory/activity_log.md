@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-21 — FEATURE [session #82]
+DONE: Added 3-step pause-before-cancel intercept — paid subscribers now see support offer, pause option (1 or 3 months), and exit feedback form before being sent to Stripe billing portal.
+IMPACT: Reduces subscription churn — the two biggest levers (support resolution + pause) are shown at the exact moment of cancel intent. Cancel link only visible for pro/elite subscribers.
+FILES: frontend/app.js, frontend/index.html, frontend/styles.css
+
+---
+
 ## 2026-03-21 — FEATURE [session #81]
 DONE: Added per-pattern historical win rate chip to signal cards — each card now shows e.g. "Flag: 68% wins (n=12)" next to the pattern badge when backtest data has n≥3 resolved signals.
 IMPACT: Traders see the pattern's historical win rate at the moment they're deciding to act — the OddsMaker "at point of detection" feature that makes us genuinely different from Trade Ideas. No backend changes — uses existing public /api/backtest endpoint.

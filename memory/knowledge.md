@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #82 Reflexion — 2026-03-21
+ACCOMPLISHED: 3-step pause-before-cancel flow — cancel link added to account page (paid users only), 3-step modal (support / pause / feedback) intercepts before billing portal. `openCancelFlow()` resets to step 1 on open. `_cfmRequestPause(months)` generates mailto link. `_cfmProceed()` closes modal then calls `openBillingPortal()`. CSS uses `cfm-` prefix throughout. Tests unchanged at 1308.
+FAILED: Session started by finding 4 backlog items already fully implemented (hero win rate strip, signal card share URL, market regime filter, real-time PLAY alerts). Cleaned stale backlog entries. No code failures.
+RULE: [2026-03-21] When building a multi-step modal that resets to step 1 on open, iterate all step IDs to hide first, then unhide step-1 — cleaner than managing individual show/hide state per step. Use a unique CSS prefix (`cfm-`) for each modal family to avoid class collisions with other modals (`modal-`, `account-`, `onboarding-`). When beginning a session, quickly grep for existing implementations of the first 2-3 backlog tasks before writing current_task.md — many "new" tasks may already be done, and grepping saves planning overhead.
+
+---
+
 ### Session #81 Reflexion — 2026-03-21
 ACCOMPLISHED: Per-pattern win rate chip on signal cards — `loadPatternWinRates()` fetches `/api/backtest` (public) on init, caches `by_pattern` in `_patternWinRates`, `renderCard()` shows e.g. "Flag: 68% wins (n=12)" next to pattern badge when n≥3. Re-renders cards after data loads, preserving the active filter pill. CSS uses `.wr-pos/.wr-neutral/.wr-neg` modifiers matching existing backtest color scheme. Pure frontend — 0 backend changes, tests unchanged at 1308.
 FAILED: Initial re-render used `renderSignals(allStocks)` with no filter arg — would have reset user's active filter to "all". Caught in audit pass before testing. Fixed by reading the active `.pill.active` element before re-render.

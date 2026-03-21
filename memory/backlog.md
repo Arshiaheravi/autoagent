@@ -36,14 +36,6 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 - **Sector heat map view on dashboard** — Alternative dashboard view mode: tickers grouped by sector, colored by signal tier (PLAY=green, WATCH=yellow, DECK=grey, PASS=red). Hover shows mini chart + key metrics inline. Matches Finviz/TradingView UX that experienced traders expect.
   **Expected impact**: Experienced traders who find the list view basic get a scanner-style orientation that reduces time-to-action.
 
-- **Cancellation pause-before-cancel flow** — Replace direct cancel button with 3-step intercept: (1) offer support call, (2) offer 1-3 month pause (retains data and re-activates more readily), (3) exit feedback form. Paused accounts have much higher return rate than cancelled ones.
-  **Expected impact**: Churn reduction — paused subscribers return; cancelled subscribers don't.
-
-- **Real-time PLAY alert push notification** — WebSocket or SSE push to browser tab when a new PLAY signal appears during market hours. Currently only email alerts (Resend).
-  **Expected impact**: Matches competitor alert speed (Trade Ideas, TC2000 deliver <1 second alerts).
-
-- **Public win rate display on hero/landing** — Show verified win rate on hero/landing page (not just Track Record). Only show if n >= 10 resolved signals to avoid showing "0%".
-  **Expected impact**: Top-of-funnel trust signal — converts visitors who never reach the Track Record tab.
 
 ---
 
@@ -54,9 +46,6 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 - **Onboarding: show new subscriber what PLAY means** — After signup, show new subscriber an explainer of what PLAY means and how to act on it (entry, stop, target).
   **Expected impact**: Reduces churn from confused new users who don't know what to do with signals.
-
-- **Market regime filter: suppress signals during high VIX / bear trend periods** — Add a regime filter that reduces signal output (or flags warnings) when VIX is elevated or market is in downtrend.
-  **Expected impact**: Fewer false positives during bear markets — improves PLAY win rate quality.
 
 - **Install documentation-lookup skill from everything-claude-code v1.9.0**
   **Expected impact**: Agent self-improvement — faster coding sessions.
