@@ -16,6 +16,15 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 ## HIGH PRIORITY — Core / Revenue
 
+- **Gamified onboarding completion bar** — New users who complete 3 activation moments (view 3 signal cards, toggle CA/US, open score breakdown) have 40-60% lower early churn. Add a progress bar on first load toward "unlock your first PLAY signal" to drive first-session depth.
+  **Expected impact**: Direct early churn reduction — users who reach the activation moment convert and retain.
+
+- **Persistent market toggle state (localStorage)** — Save CA/US market selection to localStorage so returning users see their last market. Currently lost on every page refresh. 10-line JS change, high DAU/MAU impact.
+  **Expected impact**: Returning users land on their preferred market instantly — removes a micro-friction that degrades daily use.
+
+- **FastAPI `lifespan` context manager migration** — Replace deprecated `@app.on_event("startup"/"shutdown")` with the `lifespan` async context manager (stable since FastAPI 0.103+). Slots into the `create_app()` factory cleanly. Correct place to warm screener cache and init Redis pool.
+  **Expected impact**: Correctness — deprecated event hooks are removed in future FastAPI versions; this prevents a silent future breakage.
+
 - **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)*
   Hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements.
   **Expected impact**: Activates trust loop — users see real verified returns, not empty page. Direct conversion driver.
@@ -32,6 +41,15 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 - **Pattern backtesting — OddsMaker equivalent** — Store historical pattern detections + N-day-forward returns. Show users "this pattern has a 72% win rate over 20 trading days" at point of detection.
   **Expected impact**: #1 unbuilt moat vs Trade Ideas — trust + conversion driver.
+
+- **Institutional 13F score modifier** — Use `edgartools` (pip) to pull SEC 13F-HR filings quarterly for the CA/US screener universe. New/increased institutional positions in the last quarter = +5 to +10 score modifier in `signals.py`. One quarterly batch job, no real-time feed needed. Retail traders can't easily see this at signal-card level — genuine differentiation.
+  **Expected impact**: Signal accuracy improvement — institutional buying confirms breakout setups.
+
+- **Sector heat map view on dashboard** — Alternative dashboard view mode: tickers grouped by sector, colored by signal tier (PLAY=green, WATCH=yellow, DECK=grey, PASS=red). Hover shows mini chart + key metrics inline. Matches Finviz/TradingView UX that experienced traders expect.
+  **Expected impact**: Experienced traders who find the list view basic get a scanner-style orientation that reduces time-to-action.
+
+- **Cancellation pause-before-cancel flow** — Replace direct cancel button with 3-step intercept: (1) offer support call, (2) offer 1-3 month pause (retains data and re-activates more readily), (3) exit feedback form. Paused accounts have much higher return rate than cancelled ones.
+  **Expected impact**: Churn reduction — paused subscribers return; cancelled subscribers don't.
 
 - **Real-time PLAY alert push notification** — WebSocket or SSE push to browser tab when a new PLAY signal appears during market hours. Currently only email alerts (Resend).
   **Expected impact**: Matches competitor alert speed (Trade Ideas, TC2000 deliver <1 second alerts).

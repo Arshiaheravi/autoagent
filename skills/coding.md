@@ -61,6 +61,24 @@ gunicorn -k uvicorn.workers.UvicornWorker -w 4 src.stockcards.app:create_app --f
 ```
 This adds process-level fault isolation and CPU parallelism — critical for concurrent screener calls.
 
+## FASTAPI STARTUP/SHUTDOWN — USE LIFESPAN, NOT @app.on_event
+`@app.on_event("startup")` / `@app.on_event("shutdown")` are deprecated since FastAPI 0.103+. Use `lifespan`:
+```python
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # startup: warm cache, init connections
+    await cache.connect()
+    yield
+    # shutdown: flush and close
+    await cache.disconnect()
+
+app = FastAPI(lifespan=lifespan)
+```
+In StockCards this slots into `create_app()` — pass `lifespan=lifespan` to the FastAPI constructor.
+
 ## AFTER WRITING CODE
 - Import check: `py -c "from src.stockcards.app import create_app; print('OK')"`
 - Run tests: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
