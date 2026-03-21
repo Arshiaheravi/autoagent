@@ -30,9 +30,6 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 - **Signal card share URL** — `/signal/{ticker}/{date}` renders a shareable signal card (OG-image friendly). Enables organic growth via social sharing.
   **Expected impact**: Network effect — organic growth via TradingView community and social sharing.
 
-- **Pattern backtesting — OddsMaker equivalent** — Store historical pattern detections + N-day-forward returns. Show users "this pattern has a 72% win rate over 20 trading days" at point of detection.
-  **Expected impact**: #1 unbuilt moat vs Trade Ideas — trust + conversion driver.
-
 - **Institutional 13F score modifier** — Use `edgartools` (pip) to pull SEC 13F-HR filings quarterly for the CA/US screener universe. New/increased institutional positions in the last quarter = +5 to +10 score modifier in `signals.py`. One quarterly batch job, no real-time feed needed. Retail traders can't easily see this at signal-card level — genuine differentiation.
   **Expected impact**: Signal accuracy improvement — institutional buying confirms breakout setups.
 

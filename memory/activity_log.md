@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-21 — FEATURE [session #81]
+DONE: Added per-pattern historical win rate chip to signal cards — each card now shows e.g. "Flag: 68% wins (n=12)" next to the pattern badge when backtest data has n≥3 resolved signals.
+IMPACT: Traders see the pattern's historical win rate at the moment they're deciding to act — the OddsMaker "at point of detection" feature that makes us genuinely different from Trade Ideas. No backend changes — uses existing public /api/backtest endpoint.
+FILES: frontend/app.js, frontend/styles.css
+
+---
+
 ## 2026-03-21 — FEATURE [session #80]
 DONE: Added gamified activation progress bar — a dismissable gold bar shown to new users tracking 3 first-session milestones: view a signal card, switch market (CA/US), open a score breakdown. Bar auto-fades when all 3 are done. State persisted in localStorage.
 IMPACT: Drives users to their activation moment in the first session — users who complete these 3 actions have 40-60% lower early churn. No backend changes.

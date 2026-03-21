@@ -1388,9 +1388,44 @@
     "date": "2026-03-21",
     "time": "00:00",
     "type": "work",
-    "summary": "Added a gamified first-session progress bar that shows new users 3 simple actions to complete — view a card, switch market, open a score breakdown. Bar fades out when done, targeting early churn reduction.",
-    "files": ["frontend/index.html", "frontend/styles.css", "frontend/app.js"],
-    "tests": {"before": 1308, "after": 1308, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "pure JS/CSS/HTML change, no server running locally"}
+    "summary": "Added a gamified first-session progress bar that shows new users 3 simple actions to complete \u00e2\u20ac\u201d view a card, switch market, open a score breakdown. Bar fades out when done, targeting early churn reduction.",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css",
+      "frontend/app.js"
+    ],
+    "tests": {
+      "before": 1308,
+      "after": 1308,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure JS/CSS/HTML change, no server running locally"
+    }
+  },
+  {
+    "session": 81,
+    "date": "2026-03-21",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Each signal card now shows a small chip with the pattern's historical win rate (e.g. 'Flag: 68% wins, n=12') pulled from the existing backtest API.",
+    "files": [
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1308,
+      "after": 1308,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure JS/CSS change"
+    }
   }
 ]

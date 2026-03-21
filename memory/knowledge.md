@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #81 Reflexion — 2026-03-21
+ACCOMPLISHED: Per-pattern win rate chip on signal cards — `loadPatternWinRates()` fetches `/api/backtest` (public) on init, caches `by_pattern` in `_patternWinRates`, `renderCard()` shows e.g. "Flag: 68% wins (n=12)" next to pattern badge when n≥3. Re-renders cards after data loads, preserving the active filter pill. CSS uses `.wr-pos/.wr-neutral/.wr-neg` modifiers matching existing backtest color scheme. Pure frontend — 0 backend changes, tests unchanged at 1308.
+FAILED: Initial re-render used `renderSignals(allStocks)` with no filter arg — would have reset user's active filter to "all". Caught in audit pass before testing. Fixed by reading the active `.pill.active` element before re-render.
+RULE: [2026-03-21] When adding an async data-loader that triggers a card re-render after DOMContentLoaded, always read current UI state (active filter, sort, etc.) before re-rendering — `renderSignals(allStocks)` with no args resets all filter state. Pattern: `const activePill = document.querySelector('.pill.active'); const filter = activePill?.dataset.filter ?? 'all'; renderSignals(allStocks, filter)`.
+
+---
+
 ### Session #80 Reflexion — 2026-03-21
 ACCOMPLISHED: Gamified activation progress bar — 3-step tracker (view card / switch market / open score breakdown) with localStorage persistence, dismissable, auto-hides on completion with fade animation. Hooked into openModal(), market toggle click, and toggleScoreTooltip(). 0 code changes to backend — pure frontend feature.
 FAILED: Nothing — clean implementation. Both backlog items checked first turned out to already be done (localStorage market toggle + FastAPI lifespan migration both already implemented).
