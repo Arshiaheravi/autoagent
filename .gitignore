@@ -1,8 +1,10 @@
 credentials.env
 .env
+config.json
 backend_mode.json
 daily_budget.json
 __pycache__/
 *.pyc
+*.log
 rate_limit.json
 meta/rate_limit.json
