@@ -169,10 +169,13 @@ def run_session(session_type: str, session_num: int) -> bool:
                             else:
                                 print(f"  → {name}", flush=True)
                 elif t == "result":
-                    cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
-                    if isinstance(cost, (int, float)) and cost > 0:
-                        log_cost(cost)
-                        print(f"\n  [Session complete] Cost: ${cost:.4f}", flush=True)
+                    if cfg.get("mode") == "api":
+                        cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
+                        if isinstance(cost, (int, float)) and cost > 0:
+                            log_cost(cost)
+                            print(f"\n  [Session complete] API cost: ${cost:.4f}", flush=True)
+                        else:
+                            print(f"\n  [Session complete]", flush=True)
                     else:
                         print(f"\n  [Session complete]", flush=True)
             except Exception:
