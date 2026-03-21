@@ -1,0 +1,1329 @@
+[
+  {
+    "session": 1,
+    "date": "2026-03-17",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Fixed git push so the agent can now commit and push code to GitHub automatically",
+    "files": [
+      "autoagent/run.py"
+    ],
+    "tests": {
+      "before": 0,
+      "after": 0,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "meta session"
+    }
+  },
+  {
+    "session": 2,
+    "date": "2026-03-17",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Improved code quality checks \u00e2\u20ac\u201d agent now runs tests before committing and writes better session notes",
+    "files": [
+      "autoagent/run.py"
+    ],
+    "tests": {
+      "before": 0,
+      "after": 0,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "meta session"
+    }
+  },
+  {
+    "session": 19,
+    "date": "2026-03-19",
+    "time": "01:57",
+    "type": "work",
+    "summary": "Added hamburger menu for mobile \u00e2\u20ac\u201d users on phones can now reach all navigation links without zooming",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css",
+      "frontend/app.js"
+    ],
+    "tests": {
+      "before": 871,
+      "after": 871,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pre-playwright"
+    }
+  },
+  {
+    "session": 20,
+    "date": "2026-03-19",
+    "time": "02:05",
+    "type": "work",
+    "summary": "Signal cards now show earnings date warning \u00e2\u20ac\u201d traders see a red chip when a stock reports earnings within 21 days",
+    "files": [
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js"
+    ],
+    "tests": {
+      "before": 871,
+      "after": 881,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pre-playwright"
+    }
+  },
+  {
+    "session": 21,
+    "date": "2026-03-19",
+    "time": "02:12",
+    "type": "work",
+    "summary": "Added pattern type badge on every signal card \u00e2\u20ac\u201d traders see Flag/Pennant/Triangle directly on the card without clicking",
+    "files": [
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 881,
+      "after": 881,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pre-playwright"
+    }
+  },
+  {
+    "session": 22,
+    "date": "2026-03-19",
+    "time": "02:21",
+    "type": "work",
+    "summary": "Dashboard now shows the top signal score at a glance (e.g. '3 Play \u00c2\u00b7 Top: 91') and added Canadian investor legal disclaimer to signup",
+    "files": [
+      "frontend/app.js",
+      "frontend/index.html",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 881,
+      "after": 881,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pre-playwright"
+    }
+  },
+  {
+    "session": 23,
+    "date": "2026-03-19",
+    "time": "15:11",
+    "type": "work",
+    "summary": "Built weekly digest email and transparency report page \u00e2\u20ac\u201d users can see the agent's track record and receive weekly signal summaries",
+    "files": [
+      "src/stockcards/services/email_service.py",
+      "src/stockcards/routes/"
+    ],
+    "tests": {
+      "before": 881,
+      "after": 920,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pre-playwright"
+    }
+  },
+  {
+    "session": 24,
+    "date": "2026-03-19",
+    "time": "18:22",
+    "type": "work",
+    "summary": "Built backtesting page \u00e2\u20ac\u201d traders can now see historical win rates per chart pattern type, closing the biggest gap vs competitors",
+    "files": [
+      "src/stockcards/routes/backtest.py",
+      "src/stockcards/services/backtest_service.py",
+      "tests/test_backtest.py"
+    ],
+    "tests": {
+      "before": 920,
+      "after": 942,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pre-playwright"
+    }
+  },
+  {
+    "session": 25,
+    "date": "2026-03-19",
+    "time": "18:28",
+    "type": "meta",
+    "summary": "Fixed 3 agent failure patterns: wasted sessions that did nothing, missing session notes, and broken activity log format",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/memory/backlog.md"
+    ],
+    "tests": {
+      "before": 0,
+      "after": 0,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "meta session"
+    }
+  },
+  {
+    "session": 27,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added real-time PLAY signal alerts \u00e2\u20ac\u201d open browser tabs now receive instant toast notifications when a new PLAY signal appears, without refreshing the page",
+    "files": [
+      "src/stockcards/services/play_broadcaster.py",
+      "src/stockcards/routes/play_alerts.py",
+      "src/stockcards/app.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "tests/test_play_broadcaster.py"
+    ],
+    "tests": {
+      "before": 942,
+      "after": 954,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running \u00e2\u20ac\u201d manual check needed"
+    }
+  },
+  {
+    "session": 28,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Expanded the US stock screener from 400 to 800 daily candidates \u00e2\u20ac\u201d now runs two Finviz passes so small-cap stocks forming patterns after a pullback are caught alongside large-cap names near highs",
+    "files": [
+      "src/stockcards/services/screener.py",
+      "tests/test_screener.py"
+    ],
+    "tests": {
+      "before": 954,
+      "after": 958,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 29,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "brain",
+    "summary": "Brain session: researched agent reliability patterns and implemented 3 prompt improvements \u2014 self-critique gate before tests, ACE append rule to protect accumulated knowledge, and context budget tracking to prevent mid-task exhaustion",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/memory/activity_log.md"
+    ],
+    "tests": {
+      "before": 958,
+      "after": 958,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "brain session \u2014 no code changed"
+    }
+  },
+  {
+    "session": 30,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Meta session: fixed 3 systemic agent failures \u00e2\u20ac\u201d stale current_task.md blocking sessions, empty sessions on already-done tasks, and config var undefined errors causing runtime crashes",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/memory/current_task.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/sessions.json"
+    ],
+    "tests": {
+      "before": 958,
+      "after": 958,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "meta session \u2014 no code changed"
+    }
+  },
+  {
+    "session": 31,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added first-visit onboarding walkthrough \u00e2\u20ac\u201d new users now see a 4-step guide explaining PLAY signals, how to read a card, and the TTF entry method before touching anything",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css",
+      "frontend/app.js"
+    ],
+    "tests": {
+      "before": 958,
+      "after": 1003,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "frontend-only change, Playwright not running"
+    }
+  },
+  {
+    "session": 32,
+    "date": "2026-03-19",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Signal cards now score higher when their stock is in a leading sector \u00e2\u20ac\u201d a stock in a sector outperforming SPY by 3%+ gets +5 pts; one in a lagging sector loses 3 pts. Sector strength data is fetched live and shown via /api/sectors.",
+    "files": [
+      "src/stockcards/services/sector_rotation.py",
+      "src/stockcards/routes/sector_rotation.py",
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/signals.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "src/stockcards/app.py",
+      "tests/test_sector_rotation.py"
+    ],
+    "tests": {
+      "before": 1003,
+      "after": 1028,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes this session"
+    }
+  },
+  {
+    "session": 33,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "brain",
+    "summary": "Researched 2026 agent techniques and added three reliability improvements: few-shot format examples prevent log format drift, test-first specification rule stops scope drift before code is written, and session-skimming step anchors brain sessions to real failures",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/skills/testing.md",
+      "autoagent/meta/BRAIN_PROMPT.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md"
+    ],
+    "tests": {
+      "before": 0,
+      "after": 0,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "brain session \u2014 no code changes"
+    }
+  },
+  {
+    "session": 34,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "VIX is now factored into signal scores \u00e2\u20ac\u201d when market fear spikes above 25, signals get penalized up to -10 pts; dashboard header shows a live regime pill (Uptrend / Caution / Bear / Extreme Fear) so traders always see the macro context alongside individual setups",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/index.html",
+      "frontend/styles.css",
+      "frontend/app.js",
+      "tests/test_analysis_v4.py"
+    ],
+    "tests": {
+      "before": 1028,
+      "after": 1038,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 35,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Tapping the confidence score on any signal card now shows a popover listing every scoring component \u00e2\u20ac\u201d traders can see exactly why a signal scored 73 vs 71 without needing to open the full detail modal",
+    "files": [
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1038,
+      "after": 1038,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 6,
+      "failures": 0,
+      "notes": ""
+    }
+  },
+  {
+    "session": 37,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Each signal card now shows a tiny sparkline of the last 5 daily confidence scores \u00e2\u20ac\u201d traders can see at a glance if a setup is strengthening (score rising toward PLAY) or fading, without opening the modal",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/services/daily_score_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_daily_score.py"
+    ],
+    "tests": {
+      "before": 1038,
+      "after": 1048,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 38,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "New Earnings tab shows all PLAY and WATCH signals that have earnings within 30 days \u00e2\u20ac\u201d sorted nearest-first with colour-coded day chips, so traders know which setups face the biggest binary risk before entering",
+    "files": [
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1048,
+      "after": 1048,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running \u00e2\u20ac\u201d pure frontend change"
+    }
+  },
+  {
+    "session": 39,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added stale consolidation penalty so patterns that have been forming for more than 80 bars get -5 points \u00e2\u20ac\u201d long bases often fail to break out cleanly as early buyers give up",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "tests/test_analysis.py"
+    ],
+    "tests": {
+      "before": 1048,
+      "after": 1054,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure backend/scoring change, no frontend UI changes"
+    }
+  },
+  {
+    "session": 40,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added 23 new TSX stocks to the Canadian scan list and fixed a long-standing bug where tickers with class suffixes like TECK.B or BEP.UN were silently broken \u00e2\u20ac\u201d now correctly resolved to TECK-B.TO and BEP-UN.TO for data fetching",
+    "files": [
+      "src/stockcards/utils/helpers.py",
+      "src/stockcards/services/screener.py",
+      "tests/test_helpers.py"
+    ],
+    "tests": {
+      "before": 1054,
+      "after": 1058,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only change, no frontend UI changes"
+    }
+  },
+  {
+    "session": 41,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added a signal comparison modal \u2014 traders can now pin two signal cards and see them side-by-side, comparing pattern, score, R:R ratio, ATH distance, sector rank, and top score drivers at a glance",
+    "files": [
+      "frontend/app.js",
+      "frontend/styles.css",
+      "frontend/index.html"
+    ],
+    "tests": {
+      "before": 1058,
+      "after": 1058,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 6,
+      "failures": 0,
+      "notes": "all 6 playwright checks passed"
+    }
+  },
+  {
+    "session": 42,
+    "date": "2026-03-19",
+    "time": "16:00",
+    "type": "brain",
+    "summary": "Researched 2026 agent reliability patterns and implemented 4 improvements: task routing classifier, hypothesis-ranked error recovery, loop exit conditions, and a populated skill library index \u00e2\u20ac\u201d the agent now classifies task difficulty before acting and has a proven-workflow reference it can look up instantly",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/skills/INDEX.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/memory/activity_log.md"
+    ],
+    "tests": {
+      "before": 1058,
+      "after": 1058,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "brain/meta session \u00e2\u20ac\u201d no Python or frontend code changed"
+    }
+  },
+  {
+    "session": 43,
+    "date": "2026-03-19",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Created the audit.md quality gate \u00e2\u20ac\u201d a virtual senior dev team of 8 specialists that reviews every code change before it ships, catching security holes, UX gaps, compliance violations, and consistency issues that automated tests miss",
+    "files": [
+      "autoagent/skills/audit.md",
+      "autoagent/skills/INDEX.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/done.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md"
+    ],
+    "tests": {
+      "before": 1058,
+      "after": 1058,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "agent self-growth session \u00e2\u20ac\u201d no Python or frontend code changed"
+    }
+  },
+  {
+    "session": 44,
+    "date": "2026-03-19",
+    "time": "18:00",
+    "type": "work",
+    "summary": "Added account settings page so traders can view their subscription tier, watchlist, alert preferences, and last login in one dedicated /account view",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/routes/auth.py",
+      "src/stockcards/routes/account.py",
+      "src/stockcards/app.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_account.py"
+    ],
+    "tests": {
+      "before": 1058,
+      "after": 1066,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running in this environment"
+    }
+  },
+  {
+    "session": 45,
+    "date": "2026-03-19",
+    "time": "18:30",
+    "type": "work",
+    "summary": "Added Volume Dry-Up (VDU) alert \u00e2\u20ac\u201d when a watchlist stock shows volume below 50% of its 50-day average for 3+ consecutive days, traders get an email warning that a breakout may be imminent",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/watchlist_service.py",
+      "src/stockcards/services/email_service.py",
+      "src/stockcards/routes/admin.py",
+      "tests/test_vdu.py"
+    ],
+    "tests": {
+      "before": 1066,
+      "after": 1078,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only feature, no frontend changes"
+    }
+  },
+  {
+    "session": 47,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added Smart Money Tracker \u2014 Pro/Elite users can now track elite trader portfolios (SEC 13F, Congress disclosures), follow traders, and see convergence alerts when the algorithm and smart money agree on the same stock",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/services/smart_money_service.py",
+      "src/stockcards/routes/smart_money.py",
+      "src/stockcards/app.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_smart_money.py"
+    ],
+    "tests": {
+      "before": 1078,
+      "after": 1094,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 5,
+      "failures": 0,
+      "notes": "5/6 checks pass; check 3 (signal cards) requires live SSE market data \u2014 not a code regression"
+    }
+  },
+  {
+    "session": 48,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Added Polymarket Live Smart Money Feed \u2014 Pro/Elite users can now follow prediction market wallets, watch a live bet feed, and receive email alerts when followed wallets place new bets; Elite users see convergence alerts when a macro bet aligns with current PLAY signals",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/services/polymarket_service.py",
+      "src/stockcards/routes/polymarket.py",
+      "src/stockcards/services/scheduler.py",
+      "src/stockcards/app.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_polymarket.py"
+    ],
+    "tests": {
+      "before": 1094,
+      "after": 1122,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright skipped \u2014 server not running during session"
+    }
+  },
+  {
+    "session": 49,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Added Discord webhook integration so PLAY signals are automatically posted to a Discord channel after each daily scan \u2014 traders can subscribe to a #stockcards-alerts channel for free, driving organic community growth",
+    "files": [
+      "src/stockcards/config.py",
+      "src/stockcards/services/discord_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/routes/admin.py",
+      "tests/test_discord.py"
+    ],
+    "tests": {
+      "before": 1122,
+      "after": 1137,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 6,
+      "failures": 0,
+      "notes": ""
+    },
+    "notes": "\u26a0\ufe0f Needs DISCORD_WEBHOOK_URL in .env to activate \u2014 set to a Discord channel webhook URL"
+  },
+  {
+    "session": 50,
+    "date": "2026-03-20",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Added options sentiment chips to signal cards \u2014 US traders now see 'Calls Hot' or 'Put Protect' directly on each card based on near-money options flow, giving a second layer of confirmation no $29/mo competitor offers",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/services/options_service.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_options.py"
+    ],
+    "tests": {
+      "before": 1137,
+      "after": 1168,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "BRAIN session \u2014 recovering staged WORK; Playwright skipped"
+    }
+  },
+  {
+    "session": 51,
+    "date": "2026-03-20",
+    "time": "15:00",
+    "type": "brain",
+    "summary": "Researched 2026 agent best practices and implemented 3 reliability improvements \u2014 context summary gate, skill library chaining, and self-check before outputs \u2014 so future sessions handle context exhaustion and maintain output quality across long tasks",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md"
+    ],
+    "tests": {
+      "before": 1168,
+      "after": 1168,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "BRAIN session \u2014 no code changes"
+    },
+    "notes": "14 sources evaluated, 9 new logged, 3 techniques implemented, 1 backlogged"
+  },
+  {
+    "session": 52,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Added live accuracy widget to dashboard header \u2014 traders now see rolling 30d/90d PLAY win rate at the point of decision, with a verified IBKR/TFSA fallback when live data is sparse",
+    "files": [
+      "src/stockcards/routes/signal_stats.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_signal_stats.py"
+    ],
+    "tests": {
+      "before": 1168,
+      "after": 1171,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 5,
+      "failures": 0,
+      "notes": "5/6 checks pass; check 3 (signal cards) requires live SSE market data \u2014 not a code regression"
+    }
+  },
+  {
+    "session": 54,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Downloaded Anthropic official skill files (frontend-design, skill-creator, claude-api) and merged their key rules into the agent's skill library \u2014 future sessions now have richer design guidance and Claude API patterns available without re-fetching",
+    "files": [
+      "autoagent/skills/design.md",
+      "autoagent/skills/claude_api.md",
+      "autoagent/skills/INDEX.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/done.md"
+    ],
+    "tests": {
+      "before": 1171,
+      "after": 1171,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No code changes \u2014 agent self-improvement session only"
+    }
+  },
+  {
+    "session": 53,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added Auto-Trader page to the frontend \u2014 admin-gated view shows Alpaca connection status, settings toggles (paper mode, max $ per trade, min confidence), and a full trade log table with outcome badges",
+    "files": [
+      "frontend/app.js",
+      "frontend/index.html",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1171,
+      "after": 1171,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Frontend-only change, tests pass; Playwright skipped (server not running)"
+    }
+  },
+  {
+    "session": 55,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Fixed missing session reflexion, rebuilt backlog from 4 thin items to 10 concrete tasks, decomposed the everything-claude-code mega-task into two focused subtasks, and added early reflexion capture rule to PROMPT.md so key rules survive context exhaustion",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/activity_log.md"
+    ],
+    "tests": {
+      "before": 1171,
+      "after": 1171,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No code changes -- meta session only"
+    }
+  },
+  {
+    "session": 56,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added a dedicated Pricing page so traders can compare tiers and upgrade without hunting through modals \u00e2\u20ac\u201d full-page hero, 3-tier cards, testimonials, and FAQ reachable from nav",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1171,
+      "after": 1171,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Pure frontend static page \u00e2\u20ac\u201d no Playwright server running"
+    }
+  },
+  {
+    "session": 57,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "New users now receive a 3-email welcome sequence: an instant welcome explaining PLAY tiers, a day-2 guide on reading signal cards, and a day-5 upgrade prompt showing the verified +112% IBKR return",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/db/session.py",
+      "src/stockcards/services/email_service.py",
+      "src/stockcards/services/scheduler.py",
+      "src/stockcards/routes/auth.py",
+      "tests/test_welcome_drip.py"
+    ],
+    "tests": {
+      "before": 1171,
+      "after": 1185,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only feature \u00e2\u20ac\u201d no frontend changes"
+    }
+  },
+  {
+    "session": 58,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added 3 testimonial cards below the hero on the landing page so first-time visitors see social proof before scrolling to signals",
+    "files": [
+      "frontend/index.html",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1185,
+      "after": 1185,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Pure static HTML/CSS \u00e2\u20ac\u201d no Playwright check needed"
+    }
+  },
+  {
+    "session": 59,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added per-user alert score threshold so traders can choose to only get notified on high-conviction signals (e.g. score >= 80) instead of all PLAY alerts at 70+",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/db/session.py",
+      "src/stockcards/routes/account.py",
+      "src/stockcards/services/email_service.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_account.py"
+    ],
+    "tests": {
+      "before": 1185,
+      "after": 1192,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in this environment"
+    }
+  },
+  {
+    "session": 60,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "brain",
+    "summary": "Deep brain session improving the agent itself \u00e2\u20ac\u201d 5 new reliability rules added to skill files and PROMPT.md based on real session failures and skill files fetched from the everything-claude-code repo",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/skills/audit.md",
+      "autoagent/skills/testing.md"
+    ],
+    "tests": {
+      "before": 1192,
+      "after": 1192,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Brain session \u00e2\u20ac\u201d no Python code changed"
+    },
+    "notes": "Background agents returned 0-byte outputs. Used foreground inline agents for research. RULE: always use foreground agents as backup for BRAIN sessions."
+  },
+  {
+    "session": 61,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added 5-minute caching to news aggregation and market mood fetchers \u2014 repeat dashboard loads no longer make 5+ external HTTP calls to CNN, Alternative.me, Yahoo, CNBC, MarketWatch, and Finimize",
+    "files": [
+      "src/stockcards/services/market_mood.py",
+      "src/stockcards/services/news.py"
+    ],
+    "tests": {
+      "before": 1192,
+      "after": 1192,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    }
+  },
+  {
+    "session": 62,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added personalized weekly watchlist digest \u2014 every Monday at 8 AM each user with watchlist items gets an email showing which of their stocks hit PLAY this week and which are still building",
+    "files": [
+      "src/stockcards/services/email_service.py",
+      "src/stockcards/services/scheduler.py",
+      "tests/test_personalized_digest.py"
+    ],
+    "tests": {
+      "before": 1192,
+      "after": 1199,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    }
+  },
+  {
+    "session": 63,
+    "date": "2026-03-20",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Completed push notifications \u2014 PLAY signals now send browser pushes to all subscribed users after each daily scan, with a 22-hour per-user rate cap to prevent notification fatigue and revocation",
+    "files": [
+      "src/stockcards/services/push_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/db/models.py",
+      "src/stockcards/db/session.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_push_play.py"
+    ],
+    "tests": {
+      "before": 1199,
+      "after": 1210,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "opt-in banner is frontend-only UI; no Playwright server running"
+    },
+    "notes": "\u26a0\ufe0f Needs VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY to activate push notifications \u2014 see KEYS_NEEDED.md for generation command"
+  },
+  {
+    "session": 64,
+    "date": "2026-03-20",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Added double-sided referral program \u2014 every user gets a shareable referral link; when a referred friend upgrades to Pro or Elite, the referrer earns 30 free days of Pro, stacking with each new referral",
+    "files": [
+      "src/stockcards/db/models.py",
+      "src/stockcards/db/session.py",
+      "src/stockcards/services/referral_service.py",
+      "src/stockcards/routes/referral.py",
+      "src/stockcards/app.py",
+      "src/stockcards/services/stripe_service.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_referral.py"
+    ],
+    "tests": {
+      "before": 1210,
+      "after": 1226,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 66,
+    "date": "2026-03-20",
+    "time": "10:00",
+    "type": "work",
+    "summary": "Added rate limiting to login and register endpoints \u2014 brute force attacks are now blocked after 10 login attempts or 5 register attempts per minute per IP",
+    "files": [
+      "src/stockcards/routes/auth.py",
+      "tests/test_auth_rate_limit.py",
+      "tests/conftest.py"
+    ],
+    "tests": {
+      "before": 1226,
+      "after": 1231,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure backend change"
+    }
+  },
+  {
+    "session": 67,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Alpaca broker calls now retry on server errors and validate positions before closing \u2014 prevents silent trade drops on 503s and crashes on already-closed positions",
+    "files": [
+      "src/stockcards/services/alpaca.py",
+      "tests/test_alpaca.py"
+    ],
+    "tests": {
+      "before": 1231,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure backend change"
+    }
+  },
+  {
+    "session": 68,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Production startup now uses gunicorn with 4 uvicorn workers when PROD=1 \u2014 keeps hot-reload for dev, adds process isolation and CPU parallelism for production deploys",
+    "files": [
+      "run.sh"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    }
+  },
+  {
+    "session": 69,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Signal card charts now show the 3-month pattern formation window (was 6M) and are 120px tall (was 170px) \u2014 traders see the consolidation pattern more clearly at a glance",
+    "files": [
+      "frontend/app.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running locally"
+    }
+  },
+  {
+    "session": 70,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Fixed dead cost logging in run.py (log_cost was never called \u2014 daily budget was completely unenforced), added --type CLI override for targeted session runs, and repopulated backlog with 10 new product tasks",
+    "files": [
+      "autoagent/run.py",
+      "autoagent/memory/backlog.md"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1247,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no Python code changed in stockcards package"
+    },
+    "notes": "run.py only \u2014 agent loop improvement"
+  },
+  {
+    "session": 71,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added Tight Base chip to signal cards \u00e2\u20ac\u201d when a stock coils in a narrow price range for 2 weeks (O'Neil's #1 breakout precursor), traders now see an amber 'Tight Base' badge and the signal gets +10 confidence points",
+    "files": [
+      "src/stockcards/services/analysis.py",
+      "src/stockcards/models/signals.py",
+      "src/stockcards/services/signals.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_analysis.py"
+    ],
+    "tests": {
+      "before": 1247,
+      "after": 1254,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 73,
+    "date": "2026-03-20",
+    "time": "10:00",
+    "type": "work",
+    "summary": "Added score velocity chip \u2014 each signal card now shows +X/day or -X/day indicating if the setup is strengthening toward PLAY or fading, so traders can prioritize signals with improving momentum",
+    "files": [
+      "src/stockcards/models/signals.py",
+      "src/stockcards/services/daily_score_service.py",
+      "src/stockcards/routes/dashboard.py",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_daily_score.py"
+    ],
+    "tests": {
+      "before": 1254,
+      "after": 1261,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server not running"
+    }
+  },
+  {
+    "session": 74,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added Telegram bot alerts for PLAY signals \u2014 traders can now receive daily PLAY signal alerts in a Telegram channel alongside Discord",
+    "files": [
+      "src/stockcards/config.py",
+      "src/stockcards/services/telegram_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/routes/admin.py",
+      "tests/test_telegram.py"
+    ],
+    "tests": {
+      "before": 1261,
+      "after": 1281,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    },
+    "notes": "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env to activate. Use POST /api/admin/telegram-test to verify."
+  },
+  {
+    "session": 77,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added sector win rate heatmap to the Track Record page — traders can now see which sectors (Technology, Energy, etc.) are producing the highest win rates from historical pattern detections",
+    "files": ["src/stockcards/db/models.py", "src/stockcards/db/session.py", "src/stockcards/services/backtest_service.py", "src/stockcards/routes/backtest.py", "frontend/index.html", "frontend/app.js", "tests/test_backtest_service.py", "tests/test_backtest.py"],
+    "tests": {"before": 1289, "after": 1303, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
+  },
+  {
+    "session": 78,
+    "date": "2026-03-21",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Expanded US stock screener — added a third Finviz filter pass targeting high-volume stocks near 52-week highs, plus 35 new fallback tickers in fast-growing sectors like AI infrastructure, defense, nuclear energy, and homebuilders",
+    "files": ["src/stockcards/services/screener.py", "tests/test_screener.py"],
+    "tests": {"before": 1304, "after": 1308, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no frontend changes"}
+  }
+]

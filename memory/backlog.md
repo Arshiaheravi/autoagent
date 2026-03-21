@@ -1,0 +1,68 @@
+# Agent Backlog — Open Tasks Only
+
+Completed tasks are moved to `autoagent/memory/done.md` — never accumulate [x] items here.
+
+Every task must pass the impact filter: makes signals more accurate, brings users/revenue, or expands coverage.
+
+---
+
+## RECURRING — Full App QA Review (always keep one of these in backlog)
+
+- **Full web app QA review** — Run as a multi-disciplinary audit of the entire app using all 9 team-member checklists in `skills/audit.md`. Use Playwright (playwright.md) to test every page: Dashboard (US + CA), Intelligence, Track Record, Leaderboard, Earnings, News, Learn, Polymarket, Pricing modal, Auth flow. Test both dark mode AND light mode. Check: no JS errors, no broken nav, pricing modal matches backend tier logic, no removed features (PROJECT.md "REMOVED FEATURES" list) reappear, every chip/metric has an explanation, mobile layout at 375px.
+  **How to know this is done**: Playwright passes with 0 failures on all pages in both themes. All 9 audit checklists cleared. Any found issues fixed or logged to tech_debt.md.
+  **Frequency**: After any large feature batch (3+ features) or anytime Seb reports a UX/UI issue.
+
+---
+
+## HIGH PRIORITY — Core / Revenue
+
+- **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)*
+  Hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements.
+  **Expected impact**: Activates trust loop — users see real verified returns, not empty page. Direct conversion driver.
+
+---
+
+## MEDIUM PRIORITY — Signal Quality & UX
+
+- **Custom price target alerts** — Users set custom entry trigger price on any signal card (stored in `Alert` table with `target_type="entry"`). Alert fires when price crosses target.
+  **Expected impact**: Users who set alerts return daily → increases DAU and email engagement.
+
+- **Signal card share URL** — `/signal/{ticker}/{date}` renders a shareable signal card (OG-image friendly). Enables organic growth via social sharing.
+  **Expected impact**: Network effect — organic growth via TradingView community and social sharing.
+
+- **Pattern backtesting — OddsMaker equivalent** — Store historical pattern detections + N-day-forward returns. Show users "this pattern has a 72% win rate over 20 trading days" at point of detection.
+  **Expected impact**: #1 unbuilt moat vs Trade Ideas — trust + conversion driver.
+
+- **Real-time PLAY alert push notification** — WebSocket or SSE push to browser tab when a new PLAY signal appears during market hours. Currently only email alerts (Resend).
+  **Expected impact**: Matches competitor alert speed (Trade Ideas, TC2000 deliver <1 second alerts).
+
+- **Public win rate display on hero/landing** — Show verified win rate on hero/landing page (not just Track Record). Only show if n >= 10 resolved signals to avoid showing "0%".
+  **Expected impact**: Top-of-funnel trust signal — converts visitors who never reach the Track Record tab.
+
+---
+
+## LOW PRIORITY — Infrastructure
+
+- **Score weight retuning** — Rebalance scoring weights based on outcome data (quarterly task, needs seeded Track Record first).
+  **Expected impact**: PLAY win rate +3-5% if weights are re-tuned against real outcomes.
+
+- **Onboarding: show new subscriber what PLAY means** — After signup, show new subscriber an explainer of what PLAY means and how to act on it (entry, stop, target).
+  **Expected impact**: Reduces churn from confused new users who don't know what to do with signals.
+
+- **Market regime filter: suppress signals during high VIX / bear trend periods** — Add a regime filter that reduces signal output (or flags warnings) when VIX is elevated or market is in downtrend.
+  **Expected impact**: Fewer false positives during bear markets — improves PLAY win rate quality.
+
+- **Install documentation-lookup skill from everything-claude-code v1.9.0**
+  **Expected impact**: Agent self-improvement — faster coding sessions.
+
+---
+
+## AGENT SELF-GROWTH
+
+- **Fetch anthropic-cookbook patterns/agents** — Extract multi-agent coordination or tool-use patterns not already in skill files.
+  **Expected impact**: Agent reliability — fewer stuck sessions.
+
+- **Extract hooks from everything-claude-code** — Review hooks section only, extract session lifecycle patterns.
+  **Expected impact**: Agent reliability — better session start/end handling.
+
+---
