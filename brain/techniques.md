@@ -233,3 +233,9 @@ What: Use /compact or CONTEXT_SUMMARY AFTER a step is fully done, never in the m
 Where: PROMPT.md (CONTEXT_SUMMARY gate section, step 6)
 Source: github.com/affaan-m/everything-claude-code/skills/agentic-engineering/SKILL.md
 Expected impact: Prevents lost debugging context when /compact is triggered at wrong time in fix cycles
+
+## Event-driven commit reminders (instruction fade-out prevention) — implemented 2026-03-21
+What: At every commit, re-display the 4 most commonly forgotten rules as a COMMIT REMINDERS block: no autoagent/ in project git add, use py not python3, project branch=main vs autoagent branch=master, clear current_task.md immediately after push. Rules re-injected at the exact decision point where they're most needed prevent instruction fade-out — the pattern where critical rules are read at session start but forgotten 30 tool calls later.
+Where: PROMPT.md (STEP 3 — COMMIT REMINDERS block before step 1)
+Source: arxiv 2603.05344 (OPENDEV) — event-driven system reminders counteract instruction fade-out in long sessions
+Expected impact: Eliminates wrong-branch push, autoagent-in-git-add, and current_task.md not cleared — the 3 most common post-commit errors from the activity log

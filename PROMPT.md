@@ -162,6 +162,13 @@ This makes the gate state explicit and checkable. A "NO" on any line blocks the 
 
 ### STEP 3 — Only after both gates pass, commit and push
 Use git commands as configured. For two-repo projects, check `autoagent/PROJECT.md` for repo paths and commit prefixes.
+
+**COMMIT REMINDERS** (re-read at every commit — these rules fade out in long sessions): (Source: arxiv 2603.05344 OPENDEV — instruction fade-out via event-driven reminders)
+- ❗ NEVER `git add autoagent/` from project root — it is in .gitignore and will fail
+- ❗ Use `py` not `python3` on Windows
+- ❗ Project branch is `main`; autoagent branch is `master` — they are different
+- ❗ Clear current_task.md IMMEDIATELY after push (not after logging)
+
 1. Add changed project files (never include `autoagent/` in the project repo — it is in .gitignore)
 2. Commit with the prefix defined in PROJECT.md (e.g. `agent: <what> — <why>`)
 3. Push to the branch defined in PROJECT.md
