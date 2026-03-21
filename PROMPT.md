@@ -180,9 +180,11 @@ This makes the gate state explicit and checkable. A "NO" on any line blocks the 
 
 ### STEP 3 — Only after both gates pass, commit and push
 1. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" add <changed files>`
+   **WARNING: NEVER include `autoagent/` in this list** — it is in .gitignore. Attempting to add it silently fails. Changed autoagent files use the SEPARATE autoagent repo commit in step 4.
 2. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"`
 3. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main`
 4. For autoagent changes: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add . && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>" && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin master`
+4.5. **Overwrite `autoagent/memory/current_task.md` with `# No current task`** — do this IMMEDIATELY after push, before logging. Skipping this step causes the next session to waste time re-verifying already-committed work.
 5. Update `autoagent/memory/backlog.md` — **REMOVE** the completed task entirely (do NOT leave it with [x])
    Then append one line to `autoagent/memory/done.md` under today's date:
    `- **[SESSION #N] Task name** — one sentence of what was built`

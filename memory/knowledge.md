@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #75 Reflexion — 2026-03-20
+ACCOMPLISHED: Signal CSV export — GET /api/export/signals?market=US|CA with `_require_pro` dep (same pattern as smart_money route), `_signals_to_csv()` pure function, cache-first (_dashboard_cache_key warm hit skips full scan), cold-cache full scan via lazy imports from dashboard.py, 503 when no data, StreamingResponse with Content-Disposition. 8 new tests, 1281 → 1289 passing. Clean first-try.
+FAILED: Nothing — no retries needed.
+RULE: [2026-03-20] For a new Pro-gated route, copy the `_PRO_TIERS = {"pro", "elite"}` + `_require_pro` dependency pattern from smart_money.py exactly. For cache-first data access, use `cache_get("dashboard:stocks:{market}")` — this key is always warm after a dashboard visit (5-min TTL). The cold-cache fallback should lazy-import from dashboard.py to avoid circular imports at module level. Always guard `Optional[float]` fields with `if field is not None else ""` in CSV serialization to prevent "None" strings in output.
+
+---
+
 ### Session #74 Reflexion — 2026-03-20
 ACCOMPLISHED: Telegram bot PLAY alerts — telegram_service.py mirrors discord_service.py (same interface: send_play_alerts/send_test_message, stdlib urllib, graceful error handling), config.py gets telegram_bot_token + telegram_chat_id, leaderboard hook added after Discord hook, admin test endpoint, KEYS_NEEDED.md updated. 20 new tests, 1261 → 1281 passing. Clean first-try.
 FAILED: First commit attempt included autoagent/ path which is in .gitignore — removed from git add list.

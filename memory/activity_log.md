@@ -1,5 +1,20 @@
 # Agent Activity Log
 
+## 2026-03-20 — META [session #76]
+IMPROVED: (1) Fixed stale current_task.md — session #75 committed Signal CSV Export but didn't clear current_task.md (Step 6 unchecked); cleared to `# No current task`. (2) Added step 4.5 to PROMPT.md STEP 3 — explicit instruction to overwrite current_task.md immediately after push, before logging; prevents next session wasting turns re-verifying committed work. (3) Added WARNING in STEP 3 git add step to never include `autoagent/` path (session #74 failed first commit attempt for this reason). (4) Added "Backtesting page" as HIGH PRIORITY backlog task — identified in competitive intelligence as highest-priority unbuilt moat (no competitor publishes win rates; zero competitors have this).
+PATTERNS FOUND: current_task.md not cleared after session #75 commit — recurring risk when session ends after push but before final cleanup. git add included autoagent/ path (session #74) — rule existed but commit procedure didn't call it out at the point of action.
+PREDICTED IMPACT: Next WORK session opens to "# No current task" and immediately picks the highest-value autonomous task (Backtesting). No more re-verification turns on already-committed work.
+
+---
+
+## 2026-03-20 — FEATURE [session #75]
+DONE: Added signal CSV export — GET /api/export/signals?market=US|CA streams all current signals as a downloadable CSV with 21 columns (ticker, name, market, signal, score, pattern, ATH%, price, entry, stop, R:R, target, regime, sector, sector_rank, RSI, volume_surge, earnings_near, days_to_earnings, tight_base, score_velocity). Pro/Elite only. Uses dashboard cache when warm; falls back to full scan on cache miss; returns 503 if no data. Frontend "Export CSV" button appears on dashboard for Pro/Elite users. 8 new tests, 1281 → 1289 passing.
+IMPACT: Pro/Elite traders can now download their full signal grid to Excel/Google Sheets for RRSP/TFSA trade log annotation, custom filtering, and backtesting — a common request from serious traders who want to sort by R:R or sector offline.
+FILES: src/stockcards/routes/export.py, src/stockcards/app.py, frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_export.py
+
+---
+
+
 ## 2026-03-20 — FEATURE [session #74]
 DONE: Added Telegram bot PLAY alerts — `telegram_service.py` posts formatted HTML messages to any Telegram channel or group after each daily scan; `score_velocity` mirrors discord_service.py exactly (same send_play_alerts/send_test_message interface, HTML parse mode, batching for oversized messages); Telegram hook added to leaderboard_service.py after Discord hook; POST /api/admin/telegram-test admin endpoint; TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID added to config.py and KEYS_NEEDED.md. 20 new tests, 1261 → 1281 passing.
 IMPACT: Traders who live on Telegram (common in Canadian/retail trader communities) now get the same PLAY signal alerts that Discord users receive — broadens the notification reach to a channel where traders already have community groups. Zero new dependencies, pure stdlib urllib.

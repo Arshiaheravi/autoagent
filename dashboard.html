@@ -1367,6 +1367,32 @@ const SESSIONS = [
       "failures": 0,
       "notes": "server not running"
     }
+  },
+  {
+    "session": 74,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added Telegram bot alerts for PLAY signals \u2014 traders can now receive daily PLAY signal alerts in a Telegram channel alongside Discord",
+    "files": [
+      "src/stockcards/config.py",
+      "src/stockcards/services/telegram_service.py",
+      "src/stockcards/services/leaderboard_service.py",
+      "src/stockcards/routes/admin.py",
+      "tests/test_telegram.py"
+    ],
+    "tests": {
+      "before": 1261,
+      "after": 1281,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    },
+    "notes": "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env to activate. Use POST /api/admin/telegram-test to verify."
   }
 ];
 

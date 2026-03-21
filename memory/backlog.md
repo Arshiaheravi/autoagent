@@ -8,6 +8,9 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 ## HIGH PRIORITY — Core / Revenue
 
+- **Backtesting page** — `GET /api/backtest?pattern=flag&market=US|CA` queries `PatternSnapshot` table for all historical PLAY signals, computes win rate (% that reached target), avg gain, avg loss, avg hold days per pattern type. Frontend "Backtest" tab on Track Record page shows a table: pattern → signals → win rate → avg gain. No ML, pure historical outcome aggregation from existing DB.
+  **Expected impact**: Win rate proof is the #1 conversion driver (zero competitors publish it). A dated per-signal win rate table = proof, not a claim. Unlocks $99–$149/mo tier justification.
+
 - **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)*
   Hit `POST /api/admin/signals/seed` with 20–30 real PLAY signals from IBKR/TFSA statements.
   **Expected impact**: Activates trust loop — users see real verified returns, not empty page. Direct conversion driver.
