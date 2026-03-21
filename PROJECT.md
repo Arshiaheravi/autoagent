@@ -223,3 +223,43 @@ tests/
 5. If a known winner (NTR, ADEA) stops scoring PLAY after a code change — revert.
 6. If a known loser (PEY slow grind) starts scoring PLAY — revert immediately.
 7. Track record numbers (112.51%, 58.56%) must be updated after every closed position.
+
+---
+
+## Agent Technical Config
+
+### Test Command
+```
+py -m pytest tests/ -q --ignore=tests/test_e2e.py
+```
+
+### Python Command
+`py` (Windows) — use `py` not `python3`
+
+### Git Repos
+- **Project repo**: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca"`
+  - Remote: `https://github.com/SebSanGar/StockCards.ca.git`
+  - Branch: `main`
+  - Commit prefix: `agent`
+- **AutoAgent repo**: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent"`
+  - Remote: `https://github.com/Arshiaheravi/autoagent.git`
+  - Branch: `master`
+  - Commit prefix: `meta`
+- NEVER run `git add autoagent/` from project root — autoagent is in .gitignore
+
+### Golden Set Gate
+If you changed `src/stockcards/services/analysis.py` OR `src/stockcards/services/signals.py`:
+```
+py -m pytest tests/test_golden_set.py -v
+```
+All 9 must pass before committing. If any fail, your change degraded signal quality. Fix it first.
+Log before/after score in activity_log: "GS01 before: WATCH(63) → after: PLAY(74) ✓"
+
+### Codebase Rules (never break these)
+- Routes in `src/stockcards/routes/`, registered in `src/stockcards/app.py` via `app.include_router()`
+- Analysis functions in `services/analysis.py` are PURE — no yfinance, no HTTP, no I/O
+- Never add `.TO` suffix in frontend — backend handles ticker resolution
+- All CSS in `frontend/styles.css`, all JS in `frontend/app.js` — no separate files
+- Signal scoring: PLAY=70+, WATCH=50-69, DECK=30-49, PASS=<30 (additive, no hard gates)
+- Services never import routes. Routes import services. One-way dependency.
+- Backend: snake_case. Frontend: camelCase. API responses: snake_case.

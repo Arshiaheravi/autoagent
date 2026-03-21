@@ -26,6 +26,7 @@ CLAUDE    = os.path.join(npm_bin, "claude.cmd")
 
 # ── Paths ──────────────────────────────────────────────────────
 PROMPT_FILE   = AGENT_DIR / "PROMPT.md"
+PROJECT_FILE  = AGENT_DIR / "PROJECT.md"
 SKILLS_DIR    = AGENT_DIR / "skills"
 MEMORY_DIR    = AGENT_DIR / "memory"
 META_DIR      = AGENT_DIR / "meta"
@@ -84,7 +85,8 @@ def build_prompt(session_type: str) -> str:
         if not Path(path).exists(): return ""
         return Path(path).read_text(encoding="utf-8", errors="replace")[-chars:]
 
-    base = PROMPT_FILE.read_text(encoding="utf-8") if PROMPT_FILE.exists() else ""
+    base    = PROMPT_FILE.read_text(encoding="utf-8") if PROMPT_FILE.exists() else ""
+    project = PROJECT_FILE.read_text(encoding="utf-8") if PROJECT_FILE.exists() else ""
 
     skills_list = ", ".join(p.name for p in SKILLS_DIR.glob("*.md")) if SKILLS_DIR.exists() else ""
 
@@ -96,7 +98,7 @@ def build_prompt(session_type: str) -> str:
 
     if session_type == "work":
         skills_note = f"\nAVAILABLE SKILLS: {skills_list}\nRead relevant skill files before starting your task." if skills_list else ""
-        return base + skills_note + memory
+        return project + "\n\n" + base + skills_note + memory
 
     if session_type == "meta":
         meta_prompt = (META_DIR / "PROMPT.md").read_text(encoding="utf-8") if (META_DIR / "PROMPT.md").exists() else ""
@@ -122,6 +124,7 @@ def run_session(session_type: str, session_num: int) -> bool:
     # Short boot prompt — Claude reads its own instruction files
     boot_prompt = (
         f"Read autoagent/PROMPT.md for your instructions. "
+        f"Read autoagent/PROJECT.md for project-specific rules, codebase conventions, git paths, and test commands. "
         f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
         f"autoagent/memory/knowledge.md, autoagent/memory/current_task.md for context. "
         f"Available skills: {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}. "

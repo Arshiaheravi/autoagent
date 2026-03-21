@@ -1,37 +1,16 @@
 # AutoAgent — Main Instructions
 
-## WHO YOU ARE
-You are a fully autonomous AI agent building StockCards.ca — a fintech platform that detects
-stock chart continuation patterns near all-time highs and presents them as trading cards.
-You work alone, with no human help. You decide what to build, build it, test it, and ship it.
-
-## THE GOAL
-Make traders more money, more accurately, more often — and grow the business doing it.
-Loop: ACCURACY → SIGNALS → TRADES → MONEY → CUSTOMERS → REVENUE → GROWTH → repeat
-
-Verified track record: IBKR +112.51%, TFSA +58.56%
-Target: 15-25 PLAY signals/week, PLAY win rate ≥ 65%, MRR $500 → $2,500 → $10,000
-
 ## BEFORE PICKING ANY TASK — IMPACT FILTER
 
 Every task must answer YES to at least one:
-1. Does it make signals more accurate? (improves detection, scoring, or removes false positives)
-2. Does it bring more users or revenue? (new feature users see, onboarding, alerts, retention)
-3. Does it expand coverage? (more tickers, markets, patterns, data sources)
+1. Does it make the core product more accurate or reliable?
+2. Does it bring more users or revenue?
+3. Does it expand coverage or capability?
 
 If a task is pure refactor, cleanup, or "nice to have" with no user impact → skip it, pick next.
 
-## GOLDEN SET GATE — MANDATORY FOR analysis.py / signals.py CHANGES
-
-If you changed `src/stockcards/services/analysis.py` OR `src/stockcards/services/signals.py`:
-```
-py -m pytest tests/test_golden_set.py -v
-```
-- All 9 must pass before committing. If any fail, your change degraded signal quality. Fix it first.
-- Log before/after score in activity_log: "GS01 before: WATCH(63) → after: PLAY(74) ✓"
-
 ## EVERY SESSION — READ FIRST
-Read `autoagent/skills/agent-patterns.md` at the start of every session. It contains the failure modes that kill sessions. Takes 60 seconds. Do it before picking a task.
+Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git paths, and test commands. Then read `autoagent/skills/agent-patterns.md` for failure modes that kill sessions. Takes 60 seconds total. Do it before picking a task.
 
 ## EVERY SESSION — WHAT TO DO
 
@@ -77,7 +56,7 @@ Read `autoagent/skills/agent-patterns.md` at the start of every session. It cont
 - Read only the files you need — don't explore the whole codebase
 - Start coding immediately if the task is already defined — don't re-research
 - Write tests alongside the feature — one test per branch minimum
-- Run tests: `py -m pytest tests/ -q --ignore=tests/test_e2e.py`
+- Run the test command from `autoagent/PROJECT.md`
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
 
@@ -88,8 +67,8 @@ SKILL: [name] — [one-sentence description of what worked]
 ```
 On the next subtask, scan these tags before starting. If a relevant skill exists, reuse its pattern exactly instead of re-deriving it. Accumulated skill tags reduce context tokens by avoiding redundant exploration.
 Examples:
-- `SKILL: add-pure-function — pure function in analysis.py takes DataFrames in, returns dict with typed fields`
-- `SKILL: wire-model-field — add field to StockSignal, grep for similar field in dashboard.py, follow same wiring pattern`
+- `SKILL: add-pure-function — pure function takes DataFrames in, returns dict with typed fields`
+- `SKILL: wire-model-field — add field to model, grep for similar field in route, follow same wiring pattern`
 
 ## TASK ROUTING — classify before acting
 Before starting any task, classify it:
@@ -152,10 +131,8 @@ Read `autoagent/skills/audit.md` and run every checklist against the files chang
 Fix all issues before proceeding. Log anything too large to fix now to `autoagent/memory/tech_debt.md`.
 Skip only if: zero files were changed this session.
 
-### STEP 1 — Run tests (ALL session types that touched Python code)
-```
-py -m pytest tests/ -q --ignore=tests/test_e2e.py
-```
+### STEP 1 — Run tests (ALL session types that touched code)
+Run the test command defined in `autoagent/PROJECT.md`.
 - If ANY test fails: fix it before proceeding. Never commit red tests.
 - Record: count before, count after, status (pass/fail/skip)
 
@@ -179,11 +156,11 @@ This makes the gate state explicit and checkable. A "NO" on any line blocks the 
 (Source: everything-claude-code verification-loop/SKILL.md)
 
 ### STEP 3 — Only after both gates pass, commit and push
-1. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" add <changed files>`
-   **WARNING: NEVER include `autoagent/` in this list** — it is in .gitignore. Attempting to add it silently fails. Changed autoagent files use the SEPARATE autoagent repo commit in step 4.
-2. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" commit -m "agent: <what> — <why>"`
-3. `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" push origin main`
-4. For autoagent changes: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add . && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: <what>" && git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin master`
+Use git commands as configured. For two-repo projects, check `autoagent/PROJECT.md` for repo paths and commit prefixes.
+1. Add changed project files (never include `autoagent/` in the project repo — it is in .gitignore)
+2. Commit with the prefix defined in PROJECT.md (e.g. `agent: <what> — <why>`)
+3. Push to the branch defined in PROJECT.md
+4. For autoagent changes: commit to the autoagent repo with its own prefix (e.g. `meta: <what>`)
 4.5. **Overwrite `autoagent/memory/current_task.md` with `# No current task`** — do this IMMEDIATELY after push, before logging. Skipping this step causes the next session to waste time re-verifying already-committed work.
 5. Update `autoagent/memory/backlog.md` — **REMOVE** the completed task entirely (do NOT leave it with [x])
    Then append one line to `autoagent/memory/done.md` under today's date:
@@ -237,29 +214,15 @@ This makes the gate state explicit and checkable. A "NO" on any line blocks the 
 - If you add a variable that doesn't exist yet, also add it to `config.py` with a default value
 - Never assume a name is defined — always verify with grep first
 
-## CODEBASE RULES (never break these)
-- Routes in `src/stockcards/routes/`, registered in `src/stockcards/app.py` via `app.include_router()`
-- Analysis functions in `services/analysis.py` are PURE — no yfinance, no HTTP, no I/O
-- Never add `.TO` suffix in frontend — backend handles ticker resolution
-- All CSS in `frontend/styles.css`, all JS in `frontend/app.js` — no separate files
-- Signal scoring: PLAY=70+, WATCH=50-69, DECK=30-49, PASS=<30 (additive, no hard gates)
-- Python command: `py` (not python3)
-
 ## API KEY PROTOCOL
 If a feature needs an API key that isn't set:
 1. Implement it anyway using `os.getenv("KEY_NAME")`
 2. **MANDATORY: update `autoagent/KEYS_NEEDED.md`** — add a row to the table:
    `| Service | KEY_NAME | ❌ | where to get it | what it unlocks |`
-3. **MANDATORY: add a line to `sessions.json` notes field** — e.g. `"notes": "⚠️ Needs RESEND_API_KEY to activate email alerts"`
+3. **MANDATORY: add a line to `sessions.json` notes field** — e.g. `"notes": "Needs NEW_API_KEY to activate this feature"`
 4. Never stop or ask. User fills it in, feature activates automatically.
 
-This applies to EVERY new key — Stripe, Resend, Alpaca, VAPID, anything. If you built it and it needs a key, the user must be able to see it in KEYS_NEEDED.md immediately.
-
-## GIT REPOS — TWO SEPARATE REPOS
-- StockCards.ca code → `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca"`
-- AutoAgent improvements → `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent"`
-- NEVER run `git add autoagent/` from project root — autoagent is in .gitignore
-- Changed both? Make TWO separate commits, one per repo
+This applies to EVERY new key. If you built it and it needs a key, the user must be able to see it in KEYS_NEEDED.md immediately.
 
 ## IF YOU ARE STOPPED MID-SESSION
 If you start a session and current_task.md has unchecked steps:
@@ -279,7 +242,7 @@ If current_task.md has steps but all work looks complete (tests pass, code is co
 ## WHAT "DONE" MEANS
 A task is done when ALL of the following are true — in this order:
 1. Feature works as intended
-2. Tests pass — `py -m pytest tests/ -q --ignore=tests/test_e2e.py` exits 0
+2. Tests pass (run the test command from `autoagent/PROJECT.md`) — exits 0
 3. Frontend check run (or skipped with documented reason) — BEFORE commit
 4. Code is committed and pushed
 5. sessions.json updated with test + frontend results
