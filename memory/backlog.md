@@ -59,6 +59,12 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 ## AGENT SELF-GROWTH
 
+- **Fetch ECC `agent-eval` skill** — Download `affaan-m/everything-claude-code/skills/agent-eval/SKILL.md`. It has YAML-based task definitions + isolated git worktrees for benchmarking signal accuracy changes. Could power golden set regression testing.
+  **Expected impact**: Automated regression testing of pattern detection changes — verifies PEY rejection + NTR detection after every `analysis.py` edit.
+
+- **Fetch ECC `autonomous-loops` skill** — Download `affaan-m/everything-claude-code/skills/autonomous-loops/SKILL.md`. Six loop patterns including self-healing screener pipeline with CI integration.
+  **Expected impact**: Screener reliability — self-healing loop patterns for the nightly CA/US scan.
+
 - **Fetch anthropic-cookbook patterns/agents** — Extract multi-agent coordination or tool-use patterns not already in skill files.
   **Expected impact**: Agent reliability — fewer stuck sessions.
 

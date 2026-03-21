@@ -203,3 +203,15 @@ What: Full checklist of all 8 layers for a new scoring dimension: pure function 
 Where: skills/coding.md (8-STEP WIRING CHAIN section)
 Source: Session #71 RULE — confirmed all 8 steps required
 Expected impact: Eliminates silent scoring bugs from missed wiring layers
+
+## 15-minute unit rule for task steps — implemented 2026-03-21
+What: Each step in current_task.md must be: (1) independently verifiable, (2) single dominant risk, (3) clear done condition. Steps that don't meet all 3 must be split further. This forces granular, testable work units.
+Where: PROMPT.md (step 6 — current_task.md format, step quality bar)
+Source: github.com/affaan-m/everything-claude-code/skills/agentic-engineering/SKILL.md
+Expected impact: Prevents vague steps like "implement feature" that are hard to track progress on
+
+## Milestone-based compaction timing — implemented 2026-03-21
+What: Use /compact or CONTEXT_SUMMARY AFTER a step is fully done, never in the middle of active debugging. Compacting mid-debug loses the failure context needed to diagnose the error.
+Where: PROMPT.md (CONTEXT_SUMMARY gate section, step 6)
+Source: github.com/affaan-m/everything-claude-code/skills/agentic-engineering/SKILL.md
+Expected impact: Prevents lost debugging context when /compact is triggered at wrong time in fix cycles

@@ -40,6 +40,7 @@ Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git p
    - [ ] Step 2
    - [ ] Step 3
    ```
+   **Step quality bar** (15-minute unit rule): Each step must be independently verifiable, have a single dominant risk, and have a clear done condition. If a step can't be verified in isolation → split it. (Source: ECC agentic-engineering skill)
    Update the "remaining" count as you check off steps. If remaining > 5 and context is getting long, sub-divide the rest into a continuation task rather than trying to finish everything in one window.
    **CONTEXT_SUMMARY gate**: When your context is more than half full (many tool calls made, long file reads completed), emit this block before continuing:
    ```
@@ -49,6 +50,7 @@ Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git p
    - Next step: [specific next action]
    ```
    This lets the session continue cleanly from a /compact or new window.
+   **Compaction timing**: Compact AFTER completing a milestone (step fully done), never DURING active debugging — compacting mid-debug loses the failure context you need to diagnose the error. (Source: ECC agentic-engineering skill)
 7. Build each step. Check it off `- [x]` when done. Update the remaining count.
 8. When all steps done: commit, push, update activity_log.md, clear current_task.md
 

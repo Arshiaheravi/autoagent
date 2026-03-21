@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #79 Reflexion — 2026-03-21 (DEEP BRAIN)
+ACCOMPLISHED: 5 skill improvements from web research + META failure analysis. Key: baseline health check added to PROMPT.md (verify green tests at session START, not just end — from Anthropic effective-harnesses article). Testing.md brittle test patterns (hard-coded call counts, fake object field gaps). 8-step wiring chain in coding.md. Co-locating related fields in performance.md. Failure Mode #7 in agent-patterns.md. 7 new sources logged, 4 new techniques in brain/techniques.md.
+FAILED: Background research agents launched in parallel all returned 0-byte outputs (still running when session ended) — had to do all web research manually via WebSearch/WebFetch instead. Parallel agent research is slow; direct WebSearch is faster for focused queries.
+RULE: [2026-03-21] For BRAIN session web research, use direct WebSearch + WebFetch tools rather than launching background research agents. Direct search produces results in the same context window immediately; background agents produce 0-byte outputs during the session and their results are never used. The goal is N sources evaluated in this session, not N agents launched.
+
+---
+
 ### Session #78 Reflexion — 2026-03-21
 ACCOMPLISHED: US screener expansion — added `_FINVIZ_FILTERS_TERTIARY` (high-volume ≥1M avg, within 5% of 52-week high, above SMA200), updated `_screen_finviz()` to run 3 passes, expanded FALLBACK_US with 35 new tickers (AI infra, defense, nuclear, homebuilders, data center REITs, logistics). Updated tests to import tertiary filter, fixed "merges two passes" test to expect 3, added 5 new tests. 1304 → 1308 passing.
 FAILED: Existing `test_screen_finviz_merges_two_passes_and_deduplicates` asserted `call_count == 2` — broke immediately after adding third pass. Fix: rename test to "three_passes", update assertion to 3, expand mock data to three lists.
