@@ -6,6 +6,14 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 
 ---
 
+## RECURRING — Full App QA Review (always keep one of these in backlog)
+
+- **Full web app QA review** — Run as a multi-disciplinary audit of the entire app using all 9 team-member checklists in `skills/audit.md`. Use Playwright (playwright.md) to test every page: Dashboard (US + CA), Intelligence, Track Record, Leaderboard, Earnings, News, Learn, Polymarket, Pricing modal, Auth flow. Test both dark mode AND light mode. Check: no JS errors, no broken nav, pricing modal matches backend tier logic, no removed features (PROJECT.md "REMOVED FEATURES" list) reappear, every chip/metric has an explanation, mobile layout at 375px.
+  **How to know this is done**: Playwright passes with 0 failures on all pages in both themes. All 9 audit checklists cleared. Any found issues fixed or logged to tech_debt.md.
+  **Frequency**: After any large feature batch (3+ features) or anytime Seb reports a UX/UI issue.
+
+---
+
 ## HIGH PRIORITY — Core / Revenue
 
 - **Seed Track Record with real historical data** *(Seb action — skip until Seb provides data)*

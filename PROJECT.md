@@ -110,9 +110,9 @@ These must ALWAYS fail — if they pass, accuracy is broken:
 
 | Tier    | Price    | Access                                              |
 |---------|----------|-----------------------------------------------------|
-| Free    | $0       | 2 signals/day, CA only, delayed — acquisition funnel |
-| Pro     | $29/mo   | Full signal feed, US + CA, real-time, email alerts  |
-| Elite   | $79/mo   | All Pro + backtest reports, score breakdowns, chat  |
+| Free    | $0       | 3 signals/scan, US + CA markets, Dashboard + Learn  |
+| Pro     | $29/mo   | Full signal feed, US + CA, real-time alerts, Discord, email |
+| Elite   | $79/mo   | All Pro + AI Chat, backtest reports, Polymarket feed |
 
 **Conversion**: Show the track record. +112% is the headline. Let the numbers close.
 
@@ -223,6 +223,37 @@ tests/
 5. If a known winner (NTR, ADEA) stops scoring PLAY after a code change — revert.
 6. If a known loser (PEY slow grind) starts scoring PLAY — revert immediately.
 7. Track record numbers (112.51%, 58.56%) must be updated after every closed position.
+
+---
+
+## REMOVED FEATURES — DO NOT RE-ADD
+
+These sections were deliberately removed. Never re-add nav links, page sections, or JS functions for any of these:
+
+| Feature | Removed | Why |
+|---------|---------|-----|
+| Portfolio Monitor | 2026-03-21 | Not core product — no user demand, added nav clutter |
+| Trade Challenger | 2026-03-21 | Not core product — removed with Portfolio |
+| Smart Money Tracker | 2026-03-21 | Incomplete, no data source — misleading to users |
+| Auto-Trader | 2026-03-21 | Admin-only tool, not subscriber-facing, security concern |
+| Admin Panel (nav link) | 2026-03-21 | No public admin panel — admin ops via API endpoints only |
+| Static performance counter (+112.51% hero badge) | 2026-03-21 | Static number not live — removed to avoid misleading |
+| "Verified track record: IBKR..." dashboard blurb | 2026-03-21 | Same reason — not live-updated |
+
+**Rule**: Before adding any feature, check this list. If it's here, do not add it back without an explicit instruction from Seb.
+
+---
+
+## Feature Explanations Requirement
+
+Every non-obvious UI element must have user-facing explanation text. Required for:
+- Score breakdown chips (what does "Tight Base: +10" mean?)
+- Market regime pill (what is "Risk-On" vs "Risk-Off"?)
+- Pattern names (Pennant, Falling Wedge — link to Learn page or show tooltip)
+- Tier badges (what does "PLAY" mean? Link to signal guide)
+- Velocity chip (what does "+2.3/day" mean?)
+
+If you add a new chip, score component, or metric: add a tooltip or explain it inline. No metric should be orphaned without explanation.
 
 ---
 

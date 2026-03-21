@@ -140,15 +140,35 @@ Mandate: the codebase must be readable and consistent — a new developer should
 
 ---
 
+---
+
+## TEAM MEMBER 9 — Nina, QA Engineer + Accessibility Specialist
+
+Mandate: every change must be regression-tested against what already works. No feature should silently break something else. No removed feature should reappear.
+
+**Checklist**:
+- [ ] **Removed features stay removed**: Check `autoagent/PROJECT.md` "REMOVED FEATURES" list — none of those sections, nav links, or JS functions reappear in any changed file
+- [ ] **Light mode + dark mode**: Any element with a dark background (`rgba(15,23,42`, `#0d1117`, `#161b22`) must have a `[data-theme="light"]` override if it lives in a user-facing section
+- [ ] **Navigation consistency**: Nav items in desktop nav and mobile nav must match — if a page exists, it's in both; if a page is removed, it's gone from both
+- [ ] **Logic accuracy gate**: If any scoring or analysis function was changed, run `py -m pytest tests/test_golden_set.py -v` and verify all 9 golden set tests pass. Log before/after tier in activity_log.
+- [ ] **No partial implementations**: Every frontend UI element that calls an API must have a corresponding working endpoint. No buttons that 404, no tabs that show empty state because the route wasn't wired.
+- [ ] **Pricing accuracy**: The pricing modal in `index.html` must accurately reflect what the backend actually enforces (tier limits, market access). If you change backend tier logic, update the pricing modal too.
+- [ ] **Console clean**: After any frontend change, the Playwright check (playwright.md) must report zero JS errors. Warnings are okay, errors are not.
+- [ ] **Feature explanations**: Any complex feature (pattern detection, score breakdown, market regime) must have a tooltip, info icon, or explanatory text visible to the user. If you add a chip or metric, add its explanation too.
+
+---
+
 ## Quick reference — which checklist for which change type
 
 | Change type | Must check |
 |-------------|-----------|
 | New FastAPI route | Alex (architecture), Marcus (security), Priya (UX empty states) |
 | New DB model | Alex (migration), Ama (indexes + background jobs) |
-| New frontend component | Sarah (UI consistency), Priya (UX), Jordan (conversion) |
-| New scoring function | Alex (data flow), Leo (naming), test coverage in testing.md |
+| New frontend component | Sarah (UI consistency), Priya (UX), Jordan (conversion), Nina (light mode + regression) |
+| New scoring function | Alex (data flow), Leo (naming), Nina (golden set gate), test coverage in testing.md |
 | New external API call | Alex (try/except), Ama (rate limits + caching) |
-| New paywall / gated feature | Jordan (upgrade CTA), Chen (compliance), Marcus (IDOR) |
+| New paywall / gated feature | Jordan (upgrade CTA), Chen (compliance), Marcus (IDOR), Nina (pricing accuracy) |
 | New config variable | Alex (config.py), Leo (naming) |
 | Any change involving user data | Marcus (security) — always blocking |
+| Removing a feature | Leo (dead code fully deleted), Nina (removed features list updated in PROJECT.md) |
+| Changing tier logic | Nina (pricing accuracy), Jordan (upgrade CTAs still work) |

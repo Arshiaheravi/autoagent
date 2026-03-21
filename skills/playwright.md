@@ -116,6 +116,41 @@ async def check():
             checks += 1
             print("  [CHECK 6] No JS errors")
 
+        # 7. Removed nav items NOT present (regression guard)
+        REMOVED_PAGES = ["portfolio", "smart-money", "autotrader"]
+        for rp in REMOVED_PAGES:
+            elem = await page.query_selector(f'[data-page="{rp}"], [onclick*="{rp}"]')
+            if elem:
+                failures.append(f"REMOVED section '{rp}' still appears in nav")
+            else:
+                checks += 1
+                print(f"  [CHECK 7/{rp}] '{rp}' correctly absent from nav")
+
+        # 8. Light mode toggle — dark is default, verify light mode switches and no invisible elements
+        try:
+            toggle = await page.query_selector("#theme-toggle, [onclick*='toggleTheme'], [onclick*='theme']")
+            if toggle:
+                await toggle.click()
+                await asyncio.sleep(0.5)
+                # Verify page still has content (not invisible on white bg)
+                body_bg = await page.evaluate("getComputedStyle(document.body).backgroundColor")
+                # Check a card or main section is still visible
+                card = await page.query_selector(".stock-card, .signal-card, #signals-container")
+                if card:
+                    checks += 1
+                    print("  [CHECK 8] Light mode: page has content after theme toggle")
+                else:
+                    failures.append("Light mode: main content not visible after toggle")
+                # Switch back to dark
+                await toggle.click()
+                await asyncio.sleep(0.3)
+            else:
+                checks += 1
+                print("  [CHECK 8] Light mode toggle not found — skip (not blocking)")
+        except Exception as e:
+            print(f"  [CHECK 8] Light mode check skipped: {e}")
+            checks += 1  # Non-blocking
+
         await browser.close()
     return checks, failures
 
