@@ -1,5 +1,12 @@
 # Agent Activity Log
 
+## 2026-03-20 — FEATURE [session #77]
+DONE: Added win rate by sector heatmap to the Track Record page — backtest stats now aggregate by sector, and a sortable table shows each sector's win rate, avg return, and signal count.
+IMPACT: Traders can identify which sectors are producing the strongest setups, validating the sector rotation bonus in the scoring model.
+FILES: src/stockcards/db/models.py, src/stockcards/db/session.py, src/stockcards/services/backtest_service.py, src/stockcards/routes/backtest.py, frontend/index.html, frontend/app.js, tests/test_backtest_service.py, tests/test_backtest.py
+
+---
+
 ## 2026-03-20 — META [session #76]
 IMPROVED: (1) Fixed stale current_task.md — session #75 committed Signal CSV Export but didn't clear current_task.md (Step 6 unchecked); cleared to `# No current task`. (2) Added step 4.5 to PROMPT.md STEP 3 — explicit instruction to overwrite current_task.md immediately after push, before logging; prevents next session wasting turns re-verifying committed work. (3) Added WARNING in STEP 3 git add step to never include `autoagent/` path (session #74 failed first commit attempt for this reason). (4) Added "Backtesting page" as HIGH PRIORITY backlog task — identified in competitive intelligence as highest-priority unbuilt moat (no competitor publishes win rates; zero competitors have this).
 PATTERNS FOUND: current_task.md not cleared after session #75 commit — recurring risk when session ends after push but before final cleanup. git add included autoagent/ path (session #74) — rule existed but commit procedure didn't call it out at the point of action.

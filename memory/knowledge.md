@@ -2,6 +2,13 @@
 
 <!-- COMPACTED 2026-03-19 — 20,833 chars → ~8,500 chars (meta-agent manual compact, session #3) -->
 
+### Session #77 Reflexion — 2026-03-20
+ACCOMPLISHED: Win rate by sector heatmap — sector column on PatternSnapshot + migration, save_pattern_snapshots() captures sector, get_backtest_stats() aggregates by_sector, BacktestResponse includes by_sector, frontend heatmap table. Fixed _FakeSignal in test_backtest.py (missing sector attr). 1289 → 1303 passing.
+FAILED: test_backtest.py failures — _FakeSignal lacked sector attribute after service added `sector=sig.sector or ""`. Fix: add `sector=""` param to __init__.
+RULE: [2026-03-20] When adding a field to a DB model that is also used in save_*() service functions, grep for ALL existing fake/stub signal classes in test files — they won't have the new attribute and will fail with AttributeError silently swallowed by the service's except block (returning 0 rows instead of raising). Always add the new field to every test stub.
+
+---
+
 ### Session #75 Reflexion — 2026-03-20
 ACCOMPLISHED: Signal CSV export — GET /api/export/signals?market=US|CA with `_require_pro` dep (same pattern as smart_money route), `_signals_to_csv()` pure function, cache-first (_dashboard_cache_key warm hit skips full scan), cold-cache full scan via lazy imports from dashboard.py, 503 when no data, StreamingResponse with Content-Disposition. 8 new tests, 1281 → 1289 passing. Clean first-try.
 FAILED: Nothing — no retries needed.

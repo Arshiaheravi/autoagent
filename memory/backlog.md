@@ -19,9 +19,6 @@ Every task must pass the impact filter: makes signals more accurate, brings user
 - **Custom price target alerts** — Users set custom entry trigger price on any signal card (stored in `Alert` table with `target_type="entry"`). Alert fires when price crosses target.
   **Expected impact**: Users who set alerts return daily → increases DAU and email engagement.
 
-- **Win rate by sector heatmap** — Table on Track Record page showing each sector's historical PLAY win rate from `PatternSnapshot + sector_rank` data. No new endpoints, just route logic + frontend table.
-  **Expected impact**: Traders focus on hot sectors → higher win rate → validates sector rotation bonus.
-
 ---
 
 ## LOW PRIORITY — Infrastructure

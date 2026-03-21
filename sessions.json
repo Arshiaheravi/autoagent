@@ -1305,5 +1305,15 @@
       "notes": "no frontend changes"
     },
     "notes": "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env to activate. Use POST /api/admin/telegram-test to verify."
+  },
+  {
+    "session": 77,
+    "date": "2026-03-20",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added sector win rate heatmap to the Track Record page — traders can now see which sectors (Technology, Energy, etc.) are producing the highest win rates from historical pattern detections",
+    "files": ["src/stockcards/db/models.py", "src/stockcards/db/session.py", "src/stockcards/services/backtest_service.py", "src/stockcards/routes/backtest.py", "frontend/index.html", "frontend/app.js", "tests/test_backtest_service.py", "tests/test_backtest.py"],
+    "tests": {"before": 1289, "after": 1303, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "server not running"}
   }
 ]

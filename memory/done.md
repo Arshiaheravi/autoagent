@@ -6,6 +6,10 @@ All tasks removed from backlog after completion. Most recent at top.
 
 ## 2026-03-20
 
+- **[SESSION #77] Win rate by sector heatmap** — Backtest stats now aggregate by sector; Track Record page shows a table of sector win rates sorted by performance.
+
+## 2026-03-20
+
 - **[SESSION #75] Signal CSV export** — Added GET /api/export/signals?market=US|CA (Pro/Elite only); uses dashboard cache when warm; streams full signal grid as CSV with 21 columns; "Export CSV" button appears on dashboard for Pro/Elite users; 8 new tests.
 
 - **[SESSION #74] Telegram bot PLAY alerts** — Added telegram_service.py that posts PLAY signals as formatted HTML messages to any Telegram channel; fires after daily scan alongside Discord; POST /api/admin/telegram-test to verify; TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID activate the feature.
