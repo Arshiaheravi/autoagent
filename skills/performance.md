@@ -5,6 +5,22 @@ concurrent users, or process lists of tickers. Also use when a route feels slow.
 
 ## The most common performance killers (in order)
 
+### 0. Co-locating related fields in the same batch query
+When adding a new field that uses the same underlying query data as an existing field, compute BOTH in the same loop iteration:
+```python
+# WRONG — two separate queries for the same ticker history
+for ticker in tickers:
+    s.score_history = get_score_history(db, ticker)   # query 1
+    s.score_velocity = get_score_velocity(db, ticker)  # query 2 (same table!)
+
+# CORRECT — one query, compute both fields from the result
+for ticker in tickers:
+    hist = get_score_history(db, ticker)  # one query
+    s.score_history = hist
+    s.score_velocity = calculate_velocity(hist)  # same data, no extra query
+```
+Pattern: when you add a second field from the same source, ask "do I already have this data in scope?" before writing a new query.
+
 ### 1. N+1 queries — most common, easy to miss
 ```python
 # WRONG — hits DB once per ticker (N+1)

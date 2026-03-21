@@ -14,7 +14,8 @@ Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git p
 
 ## EVERY SESSION — WHAT TO DO
 
-1. Run `git diff` and `git status` first — finish any in-progress work before starting new
+1. Run `git diff` and `git status` first — finish any in-progress work before starting new.
+   **Baseline health check**: If no in-progress work is found, run the test suite once before picking a task — verify you're starting from a known-good green state. If tests are already red, fix them before starting anything new. A broken baseline compounds into a worse session. (Source: Anthropic "Effective Harnesses for Long-Running Agents")
 2. Read `autoagent/memory/current_task.md` — if it has unchecked `- [ ]` steps:
    - Run `git log --oneline -5` — if work is committed, clear current_task.md and go to step 3.
    - Run `git status --short` — if relevant files are STAGED (M/A in first column) but not committed, the previous session staged but crashed before commit. **Do NOT re-implement.** Skip directly to Step 8: run tests, fix failures, then commit the staged work.

@@ -70,6 +70,20 @@ curl -s http://localhost:8000/api/dashboard?market=CA | python -m json.tool | gr
 ```
 Unit tests passing ≠ feature working. Always verify the full flow at least once.
 
+## BRITTLE TEST PATTERNS — AVOID THESE
+
+### Hard-coded iteration counts in mocks
+- When you add a new pass/iteration to a loop, tests that assert `mock.call_count == N` fail immediately
+- WRONG: `assert mock_fetch.call_count == 2`
+- CORRECT: `assert mock_fetch.call_count == 3` (update when adding a pass) OR better: `assert mock_fetch.called` (count-agnostic)
+- Before adding a new loop pass: `grep -r "call_count ==" tests/` to find all assertions that hard-code the old count. Update BOTH the assertion value AND the test name to reflect the new expectation.
+
+### Fake/stub signal objects missing new fields
+- When adding a new field to `StockSignal`, `PatternSnapshot`, or any model, ALSO add it to ALL fake/stub objects in test files
+- Pattern: `grep -r "FakeSignal\|StubSignal\|_FakeSignal\|MockSignal" tests/` to find all stubs
+- A missing attribute on a stub is often silently swallowed by `except` blocks in services, producing 0 rows instead of an error — very hard to debug
+- Add the new field (with a safe default like `""` or `0`) to every stub found
+
 ## WHAT "TESTS PASS" MEANS
 - Zero failures in `tests/` (excluding test_e2e.py)
 - No collection errors

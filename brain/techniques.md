@@ -179,3 +179,27 @@ What: In BRAIN sessions, before searching the web, skim last 10 activity_log ent
 Where: meta/BRAIN_PROMPT.md (STEP 1B)
 Source: arxiv 2508.07407 (Self-Evolving AI Agents) — experience replay: evolve from real interaction data, not abstract principles
 Expected impact: Brain sessions improve the agent on its actual bottlenecks instead of theoretical issues
+
+## Session baseline health check — implemented 2026-03-21
+What: Before picking any task, run the test suite once to verify starting from a known-good green state. If tests are already red, fix them before starting new work. Prevents compounding failures on top of a broken baseline.
+Where: PROMPT.md (EVERY SESSION — WHAT TO DO, step 1)
+Source: anthropic.com/engineering/effective-harnesses-for-long-running-agents
+Expected impact: Eliminates class of bugs where a session starts on broken code and produces confusing failures that mix prior and new breakage
+
+## Brittle Test Cascade failure mode — implemented 2026-03-21
+What: Before adding a new loop pass or list element, grep for hard-coded iteration counts in tests (call_count == N). Also grep for fake/stub objects when adding model fields. Both fail immediately and silently.
+Where: skills/agent-patterns.md (Failure Mode #7), skills/testing.md (BRITTLE TEST PATTERNS section)
+Source: Session #77-78 recurring failures (FakeSignal missing sector attr; call_count == 2 broke on 3rd pass)
+Expected impact: Eliminates the most common test failure class in feature-extension sessions
+
+## Co-locating related fields in same batch query — implemented 2026-03-21
+What: When adding a new field that uses the same underlying DB query data as an existing field, compute both in the same loop iteration to avoid a second query. Ask "do I already have this data in scope?" before writing a new query.
+Where: skills/performance.md (item #0 in performance killers list)
+Source: Session #73 RULE — score_velocity used same DailyScore history as score_history
+Expected impact: Prevents accidental N+2 queries when adding correlated fields
+
+## 8-step scoring wiring chain — implemented 2026-03-21
+What: Full checklist of all 8 layers for a new scoring dimension: pure function → dashboard.py call → generate_signal() param → signature → scoring logic → score_breakdown → StockSignal constructor → model field + frontend badge. Missing any layer silently produces wrong scores.
+Where: skills/coding.md (8-STEP WIRING CHAIN section)
+Source: Session #71 RULE — confirmed all 8 steps required
+Expected impact: Eliminates silent scoring bugs from missed wiring layers

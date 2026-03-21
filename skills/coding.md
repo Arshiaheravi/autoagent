@@ -36,6 +36,17 @@ When a function returns a dict with new keys:
 3. Frontend uses same key names
 Missing any layer = silent bug
 
+## 8-STEP WIRING CHAIN (scoring features)
+When adding a new scoring dimension, check all 8 layers — missing any produces wrong scores or missing chips with NO error message:
+1. Pure function in `services/analysis.py` (no I/O)
+2. Call it in `routes/dashboard.py` with the price data
+3. Pass result as parameter to `signals.generate_signal()`
+4. Add parameter to `generate_signal()` signature
+5. Add scoring logic inside `generate_signal()`
+6. Add to `score_breakdown` dict in `dashboard.py`
+7. Pass to `StockSignal()` constructor
+8. Add field to `StockSignal` model + frontend badge
+
 ## EXTERNAL API ERROR HANDLING PATTERNS
 
 **Alpaca Trading API** — wrap order submission in exponential backoff:

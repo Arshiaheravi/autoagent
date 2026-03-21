@@ -33,6 +33,10 @@ autonomous agent failure modes. Read this alongside task-specific skills.
 **Symptom**: Task says "add a field" → agent adds field + refactors the whole model + adds new tests + cleans up unrelated code
 **Fix**: Do exactly what the task says. Nothing more. Log any improvements you notice to backlog instead.
 
+### 7. Brittle Test Cascade
+**Symptom**: Add a 3rd pass to a screener → 3 existing tests assert `call_count == 2` → all fail → took 2 retries to find root cause
+**Fix**: Before adding any loop iteration or list element, run `grep -r "call_count\|assert.*==.*[0-9]" tests/` to find hard-coded counts. Update them preemptively. Also grep for fake/stub objects (`FakeSignal`, `StubSignal`, `MockSignal`) when adding model fields — they won't have the new attribute and service `except` blocks may silently swallow the error.
+
 ---
 
 ## PLANNING — use before multi-file changes
