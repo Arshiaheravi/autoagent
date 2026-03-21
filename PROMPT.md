@@ -92,11 +92,13 @@ Do NOT retry the same call. Instead:
 **Step 2 — Recover with the right approach for the category**:
 1. List 2–3 hypotheses for the failure, ranked by likelihood
 2. Check the most likely hypothesis first (read the error message literally — it usually names the cause)
-3. **Anchor recovery to known-good patterns**: before guessing a fix, scan `autoagent/memory/knowledge.md` for a matching RULE — a past successful recovery is stronger evidence than a hypothesis. (Source: SWE-RL arxiv 2502.18449)
+3. **Failure-conditioned knowledge search**: before guessing a fix, search `autoagent/memory/knowledge.md` for the SPECIFIC function name, test name, or error type from the failure — not just "scan for something relevant." Example: if `test_screen_finviz_merges` fails, search for "finviz" or "screen_finviz" in knowledge.md. A past fix for the exact function is stronger than a generic rule. (Source: SWE-RL arxiv 2502.18449 + failure-conditioned retrieval pattern)
 4. Try a different approach if the first hypothesis was wrong
 If the failure repeats a second time, stop and write to current_task.md: "BLOCKED: [what failed] — [hypotheses checked]". Then pick a different approach or log it as a known issue.
 
 **When feeding test/tool failure output back into a fix attempt**: Don't just paste the raw error. State: "The specific failing step was [X], it failed because [Y], and the fix should address [Z]." Structured failure articulation surfaces the real cause faster than raw stack traces. (Source: arxiv 2508.11126)
+
+**Diff-level provenance**: When tests fail after a code change, immediately run `git diff` to see exactly what changed. Trace from the specific changed lines to the failing assertion. Never debug from memory — the diff is the authoritative record of what you actually changed vs. what you intended. Treating each test run as independent causes agents to re-introduce previously fixed errors. (Source: arxiv 2508.11126 — diff-level edit provenance pattern)
 
 ## LOOP EXIT CONDITIONS
 Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:

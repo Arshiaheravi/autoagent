@@ -15,6 +15,7 @@ Read `autoagent/brain/techniques.md` — don't re-implement what's already done.
 Before searching the web, skim the last 10 entries in `autoagent/memory/activity_log.md`.
 Look for: repeated failures, formats broken, steps skipped, retries needed.
 Ask: "Is there a pattern? What rule would have prevented it?"
+**Meta-prompt analysis**: For each failure pattern found, ask: "Which specific rule in PROMPT.md or which skill file should have prevented this?" If the rule doesn't exist or is too vague — that is your highest-priority implementation target. If the rule exists but was ignored — the rule needs to be more prominent (move it earlier, add a concrete example). (Source: Meta-prompting research — LLM critiques its own prompt to produce improvements)
 This anchors your research to REAL failure modes instead of hypothetical improvements.
 Only then proceed to web searches.
 

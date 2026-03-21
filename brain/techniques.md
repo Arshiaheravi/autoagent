@@ -210,6 +210,24 @@ Where: PROMPT.md (step 6 — current_task.md format, step quality bar)
 Source: github.com/affaan-m/everything-claude-code/skills/agentic-engineering/SKILL.md
 Expected impact: Prevents vague steps like "implement feature" that are hard to track progress on
 
+## Meta-prompt analysis in BRAIN sessions — implemented 2026-03-21
+What: For each failure pattern found in activity_log, explicitly ask "which rule in PROMPT.md should have prevented this?" If the rule doesn't exist → create it. If it exists but was ignored → make it more prominent (move earlier, add example).
+Where: meta/BRAIN_PROMPT.md (STEP 1B — after skimming failures)
+Source: Meta-prompting research (intuitionlabs.ai) — LLMs consistently produce better prompts than human engineers when critiquing their own prompts
+Expected impact: META and BRAIN sessions produce more targeted rule improvements instead of general refinements
+
+## Diff-level edit provenance for debugging — implemented 2026-03-21
+What: When tests fail after a code change, immediately run `git diff` to trace from specific changed lines to the failing assertion. Never debug from memory of what you changed.
+Where: PROMPT.md (WHEN A TOOL CALL FAILS — recovery section, after structured failure articulation)
+Source: arxiv 2508.11126 (AI Agentic Programming Survey) — diff-level provenance prevents re-introducing previously fixed errors
+Expected impact: Faster root-cause identification; eliminates guessing when the failure is in a function that was recently modified
+
+## Failure-conditioned knowledge search — implemented 2026-03-21
+What: When a test fails, search knowledge.md for the SPECIFIC function name, test name, or error type from the failure — not a general "scan for relevant rules." A past fix for the exact function is stronger evidence than a generic rule.
+Where: PROMPT.md (WHEN A TOOL CALL FAILS — step 2, item 3 — enhanced SWE-RL rule)
+Source: arxiv 2508.11126 + SWE-RL arxiv 2502.18449 — failure-conditioned retrieval surfaces exact past fixes
+Expected impact: Faster convergence on correct fix for recurring failures in the same codebase functions
+
 ## Milestone-based compaction timing — implemented 2026-03-21
 What: Use /compact or CONTEXT_SUMMARY AFTER a step is fully done, never in the middle of active debugging. Compacting mid-debug loses the failure context needed to diagnose the error.
 Where: PROMPT.md (CONTEXT_SUMMARY gate section, step 6)
