@@ -43,3 +43,21 @@ meta/benchmarks/
 
 # ── Reports (project-specific session outputs) ─────────────────
 reports/
+
+# ── Shared runtime (written each session) ──────────────────────
+shared/mission_brief.md
+shared/north_star.md
+shared/debates.md
+shared/decisions.md
+shared/hypotheses.md
+shared/reports/
+
+# ── Temporary files created during sessions ─────────────────────
+tmp_*.py
+tmp_*.log
+tmp_*.png
+checkpoint.json
+health_log.json
+trajectories.md
+api_requests.md
+rate_limit.json

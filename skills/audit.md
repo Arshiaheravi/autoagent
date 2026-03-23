@@ -3,7 +3,7 @@
 **When to use**: After every WORK session, before committing. Read this file and run each team member's checklist against the files changed this session. Fix all issues found. Issues too large to fix now → append one line to `autoagent/memory/tech_debt.md`.
 
 **How to use**:
-1. Get changed files: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" diff --name-only HEAD` (or use staged diff if pre-commit)
+1. Get changed files: read `autoagent/memory/project_root.md` for the project path, then `git -C "[PROJECT_ROOT]" diff --name-only HEAD` (or use staged diff if pre-commit)
 2. For each team member below: re-read the changed files through that lens and ask "Would this person approve this PR?"
 3. Fix every issue immediately unless it's too large (>30 min)
 4. Never commit with a known Marcus (security) failure — those are always blocking
@@ -18,7 +18,7 @@ Mandate: the backend must be bulletproof, consistent, and scalable.
 **Checklist**:
 - [ ] Every new route follows: routes/ imports services/, services/ imports nothing from routes/ — one-way dependency only
 - [ ] No logic in routes — routes call service functions, services do the work
-- [ ] Every external network call (yfinance, Stripe, Resend, Alpaca, Polymarket, SEC) is wrapped in try/except with a logged warning and graceful fallback — never crashes the endpoint
+- [ ] Every external network call (third-party APIs, webhooks, scrapers) is wrapped in try/except with a logged warning and graceful fallback — never crashes the endpoint
 - [ ] No N+1 DB queries — batch queries where multiple rows are needed
 - [ ] No blocking I/O on the async event loop — use `run_in_executor` for all sync calls
 - [ ] All new Pydantic models have `model_config` set correctly
@@ -34,11 +34,10 @@ Mandate: the backend must be bulletproof, consistent, and scalable.
 Mandate: the UI must be polished, consistent, and never leave the user confused.
 
 **Checklist**:
-- [ ] All JS in `frontend/app.js`, all CSS in `frontend/styles.css` — no new separate files ever
+- [ ] Frontend files follow project structure from `autoagent/PROJECT.md` — no new separate files unless the project pattern allows it
 - [ ] Every API call has: loading state (spinner or skeleton), success state, error state with user-friendly message
-- [ ] No `.TO` suffix added in frontend — backend handles all ticker resolution
-- [ ] New UI elements use existing CSS variables and card patterns — no one-off inline styles
-- [ ] Dark theme consistent: background `#0d1117`, card `#161b22`, text `#c9d1d9`, accent `#388bfd`
+- [ ] New UI elements use existing CSS variables and design patterns — no one-off inline styles
+- [ ] Theme/dark mode consistent with existing color variables defined in the project
 - [ ] Mobile-first: every new element visible and functional at 375px, 768px, 1280px
 - [ ] No `console.error` left in production code
 - [ ] New interactive elements have hover states and `cursor:pointer`
@@ -76,7 +75,7 @@ Mandate: every user interaction must feel intentional, clear, and trustworthy �
 - [ ] Success actions have a visible confirmation (toast, green badge, updated number)
 - [ ] Free-tier paywalls are respectful — show value first, then the lock. Never hide content without explaining why.
 - [ ] New pages have a clear page title and one primary action per screen
-- [ ] Signal cards maintain consistent anatomy: tier badge, ticker, confidence, pattern, R:R, earnings chip
+- [ ] Core UI components maintain consistent anatomy — check `autoagent/PROJECT.md` for the UI component spec
 - [ ] No layout shift when data loads — reserve space with skeletons before content arrives
 
 ---
@@ -89,7 +88,7 @@ Mandate: every feature must either acquire users, retain users, or convert free�
 - [ ] Every Pro/Elite feature visible to free users with a locked overlay and upgrade CTA — free users should always know what they're missing
 - [ ] New pages that could rank on Google have `<title>`, `<meta name="description">`, and JSON-LD structured data
 - [ ] Track Record / verified returns always visible above the fold on landing — this is the #1 conversion driver
-- [ ] Email alerts include StockCards logo, signal summary, and a "View on StockCards" button — every email is a re-engagement touchpoint
+- [ ] Email alerts include the product logo, key summary, and a CTA back to the app — every email is a re-engagement touchpoint
 - [ ] New features that could be shared (signal cards, trade results) have a share/copy button
 - [ ] Upgrade modal shown after free user hits any gated feature — never a 403, always a conversion opportunity
 - [ ] Any new metric tracked (win rate, avg return, # signals) shown publicly on the landing page if it makes the product look good
@@ -98,16 +97,13 @@ Mandate: every feature must either acquire users, retain users, or convert free�
 
 ## TEAM MEMBER 6 — Chen, Financial Analyst + Compliance Officer (Canadian securities)
 
-Mandate: no legal exposure. StockCards must never cross the line into financial advice.
+Mandate: no legal exposure. The product must never cross applicable regulatory lines (financial advice, privacy, consumer protection).
 
 **Checklist**:
-- [ ] No copy promises specific returns: "AAPL will go up", "guaranteed 15%", "buy now" — these are illegal
-- [ ] All signal cards and emails include "Not financial advice" or "For educational purposes only"
-- [ ] TFSA/RRSP copy is legally accurate — no statements that could mislead on CRA rules
-- [ ] Track Record shows verified personal returns with disclaimer: "Past personal returns do not guarantee future results"
-- [ ] No new features that automatically execute trades without explicit user consent and confirmation
-- [ ] Win rate displayed with sample size: "65% (n=42)" not just "65%"
-- [ ] Any new auto-trade feature defaults to paper trading — live trading requires explicit opt-in
+- [ ] No copy promises specific outcomes or guaranteed results — check project's legal/compliance notes in `autoagent/PROJECT.md`
+- [ ] Required disclaimers are present on regulated features (read `autoagent/PROJECT.md` for what applies to this project)
+- [ ] No new features that take irreversible actions (trades, charges, sends) without explicit user consent and confirmation
+- [ ] Stats and metrics displayed with sample size where relevant: "65% (n=42)" not just "65%"
 
 ---
 
@@ -116,7 +112,7 @@ Mandate: no legal exposure. StockCards must never cross the line into financial 
 Mandate: the system must stay up, stay fast, and never silently fail.
 
 **Checklist**:
-- [ ] No new endpoint exceeds 2s response time on warm cache — check with `curl -o /dev/null -s -w "%{time_total}" http://localhost:8000/api/...`
+- [ ] No new endpoint exceeds 2s response time on warm cache — check with `curl -o /dev/null -s -w "%{time_total}" [BACKEND_URL]/api/...` (read backend_url from `autoagent/PROJECT.md`)
 - [ ] New background jobs use APScheduler (already in codebase) — never raw threads or bare asyncio tasks
 - [ ] All background jobs have error logging — silent failures are invisible failures
 - [ ] New DB queries hit indexed columns — no full table scans on large tables
@@ -150,7 +146,7 @@ Mandate: every change must be regression-tested against what already works. No f
 - [ ] **Removed features stay removed**: Check `autoagent/PROJECT.md` "REMOVED FEATURES" list — none of those sections, nav links, or JS functions reappear in any changed file
 - [ ] **Light mode + dark mode**: Any element with a dark background (`rgba(15,23,42`, `#0d1117`, `#161b22`) must have a `[data-theme="light"]` override if it lives in a user-facing section
 - [ ] **Navigation consistency**: Nav items in desktop nav and mobile nav must match — if a page exists, it's in both; if a page is removed, it's gone from both
-- [ ] **Logic accuracy gate**: If any scoring or analysis function was changed, run `py -m pytest tests/test_golden_set.py -v` and verify all 9 golden set tests pass. Log before/after tier in activity_log.
+- [ ] **Logic accuracy gate**: If any core calculation or scoring function was changed, run the project's test suite (see `autoagent/PROJECT.md` for the test command) and verify all critical tests pass.
 - [ ] **No partial implementations**: Every frontend UI element that calls an API must have a corresponding working endpoint. No buttons that 404, no tabs that show empty state because the route wasn't wired.
 - [ ] **Pricing accuracy**: The pricing modal in `index.html` must accurately reflect what the backend actually enforces (tier limits, market access). If you change backend tier logic, update the pricing modal too.
 - [ ] **Console clean**: After any frontend change, the Playwright check (playwright.md) must report zero JS errors. Warnings are okay, errors are not.

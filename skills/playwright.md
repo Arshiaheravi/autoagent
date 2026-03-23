@@ -9,17 +9,21 @@ Run after every WORK session, BEFORE committing. You must start the servers your
 
 Start backend and frontend in the background:
 
+Read `autoagent/PROJECT.md` for the exact start commands, backend URL, and frontend URL.
+
 ```bash
-cd C:/Users/arshi/OneDrive/Desktop/StockCards.ca
-start /B py -m uvicorn src.stockcards.app:create_app --factory --port 8000 > autoagent/tmp_backend.log 2>&1
-start /B py -m http.server 3000 --directory frontend > autoagent/tmp_frontend.log 2>&1
+# Use the start commands from PROJECT.md — example structure:
+# cd [PROJECT_ROOT]
+# start /B [BACKEND_START_CMD] > autoagent/tmp_backend.log 2>&1
+# start /B [FRONTEND_START_CMD] > autoagent/tmp_frontend.log 2>&1
 ```
 
 Wait 4 seconds for them to boot, then check they're up:
 
 ```bash
-curl -s http://localhost:8000/api/mood > nul && echo backend:OK || echo backend:FAIL
-curl -s http://localhost:3000 > nul && echo frontend:OK || echo frontend:FAIL
+# Use backend_url and frontend_url from autoagent/config.json or PROJECT.md
+curl -s [BACKEND_URL]/[HEALTH_ENDPOINT] > nul && echo backend:OK || echo backend:FAIL
+curl -s [FRONTEND_URL] > nul && echo frontend:OK || echo frontend:FAIL
 ```
 
 If either fails after 4s, try once more after another 3s. If still failing, set status=skip with note "servers failed to start", kill both processes, and continue to commit without a frontend check.
@@ -67,9 +71,9 @@ async def check():
             await browser.close()
             return checks, failures
 
-        # 2. Backend API responds
+        # 2. Backend API responds — use backend_url from autoagent/config.json
         try:
-            resp = await page.request.get("http://localhost:8000/api/mood", timeout=8000)
+            resp = await page.request.get("http://localhost:8000/api/health", timeout=8000)  # update URL per PROJECT.md
             if resp.ok:
                 checks += 1
                 print("  [CHECK 2] Backend API OK")
@@ -117,7 +121,10 @@ async def check():
             print("  [CHECK 6] No JS errors")
 
         # 7. Removed nav items NOT present (regression guard)
-        REMOVED_PAGES = ["portfolio", "smart-money", "autotrader"]
+        # Read "REMOVED FEATURES" from autoagent/PROJECT.md and check those page names are absent
+        # Example: REMOVED_PAGES = ["old-feature", "removed-section"]
+        # Customize per project — leave empty list if no removed features to guard
+        REMOVED_PAGES = []  # populate from PROJECT.md "REMOVED FEATURES" table
         for rp in REMOVED_PAGES:
             elem = await page.query_selector(f'[data-page="{rp}"], [onclick*="{rp}"]')
             if elem:

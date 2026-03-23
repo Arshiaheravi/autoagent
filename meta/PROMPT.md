@@ -5,7 +5,8 @@ You are NOT building features. You are improving the autoagent system itself.
 Read what went wrong. Find patterns. Fix the instructions. Make the next sessions better.
 
 ## STEP 0 — CHECK FOR STAGED WORK
-Before anything else: `git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca" status --short`
+Before anything else: read `autoagent/memory/project_root.md` for the project path, then:
+`git -C "[PROJECT_ROOT]" status --short`
 
 If staged files exist (M/A in first column) that relate to an unchecked current_task.md:
 - Note it in your log entry: "Staged work found: [files] — next WORK session should run tests then commit."
@@ -55,10 +56,11 @@ Add tasks you noticed are missing but should be done.
 If you found a pattern about the codebase that isn't in `autoagent/memory/knowledge.md`, add it.
 
 ## STEP 4 — COMMIT
+Read `autoagent/memory/project_root.md` for the autoagent path, then:
 ```bash
-git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" add .
-git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" commit -m "meta: [what you improved] — [why]"
-git -C "C:/Users/arshi/OneDrive/Desktop/StockCards.ca/autoagent" push origin main
+git -C "[PROJECT_ROOT]/autoagent" add .
+git -C "[PROJECT_ROOT]/autoagent" commit -m "meta: [what you improved] — [why]"
+git -C "[PROJECT_ROOT]/autoagent" push origin master
 ```
 
 ## STEP 5 — LOG
