@@ -31,12 +31,24 @@ RUN_PY     = AGENT_DIR / "run.py"
 HEAL_LOG   = AGENT_DIR / "self_heal_log.md"
 MAX_RETRIES = 5   # max auto-fix attempts before giving up
 
-npm_bin    = os.path.join(os.environ.get("APPDATA", ""), "npm")
-CLAUDE_CMD = os.path.join(npm_bin, "claude.cmd")
+def _find_claude() -> str:
+    import shutil
+    found = shutil.which("claude")
+    if found:
+        return found
+    if sys.platform == "win32":
+        npm_bin = os.path.join(os.environ.get("APPDATA", ""), "npm")
+        win_path = os.path.join(npm_bin, "claude.cmd")
+        if os.path.exists(win_path):
+            return win_path
+    return "claude"
+
+CLAUDE_CMD = _find_claude()
 
 
 def _claude_available() -> bool:
-    return os.path.exists(CLAUDE_CMD)
+    import shutil
+    return shutil.which(CLAUDE_CMD) is not None or os.path.exists(CLAUDE_CMD)
 
 
 def _ask_claude_to_fix(error_output: str, attempt: int):
@@ -72,7 +84,10 @@ RULES:
             tmp = f.name
         env = os.environ.copy()
         env.pop("ANTHROPIC_API_KEY", None)
-        cmd = f'type "{tmp}" | "{CLAUDE_CMD}" --print --dangerously-skip-permissions --max-turns 30'
+        if sys.platform == "win32":
+            cmd = f'type "{tmp}" | "{CLAUDE_CMD}" --print --dangerously-skip-permissions --max-turns 30'
+        else:
+            cmd = f'cat "{tmp}" | "{CLAUDE_CMD}" --print --dangerously-skip-permissions --max-turns 30'
         print(f"  [Launcher] Asking Claude to fix the bug (attempt {attempt}/{MAX_RETRIES})...")
         result = subprocess.run(cmd, shell=True, capture_output=True, text=True,
                                 encoding="utf-8", errors="replace", timeout=600,

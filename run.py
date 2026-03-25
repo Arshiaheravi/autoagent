@@ -11,7 +11,7 @@ Usage:
     py -X utf8 autoagent/launcher.py --once --type brain    # force a brain session
     py -X utf8 autoagent/launcher.py --status               # show today's spend
 """
-import io, json, os, subprocess, sys, time, webbrowser
+import io, json, os, shutil, subprocess, sys, time, webbrowser
 from datetime import date, datetime
 from pathlib import Path
 
@@ -21,8 +21,20 @@ if sys.platform == "win32":
 
 ROOT      = Path(__file__).resolve().parent.parent
 AGENT_DIR = Path(__file__).resolve().parent
-npm_bin   = os.path.join(os.environ.get("APPDATA", ""), "npm")
-CLAUDE    = os.path.join(npm_bin, "claude.cmd")
+
+def _find_claude() -> str:
+    import shutil
+    found = shutil.which("claude")
+    if found:
+        return found
+    if sys.platform == "win32":
+        npm_bin = os.path.join(os.environ.get("APPDATA", ""), "npm")
+        win_path = os.path.join(npm_bin, "claude.cmd")
+        if os.path.exists(win_path):
+            return win_path
+    return "claude"
+
+CLAUDE = _find_claude()
 
 # ── Paths ──────────────────────────────────────────────────────
 PROMPT_FILE   = AGENT_DIR / "PROMPT.md"
@@ -115,8 +127,9 @@ def build_prompt(session_type: str) -> str:
 
 # ── Run one session ────────────────────────────────────────────
 def run_session(session_type: str, session_num: int) -> bool:
-    if not os.path.exists(CLAUDE):
-        print("  [AutoAgent] Claude CLI not found at:", CLAUDE); return False
+    import shutil
+    if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
+        print("  [AutoAgent] Claude CLI not found. Install: npm install -g @anthropic-ai/claude-code"); return False
 
     prompt = build_prompt(session_type)
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {datetime.now().strftime('%H:%M')}")
@@ -252,7 +265,7 @@ def run():
         print(f"  Session type  : WORK")
         print(f"  Skills found  : {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}")
         print(f"  Memory files  : {', '.join(p.name for p in MEMORY_DIR.glob('*.md'))}")
-        print(f"  Claude CLI    : {'FOUND' if os.path.exists(CLAUDE) else 'NOT FOUND — install: npm install -g @anthropic-ai/claude-code'}")
+        print(f"  Claude CLI    : {'FOUND at ' + CLAUDE if shutil.which(CLAUDE) or os.path.exists(CLAUDE) else 'NOT FOUND — install: npm install -g @anthropic-ai/claude-code'}")
         print("\n  Everything looks good. Run without --test to start.\n")
         return
 
