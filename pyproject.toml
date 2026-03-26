@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "autoagent-agency"
+version = "2.0.0"
+description = "Autonomous AI development teams — bring an idea, get working software"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Arshia Heravi"},
+    {name = "Seb San"},
+]
+
+[project.scripts]
+autoagent = "engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["engine*", "templates*", "skills*"]
+
+[tool.pytest.ini_options]
+testpaths = ["engine"]
+python_files = ["test_*.py"]

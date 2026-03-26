@@ -24,6 +24,7 @@ from run import run_project, show_status, ask_mode
 from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents
 from dashboard_server import serve as serve_dashboard
+from init_agency import init as init_agency
 
 
 def print_usage():
@@ -31,6 +32,7 @@ def print_usage():
   AutoAgent Agency — Autonomous AI Development Teams
 
   Usage:
+    autoagent init                                 First-time setup (~/.autoagent)
     autoagent intake "idea description"            Start a new project from an idea
     autoagent intake --path /repo "description"   Intake with existing repo
     autoagent list                                List all projects
@@ -234,6 +236,7 @@ def main():
         "intake": lambda: cmd_intake(rest),
         "agent": lambda: cmd_agent(rest),
         "dashboard": lambda: serve_dashboard(),
+        "init": lambda: init_agency(AGENCY_HOME),
     }
 
     if cmd in commands:
