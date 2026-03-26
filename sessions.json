@@ -1,0 +1,12 @@
+[
+  {"session": 1, "date": "2026-03-26", "time": "00:00", "type": "work",
+   "summary": "Added Farm and Field CRUD API so farms and fields can be created, listed, and updated — foundation for all agricultural features",
+   "files": ["src/cultivos/models/farm.py", "src/cultivos/api/farms.py", "src/cultivos/app.py", "tests/test_farms.py"],
+   "tests": {"before": 1, "after": 22, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 2, "date": "2026-03-26", "time": "14:00", "type": "work",
+   "summary": "Added Soil Analysis data model and CRUD API so field soil composition (pH, NPK, organic matter, texture) can be recorded and tracked over time",
+   "files": ["src/cultivos/db/models.py", "src/cultivos/models/soil.py", "src/cultivos/api/soil.py", "src/cultivos/app.py", "tests/test_soil.py"],
+   "tests": {"before": 22, "after": 36, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
+]

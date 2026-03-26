@@ -1,0 +1,11 @@
+# Activity Log
+
+## 2026-03-26 — FEATURE
+DONE: Added Farm and Field CRUD API endpoints — POST/GET/PUT for farms and nested fields with Pydantic validation, 21 new tests.
+IMPACT: Farmers and admin can now create, view, and update farms and fields via the API — foundational for all subsequent features (drone flights, health scores, WhatsApp alerts).
+FILES: src/cultivos/models/farm.py, src/cultivos/api/farms.py, src/cultivos/app.py, tests/test_farms.py
+
+## 2026-03-26 14:00 — FEATURE
+DONE: Added Soil Analysis data model and CRUD API — captures pH, organic matter, NPK, texture, moisture, electrical conductivity per field with full validation.
+IMPACT: Farmers and agronomists can now record and track soil composition over time — essential input for treatment recommendations and health scoring.
+FILES: src/cultivos/db/models.py, src/cultivos/models/soil.py, src/cultivos/api/soil.py, src/cultivos/app.py, tests/test_soil.py
