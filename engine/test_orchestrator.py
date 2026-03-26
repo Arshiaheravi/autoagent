@@ -204,3 +204,42 @@ def test_generate_agent_from_description_has_sections():
         project_name="SaaSApp",
     )
     assert "responsibility" in content.lower() or "role" in content.lower()
+
+
+# ── _detect_agent (from run.py) ──
+# Import run.py via importlib to avoid V1 root-level run.py shadow
+import importlib.util
+_run_spec = importlib.util.spec_from_file_location("engine_run", Path(__file__).parent / "run.py")
+_run_mod = importlib.util.module_from_spec(_run_spec)
+_run_spec.loader.exec_module(_run_mod)
+_detect_agent = _run_mod._detect_agent
+
+
+def test_detect_agent_from_backlog(project_with_agents):
+    """_detect_agent reads [agent: X] from top backlog task."""
+    result = _detect_agent(project_with_agents, "work")
+    assert result == "crop-analyst"  # first task hint in backlog
+
+
+def test_detect_agent_from_current_task(project_with_agents):
+    """_detect_agent reads AGENT: X from current_task.md."""
+    ct = project_with_agents.memory_dir / "current_task.md"
+    ct.write_text("# Current Task: Treatment plan\nAGENT: agronomist\n- [ ] Step 1\n")
+    result = _detect_agent(project_with_agents, "work")
+    assert result == "agronomist"
+
+
+def test_detect_agent_skips_nonexistent(project_with_agents):
+    """Hint for agent without .md file returns None."""
+    # Overwrite backlog with a hint pointing to a non-existent agent
+    bl = project_with_agents.memory_dir / "backlog.md"
+    bl.write_text(
+        "# Backlog\n\n"
+        "### 1. Some task [agent: ghost-agent]\n"
+        "- Test: test_something\n"
+    )
+    # Clear current_task so it doesn't match
+    ct = project_with_agents.memory_dir / "current_task.md"
+    ct.write_text("# Current Task: (none)\n")
+    result = _detect_agent(project_with_agents, "work")
+    assert result is None
