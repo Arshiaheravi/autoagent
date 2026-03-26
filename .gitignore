@@ -61,3 +61,5 @@ health_log.json
 trajectories.md
 api_requests.md
 rate_limit.json
+
+.autoagent

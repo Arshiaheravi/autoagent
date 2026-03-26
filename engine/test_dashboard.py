@@ -173,3 +173,117 @@ def test_render_project_html():
     assert "testproj" in html
     assert "22" in html  # test count
     assert "<!DOCTYPE html>" in html
+
+
+# ── SSE real-time streaming ──
+
+import threading
+import http.client
+
+
+def _start_test_server():
+    """Start the dashboard server on an OS-assigned port, return (server, port, shutdown_event)."""
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from urllib.parse import urlparse
+
+    shutdown_event = threading.Event()
+
+    class TestHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            parsed = urlparse(self.path)
+            if parsed.path == "/events":
+                dashboard_server.handle_sse(self, _shutdown_event=shutdown_event)
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def log_message(self, format, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), TestHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, port, shutdown_event
+
+
+def test_sse_endpoint_returns_event_stream(tmp_path):
+    """GET /events returns Content-Type text/event-stream."""
+    events_file = tmp_path / "live_events.jsonl"
+    events_file.write_text("")
+    dashboard_server.SSE_EVENTS_FILE = events_file
+
+    server, port, shutdown_event = _start_test_server()
+    try:
+        import socket as _sock
+        sock = _sock.create_connection(("127.0.0.1", port), timeout=3)
+        sock.sendall(b"GET /events HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+        # Read HTTP response headers
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            buf += sock.recv(1024)
+        headers = buf.split(b"\r\n\r\n")[0].decode()
+        assert "200" in headers.split("\r\n")[0]
+        assert "text/event-stream" in headers
+        sock.close()
+    finally:
+        shutdown_event.set()
+        server.shutdown()
+
+
+def test_sse_sends_new_events(tmp_path):
+    """Emit an event, SSE client receives it within 2s."""
+    events_file = tmp_path / "live_events.jsonl"
+    events_file.write_text("")
+    dashboard_server.SSE_EVENTS_FILE = events_file
+
+    server, port, shutdown_event = _start_test_server()
+    try:
+        import socket as _sock
+        sock = _sock.create_connection(("127.0.0.1", port), timeout=3)
+        sock.sendall(b"GET /events HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+
+        # Read past the HTTP headers
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            buf += sock.recv(1024)
+
+        # Now emit an event
+        event_emitter.emit(events_file, project="test", session=1, type="tool_use",
+                           action="writing", target="app.py")
+
+        # Read SSE data — should arrive within 2s
+        sock.settimeout(3)
+        data = b""
+        deadline = time.time() + 3
+        while time.time() < deadline:
+            try:
+                chunk = sock.recv(4096)
+                if chunk:
+                    data += chunk
+                    if b"tool_use" in data:
+                        break
+            except _sock.timeout:
+                break
+
+        assert b"tool_use" in data, f"Expected SSE event with 'tool_use', got: {data!r}"
+        sock.close()
+    finally:
+        shutdown_event.set()
+        server.shutdown()
+
+
+def test_dashboard_js_has_eventsource():
+    """Rendered project HTML includes EventSource JavaScript for live updates."""
+    detail = {
+        "name": "testproj",
+        "sessions": [{"session": 1, "type": "work", "summary": "Built thing",
+                       "tests": {"after": 22}, "date": "2026-03-26"}],
+        "metrics": {"total_sessions": 1, "work_sessions": 1, "latest_tests": 22,
+                    "test_trend": [22]},
+        "backlog": {"total": 5, "done": 1, "remaining": 4},
+        "agents": [{"name": "analyst", "description": "Analyzes"}],
+    }
+    html = dashboard_server.render_project_html(detail)
+    assert "EventSource" in html
+    assert "/events" in html

@@ -2,11 +2,15 @@
 """Dashboard server — serves project data and live dashboard HTML."""
 import json
 import re
+import time
 from pathlib import Path
 from typing import Optional
 
 from registry import list_projects, get, AGENCY_HOME
 from orchestrator import list_agents
+
+# Path to the live events JSONL file — set by the caller or serve()
+SSE_EVENTS_FILE: Optional[Path] = None
 
 
 def get_projects_data() -> list[dict]:
@@ -260,9 +264,35 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
 {session_rows}
 </table>
 
+<div id="live-events" style="margin-top:2rem;">
+<h3 style="color:#888; margin-bottom:0.5rem;">Live Activity</h3>
+<div id="event-feed" style="background:#14141f; border:1px solid #2a2a3a; border-radius:12px; padding:1rem; max-height:200px; overflow-y:auto; font-family:monospace; font-size:0.8rem; color:#aaa;"></div>
+</div>
+
 <script>
-// Auto-refresh every 30s
-setTimeout(() => location.reload(), 30000);
+// SSE live event stream
+(function() {{
+    var feed = document.getElementById('event-feed');
+    if (typeof EventSource !== 'undefined') {{
+        var es = new EventSource('/events');
+        es.onmessage = function(e) {{
+            try {{
+                var ev = JSON.parse(e.data);
+                var line = document.createElement('div');
+                line.textContent = (ev.type || 'event') + ': ' + (ev.action || ev.summary || JSON.stringify(ev));
+                feed.insertBefore(line, feed.firstChild);
+                if (feed.children.length > 50) feed.removeChild(feed.lastChild);
+            }} catch(err) {{}}
+        }};
+        es.onerror = function() {{
+            // Fallback: reload on disconnect
+            setTimeout(function() {{ location.reload(); }}, 30000);
+        }};
+    }} else {{
+        // Fallback for browsers without SSE
+        setTimeout(function() {{ location.reload(); }}, 30000);
+    }}
+}})();
 </script>
 </body>
 </html>"""
@@ -288,6 +318,43 @@ def _sparkline_svg(values: list, width: int = 120, height: int = 30) -> str:
     )
 
 
+def handle_sse(handler, _shutdown_event=None):
+    """Handle an SSE connection — stream new events from the JSONL file.
+
+    Args:
+        handler: BaseHTTPRequestHandler instance
+        _shutdown_event: optional threading.Event for clean test shutdown
+    """
+    handler.send_response(200)
+    handler.send_header("Content-Type", "text/event-stream")
+    handler.send_header("Cache-Control", "no-cache")
+    handler.send_header("Connection", "keep-alive")
+    handler.send_header("Access-Control-Allow-Origin", "*")
+    handler.end_headers()
+
+    events_file = SSE_EVENTS_FILE
+    last_pos = 0
+    if events_file and events_file.exists():
+        last_pos = events_file.stat().st_size
+
+    try:
+        while not (_shutdown_event and _shutdown_event.is_set()):
+            if events_file and events_file.exists():
+                size = events_file.stat().st_size
+                if size > last_pos:
+                    with open(events_file, "r", encoding="utf-8") as f:
+                        f.seek(last_pos)
+                        new_data = f.read()
+                        last_pos = f.tell()
+                    for line in new_data.strip().split("\n"):
+                        if line.strip():
+                            handler.wfile.write(f"data: {line}\n\n".encode("utf-8"))
+                            handler.wfile.flush()
+            time.sleep(0.3)
+    except (BrokenPipeError, ConnectionResetError, OSError):
+        pass
+
+
 def serve(host: str = "127.0.0.1", port: int = 8080):
     """Start the dashboard HTTP server."""
     from http.server import HTTPServer, BaseHTTPRequestHandler
@@ -297,6 +364,10 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
         def do_GET(self):
             parsed = urlparse(self.path)
             params = parse_qs(parsed.query)
+
+            if parsed.path == "/events":
+                handle_sse(self)
+                return
 
             if parsed.path == "/" or parsed.path == "":
                 project = params.get("project", [None])[0]
