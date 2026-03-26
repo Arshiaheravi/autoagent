@@ -1,6 +1,5 @@
 # Backlog — Ordered by Impact
 
-- [ ] Health scoring engine — combine NDVI + soil into 0-100 field score (start with available data, add weather/thermal when built)
 - [ ] Weather integration service — pull OpenWeather forecasts, correlate with field conditions (enriches health scoring)
 - [ ] Treatment recommendation engine — given field health + soil + crop type -> suggest regenerative interventions
 - [ ] Thermal stress detection service — process thermal imagery, identify water stress zones

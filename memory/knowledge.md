@@ -25,6 +25,13 @@ FAILED: Nothing — preventive session, no failures to fix.
 RULE: [2026-03-26] The autoagent branch on this machine is `MacOS`, not `master` — always push to `MacOS` when on this device.
 RULE: [2026-03-26] When meta sessions find no failures: look for upcoming risks (what will the next 2-3 work sessions need that isn't documented yet?) and add preventive guidance to skill files.
 
+### Session #5 Reflexion — 2026-03-26
+
+ACCOMPLISHED: Built health scoring engine — pure service (compute_health_score) combining NDVI + soil data into 0-100 score, REST API nested under fields, 28 new tests including golden set guards.
+FAILED: Nothing — clean session.
+RULE: [2026-03-26] For multi-source composition services, compute the raw score from primary inputs first (before trend), then use that raw score to determine trend, then fold trend back into the final weighted score. This avoids circular dependency between score and trend.
+RULE: [2026-03-26] When composing existing services (NDVI + soil → health), fetch the latest record of each type from DB and build typed input dicts — don't pass ORM objects into pure functions.
+
 ### Test Suite History
 
 | Date | Tests | Status |
@@ -32,3 +39,4 @@ RULE: [2026-03-26] When meta sessions find no failures: look for upcoming risks 
 | 2026-03-26 | 22 | PASS |
 | 2026-03-26 | 36 | PASS |
 | 2026-03-26 | 58 | PASS |
+| 2026-03-26 | 86 | PASS |
