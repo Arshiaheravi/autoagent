@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Tests for dashboard_server.py and event_emitter.py."""
+import json
+import os
+import shutil
+import tempfile
+import time
+import pytest
+from pathlib import Path
+
+_test_home = tempfile.mkdtemp(prefix="autoagent_dash_test_")
+os.environ["AUTOAGENT_HOME"] = _test_home
+
+import registry
+registry.AGENCY_HOME = Path(_test_home)
+
+
+@pytest.fixture(autouse=True)
+def setup_agency():
+    home = Path(_test_home)
+    registry.AGENCY_HOME = home
+    af = home / "agency.json"
+    if af.exists(): af.unlink()
+    projects = home / "projects"
+    if projects.exists(): shutil.rmtree(projects)
+    for d in ["projects", "skills", "templates/agents", "templates/meta"]:
+        (home / d).mkdir(parents=True, exist_ok=True)
+    yield
+
+
+@pytest.fixture
+def project_with_sessions(tmp_path):
+    """A registered project with session history."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    ctx = registry.register("testproj", proj)
+    ctx.ensure_dirs()
+    (ctx.project_home / "PROJECT.md").write_text("# Test")
+    (ctx.project_home / "NORTH_STAR.md").write_text("# Star")
+    (ctx.memory_dir / "backlog.md").write_text("- [ ] task 1\n- [ ] task 2\n- [x] done task")
+    (ctx.memory_dir / "current_task.md").write_text("# Current Task: (none)")
+    (ctx.memory_dir / "activity_log.md").write_text("# Log\n## 2026-03-26 — FEATURE\nDONE: Built thing")
+    (ctx.memory_dir / "done.md").write_text("# Done\n- Built thing")
+
+    sessions = [
+        {"session": 1, "type": "work", "date": "2026-03-26", "summary": "Farm CRUD",
+         "tests": {"before": 1, "after": 22, "status": "pass"}, "files": ["api/farms.py"]},
+        {"session": 2, "type": "work", "date": "2026-03-26", "summary": "Soil API",
+         "tests": {"before": 22, "after": 36, "status": "pass"}, "files": ["api/soil.py"]},
+        {"session": 3, "type": "meta", "date": "2026-03-26", "summary": "Improved prompts",
+         "tests": {"before": 36, "after": 36, "status": "pass"}, "files": ["PROMPT.md"]},
+        {"session": 4, "type": "work", "date": "2026-03-26", "summary": "NDVI service",
+         "tests": {"before": 36, "after": 58, "status": "pass"}, "files": ["services/crop/ndvi.py"]},
+    ]
+    ctx.sessions_file.write_text(json.dumps(sessions), encoding="utf-8")
+
+    # Session counter
+    ctx.counter_file.write_text(json.dumps({"count": 5}))
+
+    # Agents
+    ctx.agents_dir.mkdir(exist_ok=True)
+    (ctx.agents_dir / "crop-analyst.md").write_text("# Crop Analyst")
+    (ctx.agents_dir / "architect.md").write_text("# Architect")
+    return ctx
+
+
+# ── Event emitter ──
+
+import event_emitter
+
+
+def test_emit_event_writes_jsonl(tmp_path):
+    events_file = tmp_path / "events.jsonl"
+    event_emitter.emit(events_file, project="test", session=1, type="tool_use",
+                       action="reading", target="src/app.py")
+    lines = events_file.read_text().strip().split("\n")
+    assert len(lines) == 1
+    ev = json.loads(lines[0])
+    assert ev["project"] == "test"
+    assert ev["session"] == 1
+    assert ev["type"] == "tool_use"
+    assert ev["action"] == "reading"
+    assert "timestamp" in ev
+
+
+def test_emit_multiple_events(tmp_path):
+    events_file = tmp_path / "events.jsonl"
+    event_emitter.emit(events_file, project="test", session=1, type="session_start")
+    event_emitter.emit(events_file, project="test", session=1, type="tool_use", action="writing", target="x.py")
+    event_emitter.emit(events_file, project="test", session=1, type="session_end")
+    lines = events_file.read_text().strip().split("\n")
+    assert len(lines) == 3
+
+
+def test_emit_creates_file_if_missing(tmp_path):
+    events_file = tmp_path / "subdir" / "events.jsonl"
+    events_file.parent.mkdir(parents=True)
+    event_emitter.emit(events_file, project="test", session=1, type="test")
+    assert events_file.exists()
+
+
+# ── Dashboard data API ──
+
+import dashboard_server
+
+
+def test_get_projects_data(project_with_sessions):
+    data = dashboard_server.get_projects_data()
+    assert len(data) == 1
+    p = data[0]
+    assert p["name"] == "testproj"
+    assert p["sessions"] == 5
+    assert p["path"] is not None
+
+
+def test_get_project_detail(project_with_sessions):
+    detail = dashboard_server.get_project_detail("testproj")
+    assert detail is not None
+    assert detail["name"] == "testproj"
+    assert len(detail["sessions"]) == 4
+    assert detail["metrics"]["total_sessions"] == 4
+    assert detail["metrics"]["latest_tests"] == 58
+    assert detail["metrics"]["work_sessions"] == 3
+
+
+def test_get_project_detail_nonexistent():
+    detail = dashboard_server.get_project_detail("nope")
+    assert detail is None
+
+
+def test_get_project_detail_includes_backlog_stats(project_with_sessions):
+    detail = dashboard_server.get_project_detail("testproj")
+    assert detail["backlog"]["total"] == 3  # 2 unchecked + 1 checked
+    assert detail["backlog"]["done"] == 1
+    assert detail["backlog"]["remaining"] == 2
+
+
+def test_get_project_detail_includes_agents(project_with_sessions):
+    detail = dashboard_server.get_project_detail("testproj")
+    assert len(detail["agents"]) == 2
+    agent_names = {a["name"] for a in detail["agents"]}
+    assert "crop-analyst" in agent_names
+
+
+def test_get_project_detail_test_trend(project_with_sessions):
+    detail = dashboard_server.get_project_detail("testproj")
+    trend = detail["metrics"]["test_trend"]
+    # Should be list of test counts per session
+    assert trend == [22, 36, 36, 58]
+
+
+# ── Dashboard HTML generation ──
+
+def test_render_dashboard_html():
+    html = dashboard_server.render_dashboard_html([
+        {"name": "proj1", "sessions": 5, "path": "/tmp/p1", "created": "2026-01-01"},
+    ])
+    assert "proj1" in html
+    assert "<!DOCTYPE html>" in html
+
+
+def test_render_project_html():
+    detail = {
+        "name": "testproj",
+        "sessions": [{"session": 1, "type": "work", "summary": "Built thing",
+                       "tests": {"after": 22}, "date": "2026-03-26"}],
+        "metrics": {"total_sessions": 1, "work_sessions": 1, "latest_tests": 22,
+                    "test_trend": [22]},
+        "backlog": {"total": 5, "done": 1, "remaining": 4},
+        "agents": [{"name": "analyst", "description": "Analyzes"}],
+    }
+    html = dashboard_server.render_project_html(detail)
+    assert "testproj" in html
+    assert "22" in html  # test count
+    assert "<!DOCTYPE html>" in html

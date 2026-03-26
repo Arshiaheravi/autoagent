@@ -23,6 +23,7 @@ from registry import register, get, list_projects, remove, migrate_v1, AGENCY_HO
 from run import run_project, show_status, ask_mode
 from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents
+from dashboard_server import serve as serve_dashboard
 
 
 def print_usage():
@@ -39,6 +40,7 @@ def print_usage():
     autoagent migrate <v1-autoagent-dir> [name]   Import V1 project
     autoagent agent list <project>                 List agents for a project
     autoagent agent create <project> <name> "desc" Create a new agent from description
+    autoagent dashboard                           Open live dashboard (localhost:8080)
     autoagent remove <project>                    Unregister a project
 
   Run options:
@@ -231,6 +233,7 @@ def main():
         "remove": lambda: cmd_remove(rest),
         "intake": lambda: cmd_intake(rest),
         "agent": lambda: cmd_agent(rest),
+        "dashboard": lambda: serve_dashboard(),
     }
 
     if cmd in commands:
