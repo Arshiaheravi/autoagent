@@ -14,3 +14,8 @@ FILES: src/cultivos/db/models.py, src/cultivos/models/soil.py, src/cultivos/api/
 DONE: Added NDVI processing service — pure computation from NIR and Red drone bands, 5-zone health classification, field statistics API with POST/GET endpoints.
 IMPACT: First functional data pipeline — drone multispectral images can now be processed into actionable crop health data (NDVI mean, stress percentage, zone breakdown).
 FILES: src/cultivos/services/crop/ndvi.py, src/cultivos/models/ndvi.py, src/cultivos/api/ndvi.py, src/cultivos/db/models.py, src/cultivos/app.py, tests/test_ndvi.py
+
+## 2026-03-26 — META SESSION
+IMPROVED: Created missing project_root.md and tech_debt.md. Added "WHEN COMPOSING EXISTING SERVICES" section to PROMPT.md. Added graceful degradation rules to crop-analysis.md for partial inputs. Refined backlog — added dashboard integration task, clarified health scoring starts with partial data, promoted weather integration.
+PATTERNS FOUND: No failures in 3 sessions (clean start). Identified upcoming risk: health scoring will be the first multi-service composition — needed guidance for partial inputs and service reuse.
+PREDICTED IMPACT: Health scoring session should handle missing thermal/weather data cleanly instead of blocking. Dashboard task ensures API data reaches farmers sooner.

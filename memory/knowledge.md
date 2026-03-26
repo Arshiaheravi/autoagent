@@ -18,6 +18,13 @@ ACCOMPLISHED: Built NDVI processing service — pure computation (compute_ndvi +
 FAILED: NumPy RuntimeWarning on division by zero in np.where — fixed with np.errstate context manager.
 RULE: [2026-03-26] Use `np.errstate(divide="ignore", invalid="ignore")` context manager when doing conditional division with `np.where` — NumPy evaluates both branches before selecting, causing spurious warnings.
 
+### Session #4 Reflexion — 2026-03-26 (META)
+
+ACCOMPLISHED: Created project_root.md and tech_debt.md (both referenced by PROMPT.md but missing). Added service composition guidance to PROMPT.md. Added partial-input degradation rules to crop-analysis.md. Refined backlog with dashboard task.
+FAILED: Nothing — preventive session, no failures to fix.
+RULE: [2026-03-26] The autoagent branch on this machine is `MacOS`, not `master` — always push to `MacOS` when on this device.
+RULE: [2026-03-26] When meta sessions find no failures: look for upcoming risks (what will the next 2-3 work sessions need that isn't documented yet?) and add preventive guidance to skill files.
+
 ### Test Suite History
 
 | Date | Tests | Status |

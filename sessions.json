@@ -13,5 +13,10 @@
    "summary": "Added NDVI processing service so drone multispectral images can be turned into crop health data with zone classification and stress percentages",
    "files": ["src/cultivos/services/crop/ndvi.py", "src/cultivos/models/ndvi.py", "src/cultivos/api/ndvi.py", "src/cultivos/db/models.py", "src/cultivos/app.py", "tests/test_ndvi.py"],
    "tests": {"before": 36, "after": 58, "status": "pass"},
-   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 4, "date": "2026-03-26", "time": "16:30", "type": "meta",
+   "summary": "Improved agent instructions for multi-service composition, added partial-input degradation rules, created missing memory files, refined backlog with dashboard task",
+   "files": ["PROMPT.md", "skills/crop-analysis.md", "memory/backlog.md", "memory/project_root.md", "memory/tech_debt.md"],
+   "tests": {"before": 58, "after": 58, "status": "skip"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "META session — no code changes"}}
 ]
