@@ -23,5 +23,10 @@
    "summary": "Added health scoring engine so farmers can get a single 0-100 field health score from NDVI and soil data, with trend tracking over time",
    "files": ["src/cultivos/services/crop/health.py", "src/cultivos/models/health.py", "src/cultivos/api/health.py", "src/cultivos/db/models.py", "src/cultivos/app.py", "tests/test_health.py"],
    "tests": {"before": 58, "after": 86, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 6, "date": "2026-03-26", "time": "18:30", "type": "work",
+   "summary": "Added integration tests verifying the full intake-to-run pipeline works end-to-end, so broken connections between modules get caught before they reach users",
+   "files": ["engine/test_integration.py"],
+   "tests": {"before": 72, "after": 75, "status": "pass"},
    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
 ]
