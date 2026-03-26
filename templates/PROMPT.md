@@ -60,6 +60,7 @@ Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git p
 - Read only the files you need — don't explore the whole codebase
 - Start coding immediately if the task is already defined — don't re-research
 - Write tests alongside the feature — one test per branch minimum
+- **If you create a new test file** (e.g. `test_foo.py`), add it to the test command in `autoagent/PROJECT.md` — tests not listed there are invisible to the verification gate
 - Run the test command from `autoagent/PROJECT.md`
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
