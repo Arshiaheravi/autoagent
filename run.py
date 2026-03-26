@@ -333,9 +333,9 @@ def run():
                 # --tasks mode: no wait, run sessions back to back
                 pass
             else:
-                # forever mode: 10 min between sessions
-                print(f"\n  [AutoAgent] Sleeping 10min until next session...")
-                time.sleep(600)
+                # forever mode: 1 min cooldown between sessions
+                print(f"\n  [AutoAgent] Sleeping 1min until next session...")
+                time.sleep(60)
         except KeyboardInterrupt:
             print("\n  [AutoAgent] Stopped."); break
 

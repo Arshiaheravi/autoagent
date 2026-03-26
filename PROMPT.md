@@ -63,6 +63,13 @@ Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git p
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
 
+## WHEN COMPOSING EXISTING SERVICES
+When a feature combines multiple existing services (e.g. health scoring uses NDVI + soil):
+- **Read the existing service files first** — know their function signatures and return types before writing the composition layer
+- **Import and call existing functions** — never re-implement logic that already exists in another service
+- **Handle missing inputs gracefully** — not all data sources will exist for every field. Design for partial data from day one (see relevant skill file for degradation rules)
+- **Test the composition** — test with all inputs present AND with each input missing individually
+
 ## SKILL_LIBRARY — progressive chaining
 After each successfully completed subtask, emit a one-liner skill tag (in current_task.md or a comment):
 ```

@@ -1,0 +1,65 @@
+# Data Pipeline — Image Processing & Storage
+
+When to read: tasks involving drone image ingestion, georeferencing, NDVI/thermal computation, S3 storage, or audio/video processing from farmers.
+
+Source agents: Data Engineer
+
+## Owns
+
+`src/cultivos/services/pipeline/` — ingest.py, process.py, storage.py
+
+## Pipeline Flow
+
+```
+Drone SD card → Upload → Georeference → NDVI/Thermal compute → Store → Ready for Crop Analyst
+```
+
+## Pipeline Stages
+
+1. **Ingest** (ingest.py): Upload images, validate format (TIFF/DNG multispectral, RJPEG thermal), extract GPS metadata
+2. **Georeference** (process.py): Align to field boundaries, stitch multi-image flights, correct for altitude/lens distortion
+3. **NDVI Compute** (process.py): `(NIR - Red) / (NIR + Red)` from multispectral bands
+4. **Thermal Compute** (process.py): Raw thermal → temperature map (°C), normalize for ambient conditions
+5. **Storage** (storage.py): Upload to S3, index in DB with farm/field/date metadata
+
+## Data Formats
+
+| Type | Raw | Processed | Storage |
+|------|-----|-----------|---------|
+| Multispectral | TIFF (4 bands) | GeoTIFF (NDVI float32) | S3 + DB reference |
+| Thermal | RJPEG (radiometric) | GeoTIFF (°C float32) | S3 + DB reference |
+| RGB | JPEG | Orthomosaic JPEG | S3 + DB reference |
+| Flight log | CSV/JSON | Structured JSON | DB |
+| Voice note | OGG/M4A (WhatsApp) | Transcribed text + structured observation | DB |
+
+## Protocols
+
+### Pipeline Health Monitor
+After every pipeline run:
+1. Did all images process successfully?
+2. Flag: corrupted files, missing GPS, incomplete flights
+3. Report: processing time, image count, coverage %
+4. Alert if pipeline fails or takes >2x normal time
+
+### Image Quality Validator
+At ingest, before processing:
+1. Sharpness check (blur detection)
+2. Exposure check (over/underexposed bands)
+3. GPS accuracy (drift > 10m = flag)
+4. Completeness (expected image count vs actual)
+5. Reject and re-request flight if >20% fail quality check
+
+### Voice/Audio Pipeline
+For WhatsApp voice notes and farmer recordings:
+1. Receive audio (OGG/M4A from WhatsApp API)
+2. Transcribe (speech-to-text, Spanish)
+3. Extract structured observation (crop, field, issue, severity)
+4. Store as knowledge entry linked to farm/field
+5. Route to relevant service (treatment if problem, knowledge base if observation)
+
+## Implementation Rules
+
+- Processing functions are **pure** — arrays in, results out
+- Storage operations are separate from computation
+- Each flight produces 2-5 GB — storage must be cheap and scalable
+- All S3 paths follow: `{farm_id}/{field_id}/{date}/{mission_type}/`
