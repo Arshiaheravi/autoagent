@@ -9,3 +9,8 @@ FILES: src/cultivos/models/farm.py, src/cultivos/api/farms.py, src/cultivos/app.
 DONE: Added Soil Analysis data model and CRUD API — captures pH, organic matter, NPK, texture, moisture, electrical conductivity per field with full validation.
 IMPACT: Farmers and agronomists can now record and track soil composition over time — essential input for treatment recommendations and health scoring.
 FILES: src/cultivos/db/models.py, src/cultivos/models/soil.py, src/cultivos/api/soil.py, src/cultivos/app.py, tests/test_soil.py
+
+## 2026-03-26 15:30 — FEATURE
+DONE: Added NDVI processing service — pure computation from NIR and Red drone bands, 5-zone health classification, field statistics API with POST/GET endpoints.
+IMPACT: First functional data pipeline — drone multispectral images can now be processed into actionable crop health data (NDVI mean, stress percentage, zone breakdown).
+FILES: src/cultivos/services/crop/ndvi.py, src/cultivos/models/ndvi.py, src/cultivos/api/ndvi.py, src/cultivos/db/models.py, src/cultivos/app.py, tests/test_ndvi.py

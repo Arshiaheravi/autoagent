@@ -8,5 +8,10 @@
    "summary": "Added Soil Analysis data model and CRUD API so field soil composition (pH, NPK, organic matter, texture) can be recorded and tracked over time",
    "files": ["src/cultivos/db/models.py", "src/cultivos/models/soil.py", "src/cultivos/api/soil.py", "src/cultivos/app.py", "tests/test_soil.py"],
    "tests": {"before": 22, "after": 36, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 3, "date": "2026-03-26", "time": "15:30", "type": "work",
+   "summary": "Added NDVI processing service so drone multispectral images can be turned into crop health data with zone classification and stress percentages",
+   "files": ["src/cultivos/services/crop/ndvi.py", "src/cultivos/models/ndvi.py", "src/cultivos/api/ndvi.py", "src/cultivos/db/models.py", "src/cultivos/app.py", "tests/test_ndvi.py"],
+   "tests": {"before": 36, "after": 58, "status": "pass"},
    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
 ]
