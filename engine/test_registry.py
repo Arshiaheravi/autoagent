@@ -18,6 +18,8 @@ registry.AGENCY_HOME = Path(_test_home)
 @pytest.fixture(autouse=True)
 def clean_agency():
     """Reset agency state between tests."""
+    # Ensure we're using our test home
+    registry.AGENCY_HOME = Path(_test_home)
     agency_file = Path(_test_home) / "agency.json"
     if agency_file.exists():
         agency_file.unlink()
@@ -29,7 +31,6 @@ def clean_agency():
     skills_dir = Path(_test_home) / "skills"
     skills_dir.mkdir(exist_ok=True)
     yield
-    # cleanup handled by autouse
 
 
 @pytest.fixture

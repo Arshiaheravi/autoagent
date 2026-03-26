@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from registry import register, get, list_projects, remove, migrate_v1, AGENCY_HOME
 from run import run_project, show_status, ask_mode
+from intake import setup_project, run_intake
 
 
 def print_usage():
@@ -28,6 +29,8 @@ def print_usage():
   AutoAgent Agency — Autonomous AI Development Teams
 
   Usage:
+    autoagent intake "idea description"            Start a new project from an idea
+    autoagent intake --path /repo "description"   Intake with existing repo
     autoagent list                                List all projects
     autoagent run <project> [options]             Run sessions for a project
     autoagent status <project>                    Show spend + recent activity
@@ -144,6 +147,18 @@ def cmd_migrate(args):
         print(f"  Error: {e}")
 
 
+def cmd_intake(args):
+    description = " ".join(args) if args else ""
+    project_path = None
+    if "--path" in args:
+        idx = args.index("--path")
+        if idx + 1 < len(args):
+            project_path = args[idx + 1]
+            # Remove --path and its value from description
+            description = " ".join(a for i, a in enumerate(args) if i != idx and i != idx + 1)
+    run_intake(description=description, project_path=project_path)
+
+
 def cmd_remove(args):
     if not args:
         print("  Usage: autoagent remove <project>")
@@ -169,6 +184,7 @@ def main():
         "register": lambda: cmd_register(rest),
         "migrate": lambda: cmd_migrate(rest),
         "remove": lambda: cmd_remove(rest),
+        "intake": lambda: cmd_intake(rest),
     }
 
     if cmd in commands:
