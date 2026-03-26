@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Orchestrator — agent routing, task parsing, prompt building."""
+import re
+from pathlib import Path
+from typing import Optional
+
+from registry import ProjectContext, AGENCY_HOME
+
+
+def parse_agent_hint(line: str) -> Optional[str]:
+    """Extract [agent: name] hint from a backlog line."""
+    m = re.search(r'\[agent:\s*([a-zA-Z0-9_-]+)\]', line)
+    return m.group(1) if m else None
+
+
+def list_agents(ctx: ProjectContext) -> list[dict]:
+    """List all agents with name + first-line description."""
+    agents = []
+    if not ctx.agents_dir.exists():
+        return agents
+    for f in sorted(ctx.agents_dir.glob("*.md")):
+        if f.name == "orchestrator.md":
+            continue
+        name = f.stem
+        lines = f.read_text(encoding="utf-8").splitlines()
+        # Description is first non-empty, non-heading line
+        desc = name
+        for line in lines:
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#"):
+                desc = stripped
+                break
+            elif stripped.startswith("# "):
+                desc = stripped.lstrip("# ").strip()
+        agents.append({"name": name, "description": desc})
+    return agents
+
+
+def load_agent_prompt(ctx: ProjectContext, agent_name: str) -> str:
+    """Load an agent's .md file content. Returns empty string if not found."""
+    agent_file = ctx.agents_dir / f"{agent_name}.md"
+    if agent_file.exists():
+        return agent_file.read_text(encoding="utf-8")
+    return ""
+
+
+def build_agent_boot_prompt(ctx: ProjectContext, agent_name: Optional[str], session_type: str) -> str:
+    """Build the boot prompt for Claude, optionally scoped to a specific agent."""
+    skills_names = ", ".join(p.name for p in ctx.all_skills())
+
+    boot = f"You are working on the project '{ctx.name}'. "
+
+    if agent_name:
+        boot += (
+            f"You are the {agent_name} agent. "
+            f"Read .autoagent/agents/{agent_name}.md for your role and expertise. "
+        )
+
+    boot += (
+        f"Read .autoagent/PROMPT.md for session rules. "
+        f"Read .autoagent/PROJECT.md for project-specific rules. "
+        f"Read .autoagent/NORTH_STAR.md for the mission and success metrics. "
+        f"Read .autoagent/memory/activity_log.md, .autoagent/memory/backlog.md, "
+        f".autoagent/memory/knowledge.md, .autoagent/memory/current_task.md for context. "
+        f"Available skills in .autoagent/skills/: {skills_names}. "
+        f"Session type: {session_type.upper()}. "
+    )
+
+    if session_type == "meta":
+        boot += "Read .autoagent/meta/PROMPT.md for this session's instructions. "
+    if session_type in ("brain", "deep"):
+        boot += "Read .autoagent/meta/BRAIN_PROMPT.md for this session's instructions. "
+
+    boot += "Follow the instructions exactly."
+    return boot
+
+
+def parse_orchestrator_output(output: str) -> dict:
+    """Parse TASK/AGENT/REASON from orchestrator output."""
+    result = {"task": None, "agent": None}
+
+    task_m = re.search(r'TASK:\s*(.+)', output)
+    if task_m:
+        result["task"] = task_m.group(1).strip()
+
+    agent_m = re.search(r'AGENT:\s*(\S+)', output)
+    if agent_m:
+        agent = agent_m.group(1).strip()
+        if agent.lower() in ("none", "n/a", "generic", "-"):
+            agent = None
+        result["agent"] = agent
+
+    return result
+
+
+def build_orchestrator_prompt(ctx: Optional[ProjectContext]) -> str:
+    """Build the prompt for the orchestrator phase (task + agent selection)."""
+    agent_roster = ""
+    if ctx:
+        agents = list_agents(ctx)
+        if agents:
+            agent_roster = "\n## Available agents\n\n"
+            agent_roster += "| Agent | Description |\n|---|---|\n"
+            for a in agents:
+                agent_roster += f"| {a['name']} | {a['description']} |\n"
+
+    return f"""You are the orchestrator. Your job is to pick the next task and assign the right agent.
+
+## Instructions
+
+1. Read .autoagent/memory/current_task.md — if there's an in-progress task, continue it
+2. Read .autoagent/memory/backlog.md — pick the highest-impact unchecked task
+3. Look for [agent: name] hints in the task — use them if they make sense
+4. Match the task to the best agent from the roster below
+5. Output EXACTLY this format (nothing else):
+
+```
+TASK: <task name from backlog>
+AGENT: <agent-name from roster, or "none" if no specialist needed>
+REASON: <one sentence why this agent>
+```
+{agent_roster}
+## Rules
+
+- Pick ONE task only
+- If the task has an [agent: X] hint, prefer that agent
+- If no agent matches, output AGENT: none
+- Never pick a task marked "blocked" or "Seb action"
+- Do not start working on the task — just pick and assign
+"""
+
+
+def generate_agent_md(name: str, description: str, project_name: str) -> str:
+    """Generate an agent .md file from a user-provided description.
+
+    This is for when users say "I need a soil scientist agent" —
+    we generate the skeleton they can refine.
+    """
+    # Clean up name for display
+    display_name = name.replace("-", " ").replace("_", " ").title()
+
+    return f"""# {display_name}
+
+You are the {display_name.lower()} for {project_name}. {description}
+
+## Your responsibility
+
+You own all tasks related to: {description.lower().rstrip('.')}
+
+## Expertise
+
+- {description}
+
+## Protocols
+
+### Core Workflow
+**Trigger**: When a task matches your domain.
+
+1. Read the relevant source files before making changes
+2. Follow TDD — write failing tests first, then implement
+3. Keep functions pure where possible (data in, results out)
+4. Verify all tests pass before committing
+5. Log what you learned to knowledge.md
+"""

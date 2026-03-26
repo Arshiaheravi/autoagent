@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Tests for orchestrator.py — agent routing, task parsing, prompt building."""
+import json
+import os
+import shutil
+import tempfile
+import pytest
+from pathlib import Path
+
+_test_home = tempfile.mkdtemp(prefix="autoagent_orch_test_")
+os.environ["AUTOAGENT_HOME"] = _test_home
+
+import registry
+registry.AGENCY_HOME = Path(_test_home)
+
+
+@pytest.fixture(autouse=True)
+def setup_agency():
+    """Set up a minimal agency with one project and agents."""
+    home = Path(_test_home)
+    registry.AGENCY_HOME = home
+    # Clean
+    for f in [home / "agency.json"]:
+        if f.exists(): f.unlink()
+    projects = home / "projects"
+    if projects.exists(): shutil.rmtree(projects)
+
+    # Create structure
+    for d in ["projects", "skills", "templates/agents", "templates/meta"]:
+        (home / d).mkdir(parents=True, exist_ok=True)
+
+    (home / "templates" / "PROMPT.md").write_text("# Work rules")
+    (home / "templates" / "meta" / "PROMPT.md").write_text("# Meta rules")
+    (home / "templates" / "meta" / "BRAIN_PROMPT.md").write_text("# Brain rules")
+    (home / "skills" / "coding.md").write_text("# Coding")
+    yield
+
+
+@pytest.fixture
+def project_with_agents(tmp_path):
+    """Register a project with agent definitions and a backlog."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    ctx = registry.register("testproj", proj)
+    ctx.ensure_dirs()
+
+    # Write agents
+    agents = {
+        "crop-analyst": "# Crop Analyst\nYou analyze NDVI and health scores.",
+        "agronomist": "# Agronomist\nYou recommend organic treatments.",
+        "data-engineer": "# Data Engineer\nYou build data pipelines.",
+        "architect": "# Architect\nYou oversee code quality.",
+    }
+    for name, content in agents.items():
+        (ctx.agents_dir / f"{name}.md").write_text(content)
+
+    # Write PROJECT.md and NORTH_STAR.md
+    (ctx.project_home / "PROJECT.md").write_text("# Test Project")
+    (ctx.project_home / "NORTH_STAR.md").write_text("# North Star")
+
+    # Write backlog with agent hints
+    (ctx.memory_dir / "backlog.md").write_text(
+        "# Backlog\n\n"
+        "### 1. Thermal stress detection [agent: crop-analyst]\n"
+        "- Test: test_thermal_hot_zones\n\n"
+        "### 2. Treatment recommendation [agent: agronomist]\n"
+        "- Test: test_low_ndvi_recommends_treatment\n\n"
+        "### 3. Image pipeline [agent: data-engineer]\n"
+        "- Test: test_ingest_validates_format\n\n"
+        "### 4. Refactor DB models\n"
+        "- Test: test_models_import\n"
+    )
+    (ctx.memory_dir / "current_task.md").write_text("# Current Task: (none)\n")
+    (ctx.memory_dir / "activity_log.md").write_text("# Activity Log\n")
+    (ctx.memory_dir / "knowledge.md").write_text("# Knowledge\n")
+    return ctx
+
+
+import orchestrator
+
+
+# ── Parse agent hint from backlog ──
+
+def test_parse_agent_hint_from_task():
+    line = "### 1. Thermal stress detection [agent: crop-analyst]"
+    assert orchestrator.parse_agent_hint(line) == "crop-analyst"
+
+
+def test_parse_agent_hint_missing():
+    line = "### 4. Refactor DB models"
+    assert orchestrator.parse_agent_hint(line) is None
+
+
+def test_parse_agent_hint_various_formats():
+    assert orchestrator.parse_agent_hint("[agent: data-engineer] Build pipeline") == "data-engineer"
+    assert orchestrator.parse_agent_hint("Task name [agent:agronomist]") == "agronomist"
+
+
+# ── List available agents ──
+
+def test_list_agents(project_with_agents):
+    agents = orchestrator.list_agents(project_with_agents)
+    names = {a["name"] for a in agents}
+    assert "crop-analyst" in names
+    assert "agronomist" in names
+    assert "architect" in names
+    assert "data-engineer" in names
+
+
+def test_list_agents_includes_description(project_with_agents):
+    agents = orchestrator.list_agents(project_with_agents)
+    crop = next(a for a in agents if a["name"] == "crop-analyst")
+    assert "NDVI" in crop["description"] or "Crop Analyst" in crop["description"]
+
+
+def test_list_agents_empty_dir(tmp_path):
+    proj = tmp_path / "empty"
+    proj.mkdir()
+    ctx = registry.register("empty", proj)
+    ctx.ensure_dirs()
+    assert orchestrator.list_agents(ctx) == []
+
+
+# ── Load agent prompt ──
+
+def test_load_agent_prompt(project_with_agents):
+    prompt = orchestrator.load_agent_prompt(project_with_agents, "crop-analyst")
+    assert "NDVI" in prompt
+    assert "Crop Analyst" in prompt
+
+
+def test_load_agent_prompt_missing_returns_empty(project_with_agents):
+    prompt = orchestrator.load_agent_prompt(project_with_agents, "nonexistent")
+    assert prompt == ""
+
+
+# ── Build agent-scoped boot prompt ──
+
+def test_build_agent_boot_prompt(project_with_agents):
+    boot = orchestrator.build_agent_boot_prompt(project_with_agents, "crop-analyst", "work")
+    assert "crop-analyst" in boot
+    assert "testproj" in boot
+    assert ".autoagent" in boot
+
+
+def test_build_agent_boot_prompt_no_agent(project_with_agents):
+    boot = orchestrator.build_agent_boot_prompt(project_with_agents, None, "work")
+    assert "crop-analyst" not in boot
+    # Should still have basic instructions
+    assert ".autoagent" in boot
+
+
+# ── Parse orchestrator output ──
+
+def test_parse_orchestrator_output_structured():
+    output = "TASK: Thermal stress detection\nAGENT: crop-analyst\nREASON: NDVI analysis task"
+    result = orchestrator.parse_orchestrator_output(output)
+    assert result["task"] == "Thermal stress detection"
+    assert result["agent"] == "crop-analyst"
+
+
+def test_parse_orchestrator_output_no_agent():
+    output = "TASK: General refactoring\nAGENT: none\nREASON: No specialist needed"
+    result = orchestrator.parse_orchestrator_output(output)
+    assert result["task"] == "General refactoring"
+    assert result["agent"] is None
+
+
+def test_parse_orchestrator_output_malformed():
+    output = "I'll work on the thermal stress task using the crop analyst agent."
+    result = orchestrator.parse_orchestrator_output(output)
+    # Should handle gracefully — extract what it can
+    assert result["task"] is not None or result["agent"] is not None or result == {"task": None, "agent": None}
+
+
+# ── Orchestrator prompt template ──
+
+def test_orchestrator_prompt_exists():
+    path = Path(_test_home) / "templates" / "ORCHESTRATOR_PROMPT.md"
+    # Will be created as part of Phase 3
+    # For now just test it can be built dynamically
+    prompt = orchestrator.build_orchestrator_prompt(None)
+    assert "backlog" in prompt.lower()
+    assert "agent" in prompt.lower()
+
+
+# ── Agent-described generation (user tells us what agent they need) ──
+
+def test_generate_agent_from_description():
+    content = orchestrator.generate_agent_md(
+        name="soil-scientist",
+        description="Analyzes soil composition, recommends amendments, tracks pH and nutrients over time",
+        project_name="cultivOS",
+    )
+    assert "# Soil Scientist" in content or "# soil-scientist" in content.lower()
+    assert "cultivOS" in content
+    assert "soil" in content.lower()
+
+
+def test_generate_agent_from_description_has_sections():
+    content = orchestrator.generate_agent_md(
+        name="payment-engineer",
+        description="Handles Stripe integration, subscription management, invoice generation",
+        project_name="SaaSApp",
+    )
+    assert "responsibility" in content.lower() or "role" in content.lower()

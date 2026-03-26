@@ -18,6 +18,7 @@ if sys.platform == "win32":
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
 from registry import ProjectContext, AGENCY_HOME
+from orchestrator import build_agent_boot_prompt, parse_agent_hint, list_agents
 
 
 def _find_claude() -> str:
@@ -106,6 +107,35 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
     return base + memory
 
 
+def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
+    """Detect which agent should run this session from backlog hints or current_task."""
+    if session_type != "work":
+        return None  # meta/brain/deep don't use agent scoping
+
+    # Check current_task first — if it has AGENT: X, use that
+    ct = ctx.memory_dir / "current_task.md"
+    if ct.exists():
+        content = ct.read_text(encoding="utf-8")
+        import re
+        m = re.search(r'AGENT:\s*(\S+)', content)
+        if m and m.group(1).lower() not in ("(none)", "none"):
+            return m.group(1)
+
+    # Check top backlog task for [agent: X] hint
+    bl = ctx.memory_dir / "backlog.md"
+    if bl.exists():
+        for line in bl.read_text(encoding="utf-8").splitlines():
+            hint = parse_agent_hint(line)
+            if hint:
+                # Verify agent exists
+                agent_file = ctx.agents_dir / f"{hint}.md"
+                if agent_file.exists():
+                    return hint
+                break  # first task hint found but agent doesn't exist — skip
+
+    return None
+
+
 # ── Run one session ────────────────────────────────────────────
 def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> bool:
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
@@ -113,28 +143,14 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
         return False
 
     prompt = build_prompt(ctx, session_type)
-    print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
 
-    # Paths relative to project root via symlink
-    # .autoagent/ symlinks to ~/.autoagent/projects/<name>/
-    skills_names = ", ".join(p.name for p in ctx.all_skills())
-    boot_prompt = (
-        f"You are working on the project '{ctx.name}'. "
-        f"Read .autoagent/PROMPT.md for your instructions. "
-        f"Read .autoagent/PROJECT.md for project-specific rules, codebase conventions, git paths, and test commands. "
-        f"Read .autoagent/NORTH_STAR.md for the mission and success metrics. "
-        f"Read .autoagent/memory/activity_log.md, .autoagent/memory/backlog.md, "
-        f".autoagent/memory/knowledge.md, .autoagent/memory/current_task.md for context. "
-        f"Available skills in .autoagent/skills/: {skills_names}. "
-        f"Session type: {session_type.upper()}. "
-    )
+    # Detect agent from backlog hint or current_task
+    agent_name = _detect_agent(ctx, session_type)
+    agent_label = f" [{agent_name}]" if agent_name else ""
+    print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()}{agent_label} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
 
-    if session_type == "meta":
-        boot_prompt += "Read .autoagent/meta/PROMPT.md for this session's instructions. "
-    if session_type in ("brain", "deep"):
-        boot_prompt += "Read .autoagent/meta/BRAIN_PROMPT.md for this session's instructions. "
-
-    boot_prompt += "Follow the instructions exactly."
+    # Build agent-scoped boot prompt
+    boot_prompt = build_agent_boot_prompt(ctx, agent_name, session_type)
 
     # Ensure PROMPT.md is accessible via symlink
     # Copy shared templates into project_home so the symlink exposes them

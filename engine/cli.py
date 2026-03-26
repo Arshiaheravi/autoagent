@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from registry import register, get, list_projects, remove, migrate_v1, AGENCY_HOME
 from run import run_project, show_status, ask_mode
 from intake import setup_project, run_intake
+from orchestrator import generate_agent_md, list_agents
 
 
 def print_usage():
@@ -36,6 +37,8 @@ def print_usage():
     autoagent status <project>                    Show spend + recent activity
     autoagent register <name> <path>              Register a project
     autoagent migrate <v1-autoagent-dir> [name]   Import V1 project
+    autoagent agent list <project>                 List agents for a project
+    autoagent agent create <project> <name> "desc" Create a new agent from description
     autoagent remove <project>                    Unregister a project
 
   Run options:
@@ -159,6 +162,48 @@ def cmd_intake(args):
     run_intake(description=description, project_path=project_path)
 
 
+def cmd_agent(args):
+    if not args or args[0] == "list":
+        # List agents for a project
+        project_name = args[1] if len(args) > 1 else None
+        if not project_name:
+            print("  Usage: autoagent agent list <project>")
+            return
+        try:
+            ctx = get(project_name)
+            agents = list_agents(ctx)
+            if not agents:
+                print(f"\n  No agents defined for {project_name}.")
+                return
+            print(f"\n  Agents for {project_name}:")
+            print(f"  {'Name':<25} {'Description'}")
+            print(f"  {'─' * 25} {'─' * 50}")
+            for a in agents:
+                print(f"  {a['name']:<25} {a['description'][:50]}")
+            print()
+        except KeyError as e:
+            print(f"  Error: {e}")
+
+    elif args[0] == "create":
+        # autoagent agent create <project> <name> "description"
+        if len(args) < 4:
+            print("  Usage: autoagent agent create <project> <agent-name> \"description\"")
+            return
+        project_name, agent_name, description = args[1], args[2], " ".join(args[3:])
+        try:
+            ctx = get(project_name)
+            content = generate_agent_md(agent_name, description, project_name)
+            agent_file = ctx.agents_dir / f"{agent_name}.md"
+            agent_file.write_text(content, encoding="utf-8")
+            print(f"  Created agent '{agent_name}' for {project_name}")
+            print(f"    → {agent_file}")
+            print(f"  Edit the file to refine the agent's expertise and protocols.")
+        except KeyError as e:
+            print(f"  Error: {e}")
+    else:
+        print("  Usage: autoagent agent <list|create> ...")
+
+
 def cmd_remove(args):
     if not args:
         print("  Usage: autoagent remove <project>")
@@ -185,6 +230,7 @@ def main():
         "migrate": lambda: cmd_migrate(rest),
         "remove": lambda: cmd_remove(rest),
         "intake": lambda: cmd_intake(rest),
+        "agent": lambda: cmd_agent(rest),
     }
 
     if cmd in commands:
