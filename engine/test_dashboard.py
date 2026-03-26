@@ -175,6 +175,44 @@ def test_render_project_html():
     assert "<!DOCTYPE html>" in html
 
 
+# ── Multi-project dashboard ──
+
+def test_dashboard_shows_multiple_projects(tmp_path):
+    """Register 2 projects, dashboard HTML has both names."""
+    p1 = tmp_path / "alpha"
+    p2 = tmp_path / "beta"
+    p1.mkdir()
+    p2.mkdir()
+    ctx1 = registry.register("alpha", p1)
+    ctx1.ensure_dirs()
+    ctx1.counter_file.write_text(json.dumps({"count": 3}))
+    ctx2 = registry.register("beta", p2)
+    ctx2.ensure_dirs()
+    ctx2.counter_file.write_text(json.dumps({"count": 7}))
+
+    projects = dashboard_server.get_projects_data()
+    html = dashboard_server.render_dashboard_html(projects)
+    assert "alpha" in html
+    assert "beta" in html
+    assert html.count("project-card") >= 2
+
+
+def test_dashboard_project_links_work():
+    """Clicking project card navigates to ?project=name."""
+    projects = [
+        {"name": "myproj", "sessions": 2, "path": "/tmp/mp", "created": "2026-01-01"},
+    ]
+    html = dashboard_server.render_dashboard_html(projects)
+    assert "?project=myproj" in html
+
+
+def test_dashboard_empty_state():
+    """No projects shows helpful message."""
+    html = dashboard_server.render_dashboard_html([])
+    assert "No projects registered" in html
+    assert "autoagent intake" in html
+
+
 # ── SSE real-time streaming ──
 
 import threading
