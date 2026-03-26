@@ -269,8 +269,11 @@ def run():
         print("\n  Everything looks good. Run without --test to start.\n")
         return
 
-    # Always ask mode at startup
-    cfg["mode"] = ask_mode()
+    # Always ask mode at startup (default to cli if non-interactive)
+    try:
+        cfg["mode"] = ask_mode()
+    except (EOFError, KeyboardInterrupt):
+        cfg["mode"] = "cli"
     print(f"\n  [AutoAgent] Mode: {cfg['mode'].upper()}")
 
     tasks_limit = None
