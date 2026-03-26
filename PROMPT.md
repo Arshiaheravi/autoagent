@@ -32,7 +32,8 @@ Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git p
    - Writing tests → `testing.md`
    - Pre-commit quality check → `audit.md`
    If no skill matches → proceed without one, then create a new skill file if you discover a reusable pattern.
-6. **IMMEDIATELY write your task steps to `autoagent/memory/current_task.md`** before doing anything else:
+6. **TDD — TESTS FIRST**: If the backlog task lists specific test cases, write ALL of those tests first (they should fail). Then implement code until every test passes. Do not write implementation before tests exist. This is non-negotiable.
+7. **IMMEDIATELY write your task steps to `autoagent/memory/current_task.md`** before doing anything else:
    ```
    # Current Task: [task name]
    Steps: N total | N remaining
@@ -51,7 +52,7 @@ Read `autoagent/PROJECT.md` first for project rules, codebase conventions, git p
    ```
    This lets the session continue cleanly from a /compact or new window.
    **Compaction timing**: Compact AFTER completing a milestone (step fully done), never DURING active debugging — compacting mid-debug loses the failure context you need to diagnose the error. (Source: ECC agentic-engineering skill)
-7. Build each step. Check it off `- [x]` when done. Update the remaining count.
+8. Build each step. Check it off `- [x]` when done. Update the remaining count.
 8. When all steps done: commit, push, update activity_log.md, clear current_task.md
 
 ## WHEN BUILDING A FEATURE

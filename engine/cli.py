@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AutoAgent Agency — CLI Entry Point
+
+Usage:
+    autoagent list                              # list all projects
+    autoagent run cultivOS --once               # single session
+    autoagent run cultivOS --tasks 6            # N sessions
+    autoagent run cultivOS --once --type meta   # force session type
+    autoagent run cultivOS --test               # dry run
+    autoagent status cultivOS                   # show spend + recent activity
+    autoagent register cultivOS /path/to/repo   # register existing project
+    autoagent migrate /path/to/v1/autoagent     # import V1 project
+"""
+import sys
+import os
+
+# Add engine directory to path so imports work
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from registry import register, get, list_projects, remove, migrate_v1, AGENCY_HOME
+from run import run_project, show_status, ask_mode
+
+
+def print_usage():
+    print("""
+  AutoAgent Agency — Autonomous AI Development Teams
+
+  Usage:
+    autoagent list                                List all projects
+    autoagent run <project> [options]             Run sessions for a project
+    autoagent status <project>                    Show spend + recent activity
+    autoagent register <name> <path>              Register a project
+    autoagent migrate <v1-autoagent-dir> [name]   Import V1 project
+    autoagent remove <project>                    Unregister a project
+
+  Run options:
+    --once              Single session
+    --tasks N           Run N sessions
+    --type work|meta|brain|deep    Force session type
+    --test              Dry run (build prompt, don't execute)
+""")
+
+
+def cmd_list():
+    projects = list_projects()
+    if not projects:
+        print("\n  No projects registered. Run: autoagent register <name> <path>")
+        return
+    print(f"\n  {'Name':<20} {'Sessions':<10} {'Path'}")
+    print(f"  {'─' * 20} {'─' * 10} {'─' * 40}")
+    for p in projects:
+        print(f"  {p['name']:<20} {p['sessions']:<10} {p['path']}")
+    print()
+
+
+def cmd_run(args):
+    if not args:
+        print("  Error: specify a project name. Run: autoagent list")
+        return
+
+    project_name = args[0]
+    rest = args[1:]
+
+    try:
+        ctx = get(project_name)
+    except KeyError as e:
+        print(f"  Error: {e}")
+        return
+
+    # Parse options
+    tasks_limit = None
+    forced_type = None
+    test_mode = False
+
+    if "--once" in rest:
+        tasks_limit = 1
+    if "--tasks" in rest:
+        idx = rest.index("--tasks")
+        if idx + 1 < len(rest):
+            tasks_limit = int(rest[idx + 1])
+    if "--type" in rest:
+        idx = rest.index("--type")
+        if idx + 1 < len(rest):
+            forced_type = rest[idx + 1]
+            if forced_type not in ("work", "meta", "brain", "deep"):
+                print(f"  Error: unknown session type '{forced_type}'")
+                return
+    if "--test" in rest:
+        test_mode = True
+
+    # Ask mode if not test
+    if not test_mode:
+        try:
+            ctx.config["mode"] = ask_mode()
+        except (EOFError, KeyboardInterrupt):
+            ctx.config["mode"] = "cli"
+        print(f"\n  [AutoAgent] Mode: {ctx.config['mode'].upper()}")
+
+    ctx.ensure_symlink()
+    run_project(ctx, tasks_limit=tasks_limit, forced_type=forced_type, test_mode=test_mode)
+
+
+def cmd_status(args):
+    if not args:
+        # Show all projects
+        for p in list_projects():
+            try:
+                ctx = get(p["name"])
+                show_status(ctx)
+            except Exception:
+                pass
+        return
+    try:
+        ctx = get(args[0])
+        show_status(ctx)
+    except KeyError as e:
+        print(f"  Error: {e}")
+
+
+def cmd_register(args):
+    if len(args) < 2:
+        print("  Usage: autoagent register <name> <path>")
+        return
+    name, path = args[0], args[1]
+    try:
+        ctx = register(name, path)
+        print(f"  Registered '{name}' → {ctx.project_home}")
+    except Exception as e:
+        print(f"  Error: {e}")
+
+
+def cmd_migrate(args):
+    if not args:
+        print("  Usage: autoagent migrate <v1-autoagent-dir> [name]")
+        return
+    v1_dir = args[0]
+    name = args[1] if len(args) > 1 else None
+    try:
+        ctx = migrate_v1(v1_dir, name)
+        print(f"  Migration complete: {ctx.name}")
+    except Exception as e:
+        print(f"  Error: {e}")
+
+
+def cmd_remove(args):
+    if not args:
+        print("  Usage: autoagent remove <project>")
+        return
+    remove(args[0])
+    print(f"  Removed '{args[0]}' from registry (files preserved)")
+
+
+def main():
+    args = sys.argv[1:]
+
+    if not args or args[0] in ("-h", "--help", "help"):
+        print_usage()
+        return
+
+    cmd = args[0]
+    rest = args[1:]
+
+    commands = {
+        "list": lambda: cmd_list(),
+        "run": lambda: cmd_run(rest),
+        "status": lambda: cmd_status(rest),
+        "register": lambda: cmd_register(rest),
+        "migrate": lambda: cmd_migrate(rest),
+        "remove": lambda: cmd_remove(rest),
+    }
+
+    if cmd in commands:
+        commands[cmd]()
+    else:
+        print(f"  Unknown command: {cmd}")
+        print_usage()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AutoAgent Agency — Multi-Project Autonomous Agent Engine
+
+Usage (via CLI):
+    autoagent run cultivOS --once
+    autoagent run cultivOS --tasks 5
+    autoagent run cultivOS --once --type meta
+    autoagent status cultivOS
+"""
+import io, json, os, shutil, subprocess, sys, time, webbrowser
+from datetime import date, datetime
+from pathlib import Path
+
+if sys.platform == "win32":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
+
+from registry import ProjectContext, AGENCY_HOME
+
+
+def _find_claude() -> str:
+    found = shutil.which("claude")
+    if found:
+        return found
+    if sys.platform == "win32":
+        npm_bin = os.path.join(os.environ.get("APPDATA", ""), "npm")
+        win_path = os.path.join(npm_bin, "claude.cmd")
+        if os.path.exists(win_path):
+            return win_path
+    return "claude"
+
+CLAUDE = _find_claude()
+
+
+# ── Budget ─────────────────────────────────────────────────────
+def budget_ok(ctx: ProjectContext) -> bool:
+    today = str(date.today())
+    limit = ctx.config.get("daily_limit_usd", 15.0)
+    if not ctx.budget_file.exists():
+        return True
+    try:
+        data = json.loads(ctx.budget_file.read_text())
+        return data.get(today, 0.0) < limit
+    except Exception:
+        return True
+
+def log_cost(ctx: ProjectContext, usd: float):
+    today = str(date.today())
+    data = {}
+    if ctx.budget_file.exists():
+        try: data = json.loads(ctx.budget_file.read_text())
+        except Exception: pass
+    data[today] = round(data.get(today, 0.0) + usd, 4)
+    ctx.budget_file.write_text(json.dumps(data, indent=2))
+
+
+# ── Session type ───────────────────────────────────────────────
+def get_session_type(session_num: int) -> str:
+    if session_num % 20 == 0: return "deep"
+    if session_num % 10 == 0: return "brain"
+    if session_num % 5  == 0: return "meta"
+    return "work"
+
+
+# ── Build prompt ───────────────────────────────────────────────
+def build_prompt(ctx: ProjectContext, session_type: str) -> str:
+    def tail(path, chars=1500):
+        if not path.exists(): return ""
+        return path.read_text(encoding="utf-8", errors="replace")[-chars:]
+
+    base = ctx.prompt_file.read_text(encoding="utf-8") if ctx.prompt_file.exists() else ""
+    project = ctx.project_file.read_text(encoding="utf-8") if ctx.project_file.exists() else ""
+
+    skills_list = ", ".join(p.name for p in ctx.all_skills())
+
+    memory = (
+        f"\n\n## RECENT SESSIONS\n{tail(ctx.memory_dir / 'activity_log.md', 800)}"
+        f"\n\n## BACKLOG\n{tail(ctx.memory_dir / 'backlog.md', 1200)}"
+        f"\n\n## KNOWLEDGE\n{tail(ctx.memory_dir / 'knowledge.md', 1500)}"
+    )
+
+    # Load project-specific prompt overlay if it exists
+    overlay_file = ctx.project_home / "PROMPT_OVERLAY.md"
+    overlay = overlay_file.read_text(encoding="utf-8") if overlay_file.exists() else ""
+
+    if session_type == "work":
+        skills_note = f"\nAVAILABLE SKILLS: {skills_list}\nRead relevant skill files before starting your task." if skills_list else ""
+        return project + "\n\n" + base + "\n\n" + overlay + skills_note + memory
+
+    meta_file = ctx.meta_dir / "PROMPT.md"
+    brain_file = ctx.meta_dir / "BRAIN_PROMPT.md"
+
+    if session_type == "meta":
+        meta_prompt = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
+        return meta_prompt + memory
+
+    if session_type in ("brain", "deep"):
+        brain_prompt = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
+        meta_prompt = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
+        if session_type == "deep":
+            return brain_prompt + "\n\n" + meta_prompt + memory
+        return brain_prompt + memory
+
+    return base + memory
+
+
+# ── Run one session ────────────────────────────────────────────
+def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> bool:
+    if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
+        print("  [AutoAgent] Claude CLI not found. Install: npm install -g @anthropic-ai/claude-code")
+        return False
+
+    prompt = build_prompt(ctx, session_type)
+    print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
+
+    # Paths relative to project root via symlink
+    # .autoagent/ symlinks to ~/.autoagent/projects/<name>/
+    skills_names = ", ".join(p.name for p in ctx.all_skills())
+    boot_prompt = (
+        f"You are working on the project '{ctx.name}'. "
+        f"Read .autoagent/PROMPT.md for your instructions. "
+        f"Read .autoagent/PROJECT.md for project-specific rules, codebase conventions, git paths, and test commands. "
+        f"Read .autoagent/NORTH_STAR.md for the mission and success metrics. "
+        f"Read .autoagent/memory/activity_log.md, .autoagent/memory/backlog.md, "
+        f".autoagent/memory/knowledge.md, .autoagent/memory/current_task.md for context. "
+        f"Available skills in .autoagent/skills/: {skills_names}. "
+        f"Session type: {session_type.upper()}. "
+    )
+
+    if session_type == "meta":
+        boot_prompt += "Read .autoagent/meta/PROMPT.md for this session's instructions. "
+    if session_type in ("brain", "deep"):
+        boot_prompt += "Read .autoagent/meta/BRAIN_PROMPT.md for this session's instructions. "
+
+    boot_prompt += "Follow the instructions exactly."
+
+    # Ensure PROMPT.md is accessible via symlink
+    # Copy shared templates into project_home so the symlink exposes them
+    _sync_templates(ctx)
+
+    proc = None
+    mode = ctx.config.get("mode", "cli")
+    try:
+        proc = subprocess.Popen(
+            [CLAUDE, "-p", boot_prompt,
+             "--output-format", "stream-json",
+             "--verbose",
+             "--dangerously-skip-permissions",
+             "--max-turns", str(ctx.config.get("session_max_turns", 50))],
+            cwd=str(ctx.project_root),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True, encoding="utf-8", errors="replace"
+        )
+        for raw in proc.stdout:
+            raw = raw.strip()
+            if not raw: continue
+            try:
+                ev = json.loads(raw)
+                t = ev.get("type", "")
+                if t == "assistant":
+                    for block in ev.get("message", {}).get("content", []):
+                        if block.get("type") == "text" and block.get("text", "").strip():
+                            print(block["text"].strip(), flush=True)
+                        elif block.get("type") == "tool_use":
+                            inp = block.get("input", {})
+                            name = block.get("name", "")
+                            if name == "Read":
+                                print(f"  → reading {inp.get('file_path', '')}", flush=True)
+                            elif name == "Write":
+                                print(f"  → writing {inp.get('file_path', '')}", flush=True)
+                            elif name == "Bash":
+                                print(f"  → running: {str(inp.get('command', ''))[:80]}", flush=True)
+                            elif name == "Edit":
+                                print(f"  → editing {inp.get('file_path', '')}", flush=True)
+                            else:
+                                print(f"  → {name}", flush=True)
+                elif t == "result":
+                    if mode == "api":
+                        cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
+                        if isinstance(cost, (int, float)) and cost > 0:
+                            log_cost(ctx, cost)
+                            print(f"\n  [Session complete] API cost: ${cost:.4f}", flush=True)
+                        else:
+                            print(f"\n  [Session complete]", flush=True)
+                    else:
+                        print(f"\n  [Session complete]", flush=True)
+            except Exception:
+                if raw and not raw.startswith("{"):
+                    print(raw, flush=True)
+        proc.wait()
+        return proc.returncode == 0
+    except KeyboardInterrupt:
+        print("\n  [AutoAgent] Stopping session... (task steps saved in current_task.md — will resume next run)")
+        if proc:
+            proc.terminate()
+            try: proc.wait(timeout=5)
+            except: proc.kill()
+        raise
+
+
+def _sync_templates(ctx: ProjectContext):
+    """Copy shared templates into project_home so the .autoagent symlink exposes them.
+    Project-specific files always take precedence (are not overwritten)."""
+    templates = ctx.agency_home / "templates"
+
+    # PROMPT.md → project_home/PROMPT.md (only if no project-specific override)
+    for fname in ["PROMPT.md"]:
+        src = templates / fname
+        dst = ctx.project_home / fname
+        if src.exists() and not dst.exists():
+            import shutil as _sh
+            _sh.copy2(src, dst)
+
+    # meta/ directory
+    meta_src = templates / "meta"
+    meta_dst = ctx.project_home / "meta"
+    if meta_src.exists():
+        meta_dst.mkdir(exist_ok=True)
+        for f in meta_src.glob("*.md"):
+            dst = meta_dst / f.name
+            if not dst.exists():
+                import shutil as _sh
+                _sh.copy2(f, dst)
+
+    # Merge skills: shared → project_home/skills/ (don't overwrite domain skills)
+    shared_skills = ctx.agency_home / "skills"
+    project_skills = ctx.project_home / "skills"
+    project_skills.mkdir(exist_ok=True)
+    if shared_skills.exists():
+        for f in shared_skills.glob("*.md"):
+            dst = project_skills / f.name
+            if not dst.exists():
+                import shutil as _sh
+                _sh.copy2(f, dst)
+
+
+# ── Dashboard ──────────────────────────────────────────────────
+def generate_dashboard(ctx: ProjectContext):
+    template_file = ctx.agency_home / "templates" / "dashboard.template.html"
+    if not ctx.sessions_file.exists() or not template_file.exists():
+        # Try V1 template location
+        template_file = Path(__file__).parent.parent / "dashboard.template.html"
+        if not template_file.exists():
+            return
+    try:
+        sessions_data = ctx.sessions_file.read_text(encoding="utf-8")
+        template = template_file.read_text(encoding="utf-8")
+        ctx.dashboard_file.write_text(
+            template.replace("__SESSIONS_DATA__", sessions_data), encoding="utf-8"
+        )
+        print(f"  [AutoAgent] Dashboard updated → {ctx.dashboard_file}")
+    except Exception as e:
+        print(f"  [AutoAgent] Dashboard update failed: {e}")
+
+
+# ── Status ─────────────────────────────────────────────────────
+def show_status(ctx: ProjectContext):
+    today = str(date.today())
+    spent = 0.0
+    if ctx.budget_file.exists():
+        try: spent = json.loads(ctx.budget_file.read_text()).get(today, 0.0)
+        except Exception: pass
+    limit = ctx.config.get("daily_limit_usd", 15.0)
+    log = ctx.memory_dir / "activity_log.md"
+    print(f"\n  [{ctx.name}] Today's spend: ${spent:.4f} / ${limit}")
+    if log.exists():
+        lines = log.read_text(encoding="utf-8").splitlines()
+        print("  Recent activity:")
+        for l in lines[-10:]:
+            print("   ", l)
+
+
+# ── Mode selection ─────────────────────────────────────────────
+def ask_mode() -> str:
+    print("\n  ┌─────────────────────────────────────┐")
+    print("  │       AutoAgent Agency — Mode        │")
+    print("  ├─────────────────────────────────────┤")
+    print("  │  1  CLI  (free, recommended)        │")
+    print("  │  2  API  (paid, debug-friendly)     │")
+    print("  └─────────────────────────────────────┘")
+    while True:
+        try:
+            choice = input("  Choose [1/2]: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return "cli"
+        if choice == "1": return "cli"
+        if choice == "2": return "api"
+        print("  Please enter 1 or 2.")
+
+
+# ── Main loop (for one project) ───────────────────────────────
+def run_project(ctx: ProjectContext, tasks_limit=None, forced_type=None, test_mode=False):
+    """Run the session loop for a single project."""
+
+    if test_mode:
+        print(f"\n  [AutoAgent] DRY RUN for {ctx.name}...")
+        prompt = build_prompt(ctx, "work")
+        print(f"  Prompt length : {len(prompt)} chars (~{len(prompt) // 4} tokens)")
+        print(f"  Session type  : WORK")
+        print(f"  Skills found  : {', '.join(p.name for p in ctx.all_skills())}")
+        mem_files = list(ctx.memory_dir.glob("*.md"))
+        print(f"  Memory files  : {', '.join(p.name for p in mem_files)}")
+        print(f"  Claude CLI    : {'FOUND at ' + CLAUDE if shutil.which(CLAUDE) or os.path.exists(CLAUDE) else 'NOT FOUND'}")
+        print(f"  Project root  : {ctx.project_root}")
+        print(f"\n  Everything looks good. Run without --test to start.\n")
+        return
+
+    # Load session counter
+    session_num = 1
+    if ctx.counter_file.exists():
+        try: session_num = json.loads(ctx.counter_file.read_text()).get("count", 1)
+        except Exception: pass
+
+    work_done = 0
+
+    while True:
+        if tasks_limit and work_done >= tasks_limit:
+            print(f"\n  [AutoAgent] Done. {work_done} sessions completed for {ctx.name}.")
+            break
+
+        if not budget_ok(ctx):
+            print(f"\n  [AutoAgent] Daily budget hit for {ctx.name}. Sleeping 1hr...")
+            time.sleep(3600)
+            continue
+
+        stype = forced_type if forced_type else get_session_type(session_num)
+        success = run_session(ctx, stype, session_num)
+
+        if stype == "work" and success:
+            work_done += 1
+
+        generate_dashboard(ctx)
+
+        # Save counter
+        ctx.counter_file.write_text(json.dumps({"count": session_num + 1}))
+        session_num += 1
+
+        if tasks_limit and work_done >= tasks_limit:
+            print(f"\n  [AutoAgent] Done. {work_done} sessions completed for {ctx.name}.")
+            break
+
+        try:
+            if tasks_limit:
+                pass  # back-to-back
+            else:
+                print(f"\n  [AutoAgent] Sleeping 1min until next session...")
+                time.sleep(60)
+        except KeyboardInterrupt:
+            print(f"\n  [AutoAgent] Stopped.")
+            break
