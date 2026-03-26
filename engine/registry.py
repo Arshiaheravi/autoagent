@@ -61,6 +61,10 @@ class ProjectContext:
         return self.project_home / "agents"
 
     @property
+    def events_file(self) -> Path:
+        return self.project_home / "live_events.jsonl"
+
+    @property
     def dashboard_file(self) -> Path:
         return self.project_home / "dashboard.html"
 

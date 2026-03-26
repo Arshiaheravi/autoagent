@@ -19,6 +19,7 @@ if sys.platform == "win32":
 
 from registry import ProjectContext, AGENCY_HOME
 from orchestrator import build_agent_boot_prompt, parse_agent_hint, list_agents
+from event_emitter import emit as emit_event
 
 
 def _find_claude() -> str:
@@ -156,6 +157,11 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
     # Copy shared templates into project_home so the symlink exposes them
     _sync_templates(ctx)
 
+    # Emit session_start event for live dashboard
+    ef = ctx.events_file
+    emit_event(ef, project=ctx.name, session=session_num, type="session_start",
+               session_type=session_type, agent=agent_name)
+
     proc = None
     mode = ctx.config.get("mode", "cli")
     try:
@@ -184,15 +190,22 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
                             inp = block.get("input", {})
                             name = block.get("name", "")
                             if name == "Read":
-                                print(f"  → reading {inp.get('file_path', '')}", flush=True)
+                                action, target = "reading", inp.get("file_path", "")
+                                print(f"  → reading {target}", flush=True)
                             elif name == "Write":
-                                print(f"  → writing {inp.get('file_path', '')}", flush=True)
+                                action, target = "writing", inp.get("file_path", "")
+                                print(f"  → writing {target}", flush=True)
                             elif name == "Bash":
-                                print(f"  → running: {str(inp.get('command', ''))[:80]}", flush=True)
+                                action, target = "running", str(inp.get("command", ""))[:80]
+                                print(f"  → running: {target}", flush=True)
                             elif name == "Edit":
-                                print(f"  → editing {inp.get('file_path', '')}", flush=True)
+                                action, target = "editing", inp.get("file_path", "")
+                                print(f"  → editing {target}", flush=True)
                             else:
+                                action, target = name.lower(), ""
                                 print(f"  → {name}", flush=True)
+                            emit_event(ef, project=ctx.name, session=session_num,
+                                       type="tool_use", tool=name, action=action, target=target)
                 elif t == "result":
                     if mode == "api":
                         cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
@@ -207,7 +220,10 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)
         proc.wait()
-        return proc.returncode == 0
+        success = proc.returncode == 0
+        emit_event(ef, project=ctx.name, session=session_num, type="session_end",
+                   success=success)
+        return success
     except KeyboardInterrupt:
         print("\n  [AutoAgent] Stopping session... (task steps saved in current_task.md — will resume next run)")
         if proc:

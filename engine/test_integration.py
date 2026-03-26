@@ -171,3 +171,91 @@ def test_symlink_resolves_all_paths(tmp_path):
     # NORTH_STAR.md readable via symlink
     ns_via_symlink = symlink / "NORTH_STAR.md"
     assert ns_via_symlink.exists(), "NORTH_STAR.md not readable via symlink"
+
+
+# ── Tests 4-6: run_session emits events to live_events.jsonl ──
+
+import event_emitter
+
+
+def _fake_popen_events(events):
+    """Create a mock Popen that yields stream-json lines."""
+    from unittest.mock import MagicMock
+    proc = MagicMock()
+    proc.stdout = iter([json.dumps(e) + "\n" for e in events])
+    proc.wait.return_value = None
+    proc.returncode = 0
+    return proc
+
+
+def test_run_session_emits_start_event(tmp_path):
+    """After run_session, live_events.jsonl should have a session_start event."""
+    ctx = _create_test_project(tmp_path)
+    run_module._sync_templates(ctx)
+    # Clean any leftover events from prior tests (shared project_home)
+    if ctx.events_file.exists():
+        ctx.events_file.unlink()
+
+    # Fake Claude CLI that returns a simple result
+    fake_events = [
+        {"type": "assistant", "message": {"content": [{"type": "text", "text": "done"}]}},
+        {"type": "result", "cost_usd": 0.01},
+    ]
+    with patch("subprocess.Popen", return_value=_fake_popen_events(fake_events)):
+        run_module.run_session(ctx, "work", 1)
+
+    events_file = ctx.events_file
+    assert events_file.exists(), "live_events.jsonl not created"
+    events = event_emitter.read_events(events_file)
+    start_events = [e for e in events if e.get("type") == "session_start"]
+    assert len(start_events) >= 1, f"No session_start event found. Events: {events}"
+    assert start_events[0]["session"] == 1
+    assert start_events[0]["project"] == "testproject"
+
+
+def test_run_session_emits_tool_events(tmp_path):
+    """tool_use events from Claude CLI should be logged to live_events.jsonl."""
+    ctx = _create_test_project(tmp_path)
+    run_module._sync_templates(ctx)
+    if ctx.events_file.exists():
+        ctx.events_file.unlink()
+
+    fake_events = [
+        {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Write", "input": {"file_path": "src/app.py"}},
+        ]}},
+        {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Bash", "input": {"command": "pytest"}},
+        ]}},
+        {"type": "result", "cost_usd": 0.02},
+    ]
+    with patch("subprocess.Popen", return_value=_fake_popen_events(fake_events)):
+        run_module.run_session(ctx, "work", 2)
+
+    events = event_emitter.read_events(ctx.events_file)
+    tool_events = [e for e in events if e.get("type") == "tool_use"]
+    assert len(tool_events) >= 2, f"Expected 2+ tool_use events, got {len(tool_events)}: {tool_events}"
+    # Check first tool event has expected fields
+    assert tool_events[0]["action"] == "writing"
+    assert tool_events[0]["target"] == "src/app.py"
+
+
+def test_run_session_emits_end_event(tmp_path):
+    """After run_session completes, live_events.jsonl should have a session_end event."""
+    ctx = _create_test_project(tmp_path)
+    run_module._sync_templates(ctx)
+    if ctx.events_file.exists():
+        ctx.events_file.unlink()
+
+    fake_events = [
+        {"type": "assistant", "message": {"content": [{"type": "text", "text": "done"}]}},
+        {"type": "result", "cost_usd": 0.01},
+    ]
+    with patch("subprocess.Popen", return_value=_fake_popen_events(fake_events)):
+        run_module.run_session(ctx, "work", 3)
+
+    events = event_emitter.read_events(ctx.events_file)
+    end_events = [e for e in events if e.get("type") == "session_end"]
+    assert len(end_events) >= 1, f"No session_end event found. Events: {events}"
+    assert end_events[0]["session"] == 3
+    assert end_events[0]["project"] == "testproject"
