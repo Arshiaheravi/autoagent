@@ -7,6 +7,7 @@ Read this first to find the right skill file before starting any task.
 | Task type | Skill file | Key workflow it provides |
 |---|---|---|
 | Every session — agent meta-rules | `agent-patterns.md` | Failure modes, planning, verification contract, self-critique |
+| Every session — code quality | `clean-architecture.md` | Import style, models, health probes, rate limiting, config, logging, tier enforcement (from PolyEdge) |
 | Writing Python backend code | `coding.md` | Evidence-first, minimal change, route/service/model patterns |
 | Debugging a bug or test failure | `debugging.md` | 5-step systematic process: read → reproduce → isolate → fix → verify |
 | Security review / input validation | `security.md` | OWASP checklist, SQL injection, secrets, admin auth, user input |
