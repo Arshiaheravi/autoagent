@@ -57,6 +57,45 @@ For WhatsApp voice notes and farmer recordings:
 4. Store as knowledge entry linked to farm/field
 5. Route to relevant service (treatment if problem, knowledge base if observation)
 
+## All Data Sources (not just drone imagery)
+
+| Source | Format | Frequency | Pipeline |
+|--------|--------|-----------|----------|
+| Drone multispectral | TIFF (4 bands) | Weekly | ingest → georeference → NDVI compute → store |
+| Drone thermal | RJPEG | Bi-weekly | ingest → thermal compute → store |
+| Drone RGB | JPEG | Per flight | ingest → orthomosaic → store |
+| Soil sensors (IoT) | JSON/MQTT | Hourly | validate → store → feed health scoring |
+| Weather API | JSON | Every 3h | fetch → store → feed irrigation |
+| WhatsApp voice | OGG/M4A | On demand | transcribe → extract → store → route |
+| Farmer text | WhatsApp text | On demand | parse → store → route |
+| Lab soil analysis | Manual entry | Per sample | validate → store → feed recommendations |
+
+## Error Recovery
+
+When the pipeline fails mid-run:
+1. **Partial flight**: Mark FlightLog status = "incomplete", flag missing images
+2. **Corrupted file**: Skip file, log to pipeline health, continue with remaining
+3. **S3 upload failure**: Retry 3x with exponential backoff, then store locally and flag
+4. **Transcription failure**: Store raw audio, flag for manual review, don't block farmer reply
+5. **Never lose raw data** — even if processing fails, the raw upload is preserved
+
+## Data Retention
+
+- **Raw imagery**: Keep 12 months hot (S3 standard), then archive to cold storage (S3 Glacier)
+- **Processed NDVI/thermal**: Keep indefinitely (small — float32 GeoTIFFs)
+- **Voice notes**: Keep 6 months hot, archive audio, keep transcription indefinitely
+- **Flight logs**: Keep indefinitely (structured JSON, tiny)
+
+## Downstream Consumers
+
+Processed data is read by:
+- `services/crop/ndvi.py` → NDVI interpretation
+- `services/crop/thermal.py` → thermal stress detection
+- `services/crop/health.py` → composite health scoring
+- `services/intelligence/recommendations.py` → treatment logic
+- `api/intel.py` → cross-farm analytics dashboard
+- `api/dashboard.py` → per-farm aggregation
+
 ## Implementation Rules
 
 - Processing functions are **pure** — arrays in, results out

@@ -50,6 +50,24 @@ When adapting for a new region (e.g., Ontario):
 5. **Market** — competitor pricing, funding programs (COECYTJAL, SAGARPA)
 6. **Climate** — drought forecasts, El Nino/La Nina impacts on Jalisco and Ontario
 
+## Active Partnerships
+
+- **ITESO** (Guadalajara) — academic partnership. They get researcher role (read-only access to intel dashboard). They do NOT own data or IP. Collaboration on crop science research.
+- **Bluefield Farms** (Bahamas) — aquaculture cycling pilot. Fish waste → fertilizer → crops → ecosystem. Model for closed-loop regenerative agriculture. Seb's direct connection.
+- **COECYTJAL** — Jalisco state science/tech council. Potential funding source for Y1.
+- **SAGARPA extension agents** — local agronomist network for farmer onboarding.
+
+## LATAM Expansion (beyond Mexico)
+
+After Jalisco is proven:
+- **Colombia** (coffee, cacao) — similar climate, massive smallholder farmer population
+- **Peru** (quinoa, potato) — altitude farming, ancestral terrace methods
+- **Brazil** (sugarcane, soy) — scale opportunity, but different regulatory environment
+- **Central America** (Guatemala, Honduras) — coffee belt, drought-stressed
+- **Caribbean** (Bahamas, DR) — aquaculture + agriculture integration, Bluefield model
+
+Each expansion uses the Localization Audit protocol + Market Readiness Checklist.
+
 ## Research Output Format
 
 ```

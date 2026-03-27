@@ -6,7 +6,8 @@ Source agents: Quant Strategist
 
 ## Owns
 
-`src/cultivos/services/intelligence/yield.py` and accuracy tracking.
+`src/cultivos/services/intelligence/analytics.py` — cross-farm analytics, accuracy tracking
+`src/cultivos/api/intel.py` — intelligence dashboard endpoints
 
 ## Key Claims to Defend with Data
 
@@ -48,3 +49,27 @@ Monthly:
 3. Margin per farm, per corridor
 4. Projections: actual vs 5-year plan
 5. Flag if revenue deviates >15% from projection
+
+## Water Savings Methodology
+
+The 57% claim (from CONAGUA) refers to irrigation inefficiency in Jalisco:
+1. Measure current irrigation volume per field (sensor data or farmer estimate)
+2. Calculate optimal irrigation from: crop water needs + weather forecast + soil moisture + thermal data
+3. Delta = current - optimal = waste
+4. Track waste reduction over time as farmers adopt recommendations
+5. Monetize: liters saved × local water cost/liter = MXN saved
+
+## Pricing Model (from landing page)
+
+Services are a-la-carte and seasonal packages, margins 45-70%:
+- Health scan (NDVI): ~$130K MXN/year per farm
+- Full package (NDVI + thermal + spray + recommendations): ~$260K MXN/year
+- The $414K MXN saved claim = water savings + yield improvement + input reduction — must be validated per farm
+
+## Intelligence Dashboard Connection
+
+The `/api/intel/` endpoints ARE the quant strategist's output:
+- `/api/intel/summary` — portfolio view across all farms
+- `/api/intel/anomalies` — early warning system
+- `/api/intel/treatments` — treatment effectiveness tracking (did it work?)
+- `/api/intel/soil-trends` — long-term soil health trajectory

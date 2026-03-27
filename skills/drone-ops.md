@@ -50,3 +50,33 @@ Log decision with timestamp for compliance records.
 3. Schedule charge rotation so a fresh battery is always ready
 4. Flag if battery count insufficient for planned missions
 5. Track cycle count — recommend replacement at 300 cycles
+
+## Downstream — After Flight
+
+Flight data flows into the data pipeline (`services/pipeline/`):
+1. Images uploaded → `pipeline/ingest.py` validates and georeferences
+2. NDVI computed → `services/crop/ndvi.py` scores
+3. Thermal processed → `services/crop/thermal.py` detects stress
+4. Results feed → health scoring, treatment recommendations, alerts
+
+**Every flight must produce a FlightLog record** in the DB with: field_id, drone_type, mission_type, flight_date, duration, altitude, images_count, coverage_pct, status.
+
+## Cost Per Mission (for ROI calculations)
+
+| Mission Type | Cost (MXN) | Notes |
+|---|---|---|
+| Health scan (Mavic Multi) | ~$2,500/flight | Operator time + fuel + battery wear |
+| Thermal check (Mavic Thermal) | ~$2,500/flight | Same operator cost |
+| Precision spray (Agras T100) | ~$4,500/flight | Chemical/bio input + higher battery wear |
+| Full survey (both Mavics) | ~$4,000/flight | Both drones, one operator |
+
+These feed into the quant-strategy ROI calculator.
+
+## Autonomous Flight Planning (future — the drone brain)
+
+When autonomous mode is built:
+- Drone reads field boundaries from DB, generates waypoints automatically
+- Weather go/no-go checked via OpenWeather API before takeoff
+- Real-time NDVI preview during flight — if anomaly detected, hover and capture high-res
+- Auto-land on low battery, resume from last waypoint on fresh battery
+- Mission report generated and pushed to pipeline automatically
