@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Tests for cli.py — CLI entry point commands."""
+import json
+import pytest
+from pathlib import Path
+from unittest.mock import patch, MagicMock
+
+import cli
+import registry
+
+
+# ---------- cmd_list ----------
+
+def test_cmd_list_empty(capsys):
+    """When no projects are registered, cmd_list prints 'No projects' message."""
+    cli.cmd_list()
+    out = capsys.readouterr().out
+    assert "No projects" in out
+
+
+def test_cmd_list_with_projects(capsys, tmp_path):
+    """When projects exist, cmd_list prints a table with name, sessions, and path."""
+    proj = tmp_path / "myproj"
+    proj.mkdir()
+    registry.register("myproj", str(proj))
+    cli.cmd_list()
+    out = capsys.readouterr().out
+    assert "myproj" in out
+    assert str(proj) in out
+
+
+# ---------- cmd_run ----------
+
+def test_cmd_run_no_args(capsys):
+    """cmd_run with no args prints an error about specifying a project."""
+    cli.cmd_run([])
+    out = capsys.readouterr().out
+    assert "Error" in out
+
+
+def test_cmd_run_unknown_project(capsys):
+    """cmd_run with a non-existent project prints an error."""
+    cli.cmd_run(["nonexistent"])
+    out = capsys.readouterr().out
+    assert "Error" in out
+
+
+def test_cmd_run_invalid_type(capsys, tmp_path):
+    """cmd_run with --type invalid prints an error about unknown session type."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    cli.cmd_run(["testproj", "--type", "bogus"])
+    out = capsys.readouterr().out
+    assert "unknown session type" in out
+
+
+def test_cmd_run_test_mode(tmp_path):
+    """cmd_run with --test parses test_mode=True and calls run_project."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    with patch.object(cli, "run_project") as mock_run:
+        cli.cmd_run(["testproj", "--test"])
+        mock_run.assert_called_once()
+        _, kwargs = mock_run.call_args
+        assert kwargs["test_mode"] is True
+
+
+def test_cmd_run_once_and_type(tmp_path):
+    """cmd_run with --once --type meta parses both flags correctly."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    with patch.object(cli, "run_project") as mock_run:
+        cli.cmd_run(["testproj", "--once", "--type", "meta", "--test"])
+        mock_run.assert_called_once()
+        _, kwargs = mock_run.call_args
+        assert kwargs["tasks_limit"] == 1
+        assert kwargs["forced_type"] == "meta"
+        assert kwargs["test_mode"] is True
+
+
+# ---------- cmd_status ----------
+
+def test_cmd_status_specific_project(tmp_path):
+    """cmd_status with a project name calls show_status for that project."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    with patch.object(cli, "show_status") as mock_status:
+        cli.cmd_status(["testproj"])
+        mock_status.assert_called_once()
+
+
+# ---------- cmd_register ----------
+
+def test_cmd_register_insufficient_args(capsys):
+    """cmd_register with <2 args prints usage."""
+    cli.cmd_register(["onlyone"])
+    out = capsys.readouterr().out
+    assert "Usage" in out
+
+
+def test_cmd_register_valid(capsys, tmp_path):
+    """cmd_register with valid args registers the project and prints confirmation."""
+    proj = tmp_path / "newproj"
+    proj.mkdir()
+    cli.cmd_register(["newproj", str(proj)])
+    out = capsys.readouterr().out
+    assert "Registered" in out
+    assert "newproj" in out
+
+
+# ---------- cmd_remove ----------
+
+def test_cmd_remove_no_args(capsys):
+    """cmd_remove with no args prints usage."""
+    cli.cmd_remove([])
+    out = capsys.readouterr().out
+    assert "Usage" in out
+
+
+def test_cmd_remove_valid(capsys, tmp_path):
+    """cmd_remove unregisters a project and prints confirmation."""
+    proj = tmp_path / "rmproj"
+    proj.mkdir()
+    registry.register("rmproj", str(proj))
+    cli.cmd_remove(["rmproj"])
+    out = capsys.readouterr().out
+    assert "Removed" in out
+
+
+# ---------- main() ----------
+
+def test_main_unknown_command(capsys):
+    """main() with an unknown command prints 'Unknown command' and usage."""
+    with patch("sys.argv", ["autoagent", "bogus"]):
+        cli.main()
+    out = capsys.readouterr().out
+    assert "Unknown command" in out
+
+
+def test_main_help(capsys):
+    """main() with --help prints usage."""
+    with patch("sys.argv", ["autoagent", "--help"]):
+        cli.main()
+    out = capsys.readouterr().out
+    assert "AutoAgent Agency" in out
