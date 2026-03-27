@@ -357,3 +357,85 @@ def test_dashboard_js_has_eventsource():
     html = dashboard_server.render_project_html(detail)
     assert "EventSource" in html
     assert "/events" in html
+
+
+def test_handle_sse_accepts_events_file_param(tmp_path):
+    """handle_sse should accept events_file as a parameter, not rely on global."""
+    import inspect
+    sig = inspect.signature(dashboard_server.handle_sse)
+    assert "events_file" in sig.parameters, "handle_sse must accept events_file parameter"
+
+
+def test_sse_streams_from_explicit_events_file(tmp_path):
+    """handle_sse with explicit events_file streams events without setting global."""
+    import threading
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+
+    events_file = tmp_path / "live_events.jsonl"
+    events_file.write_text("")
+    shutdown_event = threading.Event()
+
+    # Do NOT set dashboard_server.SSE_EVENTS_FILE — the param should be enough
+    old_global = dashboard_server.SSE_EVENTS_FILE
+    dashboard_server.SSE_EVENTS_FILE = None
+
+    class TestHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            dashboard_server.handle_sse(self, events_file=events_file,
+                                        _shutdown_event=shutdown_event)
+        def log_message(self, fmt, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), TestHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        import socket as _sock
+        sock = _sock.create_connection(("127.0.0.1", port), timeout=3)
+        sock.sendall(b"GET /events HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            buf += sock.recv(1024)
+
+        # Emit an event
+        import event_emitter
+        event_emitter.emit(events_file, project="test", session=1,
+                           type="tool_use", action="reading", target="foo.py")
+
+        sock.settimeout(3)
+        data = b""
+        deadline = time.time() + 3
+        while time.time() < deadline:
+            try:
+                chunk = sock.recv(4096)
+                if chunk:
+                    data += chunk
+                    if b"tool_use" in data:
+                        break
+            except _sock.timeout:
+                break
+
+        assert b"tool_use" in data, f"Expected event via param, got: {data!r}"
+        sock.close()
+    finally:
+        dashboard_server.SSE_EVENTS_FILE = old_global
+        shutdown_event.set()
+        server.shutdown()
+
+
+def test_project_html_sse_url_includes_project_name():
+    """Project HTML JS should connect to /events?project=<name> for scoped streaming."""
+    detail = {
+        "name": "myproject",
+        "sessions": [{"session": 1, "type": "work", "summary": "x",
+                       "tests": {"after": 5}, "date": "2026-03-27"}],
+        "metrics": {"total_sessions": 1, "work_sessions": 1, "latest_tests": 5,
+                    "test_trend": [5]},
+        "backlog": {"total": 2, "done": 0, "remaining": 2},
+        "agents": [],
+    }
+    html = dashboard_server.render_project_html(detail)
+    assert "/events?project=myproject" in html, \
+        "SSE URL must include ?project=<name> for per-project streaming"

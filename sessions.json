@@ -68,5 +68,10 @@
    "summary": "Researched 12 sources on context engineering, agent reliability, and self-evolving agents — implemented context preservation protocol in PROMPT.md and failure classification in debugging.md",
    "files": [".autoagent/PROMPT.md", ".autoagent/skills/debugging.md", ".autoagent/memory/backlog.md", ".autoagent/brain/sources.md", ".autoagent/brain/techniques.md"],
    "tests": {"before": 104, "after": 104, "status": "pass"},
-   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No code changes, prompt/skill updates only"}}
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No code changes, prompt/skill updates only"}},
+  {"session": 16, "date": "2026-03-27", "time": "16:00", "type": "work",
+   "summary": "Wired intake to auto-setup projects after the Claude interview — users no longer need manual steps between intake and first session",
+   "files": ["engine/intake.py", "engine/test_intake.py", "templates/INTAKE_PROMPT.md"],
+   "tests": {"before": 104, "after": 110, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
 ]

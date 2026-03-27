@@ -20,3 +20,4 @@ engine/test_integration.py
 engine/test_orchestrator.py
 engine/test_packaging.py
 engine/test_registry.py
+engine/test_run.py
