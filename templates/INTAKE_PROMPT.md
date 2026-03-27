@@ -65,6 +65,24 @@ For each unique domain area identified in Q5:
 - Create an agent .md file with: role, expertise, protocols, hard rules
 - Name them descriptively (e.g., crop-analyst, recipe-engine, risk-manager)
 
+### 5. manifest.json
+**CRITICAL — this file is required for automatic project setup.**
+Write a `manifest.json` at the root of the output directory with:
+```json
+{
+  "name": "project-name-kebab-case",
+  "project_path": "/absolute/path/to/repo",
+  "tech_stack": "Python/FastAPI",
+  "test_command": "pytest tests/ -q"
+}
+```
+- `name`: kebab-case project identifier (from the user's answers)
+- `project_path`: absolute path to existing repo (from Q6), or a new directory path if starting from scratch
+- `tech_stack`: from Q3
+- `test_command`: inferred from tech stack
+
+Without this file, the project cannot be auto-configured and will require manual setup.
+
 ## Output Rules
 
 - Be specific, not generic. "Add user auth with JWT" not "Set up security."

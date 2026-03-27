@@ -222,3 +222,101 @@ def test_setup_project_creates_project_json(tmp_path):
     data = json.loads(pj.read_text())
     assert data["tech_stack"] == "Python/FastAPI"
     assert data["test_command"] == "pytest tests/ -q"
+
+
+# ── _consume_staging — reads staging dir and calls setup_project ──
+
+
+def _make_staging(base_dir: Path, project_root: Path, manifest_overrides=None):
+    """Helper to create a realistic staging directory."""
+    staging = base_dir / "projects" / "_intake_staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    (staging / "memory").mkdir(exist_ok=True)
+    (staging / "agents").mkdir(exist_ok=True)
+
+    manifest = {
+        "name": "testproj",
+        "project_path": str(project_root),
+        "tech_stack": "Python/FastAPI",
+        "test_command": "pytest tests/ -q",
+    }
+    if manifest_overrides:
+        manifest.update(manifest_overrides)
+    (staging / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (staging / "PROJECT.md").write_text("# Project: TestProj\n\nBuilding a test app.")
+    (staging / "NORTH_STAR.md").write_text("# North Star\n\nGrow users.")
+    (staging / "memory" / "backlog.md").write_text("- [ ] Build login\n- [ ] Build dashboard")
+    (staging / "agents" / "domain-expert.md").write_text("# Domain Expert\n\nYou know things.")
+    return staging
+
+
+def test_consume_staging_returns_project_context(tmp_path):
+    """Staging with valid manifest → returns ProjectContext with correct name."""
+    project_root = tmp_path / "myrepo"
+    project_root.mkdir()
+    _make_staging(Path(_test_home), project_root)
+
+    ctx = intake._consume_staging()
+    assert ctx is not None
+    assert ctx.name == "testproj"
+    assert (ctx.project_home / "PROJECT.md").exists()
+    assert (ctx.project_home / "NORTH_STAR.md").exists()
+    assert (ctx.memory_dir / "backlog.md").exists()
+
+
+def test_consume_staging_passes_domain_agents(tmp_path):
+    """Domain agents from staging/agents/ are passed to setup_project."""
+    project_root = tmp_path / "myrepo"
+    project_root.mkdir()
+    _make_staging(Path(_test_home), project_root)
+
+    ctx = intake._consume_staging()
+    assert ctx is not None
+    assert (ctx.agents_dir / "domain-expert.md").exists()
+    content = (ctx.agents_dir / "domain-expert.md").read_text()
+    assert "You know things" in content
+
+
+def test_consume_staging_missing_manifest():
+    """No manifest.json in staging → returns None."""
+    staging = Path(_test_home) / "projects" / "_intake_staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    # No manifest.json written
+    (staging / "PROJECT.md").write_text("# P")
+
+    result = intake._consume_staging()
+    assert result is None
+
+
+def test_consume_staging_no_staging_dir():
+    """No staging dir at all → returns None."""
+    staging = Path(_test_home) / "projects" / "_intake_staging"
+    if staging.exists():
+        shutil.rmtree(staging)
+
+    result = intake._consume_staging()
+    assert result is None
+
+
+def test_consume_staging_cleans_up(tmp_path):
+    """After successful consumption, staging dir is removed."""
+    project_root = tmp_path / "myrepo"
+    project_root.mkdir()
+    staging = _make_staging(Path(_test_home), project_root)
+
+    ctx = intake._consume_staging()
+    assert ctx is not None
+    assert not staging.exists(), "Staging directory should be removed after consumption"
+
+
+def test_consume_staging_passes_tech_stack_and_test_command(tmp_path):
+    """Tech stack and test command from manifest are passed to setup_project."""
+    project_root = tmp_path / "myrepo"
+    project_root.mkdir()
+    _make_staging(Path(_test_home), project_root)
+
+    ctx = intake._consume_staging()
+    pj = ctx.project_home / "project.json"
+    data = json.loads(pj.read_text())
+    assert data["tech_stack"] == "Python/FastAPI"
+    assert data["test_command"] == "pytest tests/ -q"

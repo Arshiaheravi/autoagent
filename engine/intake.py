@@ -128,6 +128,81 @@ You don't do the work — you direct it. When a task arrives, you:
     (ctx.agents_dir / "orchestrator.md").write_text(orchestrator, encoding="utf-8")
 
 
+def _consume_staging() -> Optional[ProjectContext]:
+    """Read the intake staging directory and call setup_project().
+
+    Returns ProjectContext on success, None if staging is missing or invalid.
+    Cleans up the staging directory after successful consumption.
+    """
+    staging = AGENCY_HOME / "projects" / "_intake_staging"
+    if not staging.exists():
+        return None
+
+    manifest_file = staging / "manifest.json"
+    if not manifest_file.exists():
+        print("  Warning: staging directory exists but no manifest.json found")
+        return None
+
+    try:
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"  Error reading manifest.json: {e}")
+        return None
+
+    name = manifest.get("name")
+    project_path = manifest.get("project_path")
+    if not name or not project_path:
+        print("  Error: manifest.json missing 'name' or 'project_path'")
+        return None
+
+    project_root = Path(project_path)
+    if not project_root.exists():
+        print(f"  Error: project path does not exist: {project_root}")
+        return None
+
+    # Read generated files from staging
+    project_md = ""
+    north_star_md = ""
+    backlog_md = ""
+
+    pm = staging / "PROJECT.md"
+    if pm.exists():
+        project_md = pm.read_text(encoding="utf-8")
+
+    ns = staging / "NORTH_STAR.md"
+    if ns.exists():
+        north_star_md = ns.read_text(encoding="utf-8")
+
+    bl = staging / "memory" / "backlog.md"
+    if bl.exists():
+        backlog_md = bl.read_text(encoding="utf-8")
+
+    # Read domain agents
+    domain_agents = {}
+    agents_dir = staging / "agents"
+    if agents_dir.exists():
+        for f in agents_dir.glob("*.md"):
+            domain_agents[f.stem] = f.read_text(encoding="utf-8")
+
+    ctx = setup_project(
+        name=name,
+        project_root=project_root,
+        project_md=project_md,
+        north_star_md=north_star_md,
+        backlog_md=backlog_md,
+        domain_agents=domain_agents or None,
+        tech_stack=manifest.get("tech_stack"),
+        test_command=manifest.get("test_command"),
+    )
+
+    # Clean up staging directory
+    shutil.rmtree(staging)
+
+    print(f"  [Intake] Project '{name}' created successfully!")
+    print(f"    → {ctx.project_home}")
+    return ctx
+
+
 def run_intake(description: str = "", project_path: Optional[str] = None):
     """Run the full interactive intake — spawns Claude to interview the user.
 
@@ -152,7 +227,8 @@ def run_intake(description: str = "", project_path: Optional[str] = None):
     if project_path:
         boot += f"\nExisting project repo: {project_path}\n"
 
-    boot += f"\nWrite all output files to: {AGENCY_HOME}/projects/_intake_staging/\n"
+    staging_dir = AGENCY_HOME / "projects" / "_intake_staging"
+    boot += f"\nWrite all output files to: {staging_dir}/\n"
 
     print(f"\n  [AutoAgent Agency] Starting project intake...")
     print(f"  Claude will ask you questions about your project.\n")
@@ -165,7 +241,18 @@ def run_intake(description: str = "", project_path: Optional[str] = None):
              "--max-turns", "30"],
             cwd=str(AGENCY_HOME),
         )
-        return result.returncode == 0
+        if result.returncode != 0:
+            print("  [Intake] Claude session failed.")
+            return None
     except KeyboardInterrupt:
         print("\n  [Intake] Cancelled.")
-        return False
+        return None
+
+    # Consume staging output and auto-setup the project
+    ctx = _consume_staging()
+    if ctx is None:
+        print("  [Intake] Warning: Could not auto-setup project from staging output.")
+        print("  You can set it up manually with: autoagent register <name> <path>")
+        return None
+
+    return ctx
