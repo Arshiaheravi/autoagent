@@ -411,6 +411,30 @@ def test_sse_streams_from_explicit_events_file(tmp_path):
         server.shutdown()
 
 
+# ── Sparkline SVG ──
+
+def test_sparkline_svg_empty_returns_empty():
+    """Empty list returns empty string."""
+    assert dashboard_server._sparkline_svg([]) == ""
+
+
+def test_sparkline_svg_single_value_returns_empty():
+    """Single value (< 2 points) returns empty string — can't draw a line."""
+    assert dashboard_server._sparkline_svg([42]) == ""
+
+
+def test_sparkline_svg_multiple_values_returns_valid_svg():
+    """Multiple values produce an SVG with a polyline element."""
+    result = dashboard_server._sparkline_svg([10, 20, 30, 25])
+    assert result.startswith("<svg")
+    assert "polyline" in result
+    assert 'points="' in result
+    # Should have 4 coordinate pairs
+    points_str = result.split('points="')[1].split('"')[0]
+    pairs = points_str.strip().split(" ")
+    assert len(pairs) == 4
+
+
 def test_project_html_sse_url_includes_project_name():
     """Project HTML JS should connect to /events?project=<name> for scoped streaming."""
     detail = {
