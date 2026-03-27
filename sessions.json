@@ -48,5 +48,15 @@
    "summary": "Added tests for agent routing so the system correctly picks which specialist agent handles each session based on backlog hints and current task markers",
    "files": ["engine/test_orchestrator.py"],
    "tests": {"before": 84, "after": 87, "status": "pass"},
-   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 12, "date": "2026-03-26", "time": "14:00", "type": "work",
+   "summary": "Extracted orchestrator prompt into a customizable template file so users can modify how task selection works without editing Python code",
+   "files": ["templates/ORCHESTRATOR_PROMPT.md", "engine/orchestrator.py", "engine/test_orchestrator.py"],
+   "tests": {"before": 87, "after": 89, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 13, "date": "2026-03-27", "time": "00:00", "type": "work",
+   "summary": "Added a live session panel to the project dashboard so users can see when an agent session is running and what it's currently doing",
+   "files": ["engine/dashboard_server.py", "engine/test_dashboard.py"],
+   "tests": {"before": 89, "after": 91, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "HTML-only change, no running server"}}
 ]
