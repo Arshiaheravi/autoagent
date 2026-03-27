@@ -187,6 +187,18 @@ def test_orchestrator_prompt_loads_from_template():
     assert "backlog" in prompt.lower()
 
 
+def test_orchestrator_prompt_with_ctx_includes_agent_roster(project_with_agents):
+    """build_orchestrator_prompt(ctx) injects agent roster table when agents exist."""
+    prompt = orchestrator.build_orchestrator_prompt(project_with_agents)
+    assert "Available agents" in prompt
+    assert "crop-analyst" in prompt
+    assert "agronomist" in prompt
+    assert "data-engineer" in prompt
+    assert "architect" in prompt
+    # Should be a markdown table
+    assert "| Agent |" in prompt
+
+
 # ── Agent-described generation (user tells us what agent they need) ──
 
 def test_generate_agent_from_description():
