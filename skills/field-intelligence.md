@@ -23,7 +23,9 @@ Every feature must pass: would a 55-year-old corn farmer with a smartphone and b
 | Weekly report | Every Monday | WhatsApp | Informational |
 | Harvest forecast | 30 days before estimated harvest | WhatsApp | Planning |
 
-## WhatsApp Message Rules
+## WhatsApp Message Rules — cultivOS Voice
+
+Messages come from cultivOS. Internally we call the intelligence layer "Cerebro" but farmers never see that name. The tone is "knowledgeable neighbor" — not corporation, not surveillance.
 
 - **Simple Spanish** — no jargon. Write like a neighbor, not a scientist.
 - **Action-oriented** — every message tells the farmer what to DO
@@ -31,16 +33,26 @@ Every feature must pass: would a 55-year-old corn farmer with a smartphone and b
 - **Include field name** — farmers have multiple fields, be specific
 - **Voice-friendly** — messages must make sense read aloud
 - **Max 3 alerts/day per farmer** (unless critical)
+- **Color pills FIRST** — [ZONA CRITICA] red, [ATENCION] amber, [SALUD NORMAL] green — before any number
+- **Validate ancestral practices** — if farmer already does something right (e.g., applies cal), confirm it with sensor data. This builds trust.
+- **Must work on low-end Android** — no rich media, no heavy images, plain text with emoji colors
 
-Example:
+Example (from agency brief — Don Carlos):
 ```
-Hola Don Manuel,
+Buenos dias Don Carlos.
 
-Su campo "Lote Norte" muestra estres por falta de agua.
-Recomendamos regar hoy o manana.
-
-Ahorro estimado si actua ahora: $12,000 MXN en rendimiento.
+Su parcela norte lleva 3 dias con estres hidrico.
+[ZONA CRITICA] Le recomendamos regar esta tarde entre 5-7pm.
 ```
+
+Farmer replies: "Ayer le eche cal, sirve?"
+
+```
+Si, la cal ayuda a subir el pH. El sensor muestra pH 6.1 ahorita
+— vamos bien para el ajo. [SALUD NORMAL]
+```
+
+Notice: cultivOS validated his ancestral practice with sensor data. He feels smart, not surveilled.
 
 ## Technical Jargon → Farmer Spanish
 

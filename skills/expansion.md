@@ -52,10 +52,11 @@ When adapting for a new region (e.g., Ontario):
 
 ## Active Partnerships
 
-- **ITESO** (Guadalajara) — academic partnership. They get researcher role (read-only access to intel dashboard). They do NOT own data or IP. Collaboration on crop science research.
-- **Bluefield Farms** (Bahamas) — aquaculture cycling pilot. Fish waste → fertilizer → crops → ecosystem. Model for closed-loop regenerative agriculture. Seb's direct connection.
-- **COECYTJAL** — Jalisco state science/tech council. Potential funding source for Y1.
-- **SAGARPA extension agents** — local agronomist network for farmer onboarding.
+- **ITESO** (Guadalajara) — academic partner. Researcher role (read-only). Do NOT own data/IP. Juanjo (LINK coordinator) + Luis Luque (drone lab).
+- **Bluefield Farms** (Bahamas) — aquaculture cycling pilot. Closed-loop regenerative model.
+- **White Church Farm** (Ontario) — confirmed pilot site. Garlic, berries, herbs, lettuce, flowers. Farm manager enthusiastic. CultivOS Canada pilot + NRC-IRAP evidence.
+- **COECYTJAL** — Jalisco state science/tech council. FODECIJAL funding (deadline May 14, 2026).
+- **ISM Fertilizantes** — target input partner (Tonila, Jalisco). NOT yet contacted.
 
 ## LATAM Expansion (beyond Mexico)
 
@@ -67,6 +68,14 @@ After Jalisco is proven:
 - **Caribbean** (Bahamas, DR) — aquaculture + agriculture integration, Bluefield model
 
 Each expansion uses the Localization Audit protocol + Market Readiness Checklist.
+
+## Japan (Phase 3 — 2028-29)
+
+- **WhatsApp → LINE** — same color-as-language UX, different platform
+- **JETRO** — institutional bridge for market entry
+- **Elderly farmer workforce** — aging population, strong government ag-tech subsidies
+- **Design maps directly** — color pills, one-action-per-message, no literacy barriers
+- Pilot launch after Mexico + Canada are proven
 
 ## Research Output Format
 
