@@ -4,6 +4,7 @@ import json
 import shutil
 import pytest
 from pathlib import Path
+from unittest.mock import patch
 
 import registry
 
@@ -19,6 +20,7 @@ get_session_type = run_module.get_session_type
 budget_ok = run_module.budget_ok
 log_cost = run_module.log_cost
 build_prompt = run_module.build_prompt
+run_project = run_module.run_project
 
 
 @pytest.fixture(autouse=True)
@@ -171,3 +173,50 @@ def test_build_prompt_deep(tmp_path):
     assert "# Meta Prompt" in result
     assert "## RECENT SESSIONS" in result
     assert "# Project" not in result
+
+
+# ── run_project ──────────────────────────────────────────────
+
+def test_run_project_multi_session_exits_at_limit(tmp_path):
+    """run_project with tasks_limit=3 runs exactly 3 work sessions and updates counter."""
+    ctx = _make_ctx(tmp_path)
+    ctx.counter_file.write_text(json.dumps({"count": 1}))
+
+    with patch.object(run_module, "run_session", return_value=True) as mock_run, \
+         patch.object(run_module, "budget_ok", return_value=True), \
+         patch.object(run_module, "generate_dashboard"):
+        run_project(ctx, tasks_limit=3)
+
+    # run_session called 3 times (all work sessions since session 1,2,3 are work)
+    assert mock_run.call_count == 3
+    # Counter file updated after each session
+    counter = json.loads(ctx.counter_file.read_text())
+    assert counter["count"] == 4  # started at 1, ran 3 sessions → 4
+
+
+def test_run_project_counter_increments_correctly(tmp_path):
+    """run_project increments counter even when run_session returns False (non-work success)."""
+    ctx = _make_ctx(tmp_path)
+    ctx.counter_file.write_text(json.dumps({"count": 4}))
+
+    # Session 4 is work (non-multiple of 5), return False = failed work session
+    # Session 5 is meta, return True
+    # Session 6 is work, return True → work_done = 1, done
+    call_count = [0]
+    def fake_run_session(ctx, stype, snum):
+        call_count[0] += 1
+        if call_count[0] == 1:
+            return False  # session 4 fails
+        return True  # sessions 5, 6 succeed
+
+    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+         patch.object(run_module, "budget_ok", return_value=True), \
+         patch.object(run_module, "generate_dashboard"):
+        run_project(ctx, tasks_limit=1)
+
+    # Session 4 (work, fails) → work_done=0
+    # Session 5 (meta, succeeds) → work_done=0 (only work sessions count)
+    # Session 6 (work, succeeds) → work_done=1 → exit
+    assert call_count[0] == 3
+    counter = json.loads(ctx.counter_file.read_text())
+    assert counter["count"] == 7  # started at 4, ran 3 → next is 7
