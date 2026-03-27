@@ -82,6 +82,31 @@ Ahorro estimado si actua ahora: $12,000 MXN en rendimiento.
 3. After first recommendation: follow-up in 1 week asking if they applied it
 4. Monthly: simple report with before/after comparison
 
+## Intelligence Dashboard (admin/researcher view)
+
+The `/intel` page is a separate dark-theme view for your team and ITESO researchers:
+- **Cross-farm summary** — total farms, fields, average health, worst field
+- **Anomaly detection** — fields declining 2+ consecutive readings → alert cards
+- **Treatment effectiveness** — health score delta after treatment (did it work?)
+- **Soil trends** — pH and organic matter averages over time
+- **Access control** — admin sees action buttons, researcher sees read-only
+
+API endpoints: `/api/intel/summary`, `/api/intel/anomalies`, `/api/intel/treatments`, `/api/intel/soil-trends`
+All require admin or researcher role.
+
+## Voice Note Protocol
+
+For WhatsApp voice messages from farmers:
+1. Receive audio (OGG/M4A from WhatsApp Business API)
+2. Transcribe to text (speech-to-text, Mexican Spanish)
+3. Extract structured observation: crop mentioned, field name, issue described, severity (from tone/urgency words)
+4. Store as knowledge entry linked to farm/field
+5. If problem detected → trigger treatment recommendation flow
+6. If observation only → store and surface in intel dashboard trends
+7. Reply to farmer confirming: "Recibimos su mensaje sobre [field]. [Action we're taking]."
+
+Voice notes are the primary data input for farmers who don't type. Treat every voice note as valuable intelligence.
+
 ## Bilingual Rules
 
 - **Mexican Spanish**: warm, professional, "usted" for formal. Use agricultural terms (milpa, temporal, ejido, parcela). Currency: MXN. Units: hectareas, litros, °C.

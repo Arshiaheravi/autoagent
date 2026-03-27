@@ -59,6 +59,15 @@ Trigger: Weekly during growing season.
 4. Recommend irrigation schedule adjustments
 5. Calculate water savings in liters and MXN
 
+## Downstream Services (use, don't rebuild)
+
+- **Irrigation** (`services/intelligence/irrigation.py`) — water budget feeds into irrigation schedule
+- **Rotation** (`services/intelligence/rotation.py`) — rotation planner uses soil history + treatment history
+- **Fertilizer KB** (`api/knowledge.py`) — 10+ organic methods queryable by crop type
+- **Ancestral methods** (`api/knowledge.py`) — 8 traditional Mexican/LATAM practices
+- **Disease ID** (`services/crop/disease.py`) — match symptoms to known diseases
+- **Microbiome** (`api/microbiome.py`) — soil microbial diversity tracking
+
 ## Natural Fertilizer Knowledge
 
 Priority sources (regenerative, not synthetic):
@@ -69,3 +78,17 @@ Priority sources (regenerative, not synthetic):
 - **Mycorrhizal inoculants** — soil fungal networks that extend root reach
 - **Vermicompost** — worm castings, high nutrient density
 - **Biochar** — carbon sequestration + soil structure
+
+## Ancestral Practices (built into knowledge base)
+
+These are NOT folklore — they are proven regenerative methods:
+- **Milpa** — corn + beans + squash polyculture (nitrogen fixation, pest deterrence, ground cover)
+- **Chinampas** — floating garden system (water recycling, high-density yields)
+- **Terrazas** — terraced hillside farming (erosion prevention, water retention)
+- **Roza-tumba-quema controlada** — controlled burn rotation (nutrient cycling, NOT slash-and-burn)
+- **Composta de monte** — forest floor composting (mycorrhizal inoculation from leaf litter)
+- **Asociacion de cultivos** — companion planting traditions (marigold for nematode control)
+- **Abono verde** — green manure cover cropping between seasons
+- **Captacion de agua** — rainwater harvesting cisterns (ollas, jagüeyes)
+
+When recommending treatments, always check if an ancestral practice addresses the root cause before suggesting modern inputs.

@@ -7,6 +7,7 @@ Source agents: Crop Analyst
 ## Owns
 
 `src/cultivos/services/crop/` — ndvi.py, thermal.py, health.py, disease.py
+`src/cultivos/api/` — ndvi.py, thermal.py, health.py, disease.py, microbiome.py
 
 ## NDVI Interpretation Table
 
@@ -54,6 +55,28 @@ Trigger: Start of each growing season.
 1. Update expected NDVI ranges per crop type and growth stage
 2. Adjust thermal thresholds for current season
 3. Recalibrate health score weights if historical data shows seasonal bias
+
+## Jalisco Crop Seasons
+
+| Crop | Planting | Harvest | Peak Stress | Notes |
+|------|----------|---------|-------------|-------|
+| Maiz (temporal) | Jun-Jul | Nov-Dec | Aug-Sep (canicula) | Rainfed, sensitive to mid-summer drought |
+| Agave azul | Year-round | 7-10 years | Mar-May (secas) | Slow growth, watch for weevil |
+| Aguacate | Year-round | Oct-Mar | Apr-May | Needs consistent moisture |
+| Tomate | Oct-Nov | Feb-Apr | Dec-Jan (frost risk) | Greenhouse or protected |
+| Berries | Sep-Oct | Dec-Mar | Nov (establishment) | Driscoll's corridor |
+| Caña | Feb-Mar | Nov-Jan | Jul-Aug (if no rain) | Heavy water needs |
+
+Use these windows to calibrate NDVI expectations — a "low" NDVI in January for corn is normal (post-harvest), not stress.
+
+## Downstream Services
+
+Health scores feed into:
+- **Treatment recommendations** (`services/intelligence/recommendations.py`) — triggered when score < 60
+- **Irrigation optimization** (`services/intelligence/irrigation.py`) — uses thermal + weather
+- **Crop rotation planner** (`services/intelligence/rotation.py`) — uses soil + health history
+- **Soil microbiome** (`api/microbiome.py`) — correlates microbial diversity with health trends
+- **Intelligence dashboard** (`api/intel.py`) — cross-farm anomaly detection
 
 ## Implementation Rules
 
