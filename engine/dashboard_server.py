@@ -306,7 +306,7 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
 (function() {{
     var feed = document.getElementById('event-feed');
     if (typeof EventSource !== 'undefined') {{
-        var es = new EventSource('/events');
+        var es = new EventSource('/events?project={name}');
         var panel = document.getElementById('active-session');
         var panelBody = panel.querySelector('.active-session-body');
         es.onmessage = function(e) {{
@@ -363,12 +363,13 @@ def _sparkline_svg(values: list, width: int = 120, height: int = 30) -> str:
     )
 
 
-def handle_sse(handler, _shutdown_event=None):
+def handle_sse(handler, _shutdown_event=None, events_file=None):
     """Handle an SSE connection — stream new events from the JSONL file.
 
     Args:
         handler: BaseHTTPRequestHandler instance
         _shutdown_event: optional threading.Event for clean test shutdown
+        events_file: Path to the JSONL events file. Falls back to SSE_EVENTS_FILE global.
     """
     handler.send_response(200)
     handler.send_header("Content-Type", "text/event-stream")
@@ -377,7 +378,8 @@ def handle_sse(handler, _shutdown_event=None):
     handler.send_header("Access-Control-Allow-Origin", "*")
     handler.end_headers()
 
-    events_file = SSE_EVENTS_FILE
+    if events_file is None:
+        events_file = SSE_EVENTS_FILE
     last_pos = 0
     if events_file and events_file.exists():
         last_pos = events_file.stat().st_size
@@ -411,7 +413,15 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
             params = parse_qs(parsed.query)
 
             if parsed.path == "/events":
-                handle_sse(self)
+                project_name = params.get("project", [None])[0]
+                ef = None
+                if project_name:
+                    try:
+                        ctx = get(project_name)
+                        ef = ctx.events_file
+                    except KeyError:
+                        pass
+                handle_sse(self, events_file=ef)
                 return
 
             if parsed.path == "/" or parsed.path == "":
