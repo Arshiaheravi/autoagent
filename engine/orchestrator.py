@@ -94,7 +94,10 @@ def parse_orchestrator_output(output: str) -> dict:
 
 
 def build_orchestrator_prompt(ctx: Optional[ProjectContext]) -> str:
-    """Build the prompt for the orchestrator phase (task + agent selection)."""
+    """Build the prompt for the orchestrator phase (task + agent selection).
+
+    Loads from templates/ORCHESTRATOR_PROMPT.md and injects the agent roster.
+    """
     agent_roster = ""
     if ctx:
         agents = list_agents(ctx)
@@ -104,6 +107,12 @@ def build_orchestrator_prompt(ctx: Optional[ProjectContext]) -> str:
             for a in agents:
                 agent_roster += f"| {a['name']} | {a['description']} |\n"
 
+    template_path = AGENCY_HOME / "templates" / "ORCHESTRATOR_PROMPT.md"
+    if template_path.exists():
+        template = template_path.read_text(encoding="utf-8")
+        return template.replace("{agent_roster}", agent_roster)
+
+    # Fallback: inline prompt if template not found
     return f"""You are the orchestrator. Your job is to pick the next task and assign the right agent.
 
 ## Instructions

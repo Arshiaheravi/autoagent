@@ -32,6 +32,12 @@ def setup_agency():
     (home / "templates" / "PROMPT.md").write_text("# Work rules")
     (home / "templates" / "meta" / "PROMPT.md").write_text("# Meta rules")
     (home / "templates" / "meta" / "BRAIN_PROMPT.md").write_text("# Brain rules")
+    # Copy ORCHESTRATOR_PROMPT.md from real templates dir
+    _real_template = Path(__file__).parent.parent / "templates" / "ORCHESTRATOR_PROMPT.md"
+    if _real_template.exists():
+        (home / "templates" / "ORCHESTRATOR_PROMPT.md").write_text(
+            _real_template.read_text(encoding="utf-8")
+        )
     (home / "skills" / "coding.md").write_text("# Coding")
     yield
 
@@ -175,13 +181,28 @@ def test_parse_orchestrator_output_malformed():
 
 # ── Orchestrator prompt template ──
 
-def test_orchestrator_prompt_exists():
+def test_orchestrator_prompt_file_exists():
+    """templates/ORCHESTRATOR_PROMPT.md exists on disk."""
     path = Path(_test_home) / "templates" / "ORCHESTRATOR_PROMPT.md"
-    # Will be created as part of Phase 3
-    # For now just test it can be built dynamically
+    assert path.exists(), f"ORCHESTRATOR_PROMPT.md not found at {path}"
+
+
+def test_orchestrator_prompt_has_format_spec():
+    """Template contains TASK:, AGENT:, REASON: format specification."""
+    path = Path(_test_home) / "templates" / "ORCHESTRATOR_PROMPT.md"
+    content = path.read_text(encoding="utf-8")
+    assert "TASK:" in content, "Template must contain TASK: format spec"
+    assert "AGENT:" in content, "Template must contain AGENT: format spec"
+    assert "REASON:" in content, "Template must contain REASON: format spec"
+
+
+def test_orchestrator_prompt_loads_from_template():
+    """build_orchestrator_prompt uses the template file content."""
     prompt = orchestrator.build_orchestrator_prompt(None)
+    assert "TASK:" in prompt
+    assert "AGENT:" in prompt
+    assert "REASON:" in prompt
     assert "backlog" in prompt.lower()
-    assert "agent" in prompt.lower()
 
 
 # ── Agent-described generation (user tells us what agent they need) ──
