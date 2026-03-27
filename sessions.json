@@ -73,5 +73,10 @@
    "summary": "Wired intake to auto-setup projects after the Claude interview — users no longer need manual steps between intake and first session",
    "files": ["engine/intake.py", "engine/test_intake.py", "templates/INTAKE_PROMPT.md"],
    "tests": {"before": 104, "after": 110, "status": "pass"},
-   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 17, "date": "2026-03-27", "time": "18:00", "type": "work",
+   "summary": "Fixed SSE endpoint so the live dashboard actually streams events — scoped per-project via query param instead of relying on an unset global variable",
+   "files": ["engine/dashboard_server.py", "engine/test_dashboard.py"],
+   "tests": {"before": 110, "after": 113, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No layout changes, SSE wiring fix only"}}
 ]
