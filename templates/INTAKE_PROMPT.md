@@ -34,6 +34,30 @@ Ask these questions ONE AT A TIME. Wait for each answer before asking the next.
 
 ## After All Questions Answered
 
+**Write ALL output files to the staging directory:** `.autoagent/projects/_intake_staging/`
+
+Create this directory structure:
+```
+.autoagent/projects/_intake_staging/
+├── manifest.json          # Machine-readable metadata (see format below)
+├── PROJECT.md
+├── NORTH_STAR.md
+├── memory/
+│   └── backlog.md
+└── agents/
+    └── [domain-agent].md  # One file per domain agent
+```
+
+**manifest.json format (REQUIRED — the engine reads this to auto-setup the project):**
+```json
+{
+  "name": "[project-name-kebab-case]",
+  "project_root": "[path from Q6, or current directory if starting from scratch]",
+  "tech_stack": "[from Q3]",
+  "test_command": "[inferred from tech stack]"
+}
+```
+
 Generate these files:
 
 ### 1. PROJECT.md
@@ -64,24 +88,6 @@ Use the NORTH_STAR.example.md template. Fill in:
 For each unique domain area identified in Q5:
 - Create an agent .md file with: role, expertise, protocols, hard rules
 - Name them descriptively (e.g., crop-analyst, recipe-engine, risk-manager)
-
-### 5. manifest.json
-**CRITICAL — this file is required for automatic project setup.**
-Write a `manifest.json` at the root of the output directory with:
-```json
-{
-  "name": "project-name-kebab-case",
-  "project_path": "/absolute/path/to/repo",
-  "tech_stack": "Python/FastAPI",
-  "test_command": "pytest tests/ -q"
-}
-```
-- `name`: kebab-case project identifier (from the user's answers)
-- `project_path`: absolute path to existing repo (from Q6), or a new directory path if starting from scratch
-- `tech_stack`: from Q3
-- `test_command`: inferred from tech stack
-
-Without this file, the project cannot be auto-configured and will require manual setup.
 
 ## Output Rules
 
