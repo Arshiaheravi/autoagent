@@ -218,6 +218,30 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
 .badge-brain {{ background: #2e1065; color: #c084fc; }}
 .badge-deep {{ background: #4a0e2e; color: #f472b6; }}
 
+/* Active session panel */
+.active-session {{
+    background: #14141f; border: 1px solid #2a2a3a; border-radius: 12px;
+    padding: 1.2rem; margin-bottom: 2rem;
+}}
+.active-session-header {{
+    display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #aaa; margin-bottom: 0.5rem;
+}}
+.pulse {{
+    width: 10px; height: 10px; border-radius: 50%; background: #555;
+    display: inline-block;
+}}
+.active-session.running .pulse {{
+    background: #22c55e; box-shadow: 0 0 6px #22c55e;
+    animation: pulse-glow 1.5s ease-in-out infinite;
+}}
+@keyframes pulse-glow {{
+    0%, 100% {{ opacity: 1; }}
+    50% {{ opacity: 0.4; }}
+}}
+.active-session-body {{
+    font-family: monospace; font-size: 0.8rem; color: #666;
+}}
+
 /* Sparkline */
 .sparkline svg {{ vertical-align: middle; }}
 </style>
@@ -245,6 +269,14 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
         <div class="metric-value">{bl['remaining']}</div>
         <div class="metric-label">Tasks Remaining</div>
     </div>
+</div>
+
+<div id="active-session" class="active-session">
+    <div class="active-session-header">
+        <span class="pulse"></span>
+        <span>Live Session</span>
+    </div>
+    <div class="active-session-body">Waiting for next session…</div>
 </div>
 
 <h3 style="color:#888; margin-bottom:0.5rem;">Build Timeline</h3>
@@ -275,6 +307,8 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
     var feed = document.getElementById('event-feed');
     if (typeof EventSource !== 'undefined') {{
         var es = new EventSource('/events');
+        var panel = document.getElementById('active-session');
+        var panelBody = panel.querySelector('.active-session-body');
         es.onmessage = function(e) {{
             try {{
                 var ev = JSON.parse(e.data);
@@ -282,6 +316,17 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
                 line.textContent = (ev.type || 'event') + ': ' + (ev.action || ev.summary || JSON.stringify(ev));
                 feed.insertBefore(line, feed.firstChild);
                 if (feed.children.length > 50) feed.removeChild(feed.lastChild);
+                // Update active session panel
+                if (ev.type === 'session_start') {{
+                    panel.classList.add('running');
+                    panelBody.textContent = 'Session #' + (ev.session || '?') + ' started…';
+                }} else if (ev.type === 'session_end') {{
+                    panel.classList.remove('running');
+                    panelBody.textContent = ev.summary || 'Session completed.';
+                }} else if (ev.type === 'tool_use') {{
+                    panel.classList.add('running');
+                    panelBody.textContent = (ev.action || 'working') + ' ' + (ev.target || '');
+                }}
             }} catch(err) {{}}
         }};
         es.onerror = function() {{

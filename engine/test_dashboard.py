@@ -311,6 +311,38 @@ def test_sse_sends_new_events(tmp_path):
         server.shutdown()
 
 
+def test_project_html_has_live_panel():
+    """Rendered project HTML includes an 'active-session' div for the live session panel."""
+    detail = {
+        "name": "testproj",
+        "sessions": [{"session": 1, "type": "work", "summary": "Built thing",
+                       "tests": {"after": 22}, "date": "2026-03-26"}],
+        "metrics": {"total_sessions": 1, "work_sessions": 1, "latest_tests": 22,
+                    "test_trend": [22]},
+        "backlog": {"total": 5, "done": 1, "remaining": 4},
+        "agents": [{"name": "analyst", "description": "Analyzes"}],
+    }
+    html = dashboard_server.render_project_html(detail)
+    assert "active-session" in html, "Project HTML must include an 'active-session' div"
+
+
+def test_project_html_has_auto_refresh():
+    """Rendered project HTML includes refresh/SSE script for auto-updating."""
+    detail = {
+        "name": "testproj",
+        "sessions": [{"session": 1, "type": "work", "summary": "Built thing",
+                       "tests": {"after": 22}, "date": "2026-03-26"}],
+        "metrics": {"total_sessions": 1, "work_sessions": 1, "latest_tests": 22,
+                    "test_trend": [22]},
+        "backlog": {"total": 5, "done": 1, "remaining": 4},
+        "agents": [{"name": "analyst", "description": "Analyzes"}],
+    }
+    html = dashboard_server.render_project_html(detail)
+    # Must have SSE EventSource for live updates AND a refresh/reload fallback
+    assert "EventSource" in html, "Project HTML must include EventSource for SSE"
+    assert "reload" in html, "Project HTML must include auto-refresh fallback"
+
+
 def test_dashboard_js_has_eventsource():
     """Rendered project HTML includes EventSource JavaScript for live updates."""
     detail = {
