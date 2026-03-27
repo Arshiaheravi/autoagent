@@ -58,5 +58,15 @@
    "summary": "Added a live session panel to the project dashboard so users can see when an agent session is running and what it's currently doing",
    "files": ["engine/dashboard_server.py", "engine/test_dashboard.py"],
    "tests": {"before": 89, "after": 91, "status": "pass"},
-   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "HTML-only change, no running server"}}
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "HTML-only change, no running server"}},
+  {"session": 14, "date": "2026-03-27", "time": "12:00", "type": "work",
+   "summary": "Added 13 unit tests for the core session engine covering session type rotation, budget checking, cost logging, and prompt assembly — crossed 100 tests",
+   "files": ["engine/test_run.py"],
+   "tests": {"before": 91, "after": 104, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 15, "date": "2026-03-27", "time": "14:00", "type": "brain",
+   "summary": "Researched 12 sources on context engineering, agent reliability, and self-evolving agents — implemented context preservation protocol in PROMPT.md and failure classification in debugging.md",
+   "files": [".autoagent/PROMPT.md", ".autoagent/skills/debugging.md", ".autoagent/memory/backlog.md", ".autoagent/brain/sources.md", ".autoagent/brain/techniques.md"],
+   "tests": {"before": 104, "after": 104, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No code changes, prompt/skill updates only"}}
 ]
