@@ -435,6 +435,94 @@ def test_sparkline_svg_multiple_values_returns_valid_svg():
     assert len(pairs) == 4
 
 
+# ── Dashboard HTTP endpoints ──
+
+def _start_dashboard_server():
+    """Start the dashboard server on a random port, return (server, port, thread)."""
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from urllib.parse import urlparse, parse_qs
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            parsed = urlparse(self.path)
+            if parsed.path == "/api/projects":
+                data = dashboard_server.get_projects_data()
+                self._json_response(data)
+            elif parsed.path.startswith("/api/projects/"):
+                name = parsed.path.split("/")[3]
+                detail = dashboard_server.get_project_detail(name)
+                if detail:
+                    self._json_response(detail)
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def _json_response(self, data):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(data).encode("utf-8"))
+
+        def log_message(self, fmt, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, port
+
+
+def test_api_projects_returns_json_list(project_with_sessions):
+    """GET /api/projects returns a JSON array with registered projects."""
+    server, port = _start_dashboard_server()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/api/projects")
+        resp = conn.getresponse()
+        assert resp.status == 200
+        data = json.loads(resp.read())
+        assert isinstance(data, list)
+        assert len(data) >= 1
+        assert data[0]["name"] == "testproj"
+        conn.close()
+    finally:
+        server.shutdown()
+
+
+def test_api_project_detail_returns_json(project_with_sessions):
+    """GET /api/projects/<name> returns project detail JSON."""
+    server, port = _start_dashboard_server()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/api/projects/testproj")
+        resp = conn.getresponse()
+        assert resp.status == 200
+        data = json.loads(resp.read())
+        assert data["name"] == "testproj"
+        assert "sessions" in data
+        assert "metrics" in data
+        conn.close()
+    finally:
+        server.shutdown()
+
+
+def test_api_project_unknown_returns_404(project_with_sessions):
+    """GET /api/projects/<unknown> returns 404."""
+    server, port = _start_dashboard_server()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/api/projects/nonexistent")
+        resp = conn.getresponse()
+        assert resp.status == 404
+        conn.close()
+    finally:
+        server.shutdown()
+
+
 def test_project_html_sse_url_includes_project_name():
     """Project HTML JS should connect to /events?project=<name> for scoped streaming."""
     detail = {
