@@ -1,34 +1,16 @@
 #!/usr/bin/env python3
 """Tests for orchestrator.py — agent routing, task parsing, prompt building."""
 import json
-import os
-import shutil
-import tempfile
 import pytest
 from pathlib import Path
 
-_test_home = tempfile.mkdtemp(prefix="autoagent_orch_test_")
-os.environ["AUTOAGENT_HOME"] = _test_home
-
 import registry
-registry.AGENCY_HOME = Path(_test_home)
 
 
 @pytest.fixture(autouse=True)
-def setup_agency():
+def setup_agency(isolated_agency_home):
     """Set up a minimal agency with one project and agents."""
-    home = Path(_test_home)
-    registry.AGENCY_HOME = home
-    # Clean
-    for f in [home / "agency.json"]:
-        if f.exists(): f.unlink()
-    projects = home / "projects"
-    if projects.exists(): shutil.rmtree(projects)
-
-    # Create structure
-    for d in ["projects", "skills", "templates/agents", "templates/meta"]:
-        (home / d).mkdir(parents=True, exist_ok=True)
-
+    home = isolated_agency_home
     (home / "templates" / "PROMPT.md").write_text("# Work rules")
     (home / "templates" / "meta" / "PROMPT.md").write_text("# Meta rules")
     (home / "templates" / "meta" / "BRAIN_PROMPT.md").write_text("# Brain rules")
@@ -181,15 +163,15 @@ def test_parse_orchestrator_output_malformed():
 
 # ── Orchestrator prompt template ──
 
-def test_orchestrator_prompt_file_exists():
+def test_orchestrator_prompt_file_exists(isolated_agency_home):
     """templates/ORCHESTRATOR_PROMPT.md exists on disk."""
-    path = Path(_test_home) / "templates" / "ORCHESTRATOR_PROMPT.md"
+    path = isolated_agency_home / "templates" / "ORCHESTRATOR_PROMPT.md"
     assert path.exists(), f"ORCHESTRATOR_PROMPT.md not found at {path}"
 
 
-def test_orchestrator_prompt_has_format_spec():
+def test_orchestrator_prompt_has_format_spec(isolated_agency_home):
     """Template contains TASK:, AGENT:, REASON: format specification."""
-    path = Path(_test_home) / "templates" / "ORCHESTRATOR_PROMPT.md"
+    path = isolated_agency_home / "templates" / "ORCHESTRATOR_PROMPT.md"
     content = path.read_text(encoding="utf-8")
     assert "TASK:" in content, "Template must contain TASK: format spec"
     assert "AGENT:" in content, "Template must contain AGENT: format spec"

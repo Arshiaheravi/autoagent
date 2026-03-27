@@ -1,35 +1,18 @@
 #!/usr/bin/env python3
 """Tests for registry.py — ProjectContext, register, get, list, remove, migrate."""
 import json
-import os
-import shutil
-import tempfile
 import pytest
 from pathlib import Path
 
-# Override AGENCY_HOME before importing registry
-_test_home = tempfile.mkdtemp(prefix="autoagent_test_")
-os.environ["AUTOAGENT_HOME"] = _test_home
-
 import registry
-registry.AGENCY_HOME = Path(_test_home)
 
 
 @pytest.fixture(autouse=True)
-def clean_agency():
+def clean_agency(isolated_agency_home):
     """Reset agency state between tests."""
-    # Ensure we're using our test home
-    registry.AGENCY_HOME = Path(_test_home)
-    agency_file = Path(_test_home) / "agency.json"
-    if agency_file.exists():
-        agency_file.unlink()
-    projects_dir = Path(_test_home) / "projects"
-    if projects_dir.exists():
-        shutil.rmtree(projects_dir)
-    projects_dir.mkdir(exist_ok=True)
+    home = isolated_agency_home
     # Create skills dir so migration can check it
-    skills_dir = Path(_test_home) / "skills"
-    skills_dir.mkdir(exist_ok=True)
+    (home / "skills").mkdir(exist_ok=True)
     yield
 
 
@@ -45,7 +28,7 @@ def fake_project(tmp_path):
 
 
 @pytest.fixture
-def fake_v1(tmp_path):
+def fake_v1(tmp_path, isolated_agency_home):
     """Create a minimal V1 autoagent directory inside a fake project."""
     proj = tmp_path / "myproject"
     proj.mkdir()
@@ -64,41 +47,41 @@ def fake_v1(tmp_path):
     (skills / "coding.md").write_text("# Coding")  # universal — should NOT be copied
     (skills / "my-domain.md").write_text("# Domain")  # domain — SHOULD be copied
     # Put a universal skill in shared location so migration can detect overlap
-    (Path(_test_home) / "skills" / "coding.md").write_text("# Shared coding")
+    (isolated_agency_home / "skills" / "coding.md").write_text("# Shared coding")
     return proj, v1
 
 
 # ── ProjectContext tests ──
 
-def test_project_context_paths():
+def test_project_context_paths(isolated_agency_home):
     ctx = registry.ProjectContext(
         name="test",
         project_root=Path("/tmp/test"),
-        agency_home=Path(_test_home),
+        agency_home=isolated_agency_home,
     )
-    assert ctx.project_home == Path(_test_home) / "projects" / "test"
+    assert ctx.project_home == isolated_agency_home / "projects" / "test"
     assert ctx.memory_dir == ctx.project_home / "memory"
     assert ctx.agents_dir == ctx.project_home / "agents"
     assert ctx.sessions_file == ctx.project_home / "sessions.json"
-    assert ctx.prompt_file == Path(_test_home) / "templates" / "PROMPT.md"
-    assert ctx.meta_dir == Path(_test_home) / "templates" / "meta"
+    assert ctx.prompt_file == isolated_agency_home / "templates" / "PROMPT.md"
+    assert ctx.meta_dir == isolated_agency_home / "templates" / "meta"
 
 
-def test_project_context_skills_dirs():
+def test_project_context_skills_dirs(isolated_agency_home):
     ctx = registry.ProjectContext(
         name="test",
         project_root=Path("/tmp/test"),
-        agency_home=Path(_test_home),
+        agency_home=isolated_agency_home,
     )
     dirs = ctx.skills_dirs()
-    assert dirs[0] == Path(_test_home) / "skills"
+    assert dirs[0] == isolated_agency_home / "skills"
 
 
-def test_project_context_ensure_dirs(fake_project):
+def test_project_context_ensure_dirs(fake_project, isolated_agency_home):
     ctx = registry.ProjectContext(
         name="test",
         project_root=fake_project,
-        agency_home=Path(_test_home),
+        agency_home=isolated_agency_home,
     )
     ctx.ensure_dirs()
     assert ctx.project_home.exists()
@@ -107,11 +90,11 @@ def test_project_context_ensure_dirs(fake_project):
     assert (ctx.project_home / "skills").exists()
 
 
-def test_project_context_symlink(fake_project):
+def test_project_context_symlink(fake_project, isolated_agency_home):
     ctx = registry.ProjectContext(
         name="test",
         project_root=fake_project,
-        agency_home=Path(_test_home),
+        agency_home=isolated_agency_home,
     )
     ctx.ensure_dirs()
     ctx.ensure_symlink()
@@ -122,11 +105,11 @@ def test_project_context_symlink(fake_project):
     assert ".autoagent" in (fake_project / ".gitignore").read_text()
 
 
-def test_project_context_symlink_idempotent(fake_project):
+def test_project_context_symlink_idempotent(fake_project, isolated_agency_home):
     ctx = registry.ProjectContext(
         name="test",
         project_root=fake_project,
-        agency_home=Path(_test_home),
+        agency_home=isolated_agency_home,
     )
     ctx.ensure_dirs()
     ctx.ensure_symlink()

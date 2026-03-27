@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tests for Phase 5 — packaging, CLI entry point, init command."""
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -9,21 +8,11 @@ import tempfile
 import pytest
 from pathlib import Path
 
-_test_home = tempfile.mkdtemp(prefix="autoagent_pkg_test_")
-os.environ["AUTOAGENT_HOME"] = _test_home
-
 import registry
-registry.AGENCY_HOME = Path(_test_home)
 
 
 @pytest.fixture(autouse=True)
-def clean():
-    home = Path(_test_home)
-    registry.AGENCY_HOME = home
-    for f in [home / "agency.json"]:
-        if f.exists(): f.unlink()
-    for d in [home / "projects"]:
-        if d.exists(): shutil.rmtree(d)
+def clean(isolated_agency_home):
     yield
 
 
@@ -32,8 +21,8 @@ def clean():
 import init_agency
 
 
-def test_init_creates_agency_home():
-    home = Path(_test_home)
+def test_init_creates_agency_home(isolated_agency_home):
+    home = isolated_agency_home
     # Remove everything to simulate fresh install
     if home.exists(): shutil.rmtree(home)
     init_agency.init(home)
@@ -45,8 +34,8 @@ def test_init_creates_agency_home():
     assert (home / "projects").exists()
 
 
-def test_init_creates_agency_json():
-    home = Path(_test_home)
+def test_init_creates_agency_json(isolated_agency_home):
+    home = isolated_agency_home
     if home.exists(): shutil.rmtree(home)
     init_agency.init(home)
     data = json.loads((home / "agency.json").read_text())
@@ -54,8 +43,8 @@ def test_init_creates_agency_json():
     assert "defaults" in data
 
 
-def test_init_copies_templates():
-    home = Path(_test_home)
+def test_init_copies_templates(isolated_agency_home):
+    home = isolated_agency_home
     if home.exists(): shutil.rmtree(home)
     init_agency.init(home)
     assert (home / "templates" / "PROMPT.md").exists()
@@ -63,8 +52,8 @@ def test_init_copies_templates():
     assert (home / "templates" / "meta" / "PROMPT.md").exists()
 
 
-def test_init_copies_agent_templates():
-    home = Path(_test_home)
+def test_init_copies_agent_templates(isolated_agency_home):
+    home = isolated_agency_home
     if home.exists(): shutil.rmtree(home)
     init_agency.init(home)
     agents_dir = home / "templates" / "agents"
@@ -74,16 +63,16 @@ def test_init_copies_agent_templates():
     assert "test-writer.md" in agent_files
 
 
-def test_init_copies_skills():
-    home = Path(_test_home)
+def test_init_copies_skills(isolated_agency_home):
+    home = isolated_agency_home
     if home.exists(): shutil.rmtree(home)
     init_agency.init(home)
     skills = list((home / "skills").glob("*.md"))
     assert len(skills) >= 5  # at least the core skills
 
 
-def test_init_idempotent():
-    home = Path(_test_home)
+def test_init_idempotent(isolated_agency_home):
+    home = isolated_agency_home
     if home.exists(): shutil.rmtree(home)
     init_agency.init(home)
     # Add a custom file
@@ -93,8 +82,8 @@ def test_init_idempotent():
     assert (home / "projects" / "marker.txt").exists()
 
 
-def test_init_preserves_agency_json():
-    home = Path(_test_home)
+def test_init_preserves_agency_json(isolated_agency_home):
+    home = isolated_agency_home
     if home.exists(): shutil.rmtree(home)
     init_agency.init(home)
     # Register a project manually
@@ -118,10 +107,10 @@ def test_cli_help():
     assert "AutoAgent Agency" in result.stdout
 
 
-def test_cli_list_empty():
+def test_cli_list_empty(isolated_agency_home):
     result = subprocess.run(
         [sys.executable, "-c",
-         f"import os; os.environ['AUTOAGENT_HOME']='{_test_home}'; import sys; sys.path.insert(0, '{Path(__file__).parent}'); from cli import main; sys.argv = ['autoagent', 'list']; main()"],
+         f"import os; os.environ['AUTOAGENT_HOME']='{isolated_agency_home}'; import sys; sys.path.insert(0, '{Path(__file__).parent}'); from cli import main; sys.argv = ['autoagent', 'list']; main()"],
         capture_output=True, text=True
     )
     assert "No projects" in result.stdout or "Name" in result.stdout

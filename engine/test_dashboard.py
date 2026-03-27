@@ -1,30 +1,16 @@
 #!/usr/bin/env python3
 """Tests for dashboard_server.py and event_emitter.py."""
 import json
-import os
-import shutil
-import tempfile
 import time
 import pytest
 from pathlib import Path
 
-_test_home = tempfile.mkdtemp(prefix="autoagent_dash_test_")
-os.environ["AUTOAGENT_HOME"] = _test_home
-
 import registry
-registry.AGENCY_HOME = Path(_test_home)
 
 
 @pytest.fixture(autouse=True)
-def setup_agency():
-    home = Path(_test_home)
-    registry.AGENCY_HOME = home
-    af = home / "agency.json"
-    if af.exists(): af.unlink()
-    projects = home / "projects"
-    if projects.exists(): shutil.rmtree(projects)
-    for d in ["projects", "skills", "templates/agents", "templates/meta"]:
-        (home / d).mkdir(parents=True, exist_ok=True)
+def setup_agency(isolated_agency_home):
+    home = isolated_agency_home
     yield
 
 

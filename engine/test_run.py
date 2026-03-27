@@ -1,18 +1,11 @@
 #!/usr/bin/env python3
 """Unit tests for run.py pure functions — session type, budget, cost, prompt building."""
 import json
-import os
 import shutil
-import tempfile
 import pytest
 from pathlib import Path
 
-# Override AGENCY_HOME before importing registry
-_test_home = tempfile.mkdtemp(prefix="autoagent_run_test_")
-os.environ["AUTOAGENT_HOME"] = _test_home
-
 import registry
-registry.AGENCY_HOME = Path(_test_home)
 
 # Import engine/run.py explicitly — V1 root-level run.py shadows it
 import importlib.util
@@ -29,21 +22,13 @@ build_prompt = run_module.build_prompt
 
 
 @pytest.fixture(autouse=True)
-def setup_agency():
+def setup_agency(isolated_agency_home):
     """Set up minimal agency structure for each test."""
-    home = Path(_test_home)
-    registry.AGENCY_HOME = home
-    for d in ["projects", "skills", "templates/meta"]:
-        (home / d).mkdir(parents=True, exist_ok=True)
+    home = isolated_agency_home
     (home / "templates" / "PROMPT.md").write_text("# Base Prompt\nSession rules.")
     (home / "templates" / "meta" / "PROMPT.md").write_text("# Meta Prompt\nMeta rules.")
     (home / "templates" / "meta" / "BRAIN_PROMPT.md").write_text("# Brain Prompt\nBrain rules.")
     yield
-    # Clean up projects between tests
-    projects = home / "projects"
-    if projects.exists():
-        shutil.rmtree(projects)
-    projects.mkdir()
 
 
 def _make_ctx(tmp_path, name="testproj", config=None):
@@ -51,7 +36,7 @@ def _make_ctx(tmp_path, name="testproj", config=None):
     ctx = registry.ProjectContext(
         name=name,
         project_root=tmp_path / name,
-        agency_home=Path(_test_home),
+        agency_home=registry.AGENCY_HOME,
         config=config or {},
     )
     ctx.project_home.mkdir(parents=True, exist_ok=True)

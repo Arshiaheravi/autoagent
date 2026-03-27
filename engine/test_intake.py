@@ -1,27 +1,19 @@
 #!/usr/bin/env python3
 """Tests for intake.py — project intake and team generation."""
 import json
-import os
 import shutil
-import tempfile
 import pytest
 from pathlib import Path
 
-_test_home = tempfile.mkdtemp(prefix="autoagent_intake_test_")
-os.environ["AUTOAGENT_HOME"] = _test_home
-
 import registry
-registry.AGENCY_HOME = Path(_test_home)
 
 
 @pytest.fixture(autouse=True)
-def setup_agency():
+def setup_agency(isolated_agency_home):
     """Set up a minimal agency structure for each test."""
-    home = Path(_test_home)
-    registry.AGENCY_HOME = home
-    # Clean slate
-    for d in ["projects", "skills", "templates/agents", "templates/meta", "templates/examples"]:
-        (home / d).mkdir(parents=True, exist_ok=True)
+    home = isolated_agency_home
+    # Extra dirs beyond conftest skeleton
+    (home / "templates" / "examples").mkdir(parents=True, exist_ok=True)
     # Shared skills
     (home / "skills" / "coding.md").write_text("# Coding")
     (home / "skills" / "testing.md").write_text("# Testing")
@@ -36,36 +28,27 @@ def setup_agency():
     (home / "templates" / "PROMPT.md").write_text("# Universal PROMPT")
     (home / "templates" / "meta" / "PROMPT.md").write_text("# Meta prompt")
     (home / "templates" / "meta" / "BRAIN_PROMPT.md").write_text("# Brain prompt")
-    # agency.json
-    agency_file = home / "agency.json"
-    if agency_file.exists():
-        agency_file.unlink()
     yield
-    # Clean projects between tests
-    projects = home / "projects"
-    if projects.exists():
-        shutil.rmtree(projects)
-    projects.mkdir()
 
 
 # ── Intake prompt exists and has required sections ──
 
-def test_intake_prompt_exists():
-    path = Path(_test_home) / "templates" / "INTAKE_PROMPT.md"
+def test_intake_prompt_exists(isolated_agency_home):
+    path = isolated_agency_home / "templates" / "INTAKE_PROMPT.md"
     assert path.exists()
 
 
 # ── Universal agent templates ──
 
-def test_universal_agent_templates_exist():
-    agents_dir = Path(_test_home) / "templates" / "agents"
+def test_universal_agent_templates_exist(isolated_agency_home):
+    agents_dir = isolated_agency_home / "templates" / "agents"
     expected = {"architect.md", "test-writer.md", "frontend.md", "infra.md", "ux-researcher.md", "educator.md"}
     actual = {f.name for f in agents_dir.glob("*.md")}
     assert expected.issubset(actual)
 
 
-def test_universal_agent_templates_have_placeholder():
-    agents_dir = Path(_test_home) / "templates" / "agents"
+def test_universal_agent_templates_have_placeholder(isolated_agency_home):
+    agents_dir = isolated_agency_home / "templates" / "agents"
     for f in agents_dir.glob("*.md"):
         content = f.read_text()
         assert "{{project_name}}" in content, f"{f.name} missing {{{{project_name}}}} placeholder"
@@ -251,11 +234,11 @@ def _make_staging(base_dir: Path, project_root: Path, manifest_overrides=None):
     return staging
 
 
-def test_consume_staging_returns_project_context(tmp_path):
-    """Staging with valid manifest → returns ProjectContext with correct name."""
+def test_consume_staging_returns_project_context(tmp_path, isolated_agency_home):
+    """Staging with valid manifest -> returns ProjectContext with correct name."""
     project_root = tmp_path / "myrepo"
     project_root.mkdir()
-    _make_staging(Path(_test_home), project_root)
+    _make_staging(isolated_agency_home, project_root)
 
     ctx = intake._consume_staging()
     assert ctx is not None
@@ -265,11 +248,11 @@ def test_consume_staging_returns_project_context(tmp_path):
     assert (ctx.memory_dir / "backlog.md").exists()
 
 
-def test_consume_staging_passes_domain_agents(tmp_path):
+def test_consume_staging_passes_domain_agents(tmp_path, isolated_agency_home):
     """Domain agents from staging/agents/ are passed to setup_project."""
     project_root = tmp_path / "myrepo"
     project_root.mkdir()
-    _make_staging(Path(_test_home), project_root)
+    _make_staging(isolated_agency_home, project_root)
 
     ctx = intake._consume_staging()
     assert ctx is not None
@@ -278,9 +261,9 @@ def test_consume_staging_passes_domain_agents(tmp_path):
     assert "You know things" in content
 
 
-def test_consume_staging_missing_manifest():
-    """No manifest.json in staging → returns None."""
-    staging = Path(_test_home) / "projects" / "_intake_staging"
+def test_consume_staging_missing_manifest(isolated_agency_home):
+    """No manifest.json in staging -> returns None."""
+    staging = isolated_agency_home / "projects" / "_intake_staging"
     staging.mkdir(parents=True, exist_ok=True)
     # No manifest.json written
     (staging / "PROJECT.md").write_text("# P")
@@ -289,9 +272,9 @@ def test_consume_staging_missing_manifest():
     assert result is None
 
 
-def test_consume_staging_no_staging_dir():
-    """No staging dir at all → returns None."""
-    staging = Path(_test_home) / "projects" / "_intake_staging"
+def test_consume_staging_no_staging_dir(isolated_agency_home):
+    """No staging dir at all -> returns None."""
+    staging = isolated_agency_home / "projects" / "_intake_staging"
     if staging.exists():
         shutil.rmtree(staging)
 
@@ -299,22 +282,22 @@ def test_consume_staging_no_staging_dir():
     assert result is None
 
 
-def test_consume_staging_cleans_up(tmp_path):
+def test_consume_staging_cleans_up(tmp_path, isolated_agency_home):
     """After successful consumption, staging dir is removed."""
     project_root = tmp_path / "myrepo"
     project_root.mkdir()
-    staging = _make_staging(Path(_test_home), project_root)
+    staging = _make_staging(isolated_agency_home, project_root)
 
     ctx = intake._consume_staging()
     assert ctx is not None
     assert not staging.exists(), "Staging directory should be removed after consumption"
 
 
-def test_consume_staging_passes_tech_stack_and_test_command(tmp_path):
+def test_consume_staging_passes_tech_stack_and_test_command(tmp_path, isolated_agency_home):
     """Tech stack and test command from manifest are passed to setup_project."""
     project_root = tmp_path / "myrepo"
     project_root.mkdir()
-    _make_staging(Path(_test_home), project_root)
+    _make_staging(isolated_agency_home, project_root)
 
     ctx = intake._consume_staging()
     pj = ctx.project_home / "project.json"

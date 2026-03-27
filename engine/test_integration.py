@@ -1,28 +1,19 @@
 #!/usr/bin/env python3
-"""Integration tests — full intake → run cycle."""
+"""Integration tests — full intake -> run cycle."""
 import json
-import os
 import shutil
-import tempfile
 import pytest
 from pathlib import Path
 from unittest.mock import patch
 from io import StringIO
 
-_test_home = tempfile.mkdtemp(prefix="autoagent_integration_test_")
-os.environ["AUTOAGENT_HOME"] = _test_home
-
 import registry
-registry.AGENCY_HOME = Path(_test_home)
 
 
 @pytest.fixture(autouse=True)
-def setup_agency():
+def setup_agency(isolated_agency_home):
     """Set up a minimal agency structure for each test."""
-    home = Path(_test_home)
-    registry.AGENCY_HOME = home
-    for d in ["projects", "skills", "templates/agents", "templates/meta"]:
-        (home / d).mkdir(parents=True, exist_ok=True)
+    home = isolated_agency_home
     # Shared skills
     (home / "skills" / "coding.md").write_text("# Coding")
     (home / "skills" / "testing.md").write_text("# Testing")
@@ -35,16 +26,7 @@ def setup_agency():
     (home / "templates" / "PROMPT.md").write_text("# Universal PROMPT\nSession rules here.")
     (home / "templates" / "meta" / "PROMPT.md").write_text("# Meta prompt")
     (home / "templates" / "meta" / "BRAIN_PROMPT.md").write_text("# Brain prompt")
-    # Clean agency.json
-    agency_file = home / "agency.json"
-    if agency_file.exists():
-        agency_file.unlink()
     yield
-    # Clean projects between tests
-    projects = home / "projects"
-    if projects.exists():
-        shutil.rmtree(projects)
-    projects.mkdir()
 
 
 import intake
