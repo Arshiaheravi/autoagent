@@ -32,6 +32,7 @@ build_prompt = run_module.build_prompt
 def setup_agency():
     """Set up minimal agency structure for each test."""
     home = Path(_test_home)
+    registry.AGENCY_HOME = home
     for d in ["projects", "skills", "templates/meta"]:
         (home / d).mkdir(parents=True, exist_ok=True)
     (home / "templates" / "PROMPT.md").write_text("# Base Prompt\nSession rules.")

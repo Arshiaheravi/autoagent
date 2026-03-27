@@ -18,6 +18,7 @@ registry.AGENCY_HOME = Path(_test_home)
 def setup_agency():
     """Set up a minimal agency structure for each test."""
     home = Path(_test_home)
+    registry.AGENCY_HOME = home
     # Clean slate
     for d in ["projects", "skills", "templates/agents", "templates/meta", "templates/examples"]:
         (home / d).mkdir(parents=True, exist_ok=True)
