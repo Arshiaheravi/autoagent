@@ -2,8 +2,8 @@
 """Dashboard HTML renderers — extracted from dashboard_server.py to keep files under 300 lines."""
 
 
-def render_dashboard_html(projects: list[dict]) -> str:
-    """Render the multi-project overview HTML."""
+def render_dashboard_html(projects: list[dict], comparison_html: str = "") -> str:
+    """Render the multi-project overview HTML. comparison_html is injected when 3+ projects."""
     project_cards = ""
     for p in projects:
         project_cards += f"""
@@ -23,7 +23,7 @@ def render_dashboard_html(projects: list[dict]) -> str:
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 body {{ background: #0a0a0f; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 2rem; }}
 h1 {{ color: #7c5cfc; margin-bottom: 2rem; font-size: 1.8rem; }}
-.projects {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }}
+.projects {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }}
 .project-card {{
     background: #14141f; border: 1px solid #2a2a3a; border-radius: 12px;
     padding: 1.5rem; cursor: pointer; transition: border-color 0.2s, transform 0.2s;
@@ -33,6 +33,12 @@ h1 {{ color: #7c5cfc; margin-bottom: 2rem; font-size: 1.8rem; }}
 .stat {{ color: #888; font-size: 0.9rem; margin: 0.3rem 0; }}
 .path {{ font-family: monospace; font-size: 0.75rem; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
 .empty {{ color: #555; font-style: italic; margin-top: 2rem; }}
+.comparison-section {{ margin-top: 1rem; }}
+.comparison-table {{ width: 100%; border-collapse: collapse; background: #14141f; border: 1px solid #2a2a3a; border-radius: 12px; }}
+.comparison-table th {{ text-align: left; color: #888; font-size: 0.8rem; padding: 0.7rem; border-bottom: 1px solid #222; }}
+.comparison-table td {{ padding: 0.7rem; border-bottom: 1px solid #1a1a2a; font-size: 0.9rem; }}
+.comparison-table a {{ color: #7c5cfc; text-decoration: none; }}
+.comparison-table a:hover {{ text-decoration: underline; }}
 </style>
 </head>
 <body>
@@ -40,6 +46,7 @@ h1 {{ color: #7c5cfc; margin-bottom: 2rem; font-size: 1.8rem; }}
 <div class="projects">
 {project_cards if project_cards else '<p class="empty">No projects registered. Run: autoagent intake "your idea"</p>'}
 </div>
+{comparison_html}
 </body>
 </html>"""
 

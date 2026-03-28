@@ -8,7 +8,7 @@ from typing import Optional
 
 from registry import list_projects, get, AGENCY_HOME
 from orchestrator import list_agents
-from dashboard_html import render_dashboard_html, render_project_html, render_replay_html, _sparkline_svg
+from dashboard_html import render_dashboard_html, render_project_html, render_replay_html, render_comparison_html, _sparkline_svg
 from event_emitter import read_events
 
 def resolve_sse_events_file(project_name: Optional[str]) -> Optional[Path]:
@@ -122,6 +122,21 @@ def get_project_detail(name: str) -> Optional[dict]:
     }
 
 
+def get_comparison_data() -> list[dict]:
+    """Get per-project metrics for the comparison table (3+ projects)."""
+    projects = get_projects_data()
+    result = []
+    for p in projects:
+        detail = get_project_detail(p["name"])
+        if detail:
+            result.append({
+                "name": detail["name"],
+                "metrics": detail["metrics"],
+                "backlog": detail["backlog"],
+            })
+    return result
+
+
 def handle_sse(handler, _shutdown_event=None, events_file=None):
     """Handle an SSE connection — stream new events from the JSONL file.
 
@@ -191,7 +206,10 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
                         html = f"<h1>Project '{project}' not found</h1>"
                 else:
                     projects = get_projects_data()
-                    html = render_dashboard_html(projects)
+                    comparison = ""
+                    if len(projects) >= 3:
+                        comparison = render_comparison_html(get_comparison_data())
+                    html = render_dashboard_html(projects, comparison_html=comparison)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
