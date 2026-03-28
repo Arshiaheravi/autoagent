@@ -2667,5 +2667,13 @@
     "files": ["engine/run.py", "engine/test_run.py"],
     "tests": {"before": 179, "after": 187, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}
+  },
+  {
+    "session": 31, "date": "2026-03-28", "time": "12:00", "type": "work",
+    "summary": "Added quality score per session so the agent tracks productivity metrics (tasks completed, tests added/broken, retries) and the dashboard shows a 0-100 quality score per session",
+    "files": ["engine/run.py", "engine/test_run.py", "engine/dashboard_server.py"],
+    "tests": {"before": 187, "after": 190, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No live server"},
+    "quality": {"tasks_completed": 1, "tests_added": 3, "tests_broken": 0, "retries": 0, "duration_seconds": 600, "score": 76}
   }
 ]
