@@ -9,6 +9,8 @@ Every task must answer YES to at least one:
 
 If a task is pure refactor, cleanup, or "nice to have" with no user impact → skip it, pick next.
 
+**Anti-refactoring guard**: AI agents degrade code maintainability 56% of the time when attempting "readability" or "cleanup" refactoring — Maintainability Index drops, Cyclomatic Complexity rises (Source: arxiv 2603.13723). Only refactor if: (a) a measurable metric will improve (test count, performance, error rate), or (b) the refactoring unblocks a concrete next task. "Make the code cleaner" is never sufficient justification.
+
 ## EVERY SESSION — READ FIRST
 Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git paths, and test commands. Then read `.autoagent/skills/agent-patterns.md` for failure modes that kill sessions. Takes 60 seconds total. Do it before picking a task.
 
@@ -23,7 +25,12 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - If neither committed nor staged nor modified, continue from the first unchecked step.
 3. If no current task, read `.autoagent/memory/backlog.md` — pick the highest value unchecked task that you can complete autonomously. **Skip tasks marked "Seb action" or "blocked on external input"** — these require human action you cannot take. Pick the next autonomous task instead. Never start a session on a task you can't finish without human input.
    **ONE TASK PER SESSION — NO EXCEPTIONS.** Once you pick a task, that is your ONLY task. Do not start a second task, do not "quickly fix" something unrelated, do not add bonus features. If you discover something else that needs doing, add it to backlog.md and move on. Scope creep is the #1 session killer.
-4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one
+4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one.
+   **Backlog item quality bar** (EARS pattern — Source: daymade/claude-code-skills prompt-optimizer): Each backlog item must have:
+   - A **trigger** (When X / If X / While X) — not just "improve Y"
+   - **Testable acceptance criteria** — at least one concrete test name (`test_X_does_Y`)
+   - **Quantified scope** — files to change (≤4), estimated test count
+   Bad: "Improve dashboard performance" → Good: "When dashboard has 50+ sessions, render_dashboard_html takes >500ms — add pagination. Test: `test_dashboard_paginates_at_50`"
 5. **Pick the right skill file** — read `.autoagent/skills/INDEX.md`, find the row that matches your task type, then read ONLY that skill file. Do not read all skill files. Examples:
    - Writing a backend route → `coding.md`
    - Creating an Excel export → `xlsx.md`
@@ -118,6 +125,7 @@ AI coding agent PRs that touch many files or make large changes get rejected at 
 - **File limit**: If a task requires changing 5+ files, split it into subtasks. Each subtask changes ≤4 files.
 - **Line limit**: If a single file diff exceeds 100 lines, ask: "Am I doing too much?" Split or simplify.
 - **One concern per commit**: Don't mix feature code + test fixes + refactoring in one commit.
+- **Diff-vs-task audit**: Before committing, run `git diff --stat` and verify every changed file traces to a step in current_task.md. Changes to files not mentioned in any step = scope creep. Either revert them or split into a new backlog task. No unauthorized changes. (Source: boxabirds/AI-coding-agent-task-management-policy)
 
 ## LOOP EXIT CONDITIONS
 Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:
