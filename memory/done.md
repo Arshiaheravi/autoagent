@@ -1,7 +1,139 @@
 # Done
 
+## 2026-03-28
+- **[SESSION #150] Notification history page** — Added /notificaciones page with cross-farm alert list, severity/type/status filters, acknowledge buttons, and summary stats strip (17 new tests, 1031 total)
+- **[SESSION #149] Enhanced Cerebro intelligence summary card** — Added top risk indicator, next recommended action, yield estimate range, and sensor confidence to the Cerebro card on field detail page (10 new tests, 1014 total)
+- **[SESSION #145] Growth stage timeline on field detail** — Added horizontal proportional timeline showing all phenology stages with current stage highlighted, day ranges, water/nutrient needs, and progress needle (9 new tests, 1004 total) [backfilled — session crashed before logging]
+- **[SESSION #144] Weather forecast card on field detail** — Added current conditions + 3-day forecast visualization with temperature bars, rain indicators, and humidity on field detail page (6 new tests, 995 total)
+- **[SESSION #143] Platform status dashboard page** — Added /estado page showing API version, uptime, farm/field counts, data freshness, DB health, and endpoint checks with nav links on all pages (8 new tests, 989 total)
+
+## 2026-03-29
+- **[SESSION #142] Treatment application form on field detail page** — Added "Marcar como aplicado" button with date/notes form on each pending treatment, applied badge on completed treatments, auto-refreshes list and history (9 new tests, 981 total)
+- **[SESSION #140] CSV export button on intel dashboard** — Added "Exportar CSV" button to intel dashboard that downloads cross-farm field data (health, NDVI, soil, treatments) via new GET /api/intel/export endpoint (7 new tests, 972 total)
+- **[SESSION #139] Farm and field creation forms** — Added "Nueva Granja" and "Nuevo Campo" buttons + forms to dashboard so users can create farms and fields from the UI with JWT auth (16 new tests, 965 total)
+- **[SESSION #138] Auth guard on all protected pages** — Added auth-guard.js to redirect unauthenticated users to /login, with username display and logout button in nav bar (14 new tests, 949 total)
+- **[SESSION #137] Login page + auth flow** — Added login.html + login.js with login/register forms, JWT storage, and redirect to dashboard (12 new tests, 935 total)
+- **[SESSION #135] Sensor fusion validation card on intel dashboard** — Added cross-sensor confidence scores, active sensor badges, and contradiction flags per field with aggregated overview stats (8 new tests, 923 total)
+- **[SESSION #134] Soil analysis data entry form on field detail page** — Added collapsible form below soil history for recording pH, NPK, organic matter, texture, moisture, conductivity with immediate list refresh (9 new tests, 915 total)
+- **[SESSION #132] Farm-level carbon sequestration summary on dashboard** — Added "Secuestro de Carbono" card to farm dashboard showing total CO2e, per-hectare rate, average SOC, and per-field breakdown with trend indicators (5 new tests, 900 total)
+
+## 2026-03-28
+- **[SESSION #131] Treatment timing card on field detail page** — Added "Momento Optimo de Aplicacion" card showing best application day/time per treatment type based on 3-day forecast, with rain warnings and avoid-day guidance (8 new tests, 887 total)
+- **[SESSION #129] Crop rotation widget on field detail page** — Fixed rotation.seasons→rotation.plan property name bug, enhanced widget with current crop display, rotation purpose, season timing, and months per entry (11 new tests, 879 total)
+- **[SESSION #128] Soil carbon widget on field detail page** — Added SOC estimate, CO2e equivalent, trend direction, organic matter %, and regenerative recommendations card to field detail page with color-coded classification badge (11 new tests, 868 total)
+- **[SESSION #127] Farm-level PDF report download button on dashboard** — Added "Descargar Reporte PDF" button to farm dashboard next to CSV export, triggers POST /api/farms/{id}/report and downloads PDF via blob URL (6 new tests, 857 total)
+- **[SESSION #126] Regional recommendations card on field detail page** — Added Jalisco-specific context card to field detail showing climate zone, soil type, growing season, key crops, and field-filtered treatment recommendations with urgency badges (8 new tests, 851 total)
+- **[SESSION #125] Data completeness widget on field detail page** — Added per-sensor progress indicator (soil/NDVI/thermal/treatments/weather) with color-coded score badge to field detail page, showing data collection gaps for FODECIJAL data readiness guidance (8 new tests, 843 total)
+- **[SESSION #124] Economic impact card on farm dashboard** — Added MXN savings breakdown card (water, fertilizer, yield, total annual) to farm dashboard, shown when a farm is selected, with responsive grid layout and monospace currency formatting (8 new tests, 835 total)
+- **[SESSION #123] Multi-farm portfolio PDF report** — Added POST /api/reports/portfolio generating executive summary PDF with per-farm health scores, treatment counts, carbon sequestration aggregate, and economic impact across all farms (10 new tests, 827 total)
+- **[SESSION #122] Guided tour for FODECIJAL reviewers** — Added tooltip-based guided tour that walks reviewers through dashboard, field detail, intel, and knowledge pages with cross-page sessionStorage state, overlay highlights, and step navigation (16 new tests, 817 total)
+- **[SESSION #120] Multi-year seasonal comparison** — Added year selector to field detail seasonal comparison section, backend returns available_years and filters by year, enabling longitudinal regenerative impact tracking across multiple growing seasons (4 new tests, 801 total)
+- **[SESSION #119] Demo data time-series enrichment** — Extended demo seeder from 3-month/6-point snapshots to 6-month rich time-series: weekly NDVI/health (26/field), bi-weekly thermal (13/field), monthly soil (6/field), every-other-day weather (91/farm), 4 organic treatments per field with clear before/after regenerative improvement arc and Jalisco seasonal modulation (3 new tests, 797 total)
+- **[SESSION #118] Region-aware recommendation context** — Added GET /api/farms/{id}/recommendations with Jalisco/Ontario region profiles injecting climate zone, soil type, growing season, and CAD cost estimates into treatment recommendations (15 new tests, 794 total)
+- **[SESSION #104] NDVI/thermal/health drill-down on field detail page** — Added clickable historical records with expandable detail for all three sensor types, showing pixel data, zone breakdowns, and component scores (0 new tests, 779 total)
+- **[SESSION #116] Platform status/health check endpoint** — Added GET /api/status returning uptime, farm/field counts, and latest data timestamps per sensor type (soil/NDVI/thermal/weather) for FODECIJAL demo monitoring (7 new tests, 779 total)
+- **[SESSION #115] End-to-end farmer journey integration test** — Two tests walking the full Cerebro pipeline (farm → field → soil → NDVI → thermal → microbiome → health score → treatments → applied → effectiveness) proving integrated system operation for FODECIJAL TRL 4→5 (2 new tests, 772 total)
+- **[SESSION #114] Data completeness scoring per farm** — Added GET /api/farms/{id}/data-completeness endpoint with per-field breakdown (soil/NDVI/thermal/treatments/weather) and farm aggregate 0-100% score (7 new tests, 770 total)
+- **[SESSION #112] Soil history timeline on field detail page** — Added Historial de Suelo with chronological soil analyses, expandable detail per sample showing full nutrients, and color-coded pH badges (13 new tests, 759 total)
+- **[SESSION #111] Farm CSV export button on dashboard** — Added "Exportar Datos" button to farm dashboard that downloads all field metrics as CSV via existing export endpoint (0 new tests — tests already existed, 740 total)
+- **[SESSION #110] Sensor fusion quality widget on field detail page** — Added Validacion Multi-Sensor section with confidence bar, 4 sensor badges, and contradiction cards showing sensor disagreements (7 new tests, 740 total)
+- **[SESSION #109] DEEP BRAIN+META: Agent harness upgrades** — Added ERR early-step recovery law, PALADIN failure taxonomy expansion (partial execution + re-entrant failures), GCC milestone checkpointing, RegenCrops competitor intel, backlog replenished to 8 tasks
+- **[SESSION #108] Anomaly detection widget on field detail page** — Added anomaly detection section with health drop and NDVI anomaly cards showing severity badges, score changes, and Spanish-language recommendations (6 new tests, 733 total)
+- **[SESSION #107] Seasonal TEK calendar on farm dashboard** — Added Calendario Agricola TEK widget with season badge (Temporal/Secas), alerts grouped by type (preparacion/siembra/cosecha/mantenimiento), color-coded dots, and legend (6 new tests, 727 total)
+- **[SESSION #106] Disease encyclopedia + identify form on knowledge page** — Added Enfermedades section with searchable disease cards (severity badge, symptoms, organic treatments) and symptom-matching identification form to the knowledge page (9 new tests, 721 total)
+- **[SESSION #104] Flight log history on field detail page** — Added Historial de Vuelos section with flight stats summary (total flights, hours, coverage, drone breakdown) and chronological flight log entries with drone type, mission type, duration, altitude, coverage, and status badge (13 new tests, 712 total)
+- **[SESSION #103] Treatment history timeline on field detail page** — Added chronological timeline of applied treatments with date, urgency badge, organic badge, and farmer notes (12 new tests, 699 total)
+- **[SESSION #102] Soil analysis panel enhancement** — Enhanced soil panel with nutrient color coding (N, P, K, organic matter thresholds) and recommendations display (11 new tests, 687 total)
+- **[SESSION #101] Farmer feedback UI on field detail page** — Added Retroalimentacion section with submission form (treatment dropdown, rating 1-5, worked checkbox, notes) and feedback history list with star ratings and dates (11 new tests, 676 total)
+- **[SESSION #99] Growth stage tracker on field detail page** — Added phenology progress bar with 5-stage timeline, days since planting, water multiplier, and nutrient focus (10 new tests, 665 total)
+- **[SESSION #98] Ancestral knowledge reference page** — Added /conocimiento page with searchable cards for ancestral methods, crop types, and natural fertilizers from existing knowledge base APIs (13 new tests, 655 total)
+- **[SESSION #97] Microbiome health panel on field detail page** — Added soil microbiome card showing classification badge, respiration rate, microbial biomass carbon, fungi:bacteria ratio, and sample history (10 new tests, 642 total)
+- **[SESSION #96] Alert configuration UI on farm dashboard** — Added gear icon + threshold form (health/NDVI/temp) to notification panel with load/save via alert-config API (8 new tests, 632 total)
+- **[SESSION #95] Intervention scores panel on field detail page** — Added ranked treatment cards with priority scores, success probability, expected health delta, and cost/ha to field detail page (9 new tests, 624 total)
+- **[SESSION #94] Disease risk identification panel on field detail page** — Expanded disease section to show individual risk items with tipo, urgencia badges, organic labels, treatment recommendations, and weather context (9 new tests, 615 total)
+- **[SESSION #93] Drone mission planning UI on field detail page** — Added Plan de Vuelo section showing flight duration, batteries, altitude, photos, coverage, and waypoint summary from mission-plan API (8 new tests, 606 total)
+- **[SESSION #92] TEK validation visualization on intel page** — Added ranked method cards showing trust scores, feedback counts, and ratings for ancestral farming methods validated by farmer feedback (8 new tests, 598 total)
+
+## 2026-03-27
+- **[SESSION #76] CSV export — treatment columns** — Extended farm CSV export with treatment count and last treatment date per field (5 new tests, 501 total)
+- **[SESSION #75] Regenerative practice verification endpoint** — GET /api/farms/{id}/fields/{id}/regenerative-score scores field management 0-100 across 5 components (organic treatments, ancestral methods, soil trend, microbiome, diversity) with Spanish recommendations
+- **[SESSION #74] Frontend health trend sparkline** — Inline SVG sparkline on dashboard field cards showing last 5 health scores, color-coded by trend (green=improving, yellow=stable, red=declining)
+
+## 2026-03-28
+- **[SESSION #90] PDF report download button on field detail page** — "Descargar Reporte" button in campo-header triggers PDF generation and blob download with loading/error UX, 8 new tests (582→590)
+
+## 2026-03-29
+- **[SESSION #89] Farm comparison UI on intel page** — Multi-select farm picker with side-by-side comparison table (health, yield, hectares, treatments) surfacing existing backend, 7 new tests (575→582)
+
+## 2026-03-28
+- **[SESSION #87] Economic impact card on intel page** — Aggregate savings (water, fertilizer, yield) across all farms with per-farm breakdown, MXN currency bars, and 7 new tests (560→567)
+- **[SESSION #82] Brain session** — Researched 11 sources, implemented 3 techniques: atomic action criteria, red-flag output detection, DRV function-level security focus
+- **[SESSION #81] Frontend regenerative score card** — Score number + 5 component bars + Spanish recommendations on field detail page for FODECIJAL demo
+- **[SESSION #85] Treatment effectiveness dashboard** — Ranked treatment list with composite score bars, success rate, health delta, and crop type filter on intel page
+- **[SESSION #83] Frontend seasonal comparison chart** — Side-by-side temporal vs secas bars (health, NDVI, treatments) on field detail page with 7 new tests
+- **[SESSION #84] API documentation auto-generation** — Added OpenAPI descriptions to all 37 routes, tag grouping with descriptions, and contact info so FODECIJAL reviewers can browse /docs interactively (7 new tests, 545 total)
+- **[SESSION #80] Frontend notification panel** — "Notificaciones" panel on farm dashboard with scrollable severity-colored alerts and one-click acknowledge (6 new tests, 525 total)
+- **[SESSION #79] Frontend health heatmap map** — SVG "Mapa de Salud" on farm dashboard with colored field dots (green/yellow/red by score), click-to-detail navigation, legend (5 new tests, 519 total)
+- **[SESSION #78] Frontend Cerebro intelligence summary card** — "Resumen Cerebro" card on field detail page showing health score + trend, NDVI badge, soil pH/organic matter, weather, growth stage, disease risk, treatment count (7 new tests, 514 total)
+- **[SESSION #77] Notification history endpoint** — AlertLog ORM + GET/POST notifications with severity filter and acknowledge workflow (6 new tests, 507 total)
+- **[SESSION #72] Frontend action timeline widget** — Added "Acciones de la Semana" section to field detail page showing prioritized weekly actions with priority badges, weather notes, and treatment metadata
+- **[SESSION #71] Seasonal comparison endpoint** — GET /api/farms/{id}/fields/{id}/seasonal-comparison returns temporal vs secas side-by-side metrics (avg health, avg NDVI, treatment count) for FODECIJAL narrative
+- **[SESSION #70] Demo data seeder script** — idempotent script creates 3 Jalisco farms with 8 fields and 3 months of historical improvement data for FODECIJAL demos
+- **[SESSION #68] Weather-integrated action timeline** — GET /api/farms/{id}/fields/{id}/action-timeline combines seasonal TEK calendar + growth stage + weather forecast + pending treatments into a unified prioritized 7-day action list
+- **[SESSION #67] Batch field health assessment** — POST /api/intel/batch-health returns health score + trend for multiple fields in one call, with null entries for invalid/missing IDs
+- **[SESSION #66] Alert configuration API** — POST/GET/PUT /api/farms/{id}/alert-config with custom thresholds (health floor, NDVI min, temp max), validation, auto-defaults, and alert check wiring
+- **[SESSION #64] Treatment effectiveness report** — GET /api/intel/treatment-effectiveness-report returns aggregate treatment stats ranked by composite score (feedback success + health delta), with optional crop_type filter
+
+## 2026-03-27
+- **[SESSION #63] Historical health trend analysis** — GET /api/farms/{id}/fields/{id}/health/trend returns trend direction, rate of change, and projected next health score with 14 tests
+- **[SESSION #62] Comprehensive field intelligence endpoint** — GET /api/farms/{id}/fields/{id}/intelligence returns all Cerebro data (health, NDVI, thermal, soil, microbiome, weather, growth stage, disease risk, yield, treatments, carbon, fusion) in one call with graceful degradation
+- **[SESSION #61] Field health heatmap API** — GET /api/farms/{id}/heatmap returns all fields with centroid lat/lon + latest health score/trend for color-coded map rendering
+- **[SESSION #60] Farm comparison dashboard API** — GET /api/intel/compare returns side-by-side health scores, yield predictions, and treatment counts across selected farms for FODECIJAL demo
+- **[SESSION #58] Treatment timing optimizer** — Pure function that recommends optimal day and time to apply treatments based on 3-day weather forecast, exposed via POST /api/intel/treatment-timing
+- **[SESSION #57] Multi-sensor fusion validation** — Cross-checks NDVI + thermal + soil + weather for contradictions, computes confidence scores, returns Spanish assessments via POST /api/analysis/fusion
+
 ## 2026-03-26
-- **[SESSION #1] Farm + Field CRUD API** — POST/GET/PUT for farms and nested fields with 22 tests
-- **[SESSION #2] Soil Analysis data model + API** — Full CRUD for soil composition (pH, NPK, organic matter, texture, moisture) nested under fields, 14 new tests
-- **[SESSION #3] NDVI processing service** — Pure NDVI computation from NIR+Red bands, zone classification, field-level stats API with 22 new tests
-- **[SESSION #5] Health scoring engine** — Composite 0-100 field health score combining NDVI + soil data with graceful degradation, trend detection, and 28 new tests
+- **[SESSION #10] Farm dashboard frontend** — Built working farm dashboard with API-wired farm cards, color-coded health badges, and field drill-down replacing the landing page
+- **[SESSION #11] Dashboard API** — Added GET /api/farms/{id}/dashboard that aggregates fields with latest health, NDVI, soil, weather in a single call
+- **[SESSION #12] Thermal stress detection** — Pure function from thermal drone arrays to stress map with irrigation deficit flag, REST API, 5 new tests (114 total)
+- **[SESSION #13] Natural fertilizer knowledge base** — 10 organic methods (compost, bocashi, biochar, etc.) queryable by crop type via GET /api/knowledge/fertilizers, seed data auto-loaded on startup (118 total)
+- **[SESSION #15] Crop rotation planner** — 3-season rotation plan API based on last crop, Jalisco seasons, and soil health with legume/cover crop logic and 4 new tests (122 total)
+- **[SESSION #16] Irrigation optimization** — 7-day water schedule from weather + soil + thermal with soil texture multipliers, rainfall offset, drought urgency, and 4 new tests (126 total)
+- **[SESSION #17] Role-based access control** — JWT auth with admin/researcher/farmer roles, protected farm endpoints, all existing tests updated (131 total)
+
+## 2026-03-27
+- **[SESSION #19] Intelligence dashboard API** — Cross-farm analytics with 4 endpoints (summary, soil trends, treatment effectiveness, anomalies) for admin/researcher roles, auth test fix, 6 new tests (137 total)
+- **[SESSION #20] Intelligence dashboard frontend** — Dark-theme /intel page with anomaly cards, soil trend chart (Chart.js), treatment effectiveness, farm map placeholder, role-based admin/researcher UI, 5 new tests (142 total)
+- **[SESSION #21] API response standardization** — Error envelope for all 4xx/5xx, generic 500 handler, paginated GET /api/farms, 6 new tests (148 total)
+- **[SESSION #22] Soil microbiome indicators** — POST/GET microbiome records with auto-classification (healthy/moderate/degraded), health score integration (15% weight), degraded microbiome triggers compost tea + cover crop recommendations, 10 new tests (158 total)
+- **[SESSION #24] Ancestral farming methods knowledge base** — 8 traditional Mexican/LATAM practices (milpa, chinampa, terrazas, etc.) queryable by region and practice type via GET /api/knowledge/ancestral, 4 new tests (162 total)
+- **[SESSION #25] Crop type database** — 11 Jalisco crops with growing seasons, companions, and region filtering via GET /api/knowledge/crops, 4 new tests (170 total)
+- **[SESSION #26] Health score history + trend API** — GET /health/history returns chronological scores with linear regression trend (improving/declining/stable/insufficient_data), 10 new tests (180 total)
+- **[SESSION #28] Farm report PDF export** — POST /api/farms/{id}/report generates Spanish-language PDF with farm info, field health scores, and organic treatment recommendations for FIRA loan applications, 5 new tests (185 total)
+- **[SESSION #29] SMS alert service** — Alert ORM model, Spanish SMS formatting, 24h deduplication, POST /check scans fields for low health, GET /alerts returns history, 7 new tests (192 total)
+- **[SESSION #30] Field boundary mapping** — GPS polygon storage with Shoelace area calculation in hectares, Pydantic validation (min 3 points), auto-compute on create/update, 6 new tests (198 total)
+- **[SESSION #31] Drone flight logging API** — POST/GET flights per field with stats endpoint (total hours, drone breakdown), NDVI linkage via FK, 5 new tests (203 total)
+- **[SESSION #33] Thermal stress integration into health scoring** — Thermal data (stress_pct, temp_mean, irrigation_deficit) now contributes ~15% weight to composite health score, 4 new tests (207 total)
+- **[SESSION #34] Yield prediction model** — Pure service with Jalisco SIAP baseline yields for 11 crops, health-scaled prediction with ±20% ranges, REST API at GET /fields/{id}/yield, 6 new tests (213 total)
+- **[SESSION #35] Treatment history tracking** — Log when treatments were applied, measure effectiveness via before/after health score delta, chronological treatment timeline, 4 new tests (217 total)
+- **[SESSION #36] Seasonal performance comparison** — GET /api/farms/{id}/fields/{id}/seasonal groups health scores by Jalisco season (temporal/secas) with year filtering and insufficient data detection, 4 new tests (221 total)
+- **[SESSION #38] Bulk soil CSV import** — POST /import-csv endpoint with Pydantic validation, row-level errors, duplicate date detection, and pure CSV parser in services/pipeline/ingest.py, 6 new tests (227 total)
+- **[SESSION #39] Disease/pest risk from NDVI anomalies** — Pure decision tree classifies disease vs pest vs nutrient deficiency from NDVI+thermal patterns, GET /disease-risk endpoint, 8 new tests (239 total)
+- **[SESSION #40] Field detail frontend** — Full Cerebro intelligence drill-down page at /campo with NDVI, thermal, soil, disease, irrigation, yield, treatments, rotation, and health history chart, 5 new tests (244 total)
+- **[SESSION #41] Dashboard weather widget** — Current conditions (temp, humidity, wind) + 3-day forecast cards shown when selecting a farm, Spanish labels, mobile responsive, 3 new tests (247 total)
+- **[SESSION #42] Drone mission planning** — Boustrophedon waypoint generation from field boundary polygons with altitude/speed/battery estimates per drone type, GET /mission-plan endpoint, 8 new tests (255 total)
+- **[SESSION #44] Irrigation SMS alerts** — POST /alerts/check-irrigation scans fields for thermal/weather stress, creates farmer-friendly Spanish SMS alerts with field name and liters/ha when urgency is alta, 24h deduplication, 6 new tests (261 total)
+- **[SESSION #45] Anomaly detection alerts** — POST /check-anomalies scans fields for health score drops >15pts and NDVI drops >20% below historical avg, creates Spanish SMS alerts with action recommendations, 24h dedup, 7 new tests (268 total)
+- **[SESSION #46] Soil carbon tracking (MRV-lite)** — Pure SOC estimation from organic matter data (Van Bemmelen factor), carbon sequestration trend detection from 3+ soil records, Spanish-language carbon reports with regenerative recommendations, GET /fields/{id}/carbon endpoint, 16 new tests (284 total)
+- **[SESSION #47] TEK-enhanced treatment recommendations** — Treatment recommendations now include matching ancestral methods with scientific validation, crop-filtered matching by problem type (soil_management, intercropping, water_management), 8 new tests (292 total)
+- **[SESSION #48] Farmer feedback loop** — POST /feedback for treatment ratings (1-5) with alternative method suggestions, GET /intel/tek-validation aggregates feedback by ancestral method with trust scoring, 7 new tests (299 total)
+
+## 2026-03-27
+- **[SESSION #50] Weather-aware treatment recommendations** — Treatments now include timing advice based on 3-day forecast (delay sprays before rain, apply amendments pre-rain, drought resilience, extreme heat protection), 8 new tests (307 total)
+- **[SESSION #51] Seasonal TEK calendar alerts** — Jalisco phenology calendar with ancestral planting windows for 11 crops + milpa system, GET /api/farms/{id}/seasonal-alerts endpoint, 12 new tests (319 total)
+- **[SESSION #52] Crop growth stage tracking** — Pure phenology service with 5 growth stages for 11 crops, stage-aware irrigation multipliers (1.3x flowering, 0.5x harvest), stage guidance in recommendations, GET /growth-stage endpoint, 17 new tests (336 total)
+- **[SESSION #53] Predictive intervention scoring** — Pure scoring engine ranks treatments by expected health delta, feedback-backed success probability, and cost efficiency (MXN/ha). GET /intervention-scores endpoint. 9 new tests (345 total)
+- **[SESSION #54] DEEP BRAIN+META** — Implemented 3 context management techniques (sawtooth compression, goal-hint reading, verification completeness scoring) from 12 new research sources. Updated NORTH_STAR metrics (345 tests, 67 endpoints). All reliability dimensions PASS.
+- **[SESSION #55] Rainfall tracking in weather records** — Added rainfall_mm to WeatherRecord ORM + Pydantic schemas, weather client captures OpenWeather rain data, irrigation and alerts use real rainfall instead of hardcoded 0.0, 5 new tests (350 total)
+- **[SESSION #56] Disease-weather risk assessment** — Pure function assess_disease_weather_risk() detects fungal risk from humidity >80% + rainfall + warm temps, API endpoint now includes weather context, 8 new tests (358 total)
+- **[SESSION #88] Carbon sequestration dashboard on intel page** — Aggregate carbon card showing total CO2e, SOC avg, per-field breakdown with trend/classification, 8 new tests (575 total)

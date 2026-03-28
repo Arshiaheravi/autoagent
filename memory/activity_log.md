@@ -1,5 +1,96 @@
 # Activity Log
 
+## 2026-03-28 13:00 — SESSION #150 — FEATURE
+DONE: Added notification history page at /notificaciones — cross-farm alert list with severity/type/status filters, acknowledge buttons, summary stats strip (total, pending, critical, acknowledged). Added nav links to all pages and notification card styles.
+IMPACT: FODECIJAL reviewers see production-grade alert management — every alert is logged, filterable, and acknowledgeable across all farms.
+FILES: frontend/notifications.html, frontend/notifications.js, frontend/styles.css, frontend/field.html, frontend/intel.html, frontend/knowledge.html, frontend/status.html, src/cultivos/app.py, tests/test_notifications_page.py
+
+## 2026-03-28 12:00 — SESSION #149 — FEATURE
+DONE: Enhanced Cerebro intelligence summary card on field detail page — added top risk indicator (derived from disease risk, health trend, or NDVI stress), next recommended action (most urgent treatment), yield estimate range with note, and sensor confidence percentage from fusion data. New insights section with colored borders.
+IMPACT: FODECIJAL reviewers now see ONE card that proves Cerebro synthesizes all data sources into actionable intelligence — health, risk, action, yield, confidence in a single view.
+FILES: frontend/field.js, frontend/styles.css, tests/test_cerebro_card.py
+
+## 2026-03-28 — SESSION #148 — META SESSION
+IMPROVED: (1) Added ghost commit detection rule to PROMPT.md step 1.5 — sessions now check last 3 commits against activity_log at startup to catch committed-but-unlogged work. (2) Replenished backlog with 6 new tasks (#60-65): Cerebro intelligence summary card, drone flight log page, intervention priority ranking, disease risk card, anomaly history, action timeline — all surfacing existing backend APIs. (3) Pushed sessions.json to autoagent V2.
+PATTERNS FOUND: Ghost commit pattern — session #145 committed code but crashed before logging. Existing crash recovery rules handled partial work but not post-commit logging crashes. Backlog was at 4 remaining tasks after #59 completion.
+PREDICTED IMPACT: Ghost commits will be detected at session startup (step 1.5). Next 10 work sessions have clear autonomous tasks.
+
+## 2026-03-28 11:00 — SESSION #147 — META SESSION
+IMPROVED: (1) Pruned knowledge.md from 47KB to 17KB (63% reduction) — deleted 30+ reflexions frozen in committed code, consolidated duplicates, kept domain formulas, failure prevention rules, SKILLs, competitor intel, and reference architectures. (2) Updated NORTH_STAR session reference. (3) Verified backlog healthy (11 autonomous tasks). (4) Backfilled missing session #146 log entry.
+PATTERNS FOUND: knowledge.md was 3x over the 12K token target — hyper-specific frontend implementation details and rules already captured by SKILL entries were the main bloat source. Previous meta session #146 crashed before logging itself.
+PREDICTED IMPACT: knowledge.md stays under budget for ~20 more sessions. Work sessions load context faster with less noise in knowledge.md.
+
+## 2026-03-28 10:00 — SESSION #146 — META SESSION (backfilled — crashed before logging)
+IMPROVED: Backfilled session #145 done.md entry, updated NORTH_STAR to 1004 tests, updated sessions.json with session #145.
+PATTERNS FOUND: Session #145 crashed before logging — growth stage timeline committed but not logged.
+PREDICTED IMPACT: Activity records now complete through session #145.
+
+## 2026-03-28 09:30 — SESSION #145 — FEATURE
+DONE: Added growth stage timeline visualization to field detail page — horizontal proportional segments showing all phenology stages with current stage highlighted, day ranges, water/nutrient needs per stage, and progress needle.
+IMPACT: Visual crop phenology is immediately understandable to agronomist reviewers — shows Cerebro understands crop biology, strengthens FODECIJAL narrative.
+FILES: frontend/field.js, frontend/styles.css, src/cultivos/api/growth_stage.py, src/cultivos/models/growth_stage.py, src/cultivos/services/crop/phenology.py, tests/test_frontend_growth_stage.py, tests/test_growth_stage_timeline.py
+NOTE: Backfilled by meta session — original session crashed before logging.
+
+## 2026-03-28 — SESSION #144 — FEATURE
+DONE: Added weather forecast card to field detail page — shows current temp, humidity, wind, rainfall plus 3-day forecast with temperature bars and rain indicators.
+IMPACT: Weather context on field detail helps farmers and FODECIJAL reviewers see climate-aware decision support — strengthens Cerebro narrative.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_weather_forecast_card.py
+
+## 2026-03-28 22:00 — SESSION #143 — FEATURE
+DONE: Added platform status dashboard at /estado — shows API version, uptime, farm/field counts, data freshness timestamps with color-coded aging, DB connectivity indicator, and endpoint health checks for 5 core endpoints. Added "Estado" nav link on all pages.
+IMPACT: Demonstrates operational maturity for FODECIJAL TRL evaluation — reviewers see the platform monitors itself with production-grade health checks.
+FILES: frontend/status.html, frontend/status.js, frontend/styles.css, frontend/field.html, frontend/intel.html, frontend/knowledge.html, src/cultivos/app.py, tests/test_status_page.py
+
+## 2026-03-29 14:00 — SESSION #142 — FEATURE
+DONE: Added "Marcar como aplicado" button + inline form on each pending treatment card in field detail page — shows date picker, notes textarea, confirm/cancel actions. Applied treatments display green badge with date and notes. After marking, both treatment list and history auto-refresh.
+IMPACT: Closes the recommendation-to-action loop — FODECIJAL reviewers see farmers actually ACTING on Cerebro's suggestions, not just receiving them.
+FILES: frontend/field.js, frontend/styles.css, tests/test_treatment_applied.py, tests/test_treatment_application_form.py
+
+## 2026-03-29 12:49 — SESSION #141 — DEEP BRAIN+META
+DONE: Brain research (16 sources, 7 searches) + meta improvements: implemented 3 agent techniques (value-scored compaction from AgentRM, total session error budget from SWE-agent error analysis, context drift detection from ARC), updated Farmer.Chat competitor data to 1M+ farmers, added local data imperative from Rest of World, pruned 4 duplicate knowledge.md rules, replenished backlog from 5 to 8 tasks, updated NORTH_STAR tests 923→972.
+IMPACT: Agent harness now has value-aware compaction, cumulative error budget (stop at 10 errors), and context drift detection (3 degradation signals). FODECIJAL narrative strengthened with external validation. Next 8 sessions have clear autonomous tasks.
+FILES: autoagent/PROMPT.md, autoagent/skills/agent-patterns.md, autoagent/memory/knowledge.md, autoagent/memory/backlog.md, autoagent/NORTH_STAR.md, autoagent/brain/sources.md, autoagent/brain/techniques.md, autoagent/sessions.json
+
+## 2026-03-28 22:00 — SESSION #140 — FEATURE
+DONE: Added "Exportar CSV" button to intel dashboard — green-bordered button in header triggers cross-farm CSV download via new GET /api/intel/export endpoint with health, NDVI, soil pH, organic matter, and treatment data per field.
+IMPACT: Grant reviewers and researchers can now export all field data to CSV for their own analysis — essential for FODECIJAL TRL evaluation.
+FILES: src/cultivos/api/intel.py, frontend/intel.html, frontend/intel.js, frontend/styles.css, tests/test_intel_export.py
+
+## 2026-03-29 07:00 — SESSION #139 — FEATURE
+DONE: Added farm and field creation forms to dashboard — "Nueva Granja" button + collapsible form above farm grid, "Nuevo Campo" button + form in field panel, both POST to existing CRUD APIs with JWT auth token.
+IMPACT: Platform is now read-write from the UI — FODECIJAL reviewers can create farms and fields directly instead of using the API, essential for a usable demo.
+FILES: frontend/index.html, frontend/app.js, tests/test_farm_field_forms.py
+
+## 2026-03-29 06:00 — SESSION #138 — FEATURE
+DONE: Added auth guard to all protected pages — auth-guard.js checks localStorage for JWT token on page load, redirects to /login if missing, displays username and logout button in nav bar across dashboard, field, intel, and knowledge pages.
+IMPACT: Auth flow is now complete end-to-end — FODECIJAL reviewers see real access control (login → protected pages → logout) instead of an open dashboard.
+FILES: frontend/auth-guard.js, frontend/index.html, frontend/field.html, frontend/intel.html, frontend/knowledge.html, tests/test_auth_guard.py
+
+## 2026-03-29 05:00 — SESSION #137 — FEATURE
+DONE: Added login page with auth flow — login.html + login.js serve login/register forms that POST to existing auth APIs, store JWT in localStorage, and redirect to dashboard.
+IMPACT: Multi-user access is now visually accessible — FODECIJAL reviewers, farmers, and researchers can create accounts and log in, essential for the grant demo.
+FILES: frontend/login.html, frontend/login.js, src/cultivos/app.py, tests/test_login_page.py
+
+## 2026-03-29 04:00 — SESSION #136 — META SESSION
+IMPROVED: (1) Pruned knowledge.md — consolidated 5 duplicate rules (crash recovery ×3, brain research ×2, widget patterns ×3), removed hyper-specific frontend rules (chart type, config form, CO2e display) — ~1.5K tokens saved. (2) Replenished backlog from 1 to 8 autonomous tasks — added regenerative score, irrigation schedule, growth stage, yield prediction, intervention ranking, drone mission, anomaly history widgets. (3) Updated current_task.md with partial work note for #41 login page. (4) Updated NORTH_STAR tests 879→923. (5) Updated test suite history.
+PATTERNS FOUND: Backlog nearly empty (1 autonomous task) — next work session would have had nothing to pick after completing #41. Partial work from crashed login page session found (login.html, login.js, test_login_page.py, app.py modified).
+PREDICTED IMPACT: Next 7 work sessions have clear high-value tasks surfacing existing backend intelligence APIs. Knowledge.md stays under 12K tokens. Login page task should recover quickly from partial work.
+
+## 2026-03-29 03:00 — SESSION #135 — FEATURE
+DONE: Added sensor fusion validation card to intel dashboard — shows per-field cross-sensor confidence scores, active sensor badges (NDVI/thermal/soil), and contradiction flags with aggregated overview stats.
+IMPACT: FODECIJAL reviewers see Cerebro cross-referencing multiple data sources instead of trusting any single sensor — key technical differentiator for the grant application.
+FILES: frontend/intel.html, frontend/intel.js, frontend/styles.css, src/cultivos/api/intel.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_sensor_fusion_intel.py
+
+## 2026-03-29 02:00 — SESSION #134 — FEATURE
+DONE: Added collapsible soil analysis data entry form to field detail page — form captures pH, NPK, organic matter, texture, moisture, conductivity, depth, notes with POST to API and immediate soil history refresh.
+IMPACT: Platform now supports data INPUT (not just read-only display) — critical for FODECIJAL TRL 5 (validated in relevant environment). Farmers can record soil analysis directly from the field page.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_soil_entry_form.py
+
+## 2026-03-28 11:45 — SESSION #118 — FEATURE
+DONE: Added "Verificar Alertas" button to farm dashboard — triggers all 3 alert-check endpoints (health, irrigation, anomalies) in parallel and renders color-coded result cards (critical/warning/ok) with summary counts.
+IMPACT: FODECIJAL reviewers see Cerebro proactively monitoring farm health, not just displaying data. Farmers get one-click verification of all active issues.
+FILES: frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_alert_check_widget.py
+
 ## 2026-03-29 01:00 — SESSION #133 — BRAIN SESSION
 RESEARCHED: arxiv agent papers (Missing Memory Hierarchy, Conversation Tree Architecture, Fact-Based Memory vs Long Context, LLM Test Generation Under Evolution, c-CRAB Code Review Benchmark, AdaRubric), Claude Code v2.1.83-86 changelog, precision ag drone trends 2026, FODECIJAL status, soil carbon MRV market ($2.3B), FastAPI production patterns
 DOWNLOADED: No skill files downloaded (no new agriculture-specific skills in repos)
