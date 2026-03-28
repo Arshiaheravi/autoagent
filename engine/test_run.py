@@ -574,3 +574,51 @@ def test_detect_frontend_changes_empty(tmp_path):
 
     events_file.write_text("")
     assert detect_frontend_changes(events_file) is False
+
+
+# ── _constraint_gate ──────────────────────────────────────────
+
+_constraint_gate = run_module._constraint_gate
+
+
+def test_constraint_gate_detects_violations(tmp_path):
+    """Constraint gate flags files matching NEVER rules in PROMPT.md."""
+    ctx = _make_ctx(tmp_path)
+    # Write a prompt file with a NEVER rule
+    ctx.prompt_file.write_text(
+        "# Prompt\n- NEVER `git add autoagent/` from project root\n"
+    )
+
+    # Mock git diff to return a violating file
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = "autoagent/memory/backlog.md\nengine/run.py\n"
+        mock_run.return_value.returncode = 0
+        violations = _constraint_gate(ctx)
+
+    assert len(violations) == 1
+    assert "autoagent/" in violations[0]["file"]
+
+
+def test_constraint_gate_clean_when_no_violations(tmp_path):
+    """Constraint gate returns empty list when no files match NEVER rules."""
+    ctx = _make_ctx(tmp_path)
+    ctx.prompt_file.write_text(
+        "# Prompt\n- NEVER `git add autoagent/` from project root\n"
+    )
+
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = "engine/run.py\nengine/test_run.py\n"
+        mock_run.return_value.returncode = 0
+        violations = _constraint_gate(ctx)
+
+    assert violations == []
+
+
+def test_constraint_gate_no_prompt_file(tmp_path):
+    """Constraint gate returns empty when prompt file doesn't exist."""
+    ctx = _make_ctx(tmp_path)
+    # Remove the prompt file
+    if ctx.prompt_file.exists():
+        ctx.prompt_file.unlink()
+    violations = _constraint_gate(ctx)
+    assert violations == []

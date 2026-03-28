@@ -20,6 +20,7 @@ if sys.platform == "win32":
 from registry import ProjectContext, AGENCY_HOME
 from orchestrator import build_agent_boot_prompt, parse_agent_hint, list_agents
 from event_emitter import emit as emit_event
+from constraint_checker import extract_constraints, extract_all_constraints, classify_constraint, check_file_constraints
 
 
 def _find_claude() -> str:
@@ -266,6 +267,46 @@ def _pre_push_gate(ctx: ProjectContext, session_num: int = 0) -> bool:
         return True  # gate shouldn't block on unexpected errors
 
 
+def _constraint_gate(ctx: ProjectContext) -> list[dict]:
+    """Extract NEVER/ALWAYS/MUST constraints from project .md files and check
+    changed files against file-pattern constraints.
+
+    Returns list of violation dicts (empty = pass).
+    """
+    # Collect constraints from prompt files
+    all_rules = []
+    for md_file in [ctx.prompt_file, ctx.project_file]:
+        if md_file and md_file.exists():
+            all_rules.extend(extract_constraints(md_file))
+
+    # Also scan skills/ and meta/ directories
+    skills_dir = ctx.project_home / "skills"
+    if skills_dir.exists():
+        all_rules.extend(extract_all_constraints(skills_dir))
+
+    if not all_rules:
+        return []
+
+    # Classify each rule to find file-pattern constraints
+    classified = [classify_constraint(r) for r in all_rules]
+    file_rules = [r for r in classified if r.get("type") == "file_pattern"]
+
+    if not file_rules:
+        return []
+
+    # Get changed files from git
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--name-only", "HEAD"],
+            cwd=str(ctx.project_root), capture_output=True, text=True, timeout=30,
+        )
+        changed = [f.strip() for f in result.stdout.splitlines() if f.strip()]
+    except Exception:
+        return []  # can't determine changed files — don't block
+
+    return check_file_constraints(file_rules, changed)
+
+
 # ── Run one session ────────────────────────────────────────────
 def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> bool:
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
@@ -370,6 +411,27 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
                 else:
                     knowledge_file.write_text(entry, encoding="utf-8")
                 success = False
+
+            # Constraint gate: check NEVER/ALWAYS/MUST rule violations
+            if success:
+                violations = _constraint_gate(ctx)
+                if violations:
+                    print(f"  [AutoAgent] CONSTRAINT GATE — {len(violations)} violation(s):")
+                    for v in violations:
+                        print(f"    ✗ {v['file']} violates: {v['rule']['rule']}")
+                    knowledge_file = ctx.memory_dir / "knowledge.md"
+                    entry = (
+                        f"\nRULE: [CONSTRAINT GATE] Session #{session_num} — "
+                        f"BLOCKED: {len(violations)} constraint violation(s).\n"
+                    )
+                    if knowledge_file.exists():
+                        knowledge_file.write_text(
+                            knowledge_file.read_text(encoding="utf-8") + entry,
+                            encoding="utf-8",
+                        )
+                    else:
+                        knowledge_file.write_text(entry, encoding="utf-8")
+                    success = False
 
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
                    success=success)
