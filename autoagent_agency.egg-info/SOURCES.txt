@@ -8,6 +8,7 @@ autoagent_agency.egg-info/top_level.txt
 engine/__init__.py
 engine/cli.py
 engine/conftest.py
+engine/constraint_checker.py
 engine/dashboard_server.py
 engine/event_emitter.py
 engine/init_agency.py
@@ -18,6 +19,7 @@ engine/registry.py
 engine/run.py
 engine/task_graph.py
 engine/test_cli.py
+engine/test_constraint_checker.py
 engine/test_dashboard.py
 engine/test_event_emitter.py
 engine/test_init_agency.py
