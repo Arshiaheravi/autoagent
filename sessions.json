@@ -2346,7 +2346,11 @@
       "src/cultivos/app.py",
       "tests/test_anomaly_widget.py"
     ],
-    "tests": {"before": 727, "after": 733, "status": "pass"},
+    "tests": {
+      "before": 727,
+      "after": 733,
+      "status": "pass"
+    },
     "frontend": {
       "status": "skip",
       "checks": 0,
@@ -2368,8 +2372,17 @@
       "autoagent/memory/backlog.md",
       "autoagent/NORTH_STAR.md"
     ],
-    "tests": {"before": 733, "after": 733, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "BRAIN session — no frontend changes"}
+    "tests": {
+      "before": 733,
+      "after": 733,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "BRAIN session \u2014 no frontend changes"
+    }
   },
   {
     "session": 110,
@@ -2383,8 +2396,17 @@
       "frontend/styles.css",
       "tests/test_fusion_widget.py"
     ],
-    "tests": {"before": 733, "after": 740, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "backend server not running"}
+    "tests": {
+      "before": 733,
+      "after": 740,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend server not running"
+    }
   },
   {
     "session": 111,
@@ -2397,8 +2419,17 @@
       "frontend/app.js",
       "frontend/styles.css"
     ],
-    "tests": {"before": 740, "after": 740, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed, backend not running"}
+    "tests": {
+      "before": 740,
+      "after": 740,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed, backend not running"
+    }
   },
   {
     "session": 112,
@@ -2412,8 +2443,17 @@
       "frontend/styles.css",
       "tests/test_soil_history.py"
     ],
-    "tests": {"before": 746, "after": 759, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
+    "tests": {
+      "before": 746,
+      "after": 759,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
   },
   {
     "session": 114,
@@ -2428,20 +2468,38 @@
       "src/cultivos/app.py",
       "tests/test_data_completeness.py"
     ],
-    "tests": {"before": 763, "after": 770, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend-only endpoint, no frontend changes"}
+    "tests": {
+      "before": 763,
+      "after": 770,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint, no frontend changes"
+    }
   },
   {
     "session": 115,
     "date": "2026-03-28",
     "time": "09:15",
     "type": "work",
-    "summary": "Added end-to-end farmer journey integration test proving the full Cerebro pipeline works from farm creation to treatment effectiveness — validates FODECIJAL TRL 4→5 integrated system operation",
+    "summary": "Added end-to-end farmer journey integration test proving the full Cerebro pipeline works from farm creation to treatment effectiveness \u2014 validates FODECIJAL TRL 4\u21925 integrated system operation",
     "files": [
       "tests/test_e2e_farmer_journey.py"
     ],
-    "tests": {"before": 770, "after": 772, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Test-only session, no frontend changes"}
+    "tests": {
+      "before": 770,
+      "after": 772,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Test-only session, no frontend changes"
+    }
   },
   {
     "session": 116,
@@ -2455,15 +2513,24 @@
       "src/cultivos/app.py",
       "tests/test_platform_status.py"
     ],
-    "tests": {"before": 772, "after": 779, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend-only endpoint, no frontend changes"}
+    "tests": {
+      "before": 772,
+      "after": 779,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint, no frontend changes"
+    }
   },
   {
     "session": 117,
     "date": "2026-03-28",
     "time": "10:30",
     "type": "brain",
-    "summary": "Researched new agent techniques and agriculture AI architectures — added file-pattern trigger table for automatic skill routing, region-aware recommendation references, and backlogged multi-region support task",
+    "summary": "Researched new agent techniques and agriculture AI architectures \u2014 added file-pattern trigger table for automatic skill routing, region-aware recommendation references, and backlogged multi-region support task",
     "files": [
       "autoagent/skills/INDEX.md",
       "autoagent/memory/knowledge.md",
@@ -2471,8 +2538,17 @@
       "autoagent/brain/sources.md",
       "autoagent/brain/techniques.md"
     ],
-    "tests": {"before": 779, "after": 779, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Brain session, no code changes"}
+    "tests": {
+      "before": 779,
+      "after": 779,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Brain session, no code changes"
+    }
   },
   {
     "session": 104,
@@ -2480,19 +2556,47 @@
     "time": "10:00",
     "type": "work",
     "summary": "Added NDVI, thermal, and health drill-down to field detail page so FODECIJAL reviewers can click any historical sensor record and see full analysis detail including pixel data, zone breakdowns, and component scores",
-    "files": ["frontend/field.js", "frontend/styles.css"],
-    "tests": {"before": 779, "after": 779, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright checks cover main dashboard only, field detail page changes are additive CSS+JS"}
+    "files": [
+      "frontend/field.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 779,
+      "after": 779,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright checks cover main dashboard only, field detail page changes are additive CSS+JS"
+    }
   },
   {
     "session": 118,
     "date": "2026-03-28",
     "time": "12:00",
     "type": "work",
-    "summary": "Added region-aware recommendations so Jalisco farms get tropical/volcanic context and Ontario farms get temperate/glacial context with CAD cost estimates — FODECIJAL reviewers see the system understands regional agriculture, not generic advice",
-    "files": ["src/cultivos/services/intelligence/regions.py", "src/cultivos/services/intelligence/recommendations.py", "src/cultivos/api/farm_recommendations.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "tests/test_region_recommendations.py"],
-    "tests": {"before": 779, "after": 794, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes — backend-only feature"}
+    "summary": "Added region-aware recommendations so Jalisco farms get tropical/volcanic context and Ontario farms get temperate/glacial context with CAD cost estimates \u2014 FODECIJAL reviewers see the system understands regional agriculture, not generic advice",
+    "files": [
+      "src/cultivos/services/intelligence/regions.py",
+      "src/cultivos/services/intelligence/recommendations.py",
+      "src/cultivos/api/farm_recommendations.py",
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/app.py",
+      "tests/test_region_recommendations.py"
+    ],
+    "tests": {
+      "before": 779,
+      "after": 794,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes \u2014 backend-only feature"
+    }
   },
   {
     "session": 119,
@@ -2500,9 +2604,21 @@
     "time": "13:00",
     "type": "work",
     "summary": "Enriched demo seeder with 6 months of realistic time-series data so FODECIJAL reviewers see dashboard trends, seasonal comparisons, and treatment effectiveness with populated data instead of point-in-time snapshots",
-    "files": ["scripts/seed_demo.py", "tests/test_seed_demo.py"],
-    "tests": {"before": 794, "after": 797, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes — seeder script only"}
+    "files": [
+      "scripts/seed_demo.py",
+      "tests/test_seed_demo.py"
+    ],
+    "tests": {
+      "before": 794,
+      "after": 797,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes \u2014 seeder script only"
+    }
   },
   {
     "session": 120,
@@ -2510,19 +2626,53 @@
     "time": "14:00",
     "type": "work",
     "summary": "Added year selector to seasonal comparison so FODECIJAL reviewers can see regenerative impact across multiple years, not just current season",
-    "files": ["src/cultivos/services/intelligence/seasonal_comparison.py", "src/cultivos/api/seasonal_comparison.py", "tests/test_seasonal_comparison.py", "frontend/field.html", "frontend/field.js", "frontend/styles.css"],
-    "tests": {"before": 797, "after": 801, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Server not running in test environment"}
+    "files": [
+      "src/cultivos/services/intelligence/seasonal_comparison.py",
+      "src/cultivos/api/seasonal_comparison.py",
+      "tests/test_seasonal_comparison.py",
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css"
+    ],
+    "tests": {
+      "before": 797,
+      "after": 801,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in test environment"
+    }
   },
   {
     "session": 122,
     "date": "2026-03-28",
     "time": "16:00",
     "type": "work",
-    "summary": "Added guided tour for FODECIJAL reviewers — tooltip overlay walks through 4 pages (dashboard, field detail, intel, knowledge) with step navigation and cross-page state",
-    "files": ["frontend/tour.js", "frontend/styles.css", "frontend/index.html", "frontend/field.html", "frontend/intel.html", "frontend/knowledge.html", "frontend/walkthrough.html", "tests/test_guided_tour.py"],
-    "tests": {"before": 801, "after": 817, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Server not running in test environment"}
+    "summary": "Added guided tour for FODECIJAL reviewers \u2014 tooltip overlay walks through 4 pages (dashboard, field detail, intel, knowledge) with step navigation and cross-page state",
+    "files": [
+      "frontend/tour.js",
+      "frontend/styles.css",
+      "frontend/index.html",
+      "frontend/field.html",
+      "frontend/intel.html",
+      "frontend/knowledge.html",
+      "frontend/walkthrough.html",
+      "tests/test_guided_tour.py"
+    ],
+    "tests": {
+      "before": 801,
+      "after": 817,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in test environment"
+    }
   },
   {
     "session": 123,
@@ -2536,8 +2686,17 @@
       "src/cultivos/api/__init__.py",
       "tests/test_portfolio_report.py"
     ],
-    "tests": {"before": 817, "after": 827, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend files changed — backend-only feature"}
+    "tests": {
+      "before": 817,
+      "after": 827,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend files changed \u2014 backend-only feature"
+    }
   },
   {
     "session": 124,
@@ -2551,8 +2710,17 @@
       "frontend/styles.css",
       "tests/test_economic_impact_card.py"
     ],
-    "tests": {"before": 827, "after": 835, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Server not running in test environment"}
+    "tests": {
+      "before": 827,
+      "after": 835,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in test environment"
+    }
   },
   {
     "session": 125,
@@ -2566,8 +2734,17 @@
       "frontend/styles.css",
       "tests/test_data_completeness_widget.py"
     ],
-    "tests": {"before": 835, "after": 843, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "BRAIN session — Playwright not run"}
+    "tests": {
+      "before": 835,
+      "after": 843,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "BRAIN session \u2014 Playwright not run"
+    }
   },
   {
     "session": 126,
@@ -2581,8 +2758,17 @@
       "frontend/styles.css",
       "tests/test_regional_card.py"
     ],
-    "tests": {"before": 843, "after": 851, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Server not started — Playwright skipped"}
+    "tests": {
+      "before": 843,
+      "after": 851,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not started \u2014 Playwright skipped"
+    }
   },
   {
     "session": 127,
@@ -2595,8 +2781,17 @@
       "frontend/app.js",
       "tests/test_farm_pdf_button.py"
     ],
-    "tests": {"before": 851, "after": 857, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
+    "tests": {
+      "before": 851,
+      "after": 857,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
   },
   {
     "session": 128,
@@ -2609,8 +2804,17 @@
       "frontend/field.js",
       "tests/test_carbon_widget.py"
     ],
-    "tests": {"before": 857, "after": 868, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
+    "tests": {
+      "before": 857,
+      "after": 868,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
   },
   {
     "session": 131,
@@ -2624,8 +2828,17 @@
       "frontend/styles.css",
       "tests/test_treatment_timing_card.py"
     ],
-    "tests": {"before": 879, "after": 887, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
+    "tests": {
+      "before": 879,
+      "after": 887,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
   },
   {
     "session": 132,
@@ -2642,8 +2855,17 @@
       "frontend/app.js",
       "tests/test_farm_carbon_summary.py"
     ],
-    "tests": {"before": 895, "after": 900, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
+    "tests": {
+      "before": 895,
+      "after": 900,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
   },
   {
     "session": 133,
@@ -2658,22 +2880,170 @@
       "autoagent/brain/sources.md",
       "autoagent/brain/techniques.md"
     ],
-    "tests": {"before": 900, "after": 900, "status": "skip"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Brain session — no code changes"}
+    "tests": {
+      "before": 900,
+      "after": 900,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Brain session \u2014 no code changes"
+    }
   },
   {
-    "session": 29, "date": "2026-03-28", "time": "08:45", "type": "work",
-    "summary": "Added pre-push test gate so the engine automatically verifies all tests pass after every work session — if tests are red, the session is marked failed and the failure is logged to knowledge.md",
-    "files": ["engine/run.py", "engine/test_run.py"],
-    "tests": {"before": 179, "after": 187, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}
+    "session": 29,
+    "date": "2026-03-28",
+    "time": "08:45",
+    "type": "work",
+    "summary": "Added pre-push test gate so the engine automatically verifies all tests pass after every work session \u2014 if tests are red, the session is marked failed and the failure is logged to knowledge.md",
+    "files": [
+      "engine/run.py",
+      "engine/test_run.py"
+    ],
+    "tests": {
+      "before": 179,
+      "after": 187,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
   },
   {
-    "session": 31, "date": "2026-03-28", "time": "12:00", "type": "work",
+    "session": 31,
+    "date": "2026-03-28",
+    "time": "12:00",
+    "type": "work",
     "summary": "Added quality score per session so the agent tracks productivity metrics (tasks completed, tests added/broken, retries) and the dashboard shows a 0-100 quality score per session",
-    "files": ["engine/run.py", "engine/test_run.py", "engine/dashboard_server.py"],
-    "tests": {"before": 187, "after": 190, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No live server"},
-    "quality": {"tasks_completed": 1, "tests_added": 3, "tests_broken": 0, "retries": 0, "duration_seconds": 600, "score": 76}
+    "files": [
+      "engine/run.py",
+      "engine/test_run.py",
+      "engine/dashboard_server.py"
+    ],
+    "tests": {
+      "before": 187,
+      "after": 190,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No live server"
+    },
+    "quality": {
+      "tasks_completed": 1,
+      "tests_added": 3,
+      "tests_broken": 0,
+      "retries": 0,
+      "duration_seconds": 600,
+      "score": 76
+    }
+  },
+  {
+    "session": 32,
+    "date": "2026-03-28",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Added continuous runner mode so users can run unattended multi-project sessions with --continuous --all instead of bash loops",
+    "files": [
+      "engine/run.py",
+      "engine/cli.py",
+      "engine/test_run.py",
+      "engine/test_cli.py"
+    ],
+    "tests": {
+      "before": 190,
+      "after": 197,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes"
+    },
+    "quality": {
+      "tasks_completed": 1,
+      "tests_added": 7,
+      "tests_broken": 0,
+      "retries": 0,
+      "duration_seconds": 600,
+      "score": 100
+    }
+  },
+  {
+    "session": 33,
+    "date": "2026-03-28",
+    "time": "16:00",
+    "type": "work",
+    "summary": "Added memory eviction so stale knowledge and old activity entries get archived automatically, keeping agent context lean as sessions accumulate",
+    "files": [
+      "engine/memory.py",
+      "engine/test_memory.py",
+      "templates/meta/PROMPT.md"
+    ],
+    "tests": {
+      "before": 197,
+      "after": 201,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
+  },
+  {
+    "session": 34,
+    "date": "2026-03-28",
+    "time": "18:00",
+    "type": "work",
+    "summary": "Added cross-project skill sharing so a skill discovered in one project can be promoted to benefit all projects, plus knowledge cross-pollination to extract universal rules",
+    "files": [
+      "engine/registry.py",
+      "engine/cli.py",
+      "engine/test_registry.py",
+      "engine/test_cli.py"
+    ],
+    "tests": {
+      "before": 201,
+      "after": 208,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
+  },
+  {
+    "session": 35,
+    "date": "2026-03-28",
+    "time": "22:00",
+    "type": "work",
+    "summary": "Added auto-backlog generation so the agent can self-sustain when tasks run low by scanning for test gaps and North Star metric gaps",
+    "files": [
+      "engine/orchestrator.py",
+      "engine/test_orchestrator.py"
+    ],
+    "tests": {
+      "before": 208,
+      "after": 211,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
   }
 ]

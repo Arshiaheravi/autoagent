@@ -12,6 +12,7 @@ engine/dashboard_server.py
 engine/event_emitter.py
 engine/init_agency.py
 engine/intake.py
+engine/memory.py
 engine/orchestrator.py
 engine/registry.py
 engine/run.py
@@ -22,6 +23,7 @@ engine/test_event_emitter.py
 engine/test_init_agency.py
 engine/test_intake.py
 engine/test_integration.py
+engine/test_memory.py
 engine/test_orchestrator.py
 engine/test_packaging.py
 engine/test_registry.py
