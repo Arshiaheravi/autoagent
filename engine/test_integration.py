@@ -242,3 +242,91 @@ def test_run_session_emits_end_event(tmp_path):
     assert len(end_events) >= 1, f"No session_end event found. Events: {events}"
     assert end_events[0]["session"] == 3
     assert end_events[0]["project"] == "testproject"
+
+
+# ── Tests 7-9: Multi-project isolation ──────────────────────────
+
+
+def _register_three_projects(tmp_path):
+    """Register 3 projects with distinct roots and return their contexts."""
+    projects = []
+    for name in ["alpha", "beta", "gamma"]:
+        root = tmp_path / name
+        root.mkdir()
+        ctx = intake.setup_project(
+            name=name,
+            project_root=root,
+            project_md=f"# Project: {name}\n\nProject {name} description.",
+            north_star_md=f"# North Star\n\nShip {name} fast.",
+            backlog_md=f"# Backlog\n\n- [ ] Build {name} feature",
+            tech_stack="Python",
+            test_command=f"echo '{name} tests'",
+        )
+        projects.append(ctx)
+    return projects
+
+
+def test_multi_project_isolated_paths(tmp_path):
+    """3 registered projects have completely separate memory, sessions, and events paths."""
+    projects = _register_three_projects(tmp_path)
+
+    paths_seen = {"memory": set(), "sessions": set(), "events": set(), "home": set()}
+    for ctx in projects:
+        paths_seen["memory"].add(str(ctx.memory_dir))
+        paths_seen["sessions"].add(str(ctx.sessions_file))
+        paths_seen["events"].add(str(ctx.events_file))
+        paths_seen["home"].add(str(ctx.project_home))
+
+    # All 3 projects have unique paths — no overlap
+    for key, s in paths_seen.items():
+        assert len(s) == 3, f"{key} paths are not unique: {s}"
+
+    # Each project's memory dir exists and has its own backlog content
+    for ctx in projects:
+        assert ctx.memory_dir.exists()
+        backlog = (ctx.memory_dir / "backlog.md").read_text()
+        assert ctx.name in backlog, f"Backlog for {ctx.name} doesn't contain project name"
+
+
+def test_multi_project_independent_test_mode(tmp_path, capsys):
+    """run_project(test_mode=True) works independently for each of 3 projects."""
+    projects = _register_three_projects(tmp_path)
+
+    for ctx in projects:
+        run_module.run_project(ctx, test_mode=True)
+
+    captured = capsys.readouterr()
+    # Each project should appear in the dry-run output
+    for name in ["alpha", "beta", "gamma"]:
+        assert f"DRY RUN for {name}" in captured.out, \
+            f"DRY RUN not found for {name} in output"
+
+
+def test_multi_project_events_isolation(tmp_path):
+    """Events emitted for one project don't appear in another project's events file."""
+    projects = _register_three_projects(tmp_path)
+
+    # Sync templates for all projects (needed by run_session)
+    for ctx in projects:
+        run_module._sync_templates(ctx)
+        if ctx.events_file.exists():
+            ctx.events_file.unlink()
+
+    # Run a fake session for each project with distinct session numbers
+    fake_events = [
+        {"type": "assistant", "message": {"content": [{"type": "text", "text": "done"}]}},
+        {"type": "result", "cost_usd": 0.01},
+    ]
+    for i, ctx in enumerate(projects):
+        with patch("subprocess.Popen", return_value=_fake_popen_events(fake_events)):
+            run_module.run_session(ctx, "work", 100 + i)
+
+    # Verify each project's events only contain that project's data
+    for i, ctx in enumerate(projects):
+        events = event_emitter.read_events(ctx.events_file)
+        project_names = {e.get("project") for e in events}
+        assert project_names == {ctx.name}, \
+            f"Project {ctx.name} events contain other projects: {project_names}"
+        sessions = {e.get("session") for e in events if e.get("session") is not None}
+        assert 100 + i in sessions, \
+            f"Project {ctx.name} missing expected session {100 + i}, got {sessions}"
