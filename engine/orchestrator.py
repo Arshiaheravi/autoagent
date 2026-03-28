@@ -169,6 +169,129 @@ REASON: <one sentence why this agent>
 """
 
 
+def _count_unchecked_backlog(backlog_text: str) -> int:
+    """Count unchecked items in backlog text.
+
+    Counts both '- [ ]' checkbox items and '### N.' numbered headings
+    (the two backlog formats used in practice).
+    """
+    count = 0
+    for line in backlog_text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("- [ ]") or stripped.startswith("### "):
+            count += 1
+    return count
+
+
+def _find_test_gaps(project_root: Path) -> list[dict]:
+    """Scan project_root for Python modules without corresponding test files.
+
+    Returns list of {"module": "name.py", "has_tests": bool, "test_count": int}.
+    """
+    gaps = []
+    # Find all .py files in project root (non-recursive first level + common dirs)
+    py_files = []
+    for p in project_root.glob("*.py"):
+        if not p.name.startswith("test_") and not p.name.startswith("__"):
+            py_files.append(p)
+    # Also check src/ and engine/ subdirs
+    for subdir in ["src", "engine", "lib", "app"]:
+        sd = project_root / subdir
+        if sd.exists():
+            for p in sd.glob("*.py"):
+                if not p.name.startswith("test_") and not p.name.startswith("__"):
+                    py_files.append(p)
+
+    # Find all test files
+    test_files = set()
+    for p in project_root.rglob("test_*.py"):
+        test_files.add(p.stem)  # e.g., "test_app"
+
+    for py_file in py_files:
+        module_name = py_file.stem
+        expected_test = f"test_{module_name}"
+        has_tests = expected_test in test_files
+
+        # Count test functions in the test file if it exists
+        test_count = 0
+        if has_tests:
+            for tf in project_root.rglob(f"{expected_test}.py"):
+                content = tf.read_text(encoding="utf-8", errors="ignore")
+                test_count += content.count("\ndef test_")
+                break
+
+        gaps.append({
+            "module": py_file.name,
+            "has_tests": has_tests,
+            "test_count": test_count,
+        })
+
+    return gaps
+
+
+def auto_generate_backlog(ctx: "ProjectContext") -> list[str]:
+    """Generate EARS-quality backlog items when backlog has <3 unchecked items.
+
+    Scans for:
+    1. Test gaps — modules with no test file or <5 tests
+    2. North Star gaps — metrics below target
+
+    Returns list of EARS-formatted strings (trigger + test name + file scope).
+    """
+    backlog_file = ctx.memory_dir / "backlog.md"
+    backlog_text = ""
+    if backlog_file.exists():
+        backlog_text = backlog_file.read_text(encoding="utf-8")
+
+    if _count_unchecked_backlog(backlog_text) >= 3:
+        return []
+
+    items = []
+
+    # 1. Test gaps
+    gaps = _find_test_gaps(ctx.project_root)
+    for gap in gaps:
+        mod = gap["module"]
+        mod_stem = mod.replace(".py", "")
+        if not gap["has_tests"]:
+            items.append(
+                f"When {mod} has zero test coverage, add unit tests. "
+                f"Test: `test_{mod_stem}_basic`. "
+                f"Files: {mod}, test_{mod_stem}.py (~3 tests)"
+            )
+        elif gap["test_count"] < 5:
+            items.append(
+                f"When {mod} has only {gap['test_count']} tests (<5), "
+                f"add tests for uncovered branches. "
+                f"Test: `test_{mod_stem}_edge_cases`. "
+                f"Files: test_{mod_stem}.py (~{5 - gap['test_count']} tests)"
+            )
+
+    # 2. North Star gaps
+    ns_file = ctx.project_home / "NORTH_STAR.md"
+    if ns_file.exists():
+        ns_text = ns_file.read_text(encoding="utf-8")
+        for line in ns_text.splitlines():
+            if "|" in line and "---" not in line and "Metric" not in line:
+                parts = [p.strip() for p in line.split("|") if p.strip()]
+                if len(parts) >= 3:
+                    metric, current, target = parts[0], parts[1], parts[2]
+                    try:
+                        cur_val = int(current)
+                        tgt_val = int(target)
+                        if cur_val < tgt_val:
+                            items.append(
+                                f"When {metric.lower()} is {cur_val} (target: {tgt_val}), "
+                                f"close the gap. "
+                                f"Test: `test_{metric.lower().replace(' ', '_')}_improvement`. "
+                                f"Files: relevant module (~2 tests)"
+                            )
+                    except ValueError:
+                        pass
+
+    return items
+
+
 def generate_agent_md(name: str, description: str, project_name: str) -> str:
     """Generate an agent .md file from a user-provided description.
 

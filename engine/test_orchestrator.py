@@ -293,3 +293,80 @@ def test_detect_agent_skips_nonexistent(project_with_agents):
     ct.write_text("# Current Task: (none)\n")
     result = _detect_agent(project_with_agents, "work")
     assert result is None
+
+
+# ── Auto-backlog generation ──
+
+def test_auto_backlog_skips_when_enough(project_with_agents):
+    """auto_generate_backlog returns [] when backlog has ≥3 unchecked items."""
+    # project_with_agents fixture already writes 4 unchecked tasks
+    items = orchestrator.auto_generate_backlog(project_with_agents)
+    assert items == []
+
+
+def test_auto_backlog_generates_items(tmp_path, isolated_agency_home):
+    """auto_generate_backlog scans for test gaps and generates EARS items."""
+    # Set up a project with a nearly-empty backlog and some Python modules
+    proj = tmp_path / "scanproj"
+    proj.mkdir()
+    ctx = registry.register("scanproj", proj)
+    ctx.ensure_dirs()
+
+    # Write a near-empty backlog (only 1 unchecked item)
+    (ctx.memory_dir / "backlog.md").write_text(
+        "# Backlog\n\n- [ ] One remaining task\n"
+    )
+
+    # Write PROJECT.md with a test command
+    (ctx.project_home / "PROJECT.md").write_text(
+        "# Project\n\n### Test Command\n```\npython3 -m pytest tests/ -q\n```\n"
+    )
+
+    # Write NORTH_STAR.md
+    (ctx.project_home / "NORTH_STAR.md").write_text(
+        "# North Star\n\n| Metric | Current | Target |\n"
+        "|--------|---------|--------|\n"
+        "| Tests passing | 5 | 50 |\n"
+    )
+
+    # Create some Python modules in the project root
+    (proj / "app.py").write_text("def main(): pass\n")
+    (proj / "utils.py").write_text("def helper(): pass\n")
+    # Only one test file with few tests
+    tests_dir = proj / "tests"
+    tests_dir.mkdir()
+    (tests_dir / "test_app.py").write_text(
+        "def test_main(): pass\n"
+    )
+    # utils.py has NO test file at all
+
+    items = orchestrator.auto_generate_backlog(ctx)
+    assert len(items) >= 1
+    # Each item should have EARS-quality: trigger word (When/If) and a test name
+    for item in items:
+        assert any(kw in item for kw in ("When ", "If ", "While ")), \
+            f"Item lacks EARS trigger: {item}"
+        assert "test_" in item.lower(), f"Item lacks test name: {item}"
+
+
+def test_auto_backlog_ears_quality(tmp_path, isolated_agency_home):
+    """Generated items have quantified scope (files to change)."""
+    proj = tmp_path / "earsproj"
+    proj.mkdir()
+    ctx = registry.register("earsproj", proj)
+    ctx.ensure_dirs()
+
+    (ctx.memory_dir / "backlog.md").write_text("# Backlog\n")
+    (ctx.project_home / "PROJECT.md").write_text("# Project\n")
+    (ctx.project_home / "NORTH_STAR.md").write_text("# North Star\n")
+
+    # Create modules without tests
+    (proj / "server.py").write_text("def serve(): pass\n")
+    (proj / "models.py").write_text("class User: pass\n")
+
+    items = orchestrator.auto_generate_backlog(ctx)
+    assert len(items) >= 1
+    # Each item should mention files to change
+    for item in items:
+        assert "File" in item or "file" in item, \
+            f"Item lacks file scope: {item}"
