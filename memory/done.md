@@ -1,6 +1,23 @@
 # Done
 
+## 2026-03-29
+- **[SESSION #167] Meta session** — Fixed meta push branch (master→V2), fixed test history ordering, pruned knowledge.md, added 4 backlog tasks (#90-93)
+- **[SESSION #166] Treatment effectiveness cards** — Before/after health comparison per applied treatment on field page, with delta display and status badges (10 new tests, 1178 total)
+- **[SESSION #165] Soil CSV import page** — /importar-suelo with farm/field selector, CSV preview, bulk import with results display (17 new tests, 1168 total)
+
 ## 2026-03-28
+- **[SESSION #164] Farm/field management CRUD page** — Added /gestion page with farm create/edit/delete, field create/edit/delete under selected farm, confirmation dialogs, inline edit modals, validation (22 new tests, 1151 total)
+- **[SESSION #163] Farm recommendations page** — Added /recomendaciones page with Cerebro treatment cards showing urgency/organic/ancestral badges, MXN cost estimates, regional context, and farm stats strip (20 new tests, 1129 total)
+- **[SESSION #162] Deep brain+meta session** — Trimmed activity_log 107KB→7KB, pruned knowledge.md 21.7KB→13.8KB, added crash-resilient session digest pattern, replenished backlog to 8 tasks
+- **[SESSION #161] Enhanced registration form** — Added confirm password field, farm association dropdown (fetched from API), password match/length validation, and farm_id in register payload (10 new tests, 1109 total)
+- **[SESSION #160] Batch health portfolio grid on intel page** — Added color-coded field health cards to intel dashboard showing scores, trends, and data sources for all fields across farms (8 new tests, 1099 total)
+- **[SESSION #159] Seasonal performance chart on field detail** — Added Chart.js grouped bar chart showing avg health score by season (temporal/secas) across years (8 new tests, 1091 total) [backfilled — session crashed before logging]
+- **[SESSION #157] Drone flight log page** — Added /vuelos page with cross-farm sortable flight table, drone/mission filters, fleet stats strip (total flights, hours, hectares, images, drones), and nav integration across all pages (15 new tests, 1083 total)
+- **[SESSION #156] Seasonal risk alerts card on field detail page** — Added TEK calendar card showing current season, crop-specific alerts with type color coding (preparacion/siembra/cosecha/mantenimiento), and month ranges (9 new tests, 1068 total)
+- **[SESSION #155] NDVI history chart on field detail page** — Added Chart.js line+area chart with dual Y-axes showing NDVI mean trend and stress percentage over time, with chronological sorting and empty-state hiding (7 new tests, 1059 total)
+- **[SESSION #154] Portfolio PDF download button on dashboard** — Added "Descargar Reporte de Portafolio" button with fetch+blob download pattern, generates multi-farm PDF with health, carbon, and economic summary (5 new tests, 1052 total)
+- **[SESSION #152] Field boundary map on field detail** — Added Leaflet map with polygon visualization from boundary_coordinates, green fill, auto-fit bounds, and graceful null handling (10 new tests, 1047 total)
+- **[SESSION #151] Demo data seeding from dashboard** — Added POST /api/demo/seed endpoint + "Cargar datos de ejemplo" button that seeds 3 Jalisco farms with 6 months of time-series data for instant FODECIJAL demos (6 new tests, 1037 total)
 - **[SESSION #150] Notification history page** — Added /notificaciones page with cross-farm alert list, severity/type/status filters, acknowledge buttons, and summary stats strip (17 new tests, 1031 total)
 - **[SESSION #149] Enhanced Cerebro intelligence summary card** — Added top risk indicator, next recommended action, yield estimate range, and sensor confidence to the Cerebro card on field detail page (10 new tests, 1014 total)
 - **[SESSION #145] Growth stage timeline on field detail** — Added horizontal proportional timeline showing all phenology stages with current stage highlighted, day ranges, water/nutrient needs, and progress needle (9 new tests, 1004 total) [backfilled — session crashed before logging]

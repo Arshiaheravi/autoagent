@@ -8,39 +8,64 @@
 
 ---
 
-### 55. Farm creation + demo data seeding from UI
-- API exists: POST /api/demo/seed (or needs creation)
-- Add "Cargar datos de ejemplo" button for new farms — seeds sample fields, health scores, soil data, treatments
-- Tests: seed creates expected records, button triggers seeding
-- WHY: Grant reviewers need to see a populated dashboard instantly — no manual data entry for demos
+### 85. Interactive API docs page at /docs-api
+- OpenAPI already served by FastAPI at /docs — create a branded cultivOS API reference page
+- Clean landing page linking to /docs (Swagger) and /redoc with cultivOS branding, Spanish descriptions, example payloads
+- Tests: page loads, links to /docs and /redoc present, cultivOS branding visible
+- WHY: FODECIJAL reviewers evaluating TRL 5-6 want to see developer-ready APIs — shows platform maturity
 
-### 56. Field boundary drawing on map
-- Field detail shows field info but no map visualization
-- Add a simple map view showing field boundaries (if coordinates exist) using Leaflet or similar lightweight lib
-- Tests: map container renders, handles fields without coordinates gracefully
-- WHY: Spatial intelligence is core to precision agriculture — FODECIJAL expects geo-aware field visualization
+### 86. Farm overview summary card on dashboard
+- APIs exist: GET /api/farms/{farm_id}/fields, GET /api/farms/{farm_id}/economic-impact, GET /api/farms/{farm_id}/heatmap
+- Add an expanded summary card when farm is selected: field count, total hectares, latest health summary, treatment count, top risk
+- Tests: card renders with seeded farm, shows field count and hectares, shows health summary
+- WHY: Single-glance farm health overview — replaces needing to click into each field individually
 
-### 57. Portfolio PDF download button on dashboard
-- API exists: POST /api/reports/portfolio
-- Add "Descargar Reporte de Portafolio" button on dashboard (visible when any farm loaded)
-- Downloads multi-farm PDF with health table, carbon aggregate, economic impact
-- Tests: button renders, POST triggers download, handles empty farm list
-- WHY: Grant reviewers get a single PDF proving cross-farm intelligence — essential for FODECIJAL "scalable platform" narrative
+### 87. Multi-farm comparison table on intel page
+- API exists: GET /api/intel/farm-comparison — side-by-side farm metrics
+- Existing intel.js already has some comparison — enhance with sortable columns, sparkline trends, export CSV button
+- Tests: comparison table renders, sorting works, CSV export button present
+- WHY: Portfolio-level decision support — FODECIJAL reviewers see intelligence at scale
 
-### 61. Drone flight log page
-- API exists: GET /api/farms/{id}/fields/{id}/flights (list + stats)
-- Create flights.html showing all flight logs across fields — sortable table with date, field, drone type, duration, area covered + summary stats (total flights, total hectares, hours flown)
-- Tests: page renders, flight list displays, stats compute correctly, empty state handled
-- WHY: FODECIJAL drone-as-a-service narrative needs visible flight operations — reviewers see the platform manages drone missions, not just imagery
+### 88. Onboarding wizard for new farms
+- APIs exist: POST /api/farms, POST /api/farms/{id}/fields
+- Multi-step wizard: name farm → add fields → set crop types → optional soil data → done
+- Tests: wizard steps render, step navigation works, farm created on completion
+- WHY: FODECIJAL demo flow — reviewer creates a farm in 60 seconds vs navigating CRUD forms
+
+### 89. Field health history timeline page
+- APIs exist: GET /api/farms/{farm_id}/fields/{field_id}/health/history, GET /api/farms/{farm_id}/fields/{field_id}/treatments
+- Dedicated timeline view combining health scores + treatments + alerts on a single chronological axis
+- Tests: timeline renders, events sorted by date, treatment events show outcomes
+- WHY: Longitudinal intelligence — proves platform tracks farm health over time
+
+### 90. Soil analysis history page at /suelo
+- APIs exist: GET /api/farms/{farm_id}/fields/{field_id}/soil (list), GET /api/intel/soil-trends
+- Dedicated page: field selector → soil analysis timeline with pH, organic matter, NPK trends as Chart.js line charts
+- Tests: page loads, chart containers render, soil data displayed for selected field
+- WHY: Proves data pipeline depth — FODECIJAL reviewers see historical soil tracking, not just snapshots
+
+### 91. Alert configuration page at /alertas-config
+- APIs exist: GET/POST/PUT /api/farms/{farm_id}/alert-config
+- Farm selector → threshold sliders for health score, NDVI, thermal, soil moisture → save config
+- Tests: page loads, config form renders, save button sends PUT, current config loads on select
+- WHY: Shows operational maturity — farmers configure their own alert thresholds instead of one-size-fits-all
+
+### 92. Crop rotation planner page at /rotacion
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/rotation
+- Field selector → visual rotation calendar showing suggested crops per season with soil benefit notes
+- Tests: page loads, rotation plan renders, season cards show crop + benefit, empty state for no data
+- WHY: Regenerative agriculture showcase — rotation is core to soil health, directly supports FODECIJAL regenerative narrative
+
+### 93. Farm economic impact report page at /impacto-economico
+- APIs exist: GET /api/farms/{farm_id}/economic-impact, GET /api/intel/economics
+- Farm selector → savings breakdown (water, fertilizer, yield), MXN amounts, before/after comparison
+- Tests: page loads, economic cards render with MXN values, chart shows savings categories
+- WHY: $414K MXN/farm/year is the business case — a dedicated page makes the ROI undeniable for grant reviewers
 
 ---
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 - Reference architecture: Farmer.Chat (830K users, $0.35/farmer) — see knowledge.md "WhatsApp Reference Architecture"
-- Additional reference: Krushak AgriChat Bot (github.com/astronova001/Krushak-Agri-Chat-Bot) — Django + Gemini + WhatsApp with voice + multi-language via LLM prompting (no separate NLP pipeline needed)
 - Pattern: Whisper ASR → translate to English → Claude API RAG → translate to Spanish → TTS
-- Progressive onboarding: Start → Category → Crop Selection → voice/text query
-- Follow-up suggestions increase engagement 45%
-- Use cultivOS knowledge bases (fertilizers, ancestral, crops) as RAG source
 ### 21. Voice-to-insight pipeline (blocked on WhatsApp)

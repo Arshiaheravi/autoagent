@@ -55,12 +55,19 @@ Add tasks you noticed are missing but should be done.
 ### Update knowledge.md
 If you found a pattern about the codebase that isn't in `autoagent/memory/knowledge.md`, add it.
 
+### Prune knowledge.md (if over 15K tokens)
+knowledge.md grows ~500 tokens per session. When it exceeds ~15K tokens, prune:
+1. **Delete reflexion entries older than 7 days** where RULE is a hyper-specific UI detail (e.g., "scale bar width using X * 5") — these are frozen implementation notes, not reusable rules
+2. **Merge duplicate rules** — if 3+ reflexions say "add fetch to Promise.all array", keep one canonical version
+3. **Keep**: rules about failure recovery, composition patterns, test fixture gotchas, and anything with a WHEN condition that applies across tasks
+4. Goal: keep knowledge.md under 12K tokens. The test suite history table and WhatsApp architecture sections are evergreen — don't prune those.
+
 ## STEP 4 — COMMIT
 Read `autoagent/memory/project_root.md` for the autoagent path, then:
 ```bash
 git -C "[PROJECT_ROOT]/autoagent" add .
 git -C "[PROJECT_ROOT]/autoagent" commit -m "meta: [what you improved] — [why]"
-git -C "[PROJECT_ROOT]/autoagent" push origin master
+git -C "[PROJECT_ROOT]/autoagent" push origin V2
 ```
 
 ## STEP 5 — LOG

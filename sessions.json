@@ -3319,104 +3319,422 @@
     }
   },
   {
-    "session": 36,
-    "date": "2026-03-29",
-    "time": "00:00",
-    "type": "work",
-    "summary": "Added frontend change detection and screenshot thumbnails so sessions that edit UI files get visual proof in the dashboard",
-    "files": [
-      "engine/run.py",
-      "engine/dashboard_server.py",
-      "engine/test_run.py",
-      "engine/test_dashboard.py"
-    ],
-    "tests": {
-      "before": 211,
-      "after": 217,
-      "status": "pass"
-    },
-    "frontend": {
-      "status": "skip",
-      "checks": 0,
-      "failures": 0,
-      "notes": "Engine-only changes, no frontend server"
-    }
-  },
-  {
-    "session": 37,
+    "session": 151,
     "date": "2026-03-28",
-    "time": "16:09",
+    "time": "14:00",
     "type": "work",
-    "summary": "Split run.py (666 lines) into run.py + session_helpers.py so each file stays under the 300-line limit",
+    "summary": "Added demo data seeding button on dashboard so FODECIJAL reviewers can populate the platform with realistic Jalisco farm data in one click",
     "files": [
-      "engine/run.py",
-      "engine/session_helpers.py",
-      "engine/test_session_helpers.py"
+      "src/cultivos/api/demo.py",
+      "frontend/index.html",
+      "frontend/app.js",
+      "tests/test_demo_seed_endpoint.py"
     ],
     "tests": {
-      "before": 241,
-      "after": 250,
+      "before": 1031,
+      "after": 1037,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes"
-    },
-    "quality": {
-      "tasks_completed": 1,
-      "tests_added": 9,
-      "tests_broken": 0,
-      "retries": 0,
-      "duration_seconds": 0,
-      "score": 100
+      "notes": "Server not running"
     }
   },
   {
-    "session": 38,
+    "session": 152,
     "date": "2026-03-28",
     "time": "15:00",
     "type": "work",
-    "summary": "Extracted dashboard HTML renderers into separate module so dashboard_server.py fits under the 300-line rule",
+    "summary": "Added field boundary map to field detail page so reviewers see spatial intelligence with polygon boundaries on a real map",
     "files": [
-      "engine/dashboard_html.py",
-      "engine/dashboard_server.py",
-      "engine/test_dashboard_html.py"
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_frontend_field_map.py"
     ],
     "tests": {
-      "before": 250,
-      "after": 253,
+      "before": 1037,
+      "after": 1047,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Pure extraction, no UI changes"
+      "notes": "Server not running"
     }
   },
   {
-    "session": 39,
+    "session": 153,
     "date": "2026-03-28",
-    "time": "23:30",
-    "type": "work",
-    "summary": "Dashboard now shows progress percentage, feature names, and reliability instead of developer metrics \u2014 non-technical users see their project in plain language",
+    "time": "16:00",
+    "type": "brain",
+    "summary": "Researched 13 new sources, implemented sub-task context isolation and self-correction single-strategy rules, replenished backlog with 6 new field-detail widget tasks surfacing unsurfaced backend APIs",
     "files": [
-      "engine/dashboard_html.py",
-      "engine/dashboard_server.py",
-      "engine/test_dashboard_html.py"
+      "autoagent/PROMPT.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md"
     ],
     "tests": {
-      "before": 253,
-      "after": 257,
+      "before": 1047,
+      "after": 1047,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Brain session \u2014 no code changes"
+    }
+  },
+  {
+    "session": 154,
+    "date": "2026-03-28",
+    "time": "17:00",
+    "type": "work",
+    "summary": "Added portfolio PDF download button to dashboard so grant reviewers can export a single multi-farm report with health, carbon, and economic data",
+    "files": [
+      "frontend/index.html",
+      "frontend/app.js",
+      "tests/test_frontend_portfolio_pdf.py"
+    ],
+    "tests": {
+      "before": 1047,
+      "after": 1052,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Pure HTML rendering, no server needed"
+      "notes": "No server running, button follows validated fetch+blob pattern"
+    }
+  },
+  {
+    "session": 155,
+    "date": "2026-03-28",
+    "time": "18:00",
+    "type": "work",
+    "summary": "Added NDVI history chart to field detail page so reviewers see vegetation health trends visualized over time with stress zones",
+    "files": [
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_frontend_ndvi_chart.py"
+    ],
+    "tests": {
+      "before": 1052,
+      "after": 1059,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Canvas presence tested via pytest, no Playwright needed"
+    }
+  },
+  {
+    "session": 156,
+    "date": "2026-03-28",
+    "time": "19:00",
+    "type": "work",
+    "summary": "Added seasonal risk alerts card to field detail page so reviewers see Cerebro understands crop calendars with TEK-based season-specific alerts",
+    "files": [
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_seasonal_alerts_card.py"
+    ],
+    "tests": {
+      "before": 1059,
+      "after": 1068,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Widget follows validated card pattern, no Playwright needed"
+    }
+  },
+  {
+    "session": 157,
+    "date": "2026-03-28",
+    "time": "20:00",
+    "type": "work",
+    "summary": "Added drone flight log page at /vuelos so FODECIJAL reviewers see the platform manages drone operations with sortable flight history, fleet stats, and field coverage",
+    "files": [
+      "frontend/flights.html",
+      "frontend/flights.js",
+      "frontend/styles.css",
+      "src/cultivos/app.py",
+      "frontend/intel.html",
+      "frontend/knowledge.html",
+      "frontend/notifications.html",
+      "frontend/status.html",
+      "frontend/field.html",
+      "tests/test_flights_page.py"
+    ],
+    "tests": {
+      "before": 1068,
+      "after": 1083,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "New page follows validated notifications.html pattern"
+    }
+  },
+  {
+    "session": 158,
+    "date": "2026-03-28",
+    "time": "21:00",
+    "type": "meta",
+    "summary": "Trimmed PROMPT.md by 25% (removed academic citations), fixed knowledge.md test history, updated NORTH_STAR metrics",
+    "files": [
+      ".autoagent/PROMPT.md",
+      ".autoagent/memory/knowledge.md",
+      ".autoagent/NORTH_STAR.md"
+    ],
+    "tests": {
+      "before": 1083,
+      "after": 1083,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Meta session \u2014 no code changes"
+    }
+  },
+  {
+    "session": 159,
+    "date": "2026-03-28",
+    "time": "22:00",
+    "type": "work",
+    "summary": "Added seasonal performance chart to field detail page so reviewers see health score trends across temporal and secas seasons over multiple years",
+    "files": [
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_seasonal_performance_chart.py"
+    ],
+    "tests": {
+      "before": 1083,
+      "after": 1091,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Chart follows validated NDVI chart pattern"
+    },
+    "notes": "Backfilled \u2014 session crashed before logging"
+  },
+  {
+    "session": 160,
+    "date": "2026-03-28",
+    "time": "23:00",
+    "type": "work",
+    "summary": "Added batch health portfolio grid to intel page so reviewers see color-coded health cards for all fields across farms in one view",
+    "files": [
+      "frontend/intel.html",
+      "frontend/intel.js",
+      "frontend/styles.css",
+      "tests/test_batch_health_grid.py"
+    ],
+    "tests": {
+      "before": 1091,
+      "after": 1099,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
+  },
+  {
+    "session": 161,
+    "date": "2026-03-28",
+    "time": "23:30",
+    "type": "work",
+    "summary": "Enhanced registration form with confirm password, farm dropdown, and validation so FODECIJAL reviewers see a complete self-service auth flow",
+    "files": [
+      "frontend/login.html",
+      "frontend/login.js",
+      "tests/test_registration_page.py"
+    ],
+    "tests": {
+      "before": 1099,
+      "after": 1109,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
+  },
+  {
+    "session": 162,
+    "date": "2026-03-28",
+    "time": "23:59",
+    "type": "brain",
+    "summary": "Brain research + meta improvements: trimmed activity log 107KB to 7KB (93% reduction), pruned knowledge.md 21.7KB to 13.8KB, added crash-resilient session digest pattern, replenished backlog from 2 to 8 tasks",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/NORTH_STAR.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md"
+    ],
+    "tests": {
+      "before": 1109,
+      "after": 1109,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Brain session \u2014 no code changes"
+    }
+  },
+  {
+    "session": 163,
+    "date": "2026-03-29",
+    "time": "00:30",
+    "type": "work",
+    "summary": "Added farm recommendations page so FODECIJAL reviewers can see Cerebro AI-powered treatment cards with urgency levels, organic badges, ancestral methods, and cost estimates per field",
+    "files": [
+      "frontend/recommendations.html",
+      "frontend/recommendations.js",
+      "frontend/styles.css",
+      "src/cultivos/app.py",
+      "tests/test_recommendations_page.py"
+    ],
+    "tests": {
+      "before": 1109,
+      "after": 1129,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
+  },
+  {
+    "session": 164,
+    "date": "2026-03-29",
+    "time": "01:00",
+    "type": "work",
+    "summary": "Added farm and field management page so farmers can create, edit, and delete their farms and fields through a simple interface",
+    "files": [
+      "frontend/management.html",
+      "frontend/management.js",
+      "frontend/styles.css",
+      "src/cultivos/app.py",
+      "tests/test_management_page.py"
+    ],
+    "tests": {
+      "before": 1129,
+      "after": 1151,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not installed"
+    }
+  },
+  {
+    "session": 165,
+    "date": "2026-03-29",
+    "time": "01:30",
+    "type": "work",
+    "summary": "Added soil CSV import page so farmers can bulk-upload lab results with preview and error handling",
+    "files": [
+      "frontend/soil-import.html",
+      "frontend/soil-import.js",
+      "frontend/styles.css",
+      "src/cultivos/app.py",
+      "tests/test_soil_import_page.py"
+    ],
+    "tests": {
+      "before": 1151,
+      "after": 1168,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "server running pre-session code"
+    }
+  },
+  {
+    "session": 166,
+    "date": "2026-03-29",
+    "time": "02:00",
+    "type": "work",
+    "summary": "Added treatment effectiveness cards to field page so farmers can see which treatments actually improved field health",
+    "files": [
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_treatment_effectiveness_card.py"
+    ],
+    "tests": {
+      "before": 1168,
+      "after": 1178,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "pass",
+      "checks": 1,
+      "failures": 0,
+      "notes": "HTML section verified on live server"
+    }
+  },
+  {
+    "session": 167,
+    "date": "2026-03-29",
+    "time": "03:00",
+    "type": "meta",
+    "summary": "Fixed meta push branch, test history ordering, pruned knowledge.md, added 4 new backlog tasks for FODECIJAL demo pages",
+    "files": [
+      "meta/PROMPT.md",
+      "memory/knowledge.md",
+      "memory/backlog.md",
+      "memory/activity_log.md",
+      "memory/done.md"
+    ],
+    "tests": {
+      "before": 1178,
+      "after": 1178,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "meta session \u2014 no code changes"
     }
   }
 ]
