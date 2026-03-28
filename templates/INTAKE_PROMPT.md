@@ -79,7 +79,7 @@ Use the NORTH_STAR.example.md template. Fill in:
 
 ### 3. memory/backlog.md
 15-20 specific TDD tasks. Each task has:
-- Clear name
+- Clear name — use the user's words, not developer jargon (e.g. "recipe search" not "full-text indexing")
 - 3-5 explicit test cases with test names and assertions
 - Files to create/modify
 - Tagged with [agent: <name>] where applicable

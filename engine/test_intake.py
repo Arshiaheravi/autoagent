@@ -304,7 +304,7 @@ def test_intake_prompt_no_jargon():
     """INTAKE_PROMPT.md contains zero instances of developer jargon in questions."""
     content = _REAL_INTAKE_PROMPT.read_text(encoding="utf-8")
     jargon_terms = ["endpoint", "middleware", "ORM", "schema", "microservice"]
-    found = [t for t in jargon_terms if t.lower() in content.lower()]
+    found = [t for t in jargon_terms if re.search(rf"\b{t}\b", content, re.IGNORECASE)]
     assert found == [], f"INTAKE_PROMPT.md contains developer jargon: {found}"
 
 
