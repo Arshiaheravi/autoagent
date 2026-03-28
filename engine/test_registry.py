@@ -225,3 +225,65 @@ def test_project_json_config_merges(fake_project):
     assert ctx2.config["model"] == "claude-haiku-4-5"
     # Defaults should still be there for unset keys
     assert ctx2.config["session_max_turns"] == 50
+
+
+# ── Cross-project skill sharing ──
+
+def test_promote_skill_copies_to_shared(fake_project, isolated_agency_home):
+    """promote_skill("myproj", "crop-analysis") copies to ~/.autoagent/skills/."""
+    ctx = registry.register("myproj", fake_project)
+    # Create a project-specific skill
+    project_skills = ctx.project_home / "skills"
+    project_skills.mkdir(exist_ok=True)
+    (project_skills / "crop-analysis.md").write_text("# Crop Analysis\nNDVI thresholds...")
+
+    registry.promote_skill("myproj", "crop-analysis")
+
+    shared = isolated_agency_home / "skills" / "crop-analysis.md"
+    assert shared.exists()
+    assert "NDVI thresholds" in shared.read_text()
+
+
+def test_promote_skill_nonexistent_raises(fake_project):
+    """Promoting a skill that doesn't exist in the project raises FileNotFoundError."""
+    registry.register("myproj", fake_project)
+    with pytest.raises(FileNotFoundError):
+        registry.promote_skill("myproj", "nonexistent")
+
+
+def test_shared_skill_available_to_all_projects(fake_project, isolated_agency_home, tmp_path):
+    """After promotion, all projects see the skill via all_skills()."""
+    ctx_a = registry.register("proj_a", fake_project)
+    # Create a second project
+    proj_b_root = tmp_path / "proj_b"
+    proj_b_root.mkdir()
+    ctx_b = registry.register("proj_b", proj_b_root)
+
+    # Create and promote a skill from proj_a
+    project_skills = ctx_a.project_home / "skills"
+    project_skills.mkdir(exist_ok=True)
+    (project_skills / "special.md").write_text("# Special Skill")
+    registry.promote_skill("proj_a", "special")
+
+    # proj_b should now see the shared skill
+    b_skill_names = [p.name for p in ctx_b.all_skills()]
+    assert "special.md" in b_skill_names
+
+
+def test_knowledge_cross_pollination(fake_project, isolated_agency_home):
+    """extract_universal_rules() finds rules without project-specific references."""
+    ctx = registry.register("cultivOS", fake_project)
+    knowledge = ctx.memory_dir / "knowledge.md"
+    knowledge.write_text(
+        "RULE: [2026-03-27] When testing CLI commands, patch on the cli module object\n"
+        "RULE: [2026-03-27] cultivOS requires NDVI > 0.3 for healthy classification\n"
+        "RULE: [2026-03-28] Always verify test counts by running the official command\n"
+    )
+
+    rules = registry.extract_universal_rules(ctx)
+
+    # Should include generic rules but NOT the cultivOS-specific one
+    assert len(rules) == 2
+    assert any("CLI commands" in r for r in rules)
+    assert any("test counts" in r for r in rules)
+    assert not any("cultivOS" in r for r in rules)

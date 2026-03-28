@@ -19,7 +19,7 @@ import os
 # Add engine directory to path so imports work
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from registry import register, get, list_projects, remove, migrate_v1, AGENCY_HOME
+from registry import register, get, list_projects, remove, migrate_v1, promote_skill, extract_universal_rules, AGENCY_HOME
 from run import run_project, run_continuous, show_status, ask_mode
 from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents
@@ -42,6 +42,7 @@ def print_usage():
     autoagent migrate <v1-autoagent-dir> [name]   Import V1 project
     autoagent agent list <project>                 List agents for a project
     autoagent agent create <project> <name> "desc" Create a new agent from description
+    autoagent skill promote <project> <skill>     Promote a project skill to shared
     autoagent dashboard                           Open live dashboard (localhost:8080)
     autoagent remove <project>                    Unregister a project
 
@@ -250,6 +251,25 @@ def cmd_agent(args):
         print("  Usage: autoagent agent <list|create> ...")
 
 
+def cmd_skill(args):
+    if not args:
+        print("  Usage: autoagent skill promote <project> <skill>")
+        return
+    if args[0] == "promote":
+        if len(args) < 3:
+            print("  Usage: autoagent skill promote <project> <skill>")
+            return
+        project_name, skill_name = args[1], args[2]
+        try:
+            promote_skill(project_name, skill_name)
+            print(f"  Promoted '{skill_name}' from {project_name} → shared skills")
+        except (KeyError, FileNotFoundError) as e:
+            print(f"  Error: {e}")
+    else:
+        print(f"  Unknown skill subcommand: {args[0]}")
+        print("  Usage: autoagent skill promote <project> <skill>")
+
+
 def cmd_remove(args):
     if not args:
         print("  Usage: autoagent remove <project>")
@@ -277,6 +297,7 @@ def main():
         "remove": lambda: cmd_remove(rest),
         "intake": lambda: cmd_intake(rest),
         "agent": lambda: cmd_agent(rest),
+        "skill": lambda: cmd_skill(rest),
         "dashboard": lambda: serve_dashboard(),
         "init": lambda: init_agency(AGENCY_HOME),
     }

@@ -187,6 +187,41 @@ def test_cmd_run_continuous_until(tmp_path):
         assert kwargs.get("until") == "09:00"
 
 
+# ---------- cmd_skill ----------
+
+def test_cmd_skill_no_args(capsys):
+    """cmd_skill with no args prints usage."""
+    cli.cmd_skill([])
+    out = capsys.readouterr().out
+    assert "Usage" in out
+
+
+def test_cmd_skill_promote(capsys, tmp_path):
+    """cmd_skill promote copies skill to shared and prints confirmation."""
+    proj = tmp_path / "myproj"
+    proj.mkdir()
+    ctx = registry.register("myproj", str(proj))
+    # Create a project-local skill
+    project_skills = ctx.project_home / "skills"
+    project_skills.mkdir(exist_ok=True)
+    (project_skills / "my-skill.md").write_text("# My Skill")
+
+    cli.cmd_skill(["promote", "myproj", "my-skill"])
+    out = capsys.readouterr().out
+    assert "Promoted" in out
+    assert "my-skill" in out
+
+
+def test_cmd_skill_promote_missing_skill(capsys, tmp_path):
+    """cmd_skill promote with nonexistent skill prints error."""
+    proj = tmp_path / "myproj"
+    proj.mkdir()
+    registry.register("myproj", str(proj))
+    cli.cmd_skill(["promote", "myproj", "nope"])
+    out = capsys.readouterr().out
+    assert "Error" in out
+
+
 def test_main_help(capsys):
     """main() with --help prints usage."""
     with patch("sys.argv", ["autoagent", "--help"]):

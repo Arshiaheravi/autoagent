@@ -207,6 +207,41 @@ def remove(name: str):
     _save_agency(agency)
 
 
+def promote_skill(project_name: str, skill_name: str):
+    """Copy a project-specific skill to the shared skills directory."""
+    ctx = get(project_name)
+    # Look for the skill in the project's local skills dir
+    skill_file = ctx.project_home / "skills" / f"{skill_name}.md"
+    if not skill_file.exists():
+        raise FileNotFoundError(
+            f"Skill '{skill_name}' not found in project '{project_name}' at {skill_file}"
+        )
+    shared_dir = ctx.agency_home / "skills"
+    shared_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(skill_file, shared_dir / f"{skill_name}.md")
+
+
+def extract_universal_rules(ctx: ProjectContext) -> list[str]:
+    """Extract rules from knowledge.md that don't reference project-specific names."""
+    knowledge_file = ctx.memory_dir / "knowledge.md"
+    if not knowledge_file.exists():
+        return []
+
+    # Collect all registered project names to filter against
+    project_names = {p["name"] for p in list_projects()}
+
+    rules = []
+    for line in knowledge_file.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("RULE:"):
+            continue
+        # Skip rules that mention any registered project name
+        if any(name in stripped for name in project_names):
+            continue
+        rules.append(stripped)
+    return rules
+
+
 def migrate_v1(v1_dir: str | Path, name: Optional[str] = None, project_root: Optional[str | Path] = None) -> ProjectContext:
     """Import a V1 autoagent directory into the V2 agency structure."""
     v1 = Path(v1_dir).resolve()
