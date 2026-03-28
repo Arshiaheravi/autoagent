@@ -1,5 +1,47 @@
 # Activity Log
 
+## 2026-03-28 21:00 — SESSION #158 — META SESSION
+IMPROVED: (1) Trimmed PROMPT.md from 35.7KB to 26.7KB (25% reduction) by stripping academic source citations — reclaims ~9KB context budget per session. (2) Fixed knowledge.md test history table — corrected out-of-order dates and wrong test count, added session #157 entry (1083 tests). (3) Updated NORTH_STAR: tests 1068→1083, pages 9→10 (added flight logs), added recent features.
+PATTERNS FOUND: Session crashes (#145, #146, #150) continue as the #1 systemic failure. PROMPT.md's 35KB size was a contributing factor — academic citations consumed ~9KB of context budget without actionable value, directly reducing headroom for work and logging.
+PREDICTED IMPACT: ~9KB more context per session should reduce crash frequency. Cleaner test history prevents confusion when updating counts. NORTH_STAR is current through session #157.
+
+## 2026-03-28 20:00 — SESSION #157 — FEATURE
+DONE: Added drone flight log page at /vuelos — cross-farm sortable table with fleet stats strip (total flights, hours, hectares, images, active drones), drone type and mission type filters, and Vuelos nav link on all pages.
+IMPACT: FODECIJAL reviewers see the platform manages drone operations — flight history, fleet utilization, and field coverage are visible proof of drone-as-a-service capability.
+FILES: frontend/flights.html, frontend/flights.js, frontend/styles.css, src/cultivos/app.py, frontend/intel.html, frontend/knowledge.html, frontend/notifications.html, frontend/status.html, frontend/field.html, tests/test_flights_page.py
+
+## 2026-03-28 19:00 — SESSION #156 — FEATURE
+DONE: Added seasonal risk alerts card to field detail page — TEK calendar card with season badge, crop-specific alerts with type color coding (preparacion=blue, siembra=green, cosecha=yellow, mantenimiento=gray), and month ranges.
+IMPACT: FODECIJAL reviewers see Cerebro understands crop calendars — not just real-time data but predictive seasonal intelligence based on ancestral knowledge.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_seasonal_alerts_card.py
+
+## 2026-03-28 18:00 — SESSION #155 — FEATURE
+DONE: Added NDVI history chart to field detail page — Chart.js dual-axis line chart showing NDVI mean (green, left axis 0-1) and stress percentage (red dashed, right axis 0-100%) over time, with chronological sorting and auto-hide when <2 data points.
+IMPACT: FODECIJAL reviewers see vegetation health tracked visually over time — the #1 proof point that cultivOS processes real drone data into intelligence.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_ndvi_chart.py
+
+## 2026-03-28 17:00 — SESSION #154 — FEATURE
+DONE: Added portfolio PDF download button to dashboard — "Descargar Reporte de Portafolio" button triggers POST /api/reports/portfolio and downloads multi-farm PDF via fetch+blob pattern.
+IMPACT: FODECIJAL reviewers get a single PDF proving cross-farm intelligence — health scores, carbon sequestration, and economic impact in one exportable document.
+FILES: frontend/index.html, frontend/app.js, tests/test_frontend_portfolio_pdf.py
+
+## 2026-03-28 16:00 — SESSION #153 — BRAIN SESSION
+RESEARCHED: arxiv agent papers (TDP task-decoupled planning, self-correction benchmark, LH-Bench long-horizon eval, BacktrackAgent, ACRFence rollback, Agent Memory Below Prompt, Bootstrapping Coding Agents), Claude Code skills repo (new PRs: reviewer-committee, audit skill, security hardening), everything-claude-code (v1.9.0 stable), precision ag trends, FarmerChat updates, FODECIJAL status
+DOWNLOADED: No skill files downloaded (no new agriculture-specific skills in repos)
+IMPLEMENTED: (1) Sub-task context isolation rule in PROMPT.md from TDP paper — 82% token reduction by scoping context to active step only. (2) Self-correction single-strategy rule in PROMPT.md Step 0 — use exactly one correction approach, skip for already-optimized code. (3) Replenished backlog from 2 to 8 autonomous tasks (#66-71): NDVI history, thermal stress, anomaly detection, microbiome, intervention ranking, seasonal risk alerts — all surfacing unsurfaced backend APIs.
+BACKLOGGED: 6 new field-detail widget tasks from 47+ unsurfaced API endpoints audit
+SOURCES: 13 new sources logged, 13 search terms recorded
+
+## 2026-03-28 15:00 — SESSION #152 — FEATURE
+DONE: Added field boundary map to field detail page — Leaflet polygon visualization from boundary_coordinates with green fill, auto-fit bounds, mobile-responsive height, and placeholder for fields without coordinates.
+IMPACT: FODECIJAL reviewers see spatial intelligence — field boundaries on a real map proves the platform is geo-aware and ready for drone mission overlays.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_field_map.py
+
+## 2026-03-28 14:00 — SESSION #151 — FEATURE
+DONE: Added POST /api/demo/seed endpoint + "Cargar datos de ejemplo" button on dashboard — one click seeds 3 Jalisco farms with 6 months of NDVI, health, soil, thermal, weather, and treatment data. Idempotent (returns 200 if already seeded). Updated empty state copy.
+IMPACT: Grant reviewers see a populated dashboard instantly — no manual data entry needed for FODECIJAL demos.
+FILES: src/cultivos/api/demo.py, frontend/index.html, frontend/app.js, tests/test_demo_seed_endpoint.py
+
 ## 2026-03-28 13:00 — SESSION #150 — FEATURE
 DONE: Added notification history page at /notificaciones — cross-farm alert list with severity/type/status filters, acknowledge buttons, summary stats strip (total, pending, critical, acknowledged). Added nav links to all pages and notification card styles.
 IMPACT: FODECIJAL reviewers see production-grade alert management — every alert is logged, filterable, and acknowledgeable across all farms.

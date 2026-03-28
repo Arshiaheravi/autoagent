@@ -3295,7 +3295,17 @@
     "time": "13:00",
     "type": "work",
     "summary": "Added notification history page so users can see all alerts across farms, filter by severity/type, and acknowledge them",
-    "files": ["frontend/notifications.html", "frontend/notifications.js", "frontend/styles.css", "frontend/field.html", "frontend/intel.html", "frontend/knowledge.html", "frontend/status.html", "src/cultivos/app.py", "tests/test_notifications_page.py"],
+    "files": [
+      "frontend/notifications.html",
+      "frontend/notifications.js",
+      "frontend/styles.css",
+      "frontend/field.html",
+      "frontend/intel.html",
+      "frontend/knowledge.html",
+      "frontend/status.html",
+      "src/cultivos/app.py",
+      "tests/test_notifications_page.py"
+    ],
     "tests": {
       "before": 1014,
       "after": 1031,
@@ -3314,7 +3324,12 @@
     "time": "00:00",
     "type": "work",
     "summary": "Added frontend change detection and screenshot thumbnails so sessions that edit UI files get visual proof in the dashboard",
-    "files": ["engine/run.py", "engine/dashboard_server.py", "engine/test_run.py", "engine/test_dashboard.py"],
+    "files": [
+      "engine/run.py",
+      "engine/dashboard_server.py",
+      "engine/test_run.py",
+      "engine/test_dashboard.py"
+    ],
     "tests": {
       "before": 211,
       "after": 217,
@@ -3325,6 +3340,83 @@
       "checks": 0,
       "failures": 0,
       "notes": "Engine-only changes, no frontend server"
+    }
+  },
+  {
+    "session": 37,
+    "date": "2026-03-28",
+    "time": "16:09",
+    "type": "work",
+    "summary": "Split run.py (666 lines) into run.py + session_helpers.py so each file stays under the 300-line limit",
+    "files": [
+      "engine/run.py",
+      "engine/session_helpers.py",
+      "engine/test_session_helpers.py"
+    ],
+    "tests": {
+      "before": 241,
+      "after": 250,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    },
+    "quality": {
+      "tasks_completed": 1,
+      "tests_added": 9,
+      "tests_broken": 0,
+      "retries": 0,
+      "duration_seconds": 0,
+      "score": 100
+    }
+  },
+  {
+    "session": 38,
+    "date": "2026-03-28",
+    "time": "15:00",
+    "type": "work",
+    "summary": "Extracted dashboard HTML renderers into separate module so dashboard_server.py fits under the 300-line rule",
+    "files": [
+      "engine/dashboard_html.py",
+      "engine/dashboard_server.py",
+      "engine/test_dashboard_html.py"
+    ],
+    "tests": {
+      "before": 250,
+      "after": 253,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Pure extraction, no UI changes"
+    }
+  },
+  {
+    "session": 39,
+    "date": "2026-03-28",
+    "time": "23:30",
+    "type": "work",
+    "summary": "Dashboard now shows progress percentage, feature names, and reliability instead of developer metrics \u2014 non-technical users see their project in plain language",
+    "files": [
+      "engine/dashboard_html.py",
+      "engine/dashboard_server.py",
+      "engine/test_dashboard_html.py"
+    ],
+    "tests": {
+      "before": 253,
+      "after": 257,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Pure HTML rendering, no server needed"
     }
   }
 ]

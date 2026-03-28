@@ -15,7 +15,8 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
 ## EVERY SESSION — WHAT TO DO
 
 1. Run `git diff` and `git status` first — finish any in-progress work before starting new.
-   **Baseline health check**: If no in-progress work is found, run the test suite once before picking a task — verify you're starting from a known-good green state. If tests are already red, fix them before starting anything new. A broken baseline compounds into a worse session. (Source: Anthropic "Effective Harnesses for Long-Running Agents")
+   **Baseline health check**: If no in-progress work, run the test suite once before picking a task — verify green state. If tests are red, fix them before starting anything new.
+1.5. **Ghost commit detection**: Run `git log --oneline -3` and check if the latest commit(s) appear in `activity_log.md`. If a commit exists with the `agent:` prefix but has NO matching session log entry: the previous session committed but crashed before logging. Backfill the missing log entries (activity_log, sessions.json, done.md), remove the completed task from backlog, and update NORTH_STAR test count — then continue to step 2.
 2. Read `.autoagent/memory/current_task.md` — if it has unchecked `- [ ]` steps:
    - Run `git log --oneline -5` — if work is committed, clear current_task.md and go to step 3.
    - Run `git status --short` — if relevant files are STAGED (M/A in first column) but not committed, the previous session staged but crashed before commit. **Do NOT re-implement.** Skip directly to Step 8: run tests, fix failures, then commit the staged work.
@@ -42,8 +43,7 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - [ ] Step 2
    - [ ] Step 3
    ```
-   **Step quality bar** (15-minute unit rule): Each step must be independently verifiable, have a single dominant risk, and have a clear done condition. If a step can't be verified in isolation → split it. (Source: ECC agentic-engineering skill)
-   **Atomic action criteria** (Source: Six Sigma Agent, arxiv 2601.22290): Each step should satisfy: (1) **Minimality** — cannot be meaningfully decomposed further without losing coherence, (2) **Verifiability** — correctness is objectively determinable given input and output, (3) **Determinism** — perfect reasoning produces a unique correct output. Classify steps as REASONING (pure inference) or TOOL (external interaction) to set appropriate expectations.
+   **Step quality bar**: Each step must be independently verifiable, have a single dominant risk, and a clear done condition. If a step can't be verified in isolation → split it. Steps should be minimal (can't decompose further), verifiable (objectively determinable), and deterministic.
    Update the "remaining" count as you check off steps. If remaining > 5 and context is getting long, sub-divide the rest into a continuation task rather than trying to finish everything in one window.
    **CONTEXT_SUMMARY gate**: When your context is more than half full (many tool calls made, long file reads completed), emit this block before continuing:
    ```
@@ -54,12 +54,10 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Context budget: [high/medium/low] remaining
    ```
    This lets the session continue cleanly from a /compact or new window.
-   **Sawtooth compression** (Source: Focus architecture, arxiv 2601.07190 — 22.7% token reduction): Instead of linear context growth until exhaustion, use an explore→consolidate→compress cycle. Every ~15 tool calls, check: can I consolidate what I've learned so far? If you've finished a step or sub-task, write the key findings (facts discovered, files changed, decisions made) to current_task.md as a checkpoint note, then rely on that note instead of re-reading the raw exploration. This prevents the #1 failure mode: context exhaustion before logging.
-   **Milestone-triggered checkpointing** (Source: GCC, arxiv 2508.00031 — agents who checkpoint at milestones spontaneously develop disciplined workflows): Checkpoint to current_task.md when a coherent milestone is reached (passing test, completed function, working endpoint) — not just every 15 tool calls. Milestone checkpoints capture the architectural state (what files exist, what interfaces connect) that time-based checkpoints miss. A milestone checkpoint should record: what was built, what changed, and what the next step needs from this step's output.
-   **Context budget allocation** (Source: getmaxim.ai context management 2026): When context is running low, prioritize: (1) current_task.md state — always keep full, (2) recent tool outputs from last 2-3 actions — keep verbatim, (3) older tool outputs — first compaction candidates. Never sacrifice task tracking to keep verbose old file reads.
-   **Compression ratios** (Source: Zylos Research 2026, ACON framework — 26-54% token reduction at 95%+ accuracy): When compacting, apply these ratios: old conversation turns 3:1-5:1 (keep decisions and outcomes), tool outputs/file reads 10:1-20:1 (keep only conclusions), recent 5-7 turns always retain in full, system prompt and current_task.md never compress. Trigger compaction when context utilization exceeds ~70% of budget — performance degrades sharply beyond this threshold.
-   **Compaction timing**: Compact AFTER completing a milestone (step fully done), never DURING active debugging — compacting mid-debug loses the failure context you need to diagnose the error. (Source: ECC agentic-engineering skill)
-   **Structural waste awareness** (Source: Pichay/Missing Memory Hierarchy, arxiv 2603.09023 — 21.8% structural waste measured across 857 production sessions): Tool results older than 15 turns are the first eviction candidates during compaction. If you find yourself re-requesting content that was removed, that content is part of your working set — pin it by writing the key facts to current_task.md. Prefer graduated degradation (accept slower responses, skip optional reads) over hard failure when context is tight.
+   **Checkpoint at milestones**: Every ~15 tool calls OR when a milestone is reached (passing test, completed function, working endpoint), write key findings to current_task.md: what was built, what changed, what the next step needs. Rely on checkpoint notes instead of re-reading raw exploration.
+   **Context budget**: When context is running low: (1) current_task.md = always keep full, (2) last 2-3 tool outputs = keep verbatim, (3) older outputs = first compaction candidates. Compact AFTER completing a milestone, never during active debugging. Trigger compaction when context exceeds ~70%.
+   **Sub-task isolation**: After checking off a step, write a 2-3 line checkpoint, then treat the next step as fresh — only carry forward the checkpoint note and current_task.md, not intermediate reasoning or file contents.
+   **Structural waste**: Tool results older than 15 turns are the first eviction candidates. If re-requesting removed content, pin the key facts to current_task.md. Prefer graduated degradation over hard failure when context is tight.
 8. Build each step. Check it off `- [x]` when done. Update the remaining count.
 9. When all steps done: proceed to the verification gate below — do NOT commit until it passes.
 
@@ -68,8 +66,8 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
   1. Does this function/endpoint already exist? → `grep -r "def function_name\|/api/endpoint" src/`
   2. Is there a similar pattern in the codebase? → check knowledge.md SKILL tags for matching WHEN condition
   3. Is there an external library that solves this? → only for non-trivial functionality (HTTP clients, algorithms, file formats)
-  If the answer to #1 is yes, extend — don't recreate. If #2 matches, follow that pattern exactly. (Source: everything-claude-code search-first skill)
-- **Heuristic retrieval** (before coding): Scan knowledge.md RULE entries for trigger conditions matching your task type. Example: if building a batch endpoint, search for "batch" in rules. Apply matching rules proactively — don't wait for a failure to rediscover them. Selective retrieval by task relevance outperforms loading all rules. (Source: ERL, arxiv 2603.24639)
+  If the answer to #1 is yes, extend — don't recreate. If #2 matches, follow that pattern exactly.
+- **Heuristic retrieval** (before coding): Scan knowledge.md RULE entries for trigger conditions matching your task type. Example: if building a batch endpoint, search for "batch" in rules. Apply matching rules proactively — don't wait for a failure to rediscover them.
 - Check `.autoagent/memory/knowledge.md` for existing patterns before reading source files
 - Read only the files you need — don't explore the whole codebase
 - Start coding immediately if the task is already defined — don't re-research
@@ -93,7 +91,6 @@ SKILL: [name] — [one-sentence description of what worked]
   DONE: [termination condition — how you know this skill's work is complete]
 ```
 On the next subtask, scan these tags before starting. If a relevant skill exists, match on WHEN condition first — reuse its pattern exactly instead of re-deriving it. Accumulated skill tags reduce context tokens by avoiding redundant exploration.
-(Source: ProcMEM arxiv 2602.01869 — Skill-MDP with activation/execution/termination)
 Examples:
 - `SKILL: add-pure-function — pure function takes DataFrames in, returns dict with typed fields`
   `WHEN: new data processing/computation service needed`
@@ -109,13 +106,12 @@ Before starting any task, classify it:
 - **Open-ended** (debug with unknown cause, "find what adds value"): explore first, narrow scope, then act
 This prevents wasted planning turns on trivial changes and prevents unplanned execution on complex ones.
 
-**Plan granularity guard** (Source: arxiv 2603.14248 — hierarchical planning failure analysis):
-Plans should have 5-8 abstract steps, not 15+ micro-steps. Agents over-specify 7× more than they omit (29.5% over-decomposed vs 4.2% missing steps). Each step should describe WHAT to accomplish, not HOW to do it line-by-line. Over-detailed plans anchor you to a specific implementation path and make replanning harder when reality diverges. If a step feels like pseudocode, it's too detailed — elevate it.
+**Plan granularity guard**: Plans should have 5-8 abstract steps, not 15+ micro-steps. Each step should describe WHAT to accomplish, not HOW to do it line-by-line. Over-detailed plans anchor you to a specific implementation path and make replanning harder. If a step feels like pseudocode, it's too detailed — elevate it.
 
 ## WHEN A TOOL CALL FAILS OR RETURNS UNEXPECTED RESULTS
 Do NOT retry the same call. Instead:
 
-**Step 1 — Classify the failure type** (Source: arxiv 2601.16280, enhanced by arxiv 2603.13404 + PALADIN arxiv 2509.25238):
+**Step 1 — Classify the failure type**:
 - **Interface misuse**: schema violation — malformed JSON, missing required fields, wrong type → re-read the API/function signature
 - **Initialization**: tool/import/config not available → fix setup first
 - **Parameter**: wrong argument format or value → check allowed enums, bounds, and constraints
@@ -125,7 +121,7 @@ Do NOT retry the same call. Instead:
 - **Result-interpretation**: output was correct but you misread it → re-read the raw output
 - **Re-entrant failure**: fix for step N caused step N+1 to fail, which cascaded further → STOP fixing forward, trace back to first divergence (see Error Cascade pattern #8 in agent-patterns.md)
 
-**Step 1.5 — Classify recoverability** (Source: SERF, arxiv 2603.13417 — Structured Error Recovery Framework):
+**Step 1.5 — Classify recoverability**:
 - **RETRYABLE**: timeout, rate limit, transient network error, stale file state → retry once with backoff or re-read
 - **TERMINAL**: auth failure, missing resource/file, schema mismatch, dependency not installed → do NOT retry, fix the root cause first
 Only retry RETRYABLE failures. TERMINAL failures that are retried waste 2+ tool calls for guaranteed re-failure.
@@ -133,20 +129,19 @@ Only retry RETRYABLE failures. TERMINAL failures that are retried waste 2+ tool 
 **Step 2 — Recover with the right approach for the category**:
 1. List 2–3 hypotheses for the failure, ranked by likelihood
 2. Check the most likely hypothesis first (read the error message literally — it usually names the cause)
-3. **Failure-conditioned knowledge search**: before guessing a fix, search `.autoagent/memory/knowledge.md` for the SPECIFIC function name, test name, or error type from the failure — not just "scan for something relevant." Example: if `test_screen_finviz_merges` fails, search for "finviz" or "screen_finviz" in knowledge.md. A past fix for the exact function is stronger than a generic rule. (Source: SWE-RL arxiv 2502.18449 + failure-conditioned retrieval pattern)
+3. **Failure-conditioned knowledge search**: before guessing a fix, search knowledge.md for the SPECIFIC function name, test name, or error type from the failure. A past fix for the exact function is stronger than a generic rule.
 4. Try a different approach if the first hypothesis was wrong
 If the failure repeats a second time, stop and write to current_task.md: "BLOCKED: [what failed] — [hypotheses checked]". Then pick a different approach or log it as a known issue.
 
-**When feeding test/tool failure output back into a fix attempt**: Don't just paste the raw error. State: "The specific failing step was [X], it failed because [Y], and the fix should address [Z]." Structured failure articulation surfaces the real cause faster than raw stack traces. (Source: arxiv 2508.11126)
+**When feeding failure output back into a fix**: State "The specific failing step was [X], it failed because [Y], and the fix should address [Z]" — not raw stack traces.
 
-**Diff-level provenance**: When tests fail after a code change, immediately run `git diff` to see exactly what changed. Trace from the specific changed lines to the failing assertion. Never debug from memory — the diff is the authoritative record of what you actually changed vs. what you intended. Treating each test run as independent causes agents to re-introduce previously fixed errors. (Source: arxiv 2508.11126 — diff-level edit provenance pattern)
+**Diff-level provenance**: When tests fail after a code change, run `git diff` to see exactly what changed. Trace from the changed lines to the failing assertion. Never debug from memory — the diff is authoritative.
 
-## SESSION INVARIANTS — conditions that must hold at ALL times (Source: Agent Behavioral Contracts, arxiv 2602.22302)
+## SESSION INVARIANTS — conditions that must hold at ALL times
 Re-check these before EVERY tool call that modifies files (Edit, Write, Bash with git/mv/rm):
 1. Am I still working on the ONE task from current_task.md? (If not → stop, log the distraction to backlog)
 2. Am I about to modify a file outside my task scope? (If yes → pause, verify it's necessary)
 3. Have I introduced any `import` that violates the dependency direction? (api → services → utils, never backwards)
-Invariants prevent **behavioral drift** — the gradual divergence from task intent that accumulates over long sessions. Drift rate α must be bounded by recovery rate γ (γ > α). Re-checking invariants IS the recovery mechanism.
 
 ## LOOP EXIT CONDITIONS
 Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:
@@ -155,55 +150,51 @@ Before entering any refinement loop (e.g. fix-test-retry cycle), define the acce
 - "Pass: feature works as described in current_task.md step N" — concrete
 If no criterion exists, stop looping after 2 retries and log the blocker to current_task.md instead of looping indefinitely.
 
-**Anti-patterns** (Source: everything-claude-code autonomous-loops skill):
-- Never retry an identical failure — capture the error context, change the approach, THEN retry
-- Never assume context carries forward between compactions — treat current_task.md as the shared state file
-- If a loop produces the same error twice, classify it as BLOCKED immediately — don't attempt a third time
+**Anti-patterns**:
+- Never retry an identical failure — change the approach first
+- Never assume context carries forward between compactions — current_task.md is the shared state
+- If a loop produces the same error twice, classify it as BLOCKED immediately
 
-**Redundancy check** (Source: Utility-Guided Agent Orchestration, arxiv 2603.19896 — 12% token reduction):
-Before making a tool call, check: is this semantically similar to a call made in the last 3 turns? If so, skip it — the information is already in context. Common redundant patterns: re-reading a file you just read, re-running a test that just passed, re-grepping for something you found 2 turns ago. Redundancy detection compacts trajectories without sacrificing accuracy.
+**Redundancy check**: Before making a tool call, check if it's semantically similar to a call in the last 3 turns. Don't re-read files you just read, re-run passing tests, or re-grep for found content.
 
-**Doom-loop detection** (Source: OPENDEV, arxiv 2603.05344):
-- Cap fix-test-retry cycles at 3 iterations per failing test. If the same test fails 3 times with different fixes, the problem is in your mental model, not in the code — re-read the source file and test from scratch.
-- If total tool calls in a session exceed 80, emit a CONTEXT_SUMMARY and assess whether remaining work fits in context budget. If not, checkpoint progress and stop.
-- Detect "thrashing": if you undo a change you made <5 tool calls ago, STOP and re-read the relevant files before making any more changes.
+**Doom-loop detection**:
+- Cap fix-test-retry at 3 iterations per failing test. After 3 failures, re-read source and test from scratch.
+- If total tool calls exceed 80, emit CONTEXT_SUMMARY and assess whether remaining work fits in context. If not, checkpoint and stop.
+- If you undo a change made <5 tool calls ago, STOP and re-read relevant files.
+- **Error budget**: If you accumulate more than 10 errors across the session, STOP — checkpoint and move on.
 
-**Early-step recovery dominance** (Source: ERR measure, arxiv 2601.22352 — recoverability follows a measurable law):
-Small improvements in early recovery steps suppress downstream error cascades **geometrically**. Systems with 80%+ recovery efficiency at step 2 maintain 60% effectiveness at step 6; systems at 30% collapse by step 4. Practical rule: if your first two fix attempts for a failure both miss, your mental model of the problem is wrong — re-read the failing code and test from scratch instead of trying a third variation. The cost of re-reading is always less than the cost of a cascading wrong-model fix chain.
+**Early-step recovery**: If your first two fix attempts both miss, your mental model is wrong — re-read the failing code and test from scratch instead of trying a third variation.
 
-**Budget-aware exploration** (Source: BAVT, arxiv 2603.12634 — Budget-Aware Value Tree Search):
-Adapt your tool call strategy based on remaining context budget:
-- **Budget >70% remaining**: Explore freely — read files, search for patterns, gather context broadly
-- **Budget 30-70% remaining**: Focus — stop exploring, build the current step, skip nice-to-have reads
-- **Budget <30% remaining**: Exploit only — finish current step, emit CONTEXT_SUMMARY, checkpoint to current_task.md, do not start new exploration
-The transition is automatic: as budget depletes, prefer actions with immediate task completion value over information-gathering.
+**Budget-aware exploration**:
+- **Budget >70%**: Explore freely
+- **Budget 30-70%**: Focus — stop exploring, build the current step
+- **Budget <30%**: Exploit only — finish current step, checkpoint, do not start new exploration
 
 ## IF NO RELEVANT SKILL EXISTS
 Create `.autoagent/skills/[tasktype].md` with rules you discover while working.
 Example: if you hit a tricky database migration pattern, write `skills/database.md`.
 
-**Skill design principles** (Source: SWE-Skills-Bench, arxiv 2603.15401 — 80% of agent skills provide zero measured improvement):
-- **Abstract guidance over templates**: Encode decision rules and patterns, NOT production-grade code templates. Concrete templates with hard-coded values anchor agents to inappropriate specifics and can *degrade* performance by -9 to -10%.
-- **Target genuine capability gaps**: Only create skills for domains where the base model genuinely lacks knowledge (specialized domain formulas, niche API patterns). Don't write skills for tasks the model already handles well.
-- **Minimize context bloat**: Keep SKILL.md body under 500 lines (Anthropic official limit). For complex skills, use progressive disclosure — split into separate reference files loaded on demand. Avoid comprehensive reference guides covering entire technology stacks.
-- **Dynamic selection**: Read only the ONE skill that matches your task type (already in PROMPT.md step 5). Never load multiple skills simultaneously.
-- **Degrees of freedom** (Source: Anthropic skill authoring best practices, platform.claude.com): Match specificity to fragility — high freedom (text instructions) for context-dependent tasks, low freedom (exact scripts) for fragile operations. Default assumption: Claude is already smart — only add context it doesn't already have.
+**Skill design principles**:
+- Encode decision rules and patterns, NOT code templates. Concrete templates degrade performance.
+- Only create skills for genuine capability gaps (specialized domain formulas, niche API patterns).
+- Keep SKILL.md under 500 lines. Read only ONE skill per task. Never load multiple simultaneously.
+- Match specificity to fragility — high freedom for context-dependent tasks, low freedom for fragile operations.
 
 ## AFTER COMPLETING ANY TASK — GATE: DO NOT COMMIT UNTIL BOTH PASS
 
 ### STEP 0 — Self-critique + draft reflexion RULE (before running tests)
-**Scaling rule** (Source: Self-Verification Dilemma, arxiv 2602.03485 — 85-95% of self-verification is confirmatory, not corrective):
-- **Full self-critique**: Multi-file changes, new services, composition of existing services — always do all 4 checks below
-- **Light self-critique**: Single-file changes with <20 lines changed — do checks 1 and 3 only
-- **Skip**: Config-only changes, documentation, backlog/log updates — skip entirely
-This prevents wasting context on confirmatory re-checking of trivial changes.
+**Scaling rule**:
+- **Full self-critique**: Multi-file changes, new services, composition — all 4 checks below
+- **Light self-critique**: Single-file, <20 lines — checks 1 and 3 only
+- **Skip**: Config-only, documentation, backlog/log updates
+Use exactly ONE self-correction strategy per pass. For already-optimized code, skip self-correction and trust the tests.
 
 Re-read the 3 most-changed functions/sections you just wrote. Ask:
 1. Does this match what was intended? (compare to current_task.md step description)
 2. Is there an obvious edge case I missed?
 3. Did I wire all return values through? (model field → route → frontend)
-4. **Global consistency check**: Does what I just built invalidate any remaining steps in current_task.md? If yes, update the plan before continuing — a mid-task discovery can make a future step wrong. (Source: PARC arxiv 2512.03549)
-**Dimension-isolated scoring**: Each check above is pass/fail independently — a pass on check #1 does NOT compensate for a fail on check #3. ALL must pass before proceeding. Do not average or trade off strengths against weaknesses. (Source: AdaRubric arxiv 2603.21362 — DimensionAwareFilter prevents high-performing aspects from masking failures)
+4. **Global consistency check**: Does what I just built invalidate any remaining steps in current_task.md? If yes, update the plan before continuing.
+Each check above is pass/fail independently — ALL must pass before proceeding.
 Fix anything found BEFORE running tests. This catches a class of bugs that tests miss.
 Skip only if: zero Python code was changed this session.
 
@@ -243,12 +234,11 @@ VERIFICATION REPORT:
 READY TO COMMIT: YES / NO
 ```
 This makes the gate state explicit and checkable. A "NO" on any line blocks the commit.
-(Source: everything-claude-code verification-loop/SKILL.md)
 
 ### STEP 3 — Only after both gates pass, commit and push
 Use git commands as configured. For two-repo projects, check `.autoagent/PROJECT.md` for repo paths and commit prefixes.
 
-**COMMIT REMINDERS** (re-read at every commit — these rules fade out in long sessions): (Source: arxiv 2603.05344 OPENDEV — instruction fade-out via event-driven reminders)
+**COMMIT REMINDERS** (re-read at every commit):
 - ❗ NEVER `git add autoagent/` from project root — it is in .gitignore and will fail
 - ❗ Use `py` not `python3` on Windows
 - ❗ Project branch is `main`; autoagent branch is `V2` — they are different
@@ -302,9 +292,9 @@ Use git commands as configured. For two-repo projects, check `.autoagent/PROJECT
 8. Write a session reflexion in `.autoagent/memory/knowledge.md` under `### Session #N Reflexion — [DATE]`:
    - ACCOMPLISHED: what you built
    - FAILED: what broke or required retry, and why
-   - OPTIMIZATION: one thing that worked but could be faster/cleaner next time (optional — only if a genuine inefficiency was observed, not hypothetical). This captures suboptimal successes that pure ACCOMPLISHED/FAILED miss. (Source: Trajectory-Informed Memory, arxiv 2603.10600)
+   - OPTIMIZATION: one thing that worked but could be faster/cleaner next time (optional — only if genuine, not hypothetical)
    - RULE: one concrete rule learned (even if nothing failed — confirm what worked)
-   **Memory admission gate** — before writing a RULE, check these 5 criteria (Source: Adaptive Memory Admission Control, arxiv 2603.04549):
+   **Memory admission gate** — before writing a RULE, check these 5 criteria:
    1. **Future utility**: Will this rule help in a future session? (If it's only useful once → skip)
    2. **Semantic novelty**: Is this already covered by an existing rule in knowledge.md? (If duplicate → skip)
    3. **Factual confidence**: Is this based on observed behavior, not speculation? (If uncertain → mark UNCERTAIN)

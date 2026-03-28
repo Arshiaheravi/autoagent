@@ -9,6 +9,7 @@ engine/__init__.py
 engine/cli.py
 engine/conftest.py
 engine/constraint_checker.py
+engine/dashboard_html.py
 engine/dashboard_server.py
 engine/event_emitter.py
 engine/init_agency.py
@@ -18,10 +19,12 @@ engine/memory.py
 engine/orchestrator.py
 engine/registry.py
 engine/run.py
+engine/session_helpers.py
 engine/task_graph.py
 engine/test_cli.py
 engine/test_constraint_checker.py
 engine/test_dashboard.py
+engine/test_dashboard_html.py
 engine/test_event_emitter.py
 engine/test_init_agency.py
 engine/test_intake.py
@@ -32,4 +35,5 @@ engine/test_orchestrator.py
 engine/test_packaging.py
 engine/test_registry.py
 engine/test_run.py
+engine/test_session_helpers.py
 engine/test_task_graph.py

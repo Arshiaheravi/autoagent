@@ -156,6 +156,22 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
   WHEN: new drone flight planning feature
   DONE: pure function returns typed dict with waypoints, tests verify coverage + edge cases
 
+### Session #156 Reflexion — 2026-03-28
+ACCOMPLISHED: Seasonal risk alerts card on field detail page — TEK calendar with season badge, type-coded alert cards, empty state.
+RULE: [2026-03-28] When adding a farm-level widget to the field detail page, fetch using `/farms/${farmId}/...` (not `${base}/...`) — the endpoint is farm-scoped, not field-scoped. Also: before starting any backlog widget task, grep for the widget ID/function name in frontend files — multiple tasks (#67, #68, #69, #70) were already implemented. (Source: session #156)
+
+### Session #155 Reflexion — 2026-03-28
+ACCOMPLISHED: NDVI history chart on field detail page — dual-axis Chart.js visualization with NDVI mean + stress percentage trends.
+RULE: [2026-03-28] For Chart.js dual-axis charts in field detail: use yAxisID 'y' (left, data range) and 'y1' (right, percentage), set grid.drawOnChartArea=false on y1 to avoid visual clutter. Sort data chronologically before charting since API returns newest-first. (Source: session #155)
+
+### Session #154 Reflexion — 2026-03-28
+ACCOMPLISHED: Portfolio PDF download button on dashboard — fetch+blob download for multi-farm report.
+RULE: [2026-03-28] For dashboard-level download buttons (not scoped to a selected entity), no guard variable needed — the endpoint operates on all data. Only farm-specific buttons need `selectedFarmId` guard. (Source: session #154)
+
+### Session #152 Reflexion — 2026-03-28
+ACCOMPLISHED: Field boundary map on field detail page — Leaflet polygon from boundary_coordinates with green fill, auto-fit bounds, null handling placeholder.
+RULE: [2026-03-28] For Leaflet maps with GeoJSON-order coordinates ([lon, lat]), always swap to [lat, lng] when creating L.polygon/L.marker — Leaflet uses geographic order. (Source: session #152)
+
 ### Session #150 Reflexion — 2026-03-28
 ACCOMPLISHED: Notification history page at /notificaciones — cross-farm notification list with severity/type/status filters, acknowledge buttons, summary stats strip.
 RULE: [2026-03-28] When recovering a crashed session with untracked files, read them all first, assess completeness, then only implement missing pieces (route registration, nav links, styles). Previous sessions often write core code but miss wiring. (Source: session #150)
@@ -213,6 +229,11 @@ RULE: [2026-03-28] When enhancing an existing render function, add new content a
 | 2026-03-28 | 801 | PASS | Multi-year seasonal comparison |
 | 2026-03-28 | 843 | PASS | Data completeness widget |
 | 2026-03-28 | 879 | PASS | Crop rotation widget |
-| 2026-03-29 | 923 | PASS | Sensor fusion + soil entry + auth flow |
-| 2026-03-29 | 972 | PASS | Farm/field creation forms + CSV export |
+| 2026-03-28 | 923 | PASS | Sensor fusion + soil entry + auth flow |
+| 2026-03-28 | 972 | PASS | Farm/field creation forms + CSV export |
 | 2026-03-28 | 1004 | PASS | Growth stage timeline + weather forecast |
+| 2026-03-28 | 1047 | PASS | Field boundary map + demo seeder + notifications |
+| 2026-03-28 | 1052 | PASS | Portfolio PDF download button |
+| 2026-03-28 | 1059 | PASS | NDVI history chart |
+| 2026-03-28 | 1068 | PASS | Seasonal risk alerts card |
+| 2026-03-28 | 1083 | PASS | Drone flight log page |
