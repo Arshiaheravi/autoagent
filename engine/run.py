@@ -169,6 +169,74 @@ def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
     return None
 
 
+# ── Frontend change detection ─────────────────────────────────
+_FRONTEND_EXTENSIONS = {".html", ".js", ".css"}
+
+
+def detect_frontend_changes(events_file: Path) -> bool:
+    """Scan emitted events for tool_use actions targeting .html/.js/.css files.
+
+    Returns True if any frontend file was written or edited during the session.
+    """
+    if not events_file or not events_file.exists():
+        return False
+    try:
+        content = events_file.read_text(encoding="utf-8").strip()
+    except Exception:
+        return False
+    if not content:
+        return False
+    for line in content.split("\n"):
+        if not line.strip():
+            continue
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") != "tool_use":
+            continue
+        action = ev.get("action", "")
+        if action not in ("writing", "editing"):
+            continue
+        target = ev.get("target", "")
+        if any(target.endswith(ext) for ext in _FRONTEND_EXTENSIONS):
+            return True
+    return False
+
+
+# ── Screenshot capture ────────────────────────────────────────
+def capture_screenshot(ctx: 'ProjectContext', session_num: int,
+                       url: str | None = None) -> str | None:
+    """Capture a screenshot of the project's frontend using playwright.
+
+    Returns the screenshot path relative to project_home, or None if
+    playwright is not available or the capture fails.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None
+
+    screenshots_dir = ctx.project_home / "screenshots"
+    screenshots_dir.mkdir(exist_ok=True)
+    filename = f"session_{session_num}.png"
+    filepath = screenshots_dir / filename
+
+    # Default to localhost:8080 (dashboard server) if no URL specified
+    target_url = url or "http://127.0.0.1:8080"
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(target_url, timeout=10000)
+            page.screenshot(path=str(filepath))
+            browser.close()
+        return f"screenshots/{filename}"
+    except Exception:
+        return None
+
+
 # ── Pre-push test gate ────────────────────────────────────────
 def _extract_test_command(ctx: ProjectContext) -> str | None:
     """Parse the test command from PROJECT.md (code block under ### Test Command)."""

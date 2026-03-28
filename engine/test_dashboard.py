@@ -587,3 +587,44 @@ def test_project_html_sse_url_includes_project_name():
     html = dashboard_server.render_project_html(detail)
     assert "/events?project=myproject" in html, \
         "SSE URL must include ?project=<name> for per-project streaming"
+
+
+# ── Screenshot thumbnails in dashboard ──
+
+def test_screenshot_shown_in_dashboard():
+    """Sessions with screenshot_path render an img thumbnail in the session table."""
+    detail = {
+        "name": "testproj",
+        "sessions": [
+            {"session": 1, "type": "work", "summary": "Added dashboard",
+             "tests": {"before": 10, "after": 15}, "date": "2026-03-28",
+             "screenshot_path": "screenshots/session_1.png"},
+            {"session": 2, "type": "work", "summary": "Backend fix",
+             "tests": {"before": 15, "after": 18}, "date": "2026-03-28"},
+        ],
+        "metrics": {"total_sessions": 2, "work_sessions": 2, "latest_tests": 18,
+                    "test_trend": [15, 18]},
+        "backlog": {"total": 3, "done": 1, "remaining": 2},
+        "agents": [],
+    }
+    html = dashboard_server.render_project_html(detail)
+    # Session 1 has screenshot — should render an img or thumbnail link
+    assert "screenshot" in html.lower(), "Dashboard should render screenshot for sessions that have one"
+    assert "session_1.png" in html, "Dashboard should reference the screenshot file"
+
+
+def test_screenshot_not_shown_when_absent():
+    """Sessions without screenshot_path don't render any broken img tags."""
+    detail = {
+        "name": "testproj",
+        "sessions": [
+            {"session": 1, "type": "work", "summary": "Backend fix",
+             "tests": {"before": 10, "after": 15}, "date": "2026-03-28"},
+        ],
+        "metrics": {"total_sessions": 1, "work_sessions": 1, "latest_tests": 15,
+                    "test_trend": [15]},
+        "backlog": {"total": 2, "done": 0, "remaining": 2},
+        "agents": [],
+    }
+    html = dashboard_server.render_project_html(detail)
+    assert "<img" not in html, "No img tags when no sessions have screenshots"

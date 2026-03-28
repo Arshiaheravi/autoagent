@@ -177,6 +177,8 @@ def render_project_html(detail: dict) -> str:
         badge_class = f"badge-{stype}"
         tests = s.get("tests", {})
         q_score = s.get("quality", {}).get("score", "—")
+        screenshot = s.get("screenshot_path", "")
+        screenshot_cell = f'<img src="{screenshot}" class="screenshot-thumb" alt="Screenshot">' if screenshot else ""
         session_rows += f"""
         <tr>
             <td>#{s.get('session','')}</td>
@@ -184,6 +186,7 @@ def render_project_html(detail: dict) -> str:
             <td>{s.get('summary', '')[:60]}</td>
             <td>{tests.get('before', '?')} → {tests.get('after', '?')}</td>
             <td>{q_score}</td>
+            <td>{screenshot_cell}</td>
             <td>{s.get('date', '')}</td>
         </tr>"""
 
@@ -264,6 +267,13 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
     font-family: monospace; font-size: 0.8rem; color: #666;
 }}
 
+/* Screenshot thumbnails */
+.screenshot-thumb {{
+    width: 60px; height: auto; border-radius: 4px; border: 1px solid #333;
+    cursor: pointer; transition: transform 0.2s;
+}}
+.screenshot-thumb:hover {{ transform: scale(3); z-index: 10; position: relative; }}
+
 /* Sparkline */
 .sparkline svg {{ vertical-align: middle; }}
 </style>
@@ -318,7 +328,7 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
 
 <h3 style="color:#888; margin-bottom:0.5rem;">Recent Sessions</h3>
 <table>
-<tr><th>#</th><th>Type</th><th>Summary</th><th>Tests</th><th>Quality</th><th>Date</th></tr>
+<tr><th>#</th><th>Type</th><th>Summary</th><th>Tests</th><th>Quality</th><th>Screenshot</th><th>Date</th></tr>
 {session_rows}
 </table>
 

@@ -529,3 +529,48 @@ def test_continuous_round_robin(tmp_path):
 
     # Should alternate: proj1, proj2, proj1, proj2
     assert sessions_run == ["proj1", "proj2", "proj1", "proj2"]
+
+
+# ── detect_frontend_changes ─────────────────────────────────
+
+detect_frontend_changes = run_module.detect_frontend_changes
+
+
+def test_detect_frontend_changes_html_edit(tmp_path):
+    """Returns True when emitted events include edits to .html files."""
+    events_file = tmp_path / "events.jsonl"
+    import event_emitter
+    event_emitter.emit(events_file, type="tool_use", action="editing", target="dashboard.html")
+    event_emitter.emit(events_file, type="tool_use", action="writing", target="run.py")
+    assert detect_frontend_changes(events_file) is True
+
+
+def test_detect_frontend_changes_js_css(tmp_path):
+    """Returns True when events include .js or .css file edits."""
+    events_file = tmp_path / "events.jsonl"
+    import event_emitter
+    event_emitter.emit(events_file, type="tool_use", action="writing", target="app.js")
+    assert detect_frontend_changes(events_file) is True
+
+    events_file2 = tmp_path / "events2.jsonl"
+    event_emitter.emit(events_file2, type="tool_use", action="editing", target="styles.css")
+    assert detect_frontend_changes(events_file2) is True
+
+
+def test_detect_frontend_changes_no_frontend(tmp_path):
+    """Returns False when events contain only non-frontend file edits."""
+    events_file = tmp_path / "events.jsonl"
+    import event_emitter
+    event_emitter.emit(events_file, type="tool_use", action="writing", target="models.py")
+    event_emitter.emit(events_file, type="tool_use", action="reading", target="config.json")
+    event_emitter.emit(events_file, type="session_start")
+    assert detect_frontend_changes(events_file) is False
+
+
+def test_detect_frontend_changes_empty(tmp_path):
+    """Returns False when events file doesn't exist or is empty."""
+    events_file = tmp_path / "events.jsonl"
+    assert detect_frontend_changes(events_file) is False
+
+    events_file.write_text("")
+    assert detect_frontend_changes(events_file) is False
