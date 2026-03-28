@@ -108,5 +108,20 @@
    "summary": "Research session found 10 new sources and implemented 4 improvements — knowledge promotion lifecycle, structured failure diagnosis table, staged context compaction, and scope management limits to keep changes focused",
    "files": [".autoagent/PROMPT.md", ".autoagent/meta/PROMPT.md", ".autoagent/skills/agent-patterns.md", ".autoagent/brain/sources.md", ".autoagent/brain/techniques.md", ".autoagent/memory/knowledge.md", ".autoagent/memory/backlog.md", ".autoagent/memory/activity_log.md", "templates/PROMPT.md", "templates/meta/PROMPT.md"],
    "tests": {"before": 148, "after": 148, "status": "pass"},
-   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes — DEEP session"}}
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes — DEEP session"}},
+  {"session": 26, "date": "2026-03-28", "time": "06:00", "type": "work",
+   "summary": "Added 3 multi-project isolation tests proving 3 projects can run simultaneously with fully separate memory, sessions, and events — validates the North Star 3+ projects metric",
+   "files": ["engine/test_integration.py"],
+   "tests": {"before": 148, "after": 151, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 27, "date": "2026-03-28", "time": "08:00", "type": "work",
+   "summary": "Added multi-project SSE isolation so each project's live event stream is fully independent — missing or unknown project now returns 400 instead of leaking events",
+   "files": ["engine/dashboard_server.py", "engine/test_dashboard.py"],
+   "tests": {"before": 151, "after": 154, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 28, "date": "2026-03-27", "time": "22:00", "type": "work",
+   "summary": "Added dependency-aware task graph so the orchestrator picks only tasks whose prerequisites are done — enables complex multi-step project workflows instead of flat backlog picking",
+   "files": ["engine/task_graph.py", "engine/test_task_graph.py", "engine/orchestrator.py", "engine/test_orchestrator.py", "templates/ORCHESTRATOR_PROMPT.md"],
+   "tests": {"before": 154, "after": 179, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
 ]
