@@ -33,11 +33,20 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Writing tests → `testing.md`
    - Pre-commit quality check → `audit.md`
    If no skill matches → proceed without one, then create a new skill file if you discover a reusable pattern.
-6. **TDD — TESTS FIRST (ENFORCED)**:
-   - Step 1: Write ALL test functions listed in the backlog task. Write ONLY the tests — no implementation code yet.
-   - Step 2: Run the tests. They MUST FAIL. If they pass, your tests are wrong — they're not testing anything.
-   - Step 3: NOW write implementation code until every test passes.
-   - **Verification**: In your VERIFICATION REPORT, include `TDD: YES — tests failed at [timestamp], passed at [timestamp]` or `TDD: NO — [reason]`. Sessions that report TDD: NO will be flagged by META for investigation.
+6. **TDD — TWO-COMMIT PROOF (ENFORCED)**:
+   - Step 1: Write ALL test functions listed in the backlog task. Write ONLY test files — no implementation code.
+   - Step 2: Run the tests. They MUST FAIL. If they pass, your tests are wrong.
+   - Step 3: **COMMIT THE FAILING TESTS**: `git add tests/ && git commit -m "test: add failing tests for [task]"`
+   - Step 4: NOW write implementation code until every test passes.
+   - Step 5: Commit the implementation separately: `git commit -m "feat: implement [task] — all tests passing"`
+   - **Two commits per feature. No exceptions.** This creates an audit trail that proves TDD actually happened.
+   - **Verification**: In your VERIFICATION REPORT, include:
+     ```
+     TDD: YES
+       Commit 1 (tests): [hash] — X tests failed
+       Commit 2 (impl):  [hash] — X tests passed
+     ```
+     Sessions that report TDD: NO will be flagged by META.
 7. **IMMEDIATELY write your task steps to `.autoagent/memory/current_task.md`** before doing anything else:
    ```
    # Current Task: [task name]
@@ -69,9 +78,6 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
 
-## PURE FUNCTION DESIGN — testability by default
-When adding new logic (analytics, rendering, validation, eviction), write it as a pure function: `Path → dict/list/int` with no side effects and no coupling to ProjectContext. Pure functions are testable with just `tmp_path`, reusable from CLI/dashboard/meta contexts, and composable. Do side effects (logging, file writes) in the caller, not the function. This pattern has been validated across 10+ sessions with zero related test failures. (Source: knowledge.md — consolidated from sessions #17, #33, #37, #39, #40)
-
 ## WHEN COMPOSING EXISTING SERVICES
 When a feature combines multiple existing services (e.g. health scoring uses NDVI + soil):
 - **Read the existing service files first** — know their function signatures and return types before writing the composition layer
@@ -88,8 +94,6 @@ On the next subtask, scan these tags before starting. If a relevant skill exists
 Examples:
 - `SKILL: add-pure-function — pure function takes DataFrames in, returns dict with typed fields`
 - `SKILL: wire-model-field — add field to model, grep for similar field in route, follow same wiring pattern`
-
-**Skill synthesis reflection**: After completing each multi-step task, ask: "Did I build a reusable pattern here? Could a custom tool/script/skill file accelerate similar work in the future?" If yes, create it immediately — either a skill tag above or a new `.autoagent/skills/[name].md` file. Agents that explicitly reflect on tool creation after each step achieve 19% higher task solve rates than those that don't. (Source: Live-SWE-agent arxiv 2511.13646 — self-evolving agents via runtime tool synthesis)
 
 ## TASK ROUTING — classify before acting
 Before starting any task, classify it:
