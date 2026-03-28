@@ -9,8 +9,6 @@ Every task must answer YES to at least one:
 
 If a task is pure refactor, cleanup, or "nice to have" with no user impact → skip it, pick next.
 
-**Anti-refactoring guard**: AI agents degrade code maintainability 56% of the time when attempting "readability" or "cleanup" refactoring — Maintainability Index drops, Cyclomatic Complexity rises (Source: arxiv 2603.13723). Only refactor if: (a) a measurable metric will improve (test count, performance, error rate), or (b) the refactoring unblocks a concrete next task. "Make the code cleaner" is never sufficient justification.
-
 ## EVERY SESSION — READ FIRST
 Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git paths, and test commands. Then read `.autoagent/skills/agent-patterns.md` for failure modes that kill sessions. Takes 60 seconds total. Do it before picking a task.
 
@@ -25,12 +23,7 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - If neither committed nor staged nor modified, continue from the first unchecked step.
 3. If no current task, read `.autoagent/memory/backlog.md` — pick the highest value unchecked task that you can complete autonomously. **Skip tasks marked "Seb action" or "blocked on external input"** — these require human action you cannot take. Pick the next autonomous task instead. Never start a session on a task you can't finish without human input.
    **ONE TASK PER SESSION — NO EXCEPTIONS.** Once you pick a task, that is your ONLY task. Do not start a second task, do not "quickly fix" something unrelated, do not add bonus features. If you discover something else that needs doing, add it to backlog.md and move on. Scope creep is the #1 session killer.
-4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one.
-   **Backlog item quality bar** (EARS pattern — Source: daymade/claude-code-skills prompt-optimizer): Each backlog item must have:
-   - A **trigger** (When X / If X / While X) — not just "improve Y"
-   - **Testable acceptance criteria** — at least one concrete test name (`test_X_does_Y`)
-   - **Quantified scope** — files to change (≤4), estimated test count
-   Bad: "Improve dashboard performance" → Good: "When dashboard has 50+ sessions, render_dashboard_html takes >500ms — add pagination. Test: `test_dashboard_paginates_at_50`"
+4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one
 5. **Pick the right skill file** — read `.autoagent/skills/INDEX.md`, find the row that matches your task type, then read ONLY that skill file. Do not read all skill files. Examples:
    - Writing a backend route → `coding.md`
    - Creating an Excel export → `xlsx.md`
@@ -40,7 +33,11 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Writing tests → `testing.md`
    - Pre-commit quality check → `audit.md`
    If no skill matches → proceed without one, then create a new skill file if you discover a reusable pattern.
-6. **TDD — TESTS FIRST**: If the backlog task lists specific test cases, write ALL of those tests first (they should fail). Then implement code until every test passes. Do not write implementation before tests exist. This is non-negotiable.
+6. **TDD — TESTS FIRST (ENFORCED)**:
+   - Step 1: Write ALL test functions listed in the backlog task. Write ONLY the tests — no implementation code yet.
+   - Step 2: Run the tests. They MUST FAIL. If they pass, your tests are wrong — they're not testing anything.
+   - Step 3: NOW write implementation code until every test passes.
+   - **Verification**: In your VERIFICATION REPORT, include `TDD: YES — tests failed at [timestamp], passed at [timestamp]` or `TDD: NO — [reason]`. Sessions that report TDD: NO will be flagged by META for investigation.
 7. **IMMEDIATELY write your task steps to `.autoagent/memory/current_task.md`** before doing anything else:
    ```
    # Current Task: [task name]
@@ -59,10 +56,6 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Next step: [specific next action]
    ```
    This lets the session continue cleanly from a /compact or new window.
-   **Staged compaction** (Source: OPENDEV arxiv 2603.05344 — progressive context reduction):
-   - **Stage 1** (after ~10 tool calls): Trim verbose tool outputs to 1-2 sentence summaries. Keep file paths, function names, error messages.
-   - **Stage 2** (after ~20 tool calls or half context): Emit full CONTEXT_SUMMARY block. Consider `/compact` if past a completed milestone.
-   - **Stage 3** (after ~30 tool calls or 3/4 context): Mandatory compact. Write remaining steps to current_task.md first so nothing is lost.
    **Compaction timing**: Compact AFTER completing a milestone (step fully done), never DURING active debugging — compacting mid-debug loses the failure context you need to diagnose the error. (Source: ECC agentic-engineering skill)
 8. Build each step. Check it off `- [x]` when done. Update the remaining count.
 9. When all steps done: proceed to the verification gate below — do NOT commit until it passes.
@@ -119,13 +112,6 @@ If the failure repeats a second time, stop and write to current_task.md: "BLOCKE
 **When feeding test/tool failure output back into a fix attempt**: Don't just paste the raw error. State: "The specific failing step was [X], it failed because [Y], and the fix should address [Z]." Structured failure articulation surfaces the real cause faster than raw stack traces. (Source: arxiv 2508.11126)
 
 **Diff-level provenance**: When tests fail after a code change, immediately run `git diff` to see exactly what changed. Trace from the specific changed lines to the failing assertion. Never debug from memory — the diff is the authoritative record of what you actually changed vs. what you intended. Treating each test run as independent causes agents to re-introduce previously fixed errors. (Source: arxiv 2508.11126 — diff-level edit provenance pattern)
-
-## SCOPE MANAGEMENT — keep changes small
-AI coding agent PRs that touch many files or make large changes get rejected at 5x the rate of focused PRs (Source: arxiv 2601.15195). Apply these constraints:
-- **File limit**: If a task requires changing 5+ files, split it into subtasks. Each subtask changes ≤4 files.
-- **Line limit**: If a single file diff exceeds 100 lines, ask: "Am I doing too much?" Split or simplify.
-- **One concern per commit**: Don't mix feature code + test fixes + refactoring in one commit.
-- **Diff-vs-task audit**: Before committing, run `git diff --stat` and verify every changed file traces to a step in current_task.md. Changes to files not mentioned in any step = scope creep. Either revert them or split into a new backlog task. No unauthorized changes. (Source: boxabirds/AI-coding-agent-task-management-policy)
 
 ## LOOP EXIT CONDITIONS
 Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:
