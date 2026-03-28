@@ -136,3 +136,54 @@ def test_project_view_hides_developer_jargon():
         # Use word boundary to avoid false positives (e.g. "transform" matching "orm")
         assert not re.search(r'\b' + re.escape(term) + r'\b', html, re.IGNORECASE), \
             f"Dashboard contains developer jargon: '{term}'"
+
+
+# ── Multi-project comparison table ──
+
+def _make_comparison_projects():
+    """Helper: 3 projects with varying metrics for comparison testing."""
+    return [
+        {
+            "name": "alpha",
+            "metrics": {"total_sessions": 10, "latest_tests": 50, "test_trend": [10, 20, 30, 40, 50], "avg_quality": 72},
+            "backlog": {"total": 8, "done": 5, "remaining": 3},
+        },
+        {
+            "name": "beta",
+            "metrics": {"total_sessions": 25, "latest_tests": 120, "test_trend": [30, 60, 90, 100, 120], "avg_quality": 85},
+            "backlog": {"total": 12, "done": 9, "remaining": 3},
+        },
+        {
+            "name": "gamma",
+            "metrics": {"total_sessions": 3, "latest_tests": 15, "test_trend": [5, 10, 15], "avg_quality": None},
+            "backlog": {"total": 6, "done": 1, "remaining": 5},
+        },
+    ]
+
+
+def test_comparison_table_renders():
+    """When 3+ projects exist, render_comparison_html produces an HTML table with project rows and metric columns."""
+    import dashboard_html
+    projects = _make_comparison_projects()
+    html = dashboard_html.render_comparison_html(projects)
+    assert "<table" in html
+    # All 3 project names in the table
+    assert "alpha" in html
+    assert "beta" in html
+    assert "gamma" in html
+    # Metric columns: sessions, tests, quality, progress
+    assert "50" in html  # alpha latest_tests
+    assert "120" in html  # beta latest_tests
+    assert "85" in html  # beta avg_quality
+    # Table rows — one per project (header + 3 data rows)
+    assert html.count("<tr") >= 4
+
+
+def test_comparison_sparklines():
+    """Each project row in the comparison table includes a sparkline SVG for test growth."""
+    import dashboard_html
+    projects = _make_comparison_projects()
+    html = dashboard_html.render_comparison_html(projects)
+    # Each project with 2+ trend points should have an SVG sparkline
+    assert html.count("<svg") >= 2  # alpha and beta have 5-point trends
+    assert "polyline" in html

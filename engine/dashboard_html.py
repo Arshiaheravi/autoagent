@@ -396,6 +396,40 @@ h1 {{ color: #fff; margin-bottom: 0.5rem; font-size: 1.8rem; }}
 </html>"""
 
 
+def render_comparison_html(projects: list[dict]) -> str:
+    """Render a comparison table for 3+ projects — rows per project, columns for key metrics."""
+    rows = ""
+    for p in projects:
+        name = p.get("name", "?")
+        m = p.get("metrics", {})
+        bl = p.get("backlog", {})
+        sessions = m.get("total_sessions", 0)
+        tests = m.get("latest_tests", 0)
+        quality = m.get("avg_quality")
+        quality_str = str(quality) if quality is not None else "—"
+        trend = m.get("test_trend", [])
+        sparkline = _sparkline_svg(trend) if len(trend) >= 2 else ""
+        bl_total = bl.get("total", 0) or 1
+        bl_done = bl.get("done", 0)
+        progress = int((bl_done / bl_total) * 100)
+        rows += f"""
+        <tr>
+            <td><a href="?project={name}">{name}</a></td>
+            <td>{sessions}</td>
+            <td>{tests} {sparkline}</td>
+            <td>{quality_str}</td>
+            <td>{progress}%</td>
+        </tr>"""
+
+    return f"""<div class="comparison-section">
+<h3 style="color:#888; margin-bottom:0.8rem;">Project Comparison</h3>
+<table class="comparison-table">
+<tr><th>Project</th><th>Sessions</th><th>Tests</th><th>Quality</th><th>Progress</th></tr>
+{rows}
+</table>
+</div>"""
+
+
 def _sparkline_svg(values: list, width: int = 120, height: int = 30) -> str:
     """Generate an inline SVG sparkline from a list of numbers."""
     if not values or len(values) < 2:
