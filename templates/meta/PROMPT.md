@@ -42,6 +42,18 @@ Review `autoagent/memory/knowledge.md` for rules that have matured:
 - **Goal**: 1-2 promotions per META session. If no rules qualify, skip this step.
 (Source: alirezarezvani/claude-skills self-improving-agent pattern — memory → rule → enforced promotion lifecycle)
 
+## STEP 2.7 — MEMORY EVICTION
+Run the memory eviction to keep context lean:
+```python
+from engine.memory import run_eviction
+result = run_eviction(Path("autoagent/memory"))
+```
+Or equivalently via CLI if available. This archives:
+- **knowledge.md** entries older than 30 days → `knowledge_archive.md`
+- **activity_log.md** entries beyond the last 30 → `activity_log_archive.md`
+
+Archives are plain text and searchable — nothing is deleted. Log eviction counts in the session activity entry if any entries were archived.
+
 ## STEP 3 — FIX
 
 ### Fix PROMPT.md rules
