@@ -2893,157 +2893,354 @@
     }
   },
   {
-    "session": 29,
+    "session": 118,
     "date": "2026-03-28",
-    "time": "08:45",
+    "time": "11:45",
     "type": "work",
-    "summary": "Added pre-push test gate so the engine automatically verifies all tests pass after every work session \u2014 if tests are red, the session is marked failed and the failure is logged to knowledge.md",
+    "summary": "Added Verificar Alertas button to farm dashboard \u2014 triggers health, irrigation, and anomaly checks in parallel and shows color-coded result cards so farmers see active problems at a glance",
     "files": [
-      "engine/run.py",
-      "engine/test_run.py"
+      "frontend/index.html",
+      "frontend/app.js",
+      "frontend/styles.css",
+      "tests/test_alert_check_widget.py"
     ],
     "tests": {
-      "before": 179,
-      "after": 187,
+      "before": 900,
+      "after": 906,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes"
+      "notes": "No Playwright installed"
     }
   },
   {
-    "session": 31,
-    "date": "2026-03-28",
-    "time": "12:00",
+    "session": 134,
+    "date": "2026-03-29",
+    "time": "02:00",
     "type": "work",
-    "summary": "Added quality score per session so the agent tracks productivity metrics (tasks completed, tests added/broken, retries) and the dashboard shows a 0-100 quality score per session",
+    "summary": "Added soil analysis data entry form to field detail page so farmers can record pH, nutrients, and soil properties directly from the field view",
     "files": [
-      "engine/run.py",
-      "engine/test_run.py",
-      "engine/dashboard_server.py"
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_soil_entry_form.py"
     ],
     "tests": {
-      "before": 187,
-      "after": 190,
+      "before": 906,
+      "after": 915,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No live server"
-    },
-    "quality": {
-      "tasks_completed": 1,
-      "tests_added": 3,
-      "tests_broken": 0,
-      "retries": 0,
-      "duration_seconds": 600,
-      "score": 76
+      "notes": "Playwright npm module not installed locally"
     }
   },
   {
-    "session": 32,
-    "date": "2026-03-28",
-    "time": "14:00",
+    "session": 135,
+    "date": "2026-03-29",
+    "time": "03:00",
     "type": "work",
-    "summary": "Added continuous runner mode so users can run unattended multi-project sessions with --continuous --all instead of bash loops",
+    "summary": "Added sensor fusion validation card to intel dashboard so reviewers see Cerebro cross-referencing NDVI, thermal, and soil sensors with confidence scores and contradiction flags per field",
     "files": [
-      "engine/run.py",
-      "engine/cli.py",
-      "engine/test_run.py",
-      "engine/test_cli.py"
+      "frontend/intel.html",
+      "frontend/intel.js",
+      "frontend/styles.css",
+      "src/cultivos/api/intel.py",
+      "src/cultivos/models/intel.py",
+      "src/cultivos/services/intelligence/analytics.py",
+      "tests/test_sensor_fusion_intel.py"
     ],
     "tests": {
-      "before": 190,
-      "after": 197,
+      "before": 915,
+      "after": 923,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "no frontend changes"
-    },
-    "quality": {
-      "tasks_completed": 1,
-      "tests_added": 7,
-      "tests_broken": 0,
-      "retries": 0,
-      "duration_seconds": 600,
-      "score": 100
+      "notes": "Playwright not installed"
     }
   },
   {
-    "session": 33,
-    "date": "2026-03-28",
-    "time": "16:00",
+    "session": 137,
+    "date": "2026-03-29",
+    "time": "05:00",
     "type": "work",
-    "summary": "Added memory eviction so stale knowledge and old activity entries get archived automatically, keeping agent context lean as sessions accumulate",
+    "summary": "Added login page so farmers, researchers, and reviewers can create accounts and sign in with username/password before accessing the dashboard",
     "files": [
-      "engine/memory.py",
-      "engine/test_memory.py",
-      "templates/meta/PROMPT.md"
+      "frontend/login.html",
+      "frontend/login.js",
+      "src/cultivos/app.py",
+      "tests/test_login_page.py"
     ],
     "tests": {
-      "before": 197,
-      "after": 201,
+      "before": 923,
+      "after": 935,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes"
+      "notes": "Playwright not installed"
     }
   },
   {
-    "session": 34,
-    "date": "2026-03-28",
-    "time": "18:00",
+    "session": 138,
+    "date": "2026-03-29",
+    "time": "06:00",
     "type": "work",
-    "summary": "Added cross-project skill sharing so a skill discovered in one project can be promoted to benefit all projects, plus knowledge cross-pollination to extract universal rules",
+    "summary": "Added auth guard to all protected pages so unauthenticated users are redirected to login, with username display and logout button in the nav bar",
     "files": [
-      "engine/registry.py",
-      "engine/cli.py",
-      "engine/test_registry.py",
-      "engine/test_cli.py"
+      "frontend/auth-guard.js",
+      "frontend/index.html",
+      "frontend/field.html",
+      "frontend/intel.html",
+      "frontend/knowledge.html",
+      "tests/test_auth_guard.py"
     ],
     "tests": {
-      "before": 201,
-      "after": 208,
+      "before": 935,
+      "after": 949,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes"
+      "notes": "Playwright not installed"
     }
   },
   {
-    "session": 35,
+    "session": 139,
+    "date": "2026-03-29",
+    "time": "07:00",
+    "type": "work",
+    "summary": "Added farm and field creation forms to the dashboard so users can create farms and fields from the UI instead of needing to use the API directly",
+    "files": [
+      "frontend/index.html",
+      "frontend/app.js",
+      "tests/test_farm_field_forms.py"
+    ],
+    "tests": {
+      "before": 949,
+      "after": 965,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running"
+    }
+  },
+  {
+    "session": 140,
     "date": "2026-03-28",
     "time": "22:00",
     "type": "work",
-    "summary": "Added auto-backlog generation so the agent can self-sustain when tasks run low by scanning for test gaps and North Star metric gaps",
+    "summary": "Added CSV export button to the intel dashboard so grant reviewers and researchers can download all field data across farms as a spreadsheet",
     "files": [
-      "engine/orchestrator.py",
-      "engine/test_orchestrator.py"
+      "src/cultivos/api/intel.py",
+      "frontend/intel.html",
+      "frontend/intel.js",
+      "frontend/styles.css",
+      "tests/test_intel_export.py"
     ],
     "tests": {
-      "before": 208,
-      "after": 211,
+      "before": 965,
+      "after": 972,
       "status": "pass"
     },
     "frontend": {
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes"
+      "notes": "Server not running"
+    }
+  },
+  {
+    "session": 141,
+    "date": "2026-03-29",
+    "time": "12:49",
+    "type": "brain",
+    "summary": "Brain research + meta improvements: value-scored compaction from AgentRM, total session error budget from SWE-agent analysis, context drift detection from ARC, updated competitor data, pruned knowledge.md, replenished backlog to 8 tasks, tests at 972",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/memory/backlog.md",
+      "autoagent/NORTH_STAR.md",
+      "autoagent/brain/sources.md",
+      "autoagent/brain/techniques.md",
+      "autoagent/skills/agent-patterns.md"
+    ],
+    "tests": {
+      "before": 972,
+      "after": 972,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Brain/meta session - no code changes"
+    }
+  },
+  {
+    "session": 142,
+    "date": "2026-03-29",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Added 'Marcar como aplicado' button on treatment cards so farmers can record when they apply a treatment, closing the recommendation-to-action loop for FODECIJAL demo",
+    "files": [
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_treatment_applied.py",
+      "tests/test_treatment_application_form.py"
+    ],
+    "tests": {
+      "before": 972,
+      "after": 981,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in session"
+    }
+  },
+  {
+    "session": 143,
+    "date": "2026-03-28",
+    "time": "22:00",
+    "type": "work",
+    "summary": "Added platform status dashboard at /estado showing API version, uptime, farm/field counts, data freshness timestamps, DB health, and endpoint health checks \u2014 demonstrates operational maturity for FODECIJAL TRL evaluation",
+    "files": [
+      "frontend/status.html",
+      "frontend/status.js",
+      "frontend/styles.css",
+      "frontend/field.html",
+      "frontend/intel.html",
+      "frontend/knowledge.html",
+      "src/cultivos/app.py",
+      "tests/test_status_page.py"
+    ],
+    "tests": {
+      "before": 981,
+      "after": 989,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in session"
+    }
+  },
+  {
+    "session": 144,
+    "date": "2026-03-28",
+    "time": "23:00",
+    "type": "work",
+    "summary": "Added weather forecast card to field detail page so farmers see current conditions and 3-day forecast with temperature bars and rain indicators",
+    "files": [
+      "frontend/field.html",
+      "frontend/field.js",
+      "frontend/styles.css",
+      "tests/test_weather_forecast_card.py"
+    ],
+    "tests": {
+      "before": 989,
+      "after": 995,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Server not running in session"
+    }
+  },
+  {
+    "session": 145,
+    "date": "2026-03-28",
+    "time": "09:30",
+    "type": "work",
+    "summary": "Added growth stage timeline visualization to field detail page showing phenology stages with progress needle and water/nutrient needs per stage",
+    "files": [
+      "frontend/field.js",
+      "frontend/styles.css",
+      "src/cultivos/api/growth_stage.py",
+      "src/cultivos/models/growth_stage.py",
+      "src/cultivos/services/crop/phenology.py",
+      "tests/test_frontend_growth_stage.py",
+      "tests/test_growth_stage_timeline.py"
+    ],
+    "tests": {
+      "before": 995,
+      "after": 1004,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backfilled \u2014 session crashed before logging"
+    }
+  },
+  {
+    "session": 146,
+    "date": "2026-03-28",
+    "time": "10:00",
+    "type": "meta",
+    "summary": "Backfilled session #145 growth stage timeline logging, updated NORTH_STAR to 1004 tests (crashed before self-logging)",
+    "files": [
+      "autoagent/memory/done.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/NORTH_STAR.md",
+      "autoagent/sessions.json"
+    ],
+    "tests": {
+      "before": 1004,
+      "after": 1004,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Meta session"
+    }
+  },
+  {
+    "session": 147,
+    "date": "2026-03-28",
+    "time": "11:00",
+    "type": "meta",
+    "summary": "Pruned knowledge.md from 47KB to 17KB (63% reduction) \u2014 removed frozen-in-code rules, consolidated duplicates, kept domain formulas, failure prevention, SKILLs, and competitor intel",
+    "files": [
+      "autoagent/memory/knowledge.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/NORTH_STAR.md",
+      "autoagent/sessions.json"
+    ],
+    "tests": {
+      "before": 1004,
+      "after": 1004,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Meta session"
     }
   }
 ]
