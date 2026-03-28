@@ -625,3 +625,23 @@ def test_constraint_gate_no_prompt_file(tmp_path):
         ctx.prompt_file.unlink()
     violations = _constraint_gate(ctx)
     assert violations == []
+
+
+# ── show_status ─────────────────────────────────────────────
+
+def test_show_status_displays_analytics(tmp_path, capsys):
+    """show_status prints session count, test growth, and recent sessions."""
+    ctx = _make_ctx(tmp_path)
+    ctx.sessions_file.write_text(json.dumps([
+        {"session": 1, "type": "work", "summary": "Built feature A",
+         "tests": {"before": 10, "after": 15, "status": "pass"}},
+        {"session": 2, "type": "meta", "summary": "Improved prompts",
+         "tests": {"before": 15, "after": 15, "status": "pass"}},
+    ]))
+    run_module.show_status(ctx)
+    out = capsys.readouterr().out
+    assert "Sessions: 2" in out
+    assert "Tests: 15" in out
+    assert "+5 added" in out
+    assert "Built feature A" in out
+    assert "work: 1" in out

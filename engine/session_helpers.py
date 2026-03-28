@@ -19,6 +19,69 @@ from constraint_checker import (
 )
 
 
+# ── Session analytics ────────────────────────────────────────
+def parse_session_analytics(sessions_file: Path) -> dict:
+    """Parse sessions.json and return structured analytics.
+
+    Returns dict with:
+      total_sessions, tests_added, test_count_latest,
+      type_counts, avg_quality, recent (last 5 newest-first)
+    """
+    empty = {
+        "total_sessions": 0, "tests_added": 0, "test_count_latest": 0,
+        "type_counts": {}, "avg_quality": 0, "recent": [],
+    }
+    if not sessions_file.exists():
+        return empty
+    try:
+        sessions = json.loads(sessions_file.read_text(encoding="utf-8"))
+    except Exception:
+        return empty
+    if not sessions:
+        return empty
+
+    total = len(sessions)
+    type_counts = {}
+    tests_added = 0
+    test_count_latest = 0
+    quality_scores = []
+
+    for s in sessions:
+        stype = s.get("type", "work")
+        type_counts[stype] = type_counts.get(stype, 0) + 1
+
+        tests = s.get("tests", {})
+        before = tests.get("before", 0) or 0
+        after = tests.get("after", 0) or 0
+        if after > before:
+            tests_added += after - before
+        if after > 0:
+            test_count_latest = after
+
+        q = s.get("quality", {})
+        if isinstance(q, dict) and q.get("score") is not None:
+            quality_scores.append(q["score"])
+
+    avg_quality = round(sum(quality_scores) / len(quality_scores)) if quality_scores else 0
+
+    recent = []
+    for s in reversed(sessions[-5:]):
+        recent.append({
+            "session": s.get("session", 0),
+            "type": s.get("type", "work"),
+            "summary": s.get("summary", ""),
+        })
+
+    return {
+        "total_sessions": total,
+        "tests_added": tests_added,
+        "test_count_latest": test_count_latest,
+        "type_counts": type_counts,
+        "avg_quality": avg_quality,
+        "recent": recent,
+    }
+
+
 # ── Quality score ─────────────────────────────────────────────
 def compute_quality_score(
     tasks_completed: int, tests_added: int, tests_broken: int, retries: int

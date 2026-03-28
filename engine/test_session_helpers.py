@@ -128,3 +128,74 @@ def test_extract_test_command_missing(tmp_path):
     """Returns None when no Test Command section exists."""
     ctx = _make_ctx(tmp_path)
     assert sh._extract_test_command(ctx) is None
+
+
+# ── parse_session_analytics ─────────────────────────────────
+
+def _write_sessions(path, sessions):
+    """Helper: write a list of session dicts as JSON."""
+    path.write_text(json.dumps(sessions), encoding="utf-8")
+
+
+def test_analytics_empty_file(tmp_path):
+    """Returns zeroed analytics when sessions file doesn't exist."""
+    result = sh.parse_session_analytics(tmp_path / "nope.json")
+    assert result["total_sessions"] == 0
+    assert result["tests_added"] == 0
+    assert result["type_counts"] == {}
+    assert result["recent"] == []
+
+
+def test_analytics_counts_sessions(tmp_path):
+    """Counts total sessions and breaks down by type."""
+    sf = tmp_path / "sessions.json"
+    _write_sessions(sf, [
+        {"session": 1, "type": "work", "summary": "Built X", "tests": {"before": 10, "after": 12, "status": "pass"}},
+        {"session": 2, "type": "work", "summary": "Built Y", "tests": {"before": 12, "after": 15, "status": "pass"}},
+        {"session": 3, "type": "meta", "summary": "Improved prompts", "tests": {"before": 15, "after": 15, "status": "pass"}},
+    ])
+    result = sh.parse_session_analytics(sf)
+    assert result["total_sessions"] == 3
+    assert result["type_counts"]["work"] == 2
+    assert result["type_counts"]["meta"] == 1
+
+
+def test_analytics_test_growth(tmp_path):
+    """Calculates total tests added across all sessions."""
+    sf = tmp_path / "sessions.json"
+    _write_sessions(sf, [
+        {"session": 1, "type": "work", "tests": {"before": 10, "after": 14, "status": "pass"}},
+        {"session": 2, "type": "work", "tests": {"before": 14, "after": 20, "status": "pass"}},
+    ])
+    result = sh.parse_session_analytics(sf)
+    assert result["tests_added"] == 10  # (14-10) + (20-14)
+    assert result["test_count_latest"] == 20
+
+
+def test_analytics_recent_sessions(tmp_path):
+    """Returns last 5 sessions as recent summary."""
+    sf = tmp_path / "sessions.json"
+    sessions = [
+        {"session": i, "type": "work", "summary": f"Task {i}",
+         "tests": {"before": i * 10, "after": i * 10 + 5, "status": "pass"}}
+        for i in range(1, 8)
+    ]
+    _write_sessions(sf, sessions)
+    result = sh.parse_session_analytics(sf)
+    assert len(result["recent"]) == 5
+    assert result["recent"][0]["session"] == 7  # most recent first
+    assert result["recent"][-1]["session"] == 3
+
+
+def test_analytics_quality_avg(tmp_path):
+    """Calculates average quality score from sessions that have it."""
+    sf = tmp_path / "sessions.json"
+    _write_sessions(sf, [
+        {"session": 1, "type": "work", "tests": {"before": 0, "after": 5, "status": "pass"},
+         "quality": {"score": 80}},
+        {"session": 2, "type": "work", "tests": {"before": 5, "after": 10, "status": "pass"},
+         "quality": {"score": 100}},
+        {"session": 3, "type": "meta", "tests": {"before": 10, "after": 10, "status": "pass"}},
+    ])
+    result = sh.parse_session_analytics(sf)
+    assert result["avg_quality"] == 90  # (80+100)/2

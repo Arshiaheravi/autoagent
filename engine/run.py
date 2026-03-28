@@ -24,7 +24,7 @@ from session_helpers import (
     compute_quality_score, get_session_type, build_prompt,
     detect_frontend_changes, capture_screenshot,
     _detect_agent, _extract_test_command, _pre_push_gate,
-    _constraint_gate, _sync_templates,
+    _constraint_gate, _sync_templates, parse_session_analytics,
 )
 
 # V1 launcher.py at repo root shadows engine/launcher.py — use importlib
@@ -235,13 +235,24 @@ def show_status(ctx: ProjectContext):
         try: spent = json.loads(ctx.budget_file.read_text()).get(today, 0.0)
         except Exception: pass
     limit = ctx.config.get("daily_limit_usd", 15.0)
-    log = ctx.memory_dir / "activity_log.md"
-    print(f"\n  [{ctx.name}] Today's spend: ${spent:.4f} / ${limit}")
-    if log.exists():
-        lines = log.read_text(encoding="utf-8").splitlines()
-        print("  Recent activity:")
-        for l in lines[-10:]:
-            print("   ", l)
+
+    # Session analytics from sessions.json
+    analytics = parse_session_analytics(ctx.sessions_file)
+
+    print(f"\n  ┌─── {ctx.name} ───")
+    print(f"  │ Budget today: ${spent:.4f} / ${limit:.2f}")
+    print(f"  │ Sessions: {analytics['total_sessions']}  │  Tests: {analytics['test_count_latest']} (+{analytics['tests_added']} added)")
+    if analytics["avg_quality"]:
+        print(f"  │ Avg quality: {analytics['avg_quality']}/100")
+    if analytics["type_counts"]:
+        breakdown = "  │  ".join(f"{t}: {c}" for t, c in sorted(analytics["type_counts"].items()))
+        print(f"  │ Types:  {breakdown}")
+    if analytics["recent"]:
+        print(f"  │")
+        print(f"  │ Recent sessions:")
+        for s in analytics["recent"]:
+            print(f"  │   #{s['session']} [{s['type']}] {s['summary'][:70]}")
+    print(f"  └───")
 
 
 # ── Mode selection ─────────────────────────────────────────────
