@@ -183,13 +183,16 @@ def test_run_project_multi_session_exits_at_limit(tmp_path):
     ctx = _make_ctx(tmp_path)
     ctx.counter_file.write_text(json.dumps({"count": 1}))
 
-    with patch.object(run_module, "run_session", return_value=True) as mock_run, \
+    # Bypass retry wrapper — launch_with_retry delegates to run_fn (run_session)
+    def passthrough_launch(ctx, stype, snum, run_fn=None):
+        return True
+
+    with patch.object(run_module, "launch_with_retry", side_effect=passthrough_launch) as mock_launch, \
          patch.object(run_module, "budget_ok", return_value=True), \
          patch.object(run_module, "generate_dashboard"):
         run_project(ctx, tasks_limit=3)
 
-    # run_session called 3 times (all work sessions since session 1,2,3 are work)
-    assert mock_run.call_count == 3
+    assert mock_launch.call_count == 3
     # Counter file updated after each session
     counter = json.loads(ctx.counter_file.read_text())
     assert counter["count"] == 4  # started at 1, ran 3 sessions → 4
@@ -204,13 +207,13 @@ def test_run_project_counter_increments_correctly(tmp_path):
     # Session 5 is meta, return True
     # Session 6 is work, return True → work_done = 1, done
     call_count = [0]
-    def fake_run_session(ctx, stype, snum):
+    def fake_launch(ctx, stype, snum, run_fn=None):
         call_count[0] += 1
         if call_count[0] == 1:
             return False  # session 4 fails
         return True  # sessions 5, 6 succeed
 
-    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
          patch.object(run_module, "budget_ok", return_value=True), \
          patch.object(run_module, "generate_dashboard"):
         run_project(ctx, tasks_limit=1)
@@ -441,13 +444,13 @@ def test_continuous_flag_runs_until_stopped(tmp_path):
     ctx.counter_file.write_text(json.dumps({"count": 1}))
 
     call_count = [0]
-    def fake_run_session(ctx, stype, snum):
+    def fake_launch(ctx, stype, snum, run_fn=None):
         call_count[0] += 1
         if call_count[0] >= 5:
             raise KeyboardInterrupt
         return True
 
-    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
          patch.object(run_module, "budget_ok", return_value=True), \
          patch.object(run_module, "generate_dashboard"), \
          patch("time.sleep"):
@@ -462,7 +465,7 @@ def test_continuous_respects_cooldown(tmp_path):
     ctx.counter_file.write_text(json.dumps({"count": 1}))
 
     call_count = [0]
-    def fake_run_session(ctx, stype, snum):
+    def fake_launch(ctx, stype, snum, run_fn=None):
         call_count[0] += 1
         if call_count[0] >= 2:
             raise KeyboardInterrupt
@@ -472,7 +475,7 @@ def test_continuous_respects_cooldown(tmp_path):
     def capture_sleep(seconds):
         sleep_values.append(seconds)
 
-    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
          patch.object(run_module, "budget_ok", return_value=True), \
          patch.object(run_module, "generate_dashboard"), \
          patch("time.sleep", side_effect=capture_sleep):
@@ -491,11 +494,11 @@ def test_continuous_until_time(tmp_path):
     past_cutoff = (datetime.now() - timedelta(seconds=1)).strftime("%H:%M")
 
     call_count = [0]
-    def fake_run_session(ctx, stype, snum):
+    def fake_launch(ctx, stype, snum, run_fn=None):
         call_count[0] += 1
         return True
 
-    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
          patch.object(run_module, "budget_ok", return_value=True), \
          patch.object(run_module, "generate_dashboard"), \
          patch("time.sleep"):
@@ -514,14 +517,14 @@ def test_continuous_round_robin(tmp_path):
 
     sessions_run = []
     call_count = [0]
-    def fake_run_session(ctx, stype, snum):
+    def fake_launch(ctx, stype, snum, run_fn=None):
         call_count[0] += 1
         sessions_run.append(ctx.name)
         if call_count[0] >= 4:
             raise KeyboardInterrupt
         return True
 
-    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
          patch.object(run_module, "budget_ok", return_value=True), \
          patch.object(run_module, "generate_dashboard"), \
          patch("time.sleep"):

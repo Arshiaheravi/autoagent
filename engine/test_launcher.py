@@ -1,0 +1,194 @@
+"""Tests for launcher.py — self-healing session retry with diagnostic context."""
+import json
+import subprocess
+import textwrap
+from pathlib import Path
+from unittest.mock import patch, MagicMock
+
+import pytest
+
+import importlib.util
+_spec = importlib.util.spec_from_file_location(
+    "launcher_v2", Path(__file__).parent / "launcher.py"
+)
+launcher = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(launcher)
+
+
+# ── Helpers ──────────────────────────────────────────────────────────
+
+def _make_ctx(tmp_path, name="testproject"):
+    """Build a minimal ProjectContext for testing."""
+    from registry import ProjectContext
+    project_root = tmp_path / "repo"
+    project_root.mkdir()
+    agency_home = tmp_path / "agency"
+    ctx = ProjectContext(name=name, project_root=project_root, agency_home=agency_home)
+    ctx.ensure_dirs()
+    # Write minimal PROJECT.md
+    ctx.project_file.write_text("# Test Project\n", encoding="utf-8")
+    return ctx
+
+
+# ── build_repair_prompt ─────────────────────────────────────────────
+
+
+def test_build_repair_prompt_contains_failure_reason():
+    """The repair prompt must include the failure reason for Claude to diagnose."""
+    prompt = launcher.build_repair_prompt(
+        failure_reason="PRE-PUSH GATE: 3 tests failed",
+        session_num=42,
+        project_name="cultivOS",
+    )
+    assert "PRE-PUSH GATE: 3 tests failed" in prompt
+    assert "42" in prompt
+    assert "cultivOS" in prompt
+
+
+def test_build_repair_prompt_includes_fix_instructions():
+    """The repair prompt must instruct Claude to fix and verify."""
+    prompt = launcher.build_repair_prompt(
+        failure_reason="tests red",
+        session_num=1,
+        project_name="myapp",
+    )
+    assert "fix" in prompt.lower()
+    assert "test" in prompt.lower()
+
+
+def test_build_repair_prompt_limits_failure_reason_length():
+    """Very long failure reasons are truncated to prevent prompt bloat."""
+    long_reason = "x" * 10000
+    prompt = launcher.build_repair_prompt(
+        failure_reason=long_reason,
+        session_num=1,
+        project_name="proj",
+    )
+    # Should not contain the full 10000 chars
+    assert len(prompt) < 8000
+
+
+# ── launch_with_retry ───────────────────────────────────────────────
+
+
+def test_launch_success_no_retry(tmp_path):
+    """When run_fn succeeds on first try, no retry is attempted."""
+    ctx = _make_ctx(tmp_path)
+    call_count = {"n": 0}
+
+    def mock_run(c, st, sn):
+        call_count["n"] += 1
+        return True
+
+    result = launcher.launch_with_retry(
+        ctx, "work", 1, run_fn=mock_run, max_retries=2
+    )
+    assert result is True
+    assert call_count["n"] == 1
+
+
+def test_launch_retries_on_failure(tmp_path):
+    """When run_fn fails, launcher retries up to max_retries times."""
+    ctx = _make_ctx(tmp_path)
+    calls = []
+
+    def mock_run(c, st, sn):
+        calls.append(sn)
+        # Fail first 2 times, succeed on 3rd
+        return len(calls) >= 3
+
+    with patch.object(launcher, "run_repair_session", return_value=True):
+        result = launcher.launch_with_retry(
+            ctx, "work", 10, run_fn=mock_run, max_retries=3
+        )
+    assert result is True
+    assert len(calls) == 3
+
+
+def test_launch_gives_up_after_max_retries(tmp_path):
+    """After max_retries failures, launcher returns False."""
+    ctx = _make_ctx(tmp_path)
+    calls = []
+
+    def always_fail(c, st, sn):
+        calls.append(1)
+        return False
+
+    with patch.object(launcher, "run_repair_session", return_value=True):
+        result = launcher.launch_with_retry(
+            ctx, "work", 5, run_fn=always_fail, max_retries=2
+        )
+    assert result is False
+    # Original attempt + 2 retries = 3 total calls
+    assert len(calls) == 3
+
+
+def test_launch_logs_heal_attempts(tmp_path):
+    """Each retry attempt is logged to memory/self_heal_log.md."""
+    ctx = _make_ctx(tmp_path)
+    call_count = {"n": 0}
+
+    def fail_then_pass(c, st, sn):
+        call_count["n"] += 1
+        return call_count["n"] >= 2
+
+    with patch.object(launcher, "run_repair_session", return_value=True):
+        launcher.launch_with_retry(
+            ctx, "work", 7, run_fn=fail_then_pass, max_retries=2
+        )
+
+    heal_log = ctx.memory_dir / "self_heal_log.md"
+    assert heal_log.exists()
+    content = heal_log.read_text(encoding="utf-8")
+    assert "Attempt 1" in content
+    assert "session #7" in content.lower() or "#7" in content
+
+
+def test_launch_skips_retry_for_non_work_sessions(tmp_path):
+    """Meta/brain/deep sessions don't get retried — only work sessions."""
+    ctx = _make_ctx(tmp_path)
+
+    def always_fail(c, st, sn):
+        return False
+
+    result = launcher.launch_with_retry(
+        ctx, "meta", 5, run_fn=always_fail, max_retries=2
+    )
+    assert result is False
+    # No heal log should be written for non-work sessions
+    heal_log = ctx.memory_dir / "self_heal_log.md"
+    assert not heal_log.exists()
+
+
+# ── run_repair_session ──────────────────────────────────────────────
+
+
+def test_run_repair_session_calls_subprocess(tmp_path):
+    """run_repair_session spawns Claude CLI with the repair prompt."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(launcher, "subprocess") as mock_mod:
+        mock_mod.run.return_value = MagicMock(returncode=0, stdout="FIXED")
+        mock_mod.TimeoutExpired = subprocess.TimeoutExpired
+        result = launcher.run_repair_session(
+            ctx, "tests failed", session_num=3
+        )
+    assert result is True
+    assert mock_mod.run.called
+    # Check Claude was invoked
+    call_args = mock_mod.run.call_args
+    cmd = call_args[0][0]
+    assert any("claude" in str(c).lower() for c in cmd)
+
+
+def test_run_repair_session_returns_false_on_failure(tmp_path):
+    """If the repair session fails (non-zero exit), returns False."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(launcher, "subprocess") as mock_mod:
+        mock_mod.run.return_value = MagicMock(returncode=1, stdout="COULD_NOT_FIX")
+        mock_mod.TimeoutExpired = subprocess.TimeoutExpired
+        result = launcher.run_repair_session(
+            ctx, "constraint violation", session_num=5
+        )
+    assert result is False

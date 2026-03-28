@@ -22,6 +22,13 @@ from orchestrator import build_agent_boot_prompt, parse_agent_hint, list_agents
 from event_emitter import emit as emit_event
 from constraint_checker import extract_constraints, extract_all_constraints, classify_constraint, check_file_constraints
 
+# V1 launcher.py at repo root shadows engine/launcher.py — use importlib
+import importlib.util as _ilu
+_launcher_spec = _ilu.spec_from_file_location("launcher_v2", Path(__file__).parent / "launcher.py")
+_launcher_mod = _ilu.module_from_spec(_launcher_spec)
+_launcher_spec.loader.exec_module(_launcher_mod)
+launch_with_retry = _launcher_mod.launch_with_retry
+
 
 def _find_claude() -> str:
     found = shutil.which("claude")
@@ -585,7 +592,7 @@ def run_continuous(contexts: list[ProjectContext], cooldown: int = 60,
                 continue
 
             stype = forced_type if forced_type else get_session_type(session_num)
-            run_session(ctx, stype, session_num)
+            launch_with_retry(ctx, stype, session_num, run_fn=run_session)
             generate_dashboard(ctx)
 
             counters[ctx.name] = session_num + 1
@@ -633,7 +640,7 @@ def run_project(ctx: ProjectContext, tasks_limit=None, forced_type=None, test_mo
             continue
 
         stype = forced_type if forced_type else get_session_type(session_num)
-        success = run_session(ctx, stype, session_num)
+        success = launch_with_retry(ctx, stype, session_num, run_fn=run_session)
 
         if stype == "work" and success:
             work_done += 1
