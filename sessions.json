@@ -2660,5 +2660,12 @@
     ],
     "tests": {"before": 900, "after": 900, "status": "skip"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Brain session — no code changes"}
+  },
+  {
+    "session": 29, "date": "2026-03-28", "time": "08:45", "type": "work",
+    "summary": "Added pre-push test gate so the engine automatically verifies all tests pass after every work session — if tests are red, the session is marked failed and the failure is logged to knowledge.md",
+    "files": ["engine/run.py", "engine/test_run.py"],
+    "tests": {"before": 179, "after": 187, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}
   }
 ]
