@@ -694,5 +694,5 @@ def test_replay_highlights_errors():
     # The error event should have a distinct CSS class for red highlighting
     assert "replay-error" in html, "Error events must have 'replay-error' CSS class"
     assert "SyntaxError" in html, "Error message should be visible"
-    # Non-error events should NOT have the error class — count occurrences
-    assert html.count("replay-error") == 1, "Only the failed tool call should have error class"
+    # Non-error events should NOT have the error class — count element instances (not CSS selectors)
+    assert html.count('class="replay-event replay-error"') == 1, "Only the failed tool call should have error class"
