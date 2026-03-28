@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Session helper functions extracted from run.py.
+
+Pure/semi-pure functions for prompt building, quality scoring,
+frontend detection, test gates, and template syncing.
+"""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from registry import ProjectContext
+from orchestrator import parse_agent_hint
+from constraint_checker import (
+    extract_constraints, extract_all_constraints,
+    classify_constraint, check_file_constraints,
+)
+
+
+# ── Quality score ─────────────────────────────────────────────
+def compute_quality_score(
+    tasks_completed: int, tests_added: int, tests_broken: int, retries: int
+) -> int:
+    """Compute a 0-100 quality score for a session.
+
+    Formula:
+      task_pts  = 40 if tasks_completed >= 1 else 0
+      test_pts  = min(tests_added * 12, 60)          # up to 60 for 5+ tests
+      broken_penalty = tests_broken * 20             # -20 per broken test
+      retry_penalty  = retries * 5                   # -5 per retry
+      score = clamp(task_pts + test_pts - broken_penalty - retry_penalty, 0, 100)
+    """
+    task_pts = 40 if tasks_completed >= 1 else 0
+    test_pts = min(tests_added * 12, 60)
+    penalty = tests_broken * 20 + retries * 5
+    return max(0, min(100, task_pts + test_pts - penalty))
+
+
+# ── Session type ──────────────────────────────────────────────
+def get_session_type(session_num: int) -> str:
+    if session_num % 20 == 0: return "deep"
+    if session_num % 10 == 0: return "brain"
+    if session_num % 5  == 0: return "meta"
+    return "work"
+
+
+# ── Build prompt ──────────────────────────────────────────────
+def build_prompt(ctx: ProjectContext, session_type: str) -> str:
+    def tail(path, chars=1500):
+        if not path.exists(): return ""
+        return path.read_text(encoding="utf-8", errors="replace")[-chars:]
+
+    base = ctx.prompt_file.read_text(encoding="utf-8") if ctx.prompt_file.exists() else ""
+    project = ctx.project_file.read_text(encoding="utf-8") if ctx.project_file.exists() else ""
+
+    skills_list = ", ".join(p.name for p in ctx.all_skills())
+
+    # Quality score summary from sessions.json
+    quality_summary = ""
+    if ctx.sessions_file.exists():
+        try:
+            all_sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+            scored = [s for s in all_sessions if s.get("quality", {}).get("score") is not None]
+            if scored:
+                last5 = scored[-5:]
+                avg = round(sum(s["quality"]["score"] for s in last5) / len(last5))
+                quality_summary = f"\n\n## QUALITY SCORES (last {len(last5)} sessions)\nAverage quality score: {avg}/100"
+        except Exception:
+            pass
+
+    memory = (
+        f"\n\n## RECENT SESSIONS\n{tail(ctx.memory_dir / 'activity_log.md', 800)}"
+        f"\n\n## BACKLOG\n{tail(ctx.memory_dir / 'backlog.md', 1200)}"
+        f"\n\n## KNOWLEDGE\n{tail(ctx.memory_dir / 'knowledge.md', 1500)}"
+        f"{quality_summary}"
+    )
+
+    # Load project-specific prompt overlay if it exists
+    overlay_file = ctx.project_home / "PROMPT_OVERLAY.md"
+    overlay = overlay_file.read_text(encoding="utf-8") if overlay_file.exists() else ""
+
+    if session_type == "work":
+        skills_note = f"\nAVAILABLE SKILLS: {skills_list}\nRead relevant skill files before starting your task." if skills_list else ""
+        return project + "\n\n" + base + "\n\n" + overlay + skills_note + memory
+
+    meta_file = ctx.meta_dir / "PROMPT.md"
+    brain_file = ctx.meta_dir / "BRAIN_PROMPT.md"
+
+    if session_type == "meta":
+        meta_prompt = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
+        return meta_prompt + memory
+
+    if session_type in ("brain", "deep"):
+        brain_prompt = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
+        meta_prompt = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
+        if session_type == "deep":
+            return brain_prompt + "\n\n" + meta_prompt + memory
+        return brain_prompt + memory
+
+    return base + memory
+
+
+# ── Agent detection ───────────────────────────────────────────
+def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
+    """Detect which agent should run this session from backlog hints or current_task."""
+    if session_type != "work":
+        return None  # meta/brain/deep don't use agent scoping
+
+    # Check current_task first — if it has AGENT: X, use that
+    ct = ctx.memory_dir / "current_task.md"
+    if ct.exists():
+        content = ct.read_text(encoding="utf-8")
+        m = re.search(r'AGENT:\s*(\S+)', content)
+        if m and m.group(1).lower() not in ("(none)", "none"):
+            return m.group(1)
+
+    # Check top backlog task for [agent: X] hint
+    bl = ctx.memory_dir / "backlog.md"
+    if bl.exists():
+        for line in bl.read_text(encoding="utf-8").splitlines():
+            hint = parse_agent_hint(line)
+            if hint:
+                # Verify agent exists
+                agent_file = ctx.agents_dir / f"{hint}.md"
+                if agent_file.exists():
+                    return hint
+                break  # first task hint found but agent doesn't exist — skip
+
+    return None
+
+
+# ── Frontend change detection ─────────────────────────────────
+_FRONTEND_EXTENSIONS = {".html", ".js", ".css"}
+
+
+def detect_frontend_changes(events_file: Path) -> bool:
+    """Scan emitted events for tool_use actions targeting .html/.js/.css files.
+
+    Returns True if any frontend file was written or edited during the session.
+    """
+    if not events_file or not events_file.exists():
+        return False
+    try:
+        content = events_file.read_text(encoding="utf-8").strip()
+    except Exception:
+        return False
+    if not content:
+        return False
+    for line in content.split("\n"):
+        if not line.strip():
+            continue
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") != "tool_use":
+            continue
+        action = ev.get("action", "")
+        if action not in ("writing", "editing"):
+            continue
+        target = ev.get("target", "")
+        if any(target.endswith(ext) for ext in _FRONTEND_EXTENSIONS):
+            return True
+    return False
+
+
+# ── Screenshot capture ────────────────────────────────────────
+def capture_screenshot(ctx: ProjectContext, session_num: int,
+                       url: str | None = None) -> str | None:
+    """Capture a screenshot of the project's frontend using playwright.
+
+    Returns the screenshot path relative to project_home, or None if
+    playwright is not available or the capture fails.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None
+
+    screenshots_dir = ctx.project_home / "screenshots"
+    screenshots_dir.mkdir(exist_ok=True)
+    filename = f"session_{session_num}.png"
+    filepath = screenshots_dir / filename
+
+    # Default to localhost:8080 (dashboard server) if no URL specified
+    target_url = url or "http://127.0.0.1:8080"
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(target_url, timeout=10000)
+            page.screenshot(path=str(filepath))
+            browser.close()
+        return f"screenshots/{filename}"
+    except Exception:
+        return None
+
+
+# ── Pre-push test gate ────────────────────────────────────────
+def _extract_test_command(ctx: ProjectContext) -> str | None:
+    """Parse the test command from PROJECT.md (code block under ### Test Command)."""
+    if not ctx.project_file.exists():
+        return None
+    content = ctx.project_file.read_text(encoding="utf-8")
+    m = re.search(r'###\s*Test Command\s*\n```[^\n]*\n(.+?)\n```', content, re.DOTALL)
+    if not m:
+        return None
+    return m.group(1).strip()
+
+
+def _pre_push_gate(ctx: ProjectContext, session_num: int = 0) -> bool:
+    """Run the project's test suite. Return True if all tests pass, False if any fail."""
+    test_cmd = _extract_test_command(ctx)
+    if not test_cmd:
+        return True  # no test command configured — pass by default
+    try:
+        result = subprocess.run(
+            test_cmd, shell=True, cwd=str(ctx.project_root),
+            capture_output=True, text=True, timeout=300,
+        )
+        return result.returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+    except Exception:
+        return True  # gate shouldn't block on unexpected errors
+
+
+# ── Constraint gate ───────────────────────────────────────────
+def _constraint_gate(ctx: ProjectContext) -> list[dict]:
+    """Extract NEVER/ALWAYS/MUST constraints from project .md files and check
+    changed files against file-pattern constraints.
+
+    Returns list of violation dicts (empty = pass).
+    """
+    # Collect constraints from prompt files
+    all_rules = []
+    for md_file in [ctx.prompt_file, ctx.project_file]:
+        if md_file and md_file.exists():
+            all_rules.extend(extract_constraints(md_file))
+
+    # Also scan skills/ and meta/ directories
+    skills_dir = ctx.project_home / "skills"
+    if skills_dir.exists():
+        all_rules.extend(extract_all_constraints(skills_dir))
+
+    if not all_rules:
+        return []
+
+    # Classify each rule to find file-pattern constraints
+    classified = [classify_constraint(r) for r in all_rules]
+    file_rules = [r for r in classified if r.get("type") == "file_pattern"]
+
+    if not file_rules:
+        return []
+
+    # Get changed files from git
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--name-only", "HEAD"],
+            cwd=str(ctx.project_root), capture_output=True, text=True, timeout=30,
+        )
+        changed = [f.strip() for f in result.stdout.splitlines() if f.strip()]
+    except Exception:
+        return []  # can't determine changed files — don't block
+
+    return check_file_constraints(file_rules, changed)
+
+
+# ── Template syncing ──────────────────────────────────────────
+def _sync_templates(ctx: ProjectContext):
+    """Copy shared templates into project_home so the .autoagent symlink exposes them.
+    Project-specific files always take precedence (are not overwritten)."""
+    import shutil as _sh
+    templates = ctx.agency_home / "templates"
+
+    # PROMPT.md → project_home/PROMPT.md (only if no project-specific override)
+    for fname in ["PROMPT.md"]:
+        src = templates / fname
+        dst = ctx.project_home / fname
+        if src.exists() and not dst.exists():
+            _sh.copy2(src, dst)
+
+    # meta/ directory
+    meta_src = templates / "meta"
+    meta_dst = ctx.project_home / "meta"
+    if meta_src.exists():
+        meta_dst.mkdir(exist_ok=True)
+        for f in meta_src.glob("*.md"):
+            dst = meta_dst / f.name
+            if not dst.exists():
+                _sh.copy2(f, dst)
+
+    # Merge skills: shared → project_home/skills/ (don't overwrite domain skills)
+    shared_skills = ctx.agency_home / "skills"
+    project_skills = ctx.project_home / "skills"
+    project_skills.mkdir(exist_ok=True)
+    if shared_skills.exists():
+        for f in shared_skills.glob("*.md"):
+            dst = project_skills / f.name
+            if not dst.exists():
+                _sh.copy2(f, dst)

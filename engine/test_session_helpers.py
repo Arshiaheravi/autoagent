@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Unit tests for session_helpers.py — extracted pure functions from run.py."""
+import json
+import pytest
+from pathlib import Path
+from unittest.mock import patch
+
+import registry
+
+# Import session_helpers explicitly — avoid V1 root-level shadowing
+import importlib.util
+_sh_spec = importlib.util.spec_from_file_location(
+    "session_helpers", Path(__file__).parent / "session_helpers.py"
+)
+sh = importlib.util.module_from_spec(_sh_spec)
+_sh_spec.loader.exec_module(sh)
+
+
+@pytest.fixture(autouse=True)
+def setup_agency(isolated_agency_home):
+    """Set up minimal agency structure for each test."""
+    home = isolated_agency_home
+    (home / "templates" / "PROMPT.md").write_text("# Base Prompt\nSession rules.")
+    (home / "templates" / "meta" / "PROMPT.md").write_text("# Meta Prompt\nMeta rules.")
+    (home / "templates" / "meta" / "BRAIN_PROMPT.md").write_text("# Brain Prompt\nBrain rules.")
+    yield
+
+
+def _make_ctx(tmp_path, name="testproj", config=None):
+    """Create a ProjectContext with project dirs set up."""
+    ctx = registry.ProjectContext(
+        name=name,
+        project_root=tmp_path / name,
+        agency_home=registry.AGENCY_HOME,
+        config=config or {},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.project_home.mkdir(parents=True, exist_ok=True)
+    ctx.memory_dir.mkdir(parents=True, exist_ok=True)
+    ctx.project_file.write_text("# Project\nTest project.")
+    (ctx.memory_dir / "activity_log.md").write_text("# Log")
+    (ctx.memory_dir / "backlog.md").write_text("# Backlog")
+    (ctx.memory_dir / "knowledge.md").write_text("# Knowledge")
+    return ctx
+
+
+# ── test_session_helpers_imports ─────────────────────────────
+
+def test_session_helpers_imports():
+    """All extracted functions are importable from session_helpers."""
+    assert callable(sh.compute_quality_score)
+    assert callable(sh.build_prompt)
+    assert callable(sh.detect_frontend_changes)
+    assert callable(sh.capture_screenshot)
+    assert callable(sh._detect_agent)
+    assert callable(sh._extract_test_command)
+    assert callable(sh._pre_push_gate)
+    assert callable(sh._constraint_gate)
+    assert callable(sh._sync_templates)
+
+
+# ── compute_quality_score ────────────────────────────────────
+
+def test_quality_score_perfect():
+    """1 task + 5 tests + 0 broken + 0 retries = 100."""
+    assert sh.compute_quality_score(
+        tasks_completed=1, tests_added=5, tests_broken=0, retries=0
+    ) == 100
+
+
+def test_quality_score_zero():
+    """0 tasks + 0 tests + 2 broken = 0."""
+    assert sh.compute_quality_score(
+        tasks_completed=0, tests_added=0, tests_broken=2, retries=0
+    ) == 0
+
+
+# ── build_prompt ─────────────────────────────────────────────
+
+def test_build_prompt_work_includes_sections(tmp_path):
+    """Work session includes project, base prompt, and memory sections."""
+    ctx = _make_ctx(tmp_path)
+    result = sh.build_prompt(ctx, "work")
+    assert "# Project" in result
+    assert "# Base Prompt" in result
+    assert "## RECENT SESSIONS" in result
+
+
+def test_build_prompt_brain(tmp_path):
+    """Brain session uses brain prompt + memory."""
+    ctx = _make_ctx(tmp_path)
+    result = sh.build_prompt(ctx, "brain")
+    assert "# Brain Prompt" in result
+    assert "## RECENT SESSIONS" in result
+    assert "# Project" not in result
+
+
+# ── detect_frontend_changes ──────────────────────────────────
+
+def test_detect_frontend_returns_true_for_html(tmp_path):
+    """Returns True when events include .html edits."""
+    events_file = tmp_path / "events.jsonl"
+    import event_emitter
+    event_emitter.emit(events_file, type="tool_use", action="editing", target="app.html")
+    assert sh.detect_frontend_changes(events_file) is True
+
+
+def test_detect_frontend_returns_false_for_python(tmp_path):
+    """Returns False when events contain only .py edits."""
+    events_file = tmp_path / "events.jsonl"
+    import event_emitter
+    event_emitter.emit(events_file, type="tool_use", action="writing", target="run.py")
+    assert sh.detect_frontend_changes(events_file) is False
+
+
+# ── _extract_test_command ────────────────────────────────────
+
+def test_extract_test_command(tmp_path):
+    """Extracts test command from PROJECT.md code block."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -m pytest -q\n```\n"
+    )
+    assert sh._extract_test_command(ctx) == "python3 -m pytest -q"
+
+
+def test_extract_test_command_missing(tmp_path):
+    """Returns None when no Test Command section exists."""
+    ctx = _make_ctx(tmp_path)
+    assert sh._extract_test_command(ctx) is None
