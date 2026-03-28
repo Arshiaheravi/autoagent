@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for intake.py — project intake and team generation."""
 import json
+import re
 import shutil
 import pytest
 from pathlib import Path
@@ -291,6 +292,38 @@ def test_consume_staging_cleans_up(tmp_path, isolated_agency_home):
     ctx = intake._consume_staging()
     assert ctx is not None
     assert not staging.exists(), "Staging directory should be removed after consumption"
+
+
+# ── Intake prompt quality — validates the REAL template ──
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_REAL_INTAKE_PROMPT = _REPO_ROOT / "templates" / "INTAKE_PROMPT.md"
+
+
+def test_intake_prompt_no_jargon():
+    """INTAKE_PROMPT.md contains zero instances of developer jargon in questions."""
+    content = _REAL_INTAKE_PROMPT.read_text(encoding="utf-8")
+    jargon_terms = ["endpoint", "middleware", "ORM", "schema", "microservice"]
+    found = [t for t in jargon_terms if t.lower() in content.lower()]
+    assert found == [], f"INTAKE_PROMPT.md contains developer jargon: {found}"
+
+
+def test_generated_backlog_plain_language():
+    """Backlog generation rules require user's own words, not developer terminology."""
+    content = _REAL_INTAKE_PROMPT.read_text(encoding="utf-8")
+    # The prompt must instruct Claude to use the user's language in backlog tasks
+    assert "user's words" in content.lower() or "user's language" in content.lower() or "their words" in content.lower(), \
+        "INTAKE_PROMPT.md must instruct backlog generation to use the user's own words"
+
+
+def test_intake_asks_about_users():
+    """Interview questions ask about who uses it, not just tech stack."""
+    content = _REAL_INTAKE_PROMPT.read_text(encoding="utf-8")
+    # Must ask about users/audience before or instead of tech stack as a primary question
+    assert "who will use" in content.lower() or "who are the users" in content.lower() or "who has this problem" in content.lower(), \
+        "INTAKE_PROMPT.md must ask about users/audience"
+    # Tech stack question should not be a primary interview question
+    # (it can exist as a secondary/optional question)
 
 
 def test_consume_staging_passes_tech_stack_and_test_command(tmp_path, isolated_agency_home):
