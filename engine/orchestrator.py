@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Optional
 
 from registry import ProjectContext, AGENCY_HOME
+from task_graph import TaskGraph
 
 
 def parse_agent_hint(line: str) -> Optional[str]:
@@ -93,12 +94,28 @@ def parse_orchestrator_output(output: str) -> dict:
     return result
 
 
+def get_ready_tasks(ctx: ProjectContext) -> list[dict]:
+    """Load backlog, build task graph, return ready (unblocked) tasks."""
+    backlog_file = ctx.memory_dir / "backlog.md"
+    if not backlog_file.exists():
+        return []
+    text = backlog_file.read_text(encoding="utf-8")
+    graph = TaskGraph.from_backlog(text)
+    ready = graph.find_ready()
+    return [
+        {"id": n.id, "name": n.name, "agent_hint": n.agent_hint,
+         "depends_on": n.depends_on}
+        for n in ready
+    ]
+
+
 def build_orchestrator_prompt(ctx: Optional[ProjectContext]) -> str:
     """Build the prompt for the orchestrator phase (task + agent selection).
 
     Loads from templates/ORCHESTRATOR_PROMPT.md and injects the agent roster.
     """
     agent_roster = ""
+    ready_tasks_section = ""
     if ctx:
         agents = list_agents(ctx)
         if agents:
@@ -107,10 +124,21 @@ def build_orchestrator_prompt(ctx: Optional[ProjectContext]) -> str:
             for a in agents:
                 agent_roster += f"| {a['name']} | {a['description']} |\n"
 
+        ready = get_ready_tasks(ctx)
+        if ready:
+            ready_tasks_section = "\n## Ready tasks (dependencies satisfied)\n\n"
+            ready_tasks_section += "| ID | Task | Agent hint | Blocked by |\n|---|---|---|---|\n"
+            for t in ready:
+                hint = t["agent_hint"] or "-"
+                deps = ", ".join(t["depends_on"]) if t["depends_on"] else "-"
+                ready_tasks_section += f"| {t['id']} | {t['name']} | {hint} | {deps} |\n"
+
     template_path = AGENCY_HOME / "templates" / "ORCHESTRATOR_PROMPT.md"
     if template_path.exists():
         template = template_path.read_text(encoding="utf-8")
-        return template.replace("{agent_roster}", agent_roster)
+        return template.replace("{agent_roster}", agent_roster).replace(
+            "{ready_tasks}", ready_tasks_section
+        )
 
     # Fallback: inline prompt if template not found
     return f"""You are the orchestrator. Your job is to pick the next task and assign the right agent.
@@ -129,9 +157,11 @@ AGENT: <agent-name from roster, or "none" if no specialist needed>
 REASON: <one sentence why this agent>
 ```
 {agent_roster}
+{ready_tasks_section}
 ## Rules
 
 - Pick ONE task only
+- If ready tasks are listed above, pick from those first (their dependencies are satisfied)
 - If the task has an [agent: X] hint, prefer that agent
 - If no agent matches, output AGENT: none
 - Never pick a task marked "blocked" or "Seb action"

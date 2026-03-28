@@ -199,6 +199,41 @@ def test_orchestrator_prompt_with_ctx_includes_agent_roster(project_with_agents)
     assert "| Agent |" in prompt
 
 
+# ── DAG-aware ready tasks ──
+
+def test_get_ready_tasks_returns_unblocked(project_with_agents):
+    """get_ready_tasks returns only tasks whose deps are satisfied."""
+    bl = project_with_agents.memory_dir / "backlog.md"
+    bl.write_text(
+        "- [x] [T1] Setup database\n"
+        "- [ ] [T2] Build API (depends: T1)\n"
+        "- [ ] [T3] Wire frontend (depends: T1, T2)\n"
+    )
+    ready = orchestrator.get_ready_tasks(project_with_agents)
+    ids = [t["id"] for t in ready]
+    assert "T2" in ids
+    assert "T3" not in ids  # T2 not done yet
+
+
+def test_get_ready_tasks_empty_backlog(project_with_agents):
+    bl = project_with_agents.memory_dir / "backlog.md"
+    bl.write_text("")
+    assert orchestrator.get_ready_tasks(project_with_agents) == []
+
+
+def test_orchestrator_prompt_includes_ready_tasks(project_with_agents):
+    """build_orchestrator_prompt injects ready tasks table when deps exist."""
+    bl = project_with_agents.memory_dir / "backlog.md"
+    bl.write_text(
+        "- [x] [T1] Setup\n"
+        "- [ ] [T2] Build API (depends: T1) [agent: data-engineer]\n"
+    )
+    prompt = orchestrator.build_orchestrator_prompt(project_with_agents)
+    assert "Ready tasks" in prompt
+    assert "T2" in prompt
+    assert "Build API" in prompt
+
+
 # ── Agent-described generation (user tells us what agent they need) ──
 
 def test_generate_agent_from_description():
