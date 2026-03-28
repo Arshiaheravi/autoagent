@@ -41,6 +41,7 @@ def _make_ctx(tmp_path, name="testproj", config=None):
         agency_home=registry.AGENCY_HOME,
         config=config or {},
     )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
     ctx.project_home.mkdir(parents=True, exist_ok=True)
     ctx.memory_dir.mkdir(parents=True, exist_ok=True)
     ctx.project_file.write_text("# Project\nTest project.")
@@ -220,3 +221,118 @@ def test_run_project_counter_increments_correctly(tmp_path):
     assert call_count[0] == 3
     counter = json.loads(ctx.counter_file.read_text())
     assert counter["count"] == 7  # started at 4, ran 3 → next is 7
+
+
+# ── _extract_test_command ────────────────────────────────────
+
+_extract_test_command = run_module._extract_test_command
+
+def test_extract_test_command_from_project_md(tmp_path):
+    """Extracts the test command from PROJECT.md code block under ### Test Command."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -m pytest tests/ -q\n```\n"
+    )
+    assert _extract_test_command(ctx) == "python3 -m pytest tests/ -q"
+
+
+def test_extract_test_command_missing_returns_none(tmp_path):
+    """Returns None when PROJECT.md has no Test Command section."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text("# Project\nNo test command here.")
+    assert _extract_test_command(ctx) is None
+
+
+# ── _pre_push_gate ───────────────────────────────────────────
+
+_pre_push_gate = run_module._pre_push_gate
+
+def test_pre_push_gate_green_tests(tmp_path):
+    """_pre_push_gate returns True when the test command exits 0."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -c \"exit(0)\"\n```\n"
+    )
+    assert _pre_push_gate(ctx) is True
+
+
+def test_pre_push_gate_red_tests(tmp_path):
+    """_pre_push_gate returns False when the test command exits non-zero."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -c \"exit(1)\"\n```\n"
+    )
+    assert _pre_push_gate(ctx) is False
+
+
+def test_pre_push_gate_no_test_command(tmp_path):
+    """_pre_push_gate returns True (pass) when no test command is configured."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text("# Project\nNo test command.")
+    assert _pre_push_gate(ctx) is True
+
+
+# ── run_session + pre_push_gate integration ──────────────────
+
+run_session = run_module.run_session
+
+def test_run_session_rejects_on_red_tests(tmp_path):
+    """When pre_push_gate fails (tests red), run_session returns False."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -c \"exit(1)\"\n```\n"
+    )
+
+    with patch.object(run_module, "_pre_push_gate", return_value=False) as mock_gate, \
+         patch("subprocess.Popen") as mock_popen:
+        # Simulate successful Claude subprocess
+        mock_proc = mock_popen.return_value
+        mock_proc.stdout = iter([])
+        mock_proc.wait.return_value = None
+        mock_proc.returncode = 0
+
+        result = run_session(ctx, "work", 99)
+
+    assert result is False
+    mock_gate.assert_called_once_with(ctx, 99)
+
+
+def test_run_session_pushes_on_green_tests(tmp_path):
+    """When pre_push_gate passes (tests green), run_session returns True."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -c \"exit(0)\"\n```\n"
+    )
+
+    with patch.object(run_module, "_pre_push_gate", return_value=True) as mock_gate, \
+         patch("subprocess.Popen") as mock_popen:
+        mock_proc = mock_popen.return_value
+        mock_proc.stdout = iter([])
+        mock_proc.wait.return_value = None
+        mock_proc.returncode = 0
+
+        result = run_session(ctx, "work", 99)
+
+    assert result is True
+    mock_gate.assert_called_once_with(ctx, 99)
+
+
+def test_red_test_logs_to_knowledge(tmp_path):
+    """Failed pre-push gate writes 'BLOCKED: tests red' to knowledge.md."""
+    ctx = _make_ctx(tmp_path)
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -c \"exit(1)\"\n```\n"
+    )
+
+    with patch.object(run_module, "_pre_push_gate", return_value=False), \
+         patch("subprocess.Popen") as mock_popen:
+        mock_proc = mock_popen.return_value
+        mock_proc.stdout = iter([])
+        mock_proc.wait.return_value = None
+        mock_proc.returncode = 0
+
+        run_session(ctx, "work", 42)
+
+    knowledge = (ctx.memory_dir / "knowledge.md").read_text()
+    assert "BLOCKED" in knowledge
+    assert "tests red" in knowledge.lower() or "tests failed" in knowledge.lower()

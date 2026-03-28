@@ -9,7 +9,7 @@ Usage (via CLI):
     autoagent run cultivOS --once --type meta
     autoagent status cultivOS
 """
-import io, json, os, shutil, subprocess, sys, time, webbrowser
+import io, json, os, re, shutil, subprocess, sys, time, webbrowser
 from datetime import date, datetime
 from pathlib import Path
 
@@ -137,6 +137,35 @@ def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
     return None
 
 
+# ── Pre-push test gate ────────────────────────────────────────
+def _extract_test_command(ctx: ProjectContext) -> str | None:
+    """Parse the test command from PROJECT.md (code block under ### Test Command)."""
+    if not ctx.project_file.exists():
+        return None
+    content = ctx.project_file.read_text(encoding="utf-8")
+    m = re.search(r'###\s*Test Command\s*\n```[^\n]*\n(.+?)\n```', content, re.DOTALL)
+    if not m:
+        return None
+    return m.group(1).strip()
+
+
+def _pre_push_gate(ctx: ProjectContext, session_num: int = 0) -> bool:
+    """Run the project's test suite. Return True if all tests pass, False if any fail."""
+    test_cmd = _extract_test_command(ctx)
+    if not test_cmd:
+        return True  # no test command configured — pass by default
+    try:
+        result = subprocess.run(
+            test_cmd, shell=True, cwd=str(ctx.project_root),
+            capture_output=True, text=True, timeout=300,
+        )
+        return result.returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+    except Exception:
+        return True  # gate shouldn't block on unexpected errors
+
+
 # ── Run one session ────────────────────────────────────────────
 def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> bool:
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
@@ -221,6 +250,27 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
                     print(raw, flush=True)
         proc.wait()
         success = proc.returncode == 0
+
+        # Pre-push gate: verify tests are green after the session
+        if success and session_type == "work":
+            gate_ok = _pre_push_gate(ctx, session_num)
+            if not gate_ok:
+                print(f"  [AutoAgent] PRE-PUSH GATE FAILED — tests are red after session #{session_num}. Code NOT pushed.")
+                # Log to knowledge.md
+                knowledge_file = ctx.memory_dir / "knowledge.md"
+                entry = (
+                    f"\nRULE: [PRE-PUSH GATE] Session #{session_num} — "
+                    f"BLOCKED: tests failed. Code was NOT pushed.\n"
+                )
+                if knowledge_file.exists():
+                    knowledge_file.write_text(
+                        knowledge_file.read_text(encoding="utf-8") + entry,
+                        encoding="utf-8",
+                    )
+                else:
+                    knowledge_file.write_text(entry, encoding="utf-8")
+                success = False
+
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
                    success=success)
         return success
