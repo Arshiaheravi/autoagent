@@ -85,6 +85,114 @@ def classify_constraint(rule: dict) -> dict:
     return classified
 
 
+# Match "N tests must stay green" in PROJECT.md
+_TEST_COUNT_RE = re.compile(r'\b(\d+)\s+tests\s+must\s+stay\s+green\b')
+
+# Split activity_log.md into session blocks
+_SESSION_HEADER_RE = re.compile(r'^## .+', re.MULTILINE)
+
+
+def validate_session(prompt_path: Path, activity_path: Path) -> list[dict]:
+    """Check activity_log.md sessions against behavioral constraints in PROMPT.md.
+
+    For each behavioral constraint (NEVER/ALWAYS/MUST), scan each session block
+    in activity_log.md. A violation is flagged when:
+    - A NEVER rule's key phrase appears in a session's DONE/IMPACT text
+    - An ALWAYS rule's key phrase is negated (e.g. "without running tests")
+
+    Returns list of dicts: {session_header, rule, keyword, reason}
+    """
+    if not prompt_path.exists() or not activity_path.exists():
+        return []
+
+    constraints = extract_constraints(prompt_path)
+    if not constraints:
+        return []
+
+    activity_text = activity_path.read_text(encoding="utf-8", errors="replace")
+
+    # Split into session blocks
+    headers = list(_SESSION_HEADER_RE.finditer(activity_text))
+    if not headers:
+        return []
+
+    sessions = []
+    for i, header_match in enumerate(headers):
+        start = header_match.start()
+        end = headers[i + 1].start() if i + 1 < len(headers) else len(activity_text)
+        sessions.append({
+            "header": header_match.group(0),
+            "body": activity_text[start:end],
+        })
+
+    violations = []
+    for session in sessions:
+        body_lower = session["body"].lower()
+        for constraint in constraints:
+            keyword = constraint["keyword"]
+            rule_text = constraint["rule"]
+
+            if keyword == "NEVER":
+                # Extract the action phrase after NEVER
+                # e.g. "NEVER commit red tests" -> check if session mentions
+                # "commit red tests" or related phrases
+                action = re.sub(r'^.*?\bNEVER\b\s*', '', rule_text, flags=re.IGNORECASE).strip()
+                action = re.sub(r'\s*—.*$', '', action)  # strip trailing explanation
+                # Check key words from the action in the session body
+                action_words = [w.lower() for w in action.split() if len(w) > 3]
+                if action_words and all(w in body_lower for w in action_words):
+                    violations.append({
+                        "session_header": session["header"],
+                        "rule": rule_text,
+                        "keyword": keyword,
+                        "reason": f"Session text contains all key words from NEVER rule: {action_words}",
+                    })
+
+            elif keyword == "ALWAYS":
+                # "ALWAYS run tests before committing" -> check for "without running tests"
+                action = re.sub(r'^.*?\bALWAYS\b\s*', '', rule_text, flags=re.IGNORECASE).strip()
+                action = re.sub(r'\s*—.*$', '', action)
+                action_words = [w.lower() for w in action.split() if len(w) > 3]
+                # Look for negation patterns + action words
+                negation_patterns = ["without", "didn't", "did not", "forgot to", "skipped", "failed to"]
+                for neg in negation_patterns:
+                    if neg in body_lower and action_words and any(w in body_lower for w in action_words):
+                        violations.append({
+                            "session_header": session["header"],
+                            "rule": rule_text,
+                            "keyword": keyword,
+                            "reason": f"Session contains negation '{neg}' near ALWAYS-required action: {action_words}",
+                        })
+                        break  # one violation per rule per session
+
+    return violations
+
+
+def auto_fix_test_count(
+    project_md_path: Path, actual_count: int
+) -> tuple[bool, int | None, int]:
+    """Compare PROJECT.md 'N tests must stay green' with actual_count.
+
+    Returns (updated: bool, old_count: int|None, new_count: int).
+    If the count is already correct or no pattern is found, updated=False.
+    """
+    if not project_md_path.exists():
+        return False, None, actual_count
+
+    text = project_md_path.read_text(encoding="utf-8", errors="replace")
+    match = _TEST_COUNT_RE.search(text)
+    if not match:
+        return False, None, actual_count
+
+    old_count = int(match.group(1))
+    if old_count == actual_count:
+        return False, old_count, actual_count
+
+    new_text = text[:match.start(1)] + str(actual_count) + text[match.end(1):]
+    project_md_path.write_text(new_text, encoding="utf-8")
+    return True, old_count, actual_count
+
+
 def check_file_constraints(
     rules: list[dict], changed_files: list[str]
 ) -> list[dict]:

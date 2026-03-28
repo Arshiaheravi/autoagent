@@ -148,3 +148,119 @@ def test_classify_behavioral_when_no_pattern():
     classified = constraint_checker.classify_constraint(rule)
     assert classified.get("file_pattern") is None
     assert classified.get("type") == "behavioral"
+
+
+# ── validate_session ──────────────────────────────────────────────
+
+
+def test_validate_session_flags_commit_without_tests(tmp_path):
+    """If PROMPT says NEVER commit red tests, and activity_log shows a session
+    that committed with failing tests, validate_session flags it."""
+    prompt = tmp_path / "PROMPT.md"
+    _write(prompt, """\
+        ## Hard Rules
+        - NEVER commit red tests
+        - ALWAYS run tests before committing
+    """)
+    activity = tmp_path / "activity_log.md"
+    _write(activity, """\
+        ## 2026-03-28 14:00 — FEATURE
+        DONE: Added widget
+        IMPACT: Users see widget
+        FILES: engine/widget.py
+
+        ## 2026-03-28 12:00 — FEATURE
+        DONE: Committed without running tests — was in a hurry
+        IMPACT: Broke the build
+        FILES: engine/broken.py
+    """)
+    violations = constraint_checker.validate_session(prompt, activity)
+    assert len(violations) >= 1
+    # At least one violation should reference the session that mentions
+    # "without running tests" against the "ALWAYS run tests" rule
+    assert any("run tests" in v["rule"].lower() or "commit" in v["rule"].lower()
+               for v in violations)
+
+
+def test_validate_session_clean_log_no_violations(tmp_path):
+    """A clean activity log produces no violations."""
+    prompt = tmp_path / "PROMPT.md"
+    _write(prompt, """\
+        - NEVER commit red tests
+    """)
+    activity = tmp_path / "activity_log.md"
+    _write(activity, """\
+        ## 2026-03-28 14:00 — FEATURE
+        DONE: Added widget with full test coverage
+        IMPACT: Users see widget
+        FILES: engine/widget.py
+    """)
+    violations = constraint_checker.validate_session(prompt, activity)
+    assert len(violations) == 0
+
+
+def test_validate_session_missing_files_returns_empty(tmp_path):
+    """Missing prompt or activity log returns empty violations."""
+    violations = constraint_checker.validate_session(
+        tmp_path / "missing_prompt.md",
+        tmp_path / "missing_activity.md"
+    )
+    assert violations == []
+
+
+# ── auto_fix_test_count ──────────────────────────────────────────────
+
+
+def test_auto_fix_stale_test_count(tmp_path):
+    """When PROJECT.md says '100 tests must stay green' but actual count is 266,
+    auto_fix_test_count updates the number."""
+    project_md = tmp_path / "PROJECT.md"
+    _write(project_md, """\
+        # Project
+        ## Hard Rules
+        1. **TDD always**
+        2. **100 tests must stay green** — never commit with failing tests
+        ## Test Command
+        ```
+        echo dummy
+        ```
+    """)
+    updated, old_count, new_count = constraint_checker.auto_fix_test_count(
+        project_md, actual_count=266
+    )
+    assert updated is True
+    assert old_count == 100
+    assert new_count == 266
+    text = project_md.read_text()
+    assert "266 tests must stay green" in text
+    assert "100 tests" not in text
+
+
+def test_auto_fix_test_count_already_correct(tmp_path):
+    """When PROJECT.md count matches actual, no update needed."""
+    project_md = tmp_path / "PROJECT.md"
+    _write(project_md, """\
+        # Project
+        ## Hard Rules
+        1. **266 tests must stay green**
+    """)
+    updated, old_count, new_count = constraint_checker.auto_fix_test_count(
+        project_md, actual_count=266
+    )
+    assert updated is False
+    assert old_count == 266
+    assert new_count == 266
+
+
+def test_auto_fix_test_count_no_match(tmp_path):
+    """When PROJECT.md has no 'N tests must stay green' line, returns not updated."""
+    project_md = tmp_path / "PROJECT.md"
+    _write(project_md, """\
+        # Project
+        No test count line here.
+    """)
+    updated, old_count, new_count = constraint_checker.auto_fix_test_count(
+        project_md, actual_count=266
+    )
+    assert updated is False
+    assert old_count is None
