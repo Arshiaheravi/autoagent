@@ -332,6 +332,76 @@ def _constraint_gate(ctx: ProjectContext) -> list[dict]:
     return check_file_constraints(file_rules, changed)
 
 
+# ── Hooks config generation ───────────────────────────────────
+def generate_hooks_config(ctx: ProjectContext) -> dict:
+    """Generate Claude Code hooks configuration for automated quality enforcement.
+
+    Returns a dict suitable for writing to .claude/settings.local.json.
+    Hooks:
+      - PreToolUse: Block Write/Edit to .gitignored paths via git check-ignore
+      - PostToolUse: Run Python syntax check on written/edited .py files
+    """
+    # PreToolUse: block edits to gitignored files
+    gitignore_check = (
+        "python3 -c \""
+        "import sys, json, subprocess; "
+        "d = json.load(sys.stdin); "
+        "p = d.get('tool_input', {}).get('file_path', ''); "
+        "r = subprocess.run(['git', 'check-ignore', '-q', p], capture_output=True) "
+        "if p else None; "
+        "sys.exit(1) if r and r.returncode == 0 else sys.exit(0)"
+        "\""
+    )
+
+    # PostToolUse: syntax-check .py files after Write/Edit
+    syntax_check = (
+        "python3 -c \""
+        "import sys, json, py_compile; "
+        "d = json.load(sys.stdin); "
+        "p = d.get('tool_input', {}).get('file_path', ''); "
+        "py_compile.compile(p, doraise=True) if p.endswith('.py') else None"
+        "\""
+    )
+
+    return {
+        "hooks": {
+            "PreToolUse": [
+                {
+                    "matcher": "Write|Edit",
+                    "hooks": [
+                        {"type": "command", "command": gitignore_check}
+                    ],
+                }
+            ],
+            "PostToolUse": [
+                {
+                    "matcher": "Write|Edit",
+                    "hooks": [
+                        {"type": "command", "command": syntax_check}
+                    ],
+                }
+            ],
+        }
+    }
+
+
+def write_hooks_config(ctx: ProjectContext):
+    """Write hooks config to .claude/settings.local.json in the project root."""
+    config = generate_hooks_config(ctx)
+    claude_dir = ctx.project_root / ".claude"
+    claude_dir.mkdir(exist_ok=True)
+    settings_file = claude_dir / "settings.local.json"
+    # Merge with existing settings if present
+    existing = {}
+    if settings_file.exists():
+        try:
+            existing = json.loads(settings_file.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    existing["hooks"] = config["hooks"]
+    settings_file.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+
+
 # ── Template syncing ──────────────────────────────────────────
 def _sync_templates(ctx: ProjectContext):
     """Copy shared templates into project_home so the .autoagent symlink exposes them.

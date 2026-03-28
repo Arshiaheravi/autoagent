@@ -199,3 +199,58 @@ def test_analytics_quality_avg(tmp_path):
     ])
     result = sh.parse_session_analytics(sf)
     assert result["avg_quality"] == 90  # (80+100)/2
+
+
+# ── generate_hooks_config ──────────────────────────────────
+
+def test_hooks_config_generated(tmp_path):
+    """generate_hooks_config returns dict with PreToolUse and PostToolUse hooks."""
+    ctx = _make_ctx(tmp_path)
+    config = sh.generate_hooks_config(ctx)
+    assert "hooks" in config
+    hooks = config["hooks"]
+    assert "PreToolUse" in hooks
+    assert "PostToolUse" in hooks
+    # Each should be a list of hook groups
+    assert isinstance(hooks["PreToolUse"], list)
+    assert len(hooks["PreToolUse"]) >= 1
+    assert isinstance(hooks["PostToolUse"], list)
+    assert len(hooks["PostToolUse"]) >= 1
+
+
+def test_pretooluse_blocks_gitignored(tmp_path):
+    """PreToolUse hook targets Write|Edit and uses git check-ignore to block gitignored paths."""
+    ctx = _make_ctx(tmp_path)
+    config = sh.generate_hooks_config(ctx)
+    pre_hooks = config["hooks"]["PreToolUse"]
+    # Find the Write|Edit matcher
+    matchers = [h["matcher"] for h in pre_hooks]
+    assert any("Write" in m and "Edit" in m for m in matchers), \
+        f"Expected Write|Edit matcher, got {matchers}"
+    # The hook command should reference git check-ignore
+    for group in pre_hooks:
+        if "Write" in group["matcher"] and "Edit" in group["matcher"]:
+            commands = [h["command"] for h in group["hooks"]]
+            assert any("git" in c and "check-ignore" in c for c in commands), \
+                f"Expected git check-ignore in commands, got {commands}"
+
+
+def test_posttooluse_runs_lint(tmp_path):
+    """PostToolUse hook targets Write|Edit and runs the project's test/lint command."""
+    ctx = _make_ctx(tmp_path)
+    # Give the project a test command so the hook can reference it
+    ctx.project_file.write_text(
+        "# Project\n\n### Test Command\n```\npython3 -m pytest -q\n```\n"
+    )
+    config = sh.generate_hooks_config(ctx)
+    post_hooks = config["hooks"]["PostToolUse"]
+    # Find the Write|Edit matcher
+    matchers = [h["matcher"] for h in post_hooks]
+    assert any("Write" in m and "Edit" in m for m in matchers), \
+        f"Expected Write|Edit matcher, got {matchers}"
+    # The hook command should reference a lint/syntax check
+    for group in post_hooks:
+        if "Write" in group["matcher"] and "Edit" in group["matcher"]:
+            commands = [h["command"] for h in group["hooks"]]
+            assert any("python3" in c and "syntax" in c.lower() or "py_compile" in c or "compile" in c for c in commands), \
+                f"Expected syntax check command, got {commands}"

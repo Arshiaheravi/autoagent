@@ -25,6 +25,7 @@ from session_helpers import (
     detect_frontend_changes, capture_screenshot,
     _detect_agent, _extract_test_command, _pre_push_gate,
     _constraint_gate, _sync_templates, parse_session_analytics,
+    write_hooks_config,
 )
 
 # V1 launcher.py at repo root shadows engine/launcher.py — use importlib
@@ -89,6 +90,9 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
 
     # Ensure PROMPT.md is accessible via symlink
     _sync_templates(ctx)
+
+    # Generate Claude Code hooks for quality enforcement
+    write_hooks_config(ctx)
 
     # Emit session_start event for live dashboard
     ef = ctx.events_file
