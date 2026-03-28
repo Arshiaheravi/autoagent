@@ -3787,5 +3787,73 @@
       "failures": 0,
       "notes": "No frontend changes"
     }
+  },
+  {
+    "session": 170,
+    "date": "2026-03-28",
+    "time": "23:30",
+    "type": "work",
+    "summary": "Fixed intake jargon test and added plain-language backlog rule so generated tasks use the user own words instead of developer terminology",
+    "files": [
+      "engine/test_intake.py",
+      "templates/INTAKE_PROMPT.md"
+    ],
+    "tests": {
+      "before": 263,
+      "after": 266,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
+  },
+  {
+    "session": 43,
+    "date": "2026-03-28",
+    "time": "23:45",
+    "type": "work",
+    "summary": "Added session validation and test count auto-fix to constraint checker so the platform can detect rule violations and correct drifting test counts automatically",
+    "files": [
+      "engine/constraint_checker.py",
+      "engine/test_constraint_checker.py"
+    ],
+    "tests": {
+      "before": 266,
+      "after": 272,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
+  },
+  {
+    "session": 44,
+    "date": "2026-03-28",
+    "time": "18:35",
+    "type": "work",
+    "agent": "platform-architect",
+    "summary": "Added Claude Code hooks so agent sessions automatically block edits to gitignored files and catch Python syntax errors right after writing",
+    "files": [
+      "engine/session_helpers.py",
+      "engine/run.py",
+      "engine/test_session_helpers.py"
+    ],
+    "tests": {
+      "before": 272,
+      "after": 275,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
   }
 ]

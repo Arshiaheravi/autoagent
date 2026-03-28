@@ -628,3 +628,71 @@ def test_screenshot_not_shown_when_absent():
     }
     html = dashboard_server.render_project_html(detail)
     assert "<img" not in html, "No img tags when no sessions have screenshots"
+
+
+# ── Session replay viewer ──
+
+def test_replay_endpoint_returns_events(tmp_path):
+    """/api/sessions/<id>/events returns JSONL events filtered by session ID."""
+    events_file = tmp_path / "live_events.jsonl"
+    # Emit events from two different sessions
+    event_emitter.emit(events_file, project="testproj", session=1, type="session_start")
+    event_emitter.emit(events_file, project="testproj", session=1, type="tool_use",
+                       action="reading", target="src/app.py")
+    event_emitter.emit(events_file, project="testproj", session=1, type="tool_use",
+                       action="writing", target="src/app.py")
+    event_emitter.emit(events_file, project="testproj", session=1, type="session_end",
+                       summary="Built thing")
+    event_emitter.emit(events_file, project="testproj", session=2, type="session_start")
+    event_emitter.emit(events_file, project="testproj", session=2, type="tool_use",
+                       action="reading", target="src/foo.py")
+
+    events = dashboard_server.get_session_events(events_file, session_id=1)
+    assert len(events) == 4, f"Expected 4 events for session 1, got {len(events)}"
+    assert events[0]["type"] == "session_start"
+    assert events[-1]["type"] == "session_end"
+    # All returned events belong to session 1
+    for ev in events:
+        assert ev["session"] == 1
+
+
+def test_replay_html_renders_timeline():
+    """Replay HTML shows tool calls with timestamps in a timeline."""
+    import dashboard_html
+    events = [
+        {"timestamp": "2026-03-28T10:00:00Z", "type": "session_start", "session": 5},
+        {"timestamp": "2026-03-28T10:01:00Z", "type": "tool_use", "session": 5,
+         "action": "reading", "target": "src/app.py"},
+        {"timestamp": "2026-03-28T10:02:00Z", "type": "tool_use", "session": 5,
+         "action": "writing", "target": "src/models.py"},
+        {"timestamp": "2026-03-28T10:05:00Z", "type": "session_end", "session": 5,
+         "summary": "Built API endpoints"},
+    ]
+    html = dashboard_html.render_replay_html("testproj", 5, events)
+    assert "<!DOCTYPE html>" in html
+    assert "testproj" in html
+    assert "#5" in html  # session number
+    assert "session_start" in html or "Session Start" in html
+    assert "src/app.py" in html
+    assert "src/models.py" in html
+    assert "10:01" in html or "10:01:00" in html  # timestamp visible
+    assert "10:02" in html or "10:02:00" in html
+
+
+def test_replay_highlights_errors():
+    """Failed tool calls are highlighted differently (error class or red styling)."""
+    import dashboard_html
+    events = [
+        {"timestamp": "2026-03-28T10:00:00Z", "type": "session_start", "session": 3},
+        {"timestamp": "2026-03-28T10:01:00Z", "type": "tool_use", "session": 3,
+         "action": "reading", "target": "src/app.py"},
+        {"timestamp": "2026-03-28T10:02:00Z", "type": "tool_use", "session": 3,
+         "action": "writing", "target": "src/broken.py", "error": "SyntaxError: unexpected indent"},
+        {"timestamp": "2026-03-28T10:03:00Z", "type": "session_end", "session": 3},
+    ]
+    html = dashboard_html.render_replay_html("testproj", 3, events)
+    # The error event should have a distinct CSS class for red highlighting
+    assert "replay-error" in html, "Error events must have 'replay-error' CSS class"
+    assert "SyntaxError" in html, "Error message should be visible"
+    # Non-error events should NOT have the error class — count occurrences
+    assert html.count("replay-error") == 1, "Only the failed tool call should have error class"

@@ -8,7 +8,8 @@ from typing import Optional
 
 from registry import list_projects, get, AGENCY_HOME
 from orchestrator import list_agents
-from dashboard_html import render_dashboard_html, render_project_html, _sparkline_svg
+from dashboard_html import render_dashboard_html, render_project_html, render_replay_html, _sparkline_svg
+from event_emitter import read_events
 
 def resolve_sse_events_file(project_name: Optional[str]) -> Optional[Path]:
     """Resolve the events file for a project. Returns None if project is missing or unknown."""
@@ -19,6 +20,12 @@ def resolve_sse_events_file(project_name: Optional[str]) -> Optional[Path]:
         return ctx.events_file
     except KeyError:
         return None
+
+
+def get_session_events(events_file: Path, session_id: int) -> list[dict]:
+    """Return events from a JSONL file filtered to a specific session ID."""
+    all_events = read_events(events_file, last_n=10000)
+    return [ev for ev in all_events if ev.get("session") == session_id]
 
 
 # Deprecated — kept for backwards compat with existing tests that set it directly.
