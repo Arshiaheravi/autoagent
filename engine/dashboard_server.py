@@ -9,7 +9,19 @@ from typing import Optional
 from registry import list_projects, get, AGENCY_HOME
 from orchestrator import list_agents
 
-# Path to the live events JSONL file — set by the caller or serve()
+def resolve_sse_events_file(project_name: Optional[str]) -> Optional[Path]:
+    """Resolve the events file for a project. Returns None if project is missing or unknown."""
+    if not project_name:
+        return None
+    try:
+        ctx = get(project_name)
+        return ctx.events_file
+    except KeyError:
+        return None
+
+
+# Deprecated — kept for backwards compat with existing tests that set it directly.
+# New code should use resolve_sse_events_file() instead.
 SSE_EVENTS_FILE: Optional[Path] = None
 
 
@@ -414,13 +426,11 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
 
             if parsed.path == "/events":
                 project_name = params.get("project", [None])[0]
-                ef = None
-                if project_name:
-                    try:
-                        ctx = get(project_name)
-                        ef = ctx.events_file
-                    except KeyError:
-                        pass
+                ef = resolve_sse_events_file(project_name)
+                if ef is None:
+                    self.send_response(400)
+                    self.end_headers()
+                    return
                 handle_sse(self, events_file=ef)
                 return
 

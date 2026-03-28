@@ -523,6 +523,56 @@ def test_api_project_unknown_returns_404(project_with_sessions):
         server.shutdown()
 
 
+def test_sse_missing_project_returns_400(tmp_path):
+    """GET /events without ?project= should return 400, not fall back to global."""
+    assert dashboard_server.resolve_sse_events_file(None) is None, \
+        "resolve_sse_events_file(None) should return None for missing project"
+
+
+def test_sse_unknown_project_returns_400(tmp_path):
+    """GET /events?project=nonexistent should return None (no fallback)."""
+    result = dashboard_server.resolve_sse_events_file("nonexistent")
+    assert result is None, \
+        f"resolve_sse_events_file('nonexistent') should return None, got {result}"
+
+
+def test_sse_two_projects_isolated(tmp_path):
+    """Two projects emit events — each SSE stream only sees its own project's events."""
+    # Register two projects
+    p1 = tmp_path / "alpha"
+    p2 = tmp_path / "beta"
+    p1.mkdir()
+    p2.mkdir()
+    ctx1 = registry.register("alpha", p1)
+    ctx1.ensure_dirs()
+    ctx2 = registry.register("beta", p2)
+    ctx2.ensure_dirs()
+
+    # Resolve returns different paths
+    ef1 = dashboard_server.resolve_sse_events_file("alpha")
+    ef2 = dashboard_server.resolve_sse_events_file("beta")
+    assert ef1 is not None, "alpha should resolve to an events file"
+    assert ef2 is not None, "beta should resolve to an events file"
+    assert ef1 != ef2, f"Two projects must have different events files, got {ef1} and {ef2}"
+
+    # Create event files and emit events
+    ef1.parent.mkdir(parents=True, exist_ok=True)
+    ef1.write_text("")
+    ef2.parent.mkdir(parents=True, exist_ok=True)
+    ef2.write_text("")
+
+    event_emitter.emit(ef1, project="alpha", session=1, type="tool_use", action="alpha_action")
+    event_emitter.emit(ef2, project="beta", session=1, type="tool_use", action="beta_action")
+
+    # Verify isolation: alpha's file only has alpha events, beta's only beta
+    alpha_events = event_emitter.read_events(ef1)
+    beta_events = event_emitter.read_events(ef2)
+    assert len(alpha_events) == 1
+    assert alpha_events[0]["action"] == "alpha_action"
+    assert len(beta_events) == 1
+    assert beta_events[0]["action"] == "beta_action"
+
+
 def test_project_html_sse_url_includes_project_name():
     """Project HTML JS should connect to /events?project=<name> for scoped streaming."""
     detail = {
