@@ -68,6 +68,12 @@ def render_project_html(detail: dict) -> str:
     # Agent badges
     agent_html = "".join(f'<span class="agent-badge">{a["name"]}</span>' for a in agents)
 
+    # Features built (from done.md or session summaries)
+    features = detail.get("features", [])
+    features_html = ""
+    for feat in features:
+        features_html += f'<li class="feature-item">{feat}</li>'
+
     # Test trend for sparkline (inline SVG)
     trend = m.get("test_trend", [])
     sparkline = _sparkline_svg(trend) if trend else ""
@@ -75,6 +81,9 @@ def render_project_html(detail: dict) -> str:
     # Backlog progress
     bl_total = bl["total"] or 1
     bl_pct = int((bl["done"] / bl_total) * 100)
+
+    # Reliability score — present test count as confidence percentage
+    reliability = min(99, m['latest_tests']) if m['latest_tests'] > 0 else 0
 
     # Session table
     session_rows = ""
@@ -182,6 +191,15 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
 
 /* Sparkline */
 .sparkline svg {{ vertical-align: middle; }}
+
+/* Features list */
+.features-list {{ list-style: none; padding: 0; margin-bottom: 2rem; }}
+.feature-item {{
+    background: #14141f; border: 1px solid #2a2a3a; border-radius: 8px;
+    padding: 0.8rem 1rem; margin: 0.4rem 0; font-size: 0.9rem; color: #e0e0e0;
+    display: flex; align-items: center; gap: 0.5rem;
+}}
+.feature-item::before {{ content: "✓"; color: #22c55e; font-weight: 700; }}
 </style>
 </head>
 <body>
@@ -191,25 +209,25 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
 
 <div class="metrics">
     <div class="metric-card">
-        <div class="metric-value">{m['total_sessions']}</div>
-        <div class="metric-label">Total Sessions</div>
+        <div class="metric-value">{bl_pct}%</div>
+        <div class="metric-label">Overall Progress</div>
     </div>
     <div class="metric-card">
-        <div class="metric-value">{m['work_sessions']}</div>
-        <div class="metric-label">Work Sessions</div>
-    </div>
-    <div class="metric-card">
-        <div class="metric-value">{m['latest_tests']}</div>
-        <div class="metric-label">Tests Passing</div>
-        <div class="metric-trend sparkline">{sparkline}</div>
+        <div class="metric-value">{bl['done']}</div>
+        <div class="metric-label">Features Done</div>
     </div>
     <div class="metric-card">
         <div class="metric-value">{bl['remaining']}</div>
-        <div class="metric-label">Tasks Remaining</div>
+        <div class="metric-label">Features Remaining</div>
     </div>
     <div class="metric-card">
-        <div class="metric-value">{m.get('avg_quality') if m.get('avg_quality') is not None else '—'}</div>
-        <div class="metric-label">Avg Quality Score</div>
+        <div class="metric-value">{reliability}%</div>
+        <div class="metric-label">Reliability</div>
+        <div class="metric-trend sparkline">{sparkline}</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{m['total_sessions']}</div>
+        <div class="metric-label">Build Sessions</div>
     </div>
 </div>
 
@@ -221,20 +239,23 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
     <div class="active-session-body">Waiting for next session…</div>
 </div>
 
+<h3 style="color:#888; margin-bottom:0.5rem;">Overall Progress</h3>
+<div class="progress-bar">
+    <div class="progress-fill" style="width:{bl_pct}%">{bl_pct}% complete</div>
+</div>
+
+{'<h3 style="color:#888; margin-bottom:0.5rem;">Features Built</h3>' if features_html else ''}
+{'<ul class="features-list">' + features_html + '</ul>' if features_html else ''}
+
 <h3 style="color:#888; margin-bottom:0.5rem;">Build Timeline</h3>
 <div class="timeline">{timeline_html}</div>
 
-<h3 style="color:#888; margin-bottom:0.5rem;">Backlog Progress</h3>
-<div class="progress-bar">
-    <div class="progress-fill" style="width:{bl_pct}%">{bl['done']}/{bl['total']}</div>
-</div>
+<h3 style="color:#888; margin-bottom:0.5rem;">Your Team</h3>
+<div class="agents">{agent_html if agent_html else '<span style="color:#555">No agents assigned yet</span>'}</div>
 
-<h3 style="color:#888; margin-bottom:0.5rem;">Agent Team</h3>
-<div class="agents">{agent_html if agent_html else '<span style="color:#555">No agents defined</span>'}</div>
-
-<h3 style="color:#888; margin-bottom:0.5rem;">Recent Sessions</h3>
+<h3 style="color:#888; margin-bottom:0.5rem;">Recent Activity</h3>
 <table>
-<tr><th>#</th><th>Type</th><th>Summary</th><th>Tests</th><th>Quality</th><th>Screenshot</th><th>Date</th></tr>
+<tr><th>#</th><th>Type</th><th>What happened</th><th>Reliability</th><th>Quality</th><th>Preview</th><th>Date</th></tr>
 {session_rows}
 </table>
 

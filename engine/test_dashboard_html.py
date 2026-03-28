@@ -61,3 +61,78 @@ def test_sparkline_svg_values():
     points_str = result.split('points="')[1].split('"')[0]
     pairs = points_str.strip().split(" ")
     assert len(pairs) == 5
+
+
+# ── Customer-facing plain language dashboard ──
+
+def _make_customer_detail():
+    """Helper: project detail with sessions, done.md features, and backlog."""
+    return {
+        "name": "recipe-app",
+        "sessions": [
+            {"session": 1, "type": "work", "summary": "Your users can now log in and create accounts",
+             "tests": {"before": 0, "after": 12}, "date": "2026-03-26"},
+            {"session": 2, "type": "work", "summary": "Recipe search is live — find any dish by ingredient",
+             "tests": {"before": 12, "after": 25}, "date": "2026-03-26"},
+            {"session": 3, "type": "meta", "summary": "Improved how the agent picks tasks",
+             "tests": {"before": 25, "after": 25}, "date": "2026-03-26"},
+            {"session": 4, "type": "work", "summary": "Shopping list feature is ready — add ingredients with one tap",
+             "tests": {"before": 25, "after": 40}, "date": "2026-03-27"},
+        ],
+        "metrics": {"total_sessions": 4, "work_sessions": 3, "latest_tests": 40,
+                    "test_trend": [12, 25, 25, 40]},
+        "backlog": {"total": 10, "done": 4, "remaining": 6},
+        "agents": [{"name": "chef-designer", "description": "Designs recipe UI"}],
+        "features": [
+            "User login and accounts",
+            "Recipe search by ingredient",
+            "Shopping list with one-tap add",
+        ],
+    }
+
+
+def test_project_view_shows_plain_language():
+    """Dashboard shows session summaries as plain-language milestones, not technical."""
+    import dashboard_html
+    detail = _make_customer_detail()
+    html = dashboard_html.render_project_html(detail)
+    # Should show user-facing milestone language
+    assert "Your users can now log in" in html or "log in" in html.lower()
+    assert "Recipe search is live" in html or "recipe search" in html.lower()
+    # Should NOT show developer-style summaries
+    assert "auth endpoints" not in html.lower()
+    assert "CRUD" not in html
+
+
+def test_project_view_shows_progress_percent():
+    """Dashboard shows backlog progress as a human-readable percentage."""
+    import dashboard_html
+    detail = _make_customer_detail()
+    html = dashboard_html.render_project_html(detail)
+    # 4 done out of 10 total = 40%
+    assert "40%" in html
+
+
+def test_project_view_shows_feature_names():
+    """Dashboard lists completed features by name from the features list, not commit hashes."""
+    import dashboard_html
+    detail = _make_customer_detail()
+    html = dashboard_html.render_project_html(detail)
+    # Features should appear as named items
+    assert "User login and accounts" in html
+    assert "Recipe search by ingredient" in html
+    assert "Shopping list" in html
+
+
+def test_project_view_hides_developer_jargon():
+    """Dashboard HTML must not contain developer jargon terms."""
+    import dashboard_html
+    detail = _make_customer_detail()
+    html = dashboard_html.render_project_html(detail)
+    import re
+    jargon_terms = ["endpoint", "middleware", "fixture", "migration",
+                    "refactor", "subprocess", "stderr", "stdout"]
+    for term in jargon_terms:
+        # Use word boundary to avoid false positives (e.g. "transform" matching "orm")
+        assert not re.search(r'\b' + re.escape(term) + r'\b', html, re.IGNORECASE), \
+            f"Dashboard contains developer jargon: '{term}'"

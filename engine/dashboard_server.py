@@ -85,6 +85,23 @@ def get_project_detail(name: str) -> Optional[dict]:
             "remaining": unchecked,
         }
 
+    # Features from done.md
+    features = []
+    done_file = ctx.memory_dir / "done.md"
+    if done_file.exists():
+        for line in done_file.read_text(encoding="utf-8").splitlines():
+            # Extract feature names from done.md format:
+            # - **[SESSION #N] Task name** — description
+            m = re.match(r'^- \*\*\[SESSION #\d+\]\s*(.+?)\*\*', line)
+            if m:
+                features.append(m.group(1).strip())
+
+    # Also extract plain-language summaries from work sessions as features
+    if not features:
+        for s in sessions:
+            if s.get("type") == "work" and s.get("summary"):
+                features.append(s["summary"])
+
     # Agents
     agents = list_agents(ctx)
 
@@ -94,6 +111,7 @@ def get_project_detail(name: str) -> Optional[dict]:
         "metrics": metrics,
         "backlog": backlog_stats,
         "agents": agents,
+        "features": features,
     }
 
 
