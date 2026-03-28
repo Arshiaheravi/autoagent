@@ -405,6 +405,68 @@ def ask_mode() -> str:
         print("  Please enter 1 or 2.")
 
 
+# ── Continuous runner (multi-project round-robin) ─────────────
+def run_continuous(contexts: list[ProjectContext], cooldown: int = 60,
+                   until: str | None = None, forced_type: str | None = None):
+    """Run sessions in a round-robin loop across multiple projects.
+
+    Args:
+        contexts: List of ProjectContexts to cycle through.
+        cooldown: Seconds to sleep between sessions (default 60).
+        until: Stop time in "HH:MM" format (e.g. "09:00"). None = run forever.
+        forced_type: Force a session type for all sessions.
+    """
+    if not contexts:
+        print("  [AutoAgent] No projects to run.")
+        return
+
+    def _past_cutoff() -> bool:
+        if not until:
+            return False
+        try:
+            hh, mm = until.split(":")
+            cutoff = datetime.now().replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+            return datetime.now() >= cutoff
+        except Exception:
+            return False
+
+    # Load counters for each project
+    counters = {}
+    for ctx in contexts:
+        n = 1
+        if ctx.counter_file.exists():
+            try: n = json.loads(ctx.counter_file.read_text()).get("count", 1)
+            except Exception: pass
+        counters[ctx.name] = n
+
+    idx = 0
+    try:
+        while True:
+            if _past_cutoff():
+                print(f"\n  [AutoAgent] Reached --until {until}. Stopping.")
+                break
+
+            ctx = contexts[idx % len(contexts)]
+            session_num = counters[ctx.name]
+
+            if not budget_ok(ctx):
+                print(f"  [AutoAgent] Budget hit for {ctx.name}, skipping.")
+                idx += 1
+                continue
+
+            stype = forced_type if forced_type else get_session_type(session_num)
+            run_session(ctx, stype, session_num)
+            generate_dashboard(ctx)
+
+            counters[ctx.name] = session_num + 1
+            ctx.counter_file.write_text(json.dumps({"count": session_num + 1}))
+
+            idx += 1
+            time.sleep(cooldown)
+    except KeyboardInterrupt:
+        print(f"\n  [AutoAgent] Continuous runner stopped.")
+
+
 # ── Main loop (for one project) ───────────────────────────────
 def run_project(ctx: ProjectContext, tasks_limit=None, forced_type=None, test_mode=False):
     """Run the session loop for a single project."""

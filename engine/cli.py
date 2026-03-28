@@ -20,7 +20,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from registry import register, get, list_projects, remove, migrate_v1, AGENCY_HOME
-from run import run_project, show_status, ask_mode
+from run import run_project, run_continuous, show_status, ask_mode
 from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents
 from dashboard_server import serve as serve_dashboard
@@ -50,6 +50,9 @@ def print_usage():
     --tasks N           Run N sessions
     --type work|meta|brain|deep    Force session type
     --test              Dry run (build prompt, don't execute)
+    --continuous        Run sessions indefinitely (Ctrl-C to stop)
+    --until HH:MM       Stop at a specific time (e.g. --until 09:00)
+    --all               Cycle through ALL registered projects (round-robin)
 """)
 
 
@@ -70,20 +73,20 @@ def cmd_run(args):
         print("  Error: specify a project name. Run: autoagent list")
         return
 
-    project_name = args[0]
-    rest = args[1:]
+    rest = list(args)
 
-    try:
-        ctx = get(project_name)
-    except KeyError as e:
-        print(f"  Error: {e}")
-        return
-
-    # Parse options
-    tasks_limit = None
+    # Parse options that don't need a project name yet
+    continuous = "--continuous" in rest
+    run_all = "--all" in rest
+    until_time = None
     forced_type = None
-    test_mode = False
+    test_mode = "--test" in rest
+    tasks_limit = None
 
+    if "--until" in rest:
+        idx = rest.index("--until")
+        if idx + 1 < len(rest):
+            until_time = rest[idx + 1]
     if "--once" in rest:
         tasks_limit = 1
     if "--tasks" in rest:
@@ -97,8 +100,47 @@ def cmd_run(args):
             if forced_type not in ("work", "meta", "brain", "deep"):
                 print(f"  Error: unknown session type '{forced_type}'")
                 return
-    if "--test" in rest:
-        test_mode = True
+
+    # Continuous + --all mode: round-robin across all registered projects
+    if continuous and run_all:
+        projects = list_projects()
+        if not projects:
+            print("  Error: no projects registered. Run: autoagent register <name> <path>")
+            return
+        contexts = []
+        for p in projects:
+            try:
+                ctx = get(p["name"])
+                ctx.ensure_symlink()
+                contexts.append(ctx)
+            except KeyError:
+                pass
+        if not contexts:
+            print("  Error: no valid projects found.")
+            return
+        run_continuous(contexts, until=until_time, forced_type=forced_type)
+        return
+
+    # Need a project name for all other modes
+    project_name = args[0]
+    rest_args = args[1:]
+
+    try:
+        ctx = get(project_name)
+    except KeyError as e:
+        print(f"  Error: {e}")
+        return
+
+    # Continuous mode for a single project
+    if continuous:
+        if not test_mode:
+            try:
+                ctx.config["mode"] = ask_mode()
+            except (EOFError, KeyboardInterrupt):
+                ctx.config["mode"] = "cli"
+        ctx.ensure_symlink()
+        run_continuous([ctx], until=until_time, forced_type=forced_type)
+        return
 
     # Ask mode if not test
     if not test_mode:

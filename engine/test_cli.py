@@ -141,6 +141,52 @@ def test_main_unknown_command(capsys):
     assert "Unknown command" in out
 
 
+# ---------- cmd_run --continuous ----------
+
+def test_cmd_run_continuous_calls_run_continuous(tmp_path):
+    """cmd_run with --continuous calls run_continuous instead of run_project."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    with patch.object(cli, "run_continuous") as mock_cont, \
+         patch.object(cli, "ask_mode", return_value="cli"):
+        cli.cmd_run(["testproj", "--continuous", "--test"])
+        mock_cont.assert_called_once()
+        called_contexts = mock_cont.call_args[0][0]
+        assert len(called_contexts) == 1
+        assert called_contexts[0].name == "testproj"
+
+
+def test_cmd_run_continuous_all_round_robin(tmp_path):
+    """cmd_run with --continuous --all calls run_continuous with all projects."""
+    p1 = tmp_path / "proj1"
+    p2 = tmp_path / "proj2"
+    p1.mkdir()
+    p2.mkdir()
+    registry.register("proj1", str(p1))
+    registry.register("proj2", str(p2))
+    with patch.object(cli, "run_continuous") as mock_cont:
+        cli.cmd_run(["--continuous", "--all"])
+        mock_cont.assert_called_once()
+        called_contexts = mock_cont.call_args[0][0]
+        names = [c.name for c in called_contexts]
+        assert "proj1" in names
+        assert "proj2" in names
+
+
+def test_cmd_run_continuous_until(tmp_path):
+    """cmd_run with --continuous --until 09:00 passes until arg."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    with patch.object(cli, "run_continuous") as mock_cont, \
+         patch.object(cli, "ask_mode", return_value="cli"):
+        cli.cmd_run(["testproj", "--continuous", "--until", "09:00", "--test"])
+        mock_cont.assert_called_once()
+        kwargs = mock_cont.call_args[1]
+        assert kwargs.get("until") == "09:00"
+
+
 def test_main_help(capsys):
     """main() with --help prints usage."""
     with patch("sys.argv", ["autoagent", "--help"]):

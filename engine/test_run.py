@@ -428,3 +428,104 @@ def test_meta_reads_quality_scores(tmp_path):
     # Last 5 scores: 68, 76, 84, 92, 100 → avg = 84
     assert "84" in prompt
     assert "quality" in prompt.lower() or "score" in prompt.lower()
+
+
+# ── run_continuous ──────────────────────────────────────────
+
+run_continuous = run_module.run_continuous
+
+
+def test_continuous_flag_runs_until_stopped(tmp_path):
+    """--continuous flag loops sessions without exit until KeyboardInterrupt."""
+    ctx = _make_ctx(tmp_path)
+    ctx.counter_file.write_text(json.dumps({"count": 1}))
+
+    call_count = [0]
+    def fake_run_session(ctx, stype, snum):
+        call_count[0] += 1
+        if call_count[0] >= 5:
+            raise KeyboardInterrupt
+        return True
+
+    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+         patch.object(run_module, "budget_ok", return_value=True), \
+         patch.object(run_module, "generate_dashboard"), \
+         patch("time.sleep"):
+        run_continuous([ctx])
+
+    assert call_count[0] == 5
+
+
+def test_continuous_respects_cooldown(tmp_path):
+    """60s sleep between sessions in continuous mode."""
+    ctx = _make_ctx(tmp_path)
+    ctx.counter_file.write_text(json.dumps({"count": 1}))
+
+    call_count = [0]
+    def fake_run_session(ctx, stype, snum):
+        call_count[0] += 1
+        if call_count[0] >= 2:
+            raise KeyboardInterrupt
+        return True
+
+    sleep_values = []
+    def capture_sleep(seconds):
+        sleep_values.append(seconds)
+
+    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+         patch.object(run_module, "budget_ok", return_value=True), \
+         patch.object(run_module, "generate_dashboard"), \
+         patch("time.sleep", side_effect=capture_sleep):
+        run_continuous([ctx], cooldown=60)
+
+    assert 60 in sleep_values
+
+
+def test_continuous_until_time(tmp_path):
+    """--until stops when current time passes the specified cutoff."""
+    ctx = _make_ctx(tmp_path)
+    ctx.counter_file.write_text(json.dumps({"count": 1}))
+
+    from datetime import datetime, timedelta
+    # Set cutoff to 1 second in the past — should stop immediately after first session
+    past_cutoff = (datetime.now() - timedelta(seconds=1)).strftime("%H:%M")
+
+    call_count = [0]
+    def fake_run_session(ctx, stype, snum):
+        call_count[0] += 1
+        return True
+
+    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+         patch.object(run_module, "budget_ok", return_value=True), \
+         patch.object(run_module, "generate_dashboard"), \
+         patch("time.sleep"):
+        run_continuous([ctx], until=past_cutoff)
+
+    # Should have run 0 sessions since cutoff is already past
+    assert call_count[0] == 0
+
+
+def test_continuous_round_robin(tmp_path):
+    """--all cycles through registered projects in round-robin order."""
+    ctx1 = _make_ctx(tmp_path, name="proj1")
+    ctx2 = _make_ctx(tmp_path, name="proj2")
+    ctx1.counter_file.write_text(json.dumps({"count": 1}))
+    ctx2.counter_file.write_text(json.dumps({"count": 1}))
+
+    sessions_run = []
+    call_count = [0]
+    def fake_run_session(ctx, stype, snum):
+        call_count[0] += 1
+        sessions_run.append(ctx.name)
+        if call_count[0] >= 4:
+            raise KeyboardInterrupt
+        return True
+
+    with patch.object(run_module, "run_session", side_effect=fake_run_session), \
+         patch.object(run_module, "budget_ok", return_value=True), \
+         patch.object(run_module, "generate_dashboard"), \
+         patch("time.sleep"):
+        run_continuous([ctx1, ctx2])
+
+    # Should alternate: proj1, proj2, proj1, proj2
+    assert sessions_run == ["proj1", "proj2", "proj1", "proj2"]
