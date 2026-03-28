@@ -1,5 +1,52 @@
 # Activity Log
 
+## 2026-03-28 22:00 — META SESSION
+IMPROVED: (1) Replenished backlog from 2 blocked items to 8 autonomous tasks + 2 blocked — all frontend-focused, surfacing unsurfaced backend endpoints (economic impact, carbon, farm comparison, PDF export, TEK validation, drone missions, disease panel, alert config). (2) Updated NORTH_STAR — added frontend pages metric (5 pages), updated route file count (35), added 5 features to additional features list. (3) Performed gap analysis between 80+ backend endpoints and 25 frontend-surfaced endpoints.
+PATTERNS FOUND: Zero failures in last 15+ sessions — system is running cleanly. Recurring pattern: backlog depletion every 6-8 sessions. Core gap: massive backend capability (100+ endpoints) but frontend only surfaces ~25. For FODECIJAL, the remaining work is almost entirely frontend visualization of existing backends.
+PREDICTED IMPACT: Next 8 work sessions have clear autonomous tasks. Economic impact (#1) and carbon (#2) are highest priority — they directly address FODECIJAL evaluation criteria (ROI + environmental impact). All 8 tasks follow the same proven pattern: existing backend + new frontend card/section.
+
+## 2026-03-28 21:00 — FEATURE
+DONE: Added treatment effectiveness dashboard to intel page — ranked treatment cards with composite score bars, success rate %, health delta, feedback count, and crop type filter dropdown.
+IMPACT: Researchers can now evaluate which treatments work best across all farms, filterable by crop — key FODECIJAL demo showing Cerebro's cross-farm analytics capability.
+FILES: frontend/intel.html, frontend/intel.js, frontend/styles.css, tests/test_treatment_dashboard.py
+
+## 2026-03-28 20:00 — FEATURE
+DONE: Added OpenAPI documentation metadata to all API routes — descriptions, tag grouping, contact info, plus 7 new tests verifying /docs completeness.
+IMPACT: FODECIJAL reviewers can now browse all 100+ Cerebro API capabilities in Swagger UI at /docs, grouped by domain with descriptions — interactive API demo without writing any additional documentation.
+FILES: src/cultivos/app.py, src/cultivos/api/auth.py, farms.py, intel.py, microbiome.py, missions.py, ndvi.py, notifications.py, seasonal_comparison.py, soil.py, thermal.py, weather.py, tests/test_openapi_docs.py
+
+## 2026-03-28 19:00 — FEATURE
+DONE: Added "Comparacion Estacional" card to field detail page — side-by-side horizontal bars comparing temporal (Jun-Oct) vs secas (Nov-May) seasons for average health, NDVI, and treatment count, plus data point counts.
+IMPACT: FODECIJAL reviewers can see how field performance differs by season — visual proof that Cerebro tracks seasonal patterns, a key differentiator for the grant application.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_seasonal.py
+
+## 2026-03-28 18:00 — BRAIN SESSION
+RESEARCHED: arxiv papers on task decomposition (MAKER, Six Sigma Agent), memory management (Memori, AgeMem), security verification (DRV), Claude Code changelog, everything-claude-code releases, antigravity-awesome-skills, WhatsApp agriculture chatbots
+DOWNLOADED: No skill files downloaded (no agriculture-specific skills found in repos)
+IMPLEMENTED: (1) Atomic action criteria (minimality/verifiability/determinism) for step quality bar in PROMPT.md, (2) Red-flag output detection pattern #12 in agent-patterns.md, (3) DRV function-level security focus rule in audit.md
+BACKLOGGED: Krushak AgriChat Bot added as WhatsApp reference implementation in backlog task #5. Cleaned up completed task (regenerative score card).
+SOURCES: 11 new sources logged, 11 search terms recorded
+
+## 2026-03-28 17:00 — FEATURE
+DONE: Added regenerative score card to field detail page — big score number (color-coded), 5 component progress bars (organic treatments, ancestral methods, soil trend, microbiome, diversity), and Spanish recommendations list.
+IMPACT: FODECIJAL reviewers can see quantified regenerative impact per field on the detail page — visual proof that Cerebro drives regenerative outcomes.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_regen_score.py
+
+## 2026-03-28 16:00 — FEATURE
+DONE: Added "Notificaciones" panel to farm dashboard — scrollable list of alerts fetched from GET /api/farms/{id}/notifications, color-coded by severity (alta=red, media=yellow, baja=green), with "Confirmar" button to acknowledge each alert.
+IMPACT: Farmers and FODECIJAL reviewers can see and act on alerts directly from the dashboard without navigating elsewhere — closes the alert visibility gap.
+FILES: frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_frontend_notifications.py
+
+## 2026-03-28 15:00 — FEATURE
+DONE: Added "Mapa de Salud" heatmap to farm dashboard — SVG map renders colored circles at each field's centroid when a farm is selected. Green >75, yellow 50-75, red <50. Clicking a field dot navigates to field detail page.
+IMPACT: FODECIJAL reviewers can visually see field health distribution on a map — the farm overview now has spatial context instead of just a card list.
+FILES: frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_frontend_heatmap.py
+
+## 2026-03-28 14:00 — FEATURE
+DONE: Added "Resumen Cerebro" intelligence summary card to field detail page — fetches GET /intelligence endpoint and renders health score (big number + trend arrow), NDVI status badge, soil pH/organic matter, weather summary, growth stage, disease risk level, and active treatment count in a single glanceable card.
+IMPACT: FODECIJAL reviewers can now see all of Cerebro's intelligence at a glance when viewing any field — the most critical UI gap for the demo is closed.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_cerebro_card.py
+
 ## 2026-03-28 12:00 — META SESSION
 IMPROVED: (1) Merged duplicate backlog entries (#6 and #11 were identical intelligence summary card tasks). (2) Replenished backlog from 3 to 8 autonomous tasks — added notification panel, regenerative score card, seasonal comparison chart, demo walkthrough page, treatment effectiveness dashboard. All frontend-focused for FODECIJAL visual demo.
 PATTERNS FOUND: Backlog depletion is recurring (3rd META session in a row that found <4 tasks). Massive frontend gap — 100+ backend endpoints but only ~6 surfaced in UI. Zero failures in 15+ sessions means rules are working well.

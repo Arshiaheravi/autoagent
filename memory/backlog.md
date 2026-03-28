@@ -8,60 +8,64 @@
 
 ---
 
-### 1. Frontend: Cerebro intelligence summary card on field detail
-- When viewing a field, show a "Resumen Cerebro" card calling GET /api/farms/{id}/fields/{id}/intelligence
-- Display: health score (big number + trend arrow), NDVI status badge, soil pH + organic matter, weather summary, growth stage, disease risk level, active treatment count
-- Collapsible sections for detail — overview visible at a glance
-- Test cases: intelligence section renders, all subsections present, handles null/missing data gracefully
+### 1. Economic impact calculator on intel page
+- Backend exists: GET /api/intel/economics
+- Add a card to intel.html showing per-farm economic impact: savings, ROI, water saved
+- Use the same fetchJSON pattern as treatment effectiveness
+- Tests: card renders with mock data, handles empty state, shows correct currency (MXN)
+- WHY: FODECIJAL reviewers need to see ROI numbers — $414K MXN/farm/year is the headline stat
 
-### 2. Frontend: farm overview map with field health heatmap
-- Use the GET /api/farms/{id}/heatmap endpoint to render field locations on a simple SVG/canvas map
-- Color-code each field polygon by health score (green >75, yellow 50-75, red <50)
-- Click field to navigate to field detail page (/campo?farm_id=X&field_id=Y)
-- Test cases: heatmap container renders, fields colored by health, click navigates to field detail
+### 2. Carbon sequestration dashboard on intel page
+- Backend exists: GET /api/farms/{id}/fields/{id}/carbon
+- Add a card to intel.html showing aggregate carbon metrics across fields
+- Show total estimated sequestration, per-field breakdown, trend
+- Tests: card renders, handles missing data, shows correct units (tonnes CO2e)
+- WHY: Environmental impact is a core FODECIJAL evaluation criterion
 
-### 3. Frontend: notification panel on dashboard
-- Add a "Notificaciones" sidebar/section to the main dashboard
-- Fetch GET /api/farms/{id}/notifications and render as a scrollable list
-- Color-code by severity (alta=red, media=yellow, baja=green), click to acknowledge
-- Test cases: notification list renders, severity colors correct, acknowledge updates state
+### 3. Farm comparison UI on intel page
+- Backend exists: GET /api/intel/compare?farm_ids=1,2,3
+- Add a section to intel.html with multi-select farm picker and side-by-side comparison table
+- Show health scores, yield predictions, treatment counts per farm
+- Tests: comparison renders with 2+ farms, handles single farm, handles empty
+- WHY: Cross-farm analytics shows Cerebro works at portfolio scale, not just individual fields
 
-### 4. Frontend: regenerative score card on field detail
-- Show "Puntuación Regenerativa" card calling GET /api/farms/{id}/fields/{id}/regenerative-score
-- Display: overall score (big number, color-coded), 5 component bars (organic treatments, ancestral methods, soil trend, microbiome, diversity), Spanish recommendations list
-- Test cases: score renders, component bars present, recommendations list renders
+### 4. PDF report download button on field detail page
+- Backend exists: POST /api/farms/{id}/fields/{id}/reports/report
+- Add "Descargar Reporte" button to field.html that triggers PDF generation and download
+- Tests: button exists, click triggers fetch, handles error state
+- WHY: FODECIJAL reviewers will want to download and share field reports — exportable docs are expected for grant evaluation
 
-### 5. Frontend: seasonal comparison chart on field detail
-- Show "Comparación Estacional" card calling GET /api/farms/{id}/fields/{id}/seasonal-comparison
-- Display: side-by-side bars for temporal vs secas (avg health, avg NDVI, treatment count)
-- Use Chart.js or inline SVG for the comparison visualization
-- Test cases: chart container renders, both seasons shown, handles missing season data
+### 5. TEK validation visualization on intel page
+- Backend exists: GET /api/intel/tek-validation
+- Add a card showing which ancestral methods are validated by sensor data (NDVI/thermal/soil)
+- Show method name, validation status, confidence score, supporting evidence
+- Tests: card renders, handles no validations, shows correct method names
+- WHY: "Ancestral knowledge validated by modern sensors" is the core FODECIJAL Cerebro narrative
 
-### 6. API documentation auto-generation
-- Add OpenAPI metadata to all route files (tags, descriptions, response models)
-- Ensure GET /docs renders a clean Swagger UI grouped by domain (farms, fields, intelligence, knowledge)
-- No new endpoints — just enrich existing route decorators with summary/description/response_model
-- FODECIJAL reviewers can browse API capabilities interactively
-- Test cases: /docs returns 200, each route has a description, response models match Pydantic schemas
+### 6. Drone mission planning UI
+- Backend exists: GET /api/farms/{id}/fields/{id}/missions/mission-plan
+- Add a section to field.html showing planned flight path, estimated coverage, battery/time
+- Tests: mission card renders, handles no mission data, shows correct units
+- WHY: Shows FODECIJAL that Cerebro doesn't just analyze — it plans the data collection too
 
-### 7. FODECIJAL demo walkthrough page
-- Create a /demo route that guides reviewers through Cerebro's capabilities step by step
-- Sections: "Datos del Campo" → "Análisis de Salud" → "Recomendaciones" → "Impacto Regenerativo"
-- Each section links to the real farm/field pages with demo data pre-loaded (uses seed_demo.py farms)
-- Auto-advance or click-through navigation with progress indicator
-- Test cases: demo page renders, sections link to valid routes, navigation works
+### 7. Disease risk identification panel on field detail page
+- Backend exists: GET /api/farms/{id}/fields/{id}/disease-risk + POST /identify
+- Expand the disease section in field.html beyond just the risk level — show identified diseases, confidence, recommended treatments
+- Tests: disease panel renders with identified diseases, handles no diseases, shows treatment links
+- WHY: Disease identification is a key differentiator — show Cerebro can spot problems early
 
-### 8. Frontend: treatment effectiveness dashboard
-- Show ranked list of treatments from GET /api/intel/treatment-effectiveness-report
-- Display: treatment name, composite score bar, success rate %, health delta, cost/ha
-- Filter by crop type dropdown
-- Test cases: treatment list renders, scores displayed, filter changes results
+### 8. Frontend alert configuration UI on farm dashboard
+- Backend exists: GET/POST/PUT /api/farms/{id}/alert-config
+- Add a settings gear icon next to Notificaciones panel that opens a config form (health floor, NDVI min, temp max)
+- Tests: config form opens, saves thresholds, reflects current values
+- WHY: Shows Cerebro adapts to individual farm needs — personalization for FODECIJAL demo
 
 ---
 
 ### BLOCKED
 ### 9. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 - Reference architecture: Farmer.Chat (830K users, $0.35/farmer) — see knowledge.md "WhatsApp Reference Architecture"
+- Additional reference: Krushak AgriChat Bot (github.com/astronova001/Krushak-Agri-Chat-Bot) — Django + Gemini + WhatsApp with voice + multi-language via LLM prompting (no separate NLP pipeline needed)
 - Pattern: Whisper ASR → translate to English → Claude API RAG → translate to Spanish → TTS
 - Progressive onboarding: Start → Category → Crop Selection → voice/text query
 - Follow-up suggestions increase engagement 45%
