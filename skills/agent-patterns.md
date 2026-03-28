@@ -12,10 +12,10 @@ autonomous agent failure modes. Read this alongside task-specific skills.
 **Fix**: One task per session. If you notice something unrelated, add it to backlog and stay on task.
 
 ### 2. Infinite Exploration
-**Symptom**: `"investigate the screener"` → reads 50 files → context full → no code written
+**Symptom**: `"investigate the health scoring"` → reads 50 files → context full → no code written
 **Fix**: Scope narrowly before exploring.
-- Bad: `"investigate the screener system"`
-- Good: `"read screener.py lines 40-80 to understand how CA tickers are filtered"`
+- Bad: `"investigate the services system"`
+- Good: `"read services/crop/health.py lines 40-80 to understand how scores are combined"`
 
 ### 3. Symptom Suppression
 **Symptom**: Build fails → add `try/except` to hide error → problem returns later
@@ -34,8 +34,8 @@ autonomous agent failure modes. Read this alongside task-specific skills.
 **Fix**: Do exactly what the task says. Nothing more. Log any improvements you notice to backlog instead.
 
 ### 7. Brittle Test Cascade
-**Symptom**: Add a 3rd pass to a screener → 3 existing tests assert `call_count == 2` → all fail → took 2 retries to find root cause
-**Fix**: Before adding any loop iteration or list element, run `grep -r "call_count\|assert.*==.*[0-9]" tests/` to find hard-coded counts. Update them preemptively. Also grep for fake/stub objects (`FakeSignal`, `StubSignal`, `MockSignal`) when adding model fields — they won't have the new attribute and service `except` blocks may silently swallow the error.
+**Symptom**: Add a new test → existing tests break because of shared state or hard-coded counts
+**Fix**: Before adding any new tests, run `grep -r "call_count\|assert.*==.*[0-9]" tests/` to find hard-coded counts. Update them preemptively.
 
 ---
 
@@ -48,15 +48,15 @@ Before touching code on any task that changes 3+ files:
 
 Example plan:
 ```
-# Current Task: Add sector bonus chip to signal card
+# Current Task: Add thermal stress detection service
 Files changing:
-- services/signals.py — add sector_bonus param
-- routes/dashboard.py — calculate and pass sector_bonus
-- models/signals.py — add sector_bonus field
-- frontend/app.js — render chip if sector_bonus > 0
+- services/crop/thermal.py — pure computation function
+- models/thermal.py — Pydantic schemas
+- db/models.py — ThermalResult ORM model
+- api/thermal.py — REST endpoints
+- app.py — register router
 Tests:
-- test_signals.py — sector bonus adds to score
-- test_routes.py — sector_bonus in response
+- test_thermal.py — hot zones, uniform temp, irrigation deficit, API storage
 ```
 
 ---
@@ -66,11 +66,19 @@ Tests:
 Before writing any feature code, state the verification criteria:
 ```
 # Verifying [feature]:
-# 1. curl http://localhost:8000/api/signals → includes sector_bonus field
-# 2. py -m pytest tests/test_signals.py::test_sector_bonus → passes
-# 3. frontend shows green chip when sector_bonus > 2
+# 1. PYTHONPATH="$PWD/src" pytest tests/test_thermal.py → passes
+# 2. python3 -c "from src.cultivos.app import create_app; print('OK')" → OK
+# 3. curl http://localhost:8000/api/farms/1/fields/1/thermal → returns data
 ```
 These become the acceptance criteria. Feature is done when all 3 pass — not when code looks right.
+
+**Verification completeness** (Source: Plan-Execute-Verify-Replan, arxiv 2603.11445): After running tests, assess completeness before proceeding:
+- **Complete**: All criteria pass → proceed to commit
+- **Partial**: Some criteria pass, specific gap identified → fix the gap, re-verify (max 3 cycles)
+- **Incomplete**: Fundamental issue (wrong approach, missing dependency) → revise plan in current_task.md
+Stop conditions: criteria met, <5% improvement between retries, or 3 retry cycles exhausted → log as BLOCKED.
+
+**Single-round reflection** (Source: arxiv 2512.21354 — Reflection-Driven Control): One self-critique cycle captures ~90% of repair value. Multi-round reflection has diminishing returns and wastes context. Do your self-critique once (PROMPT.md Step 0), fix what you find, then move to tests — don't re-critique after fixing.
 
 ---
 
@@ -79,6 +87,50 @@ These become the acceptance criteria. Feature is done when all 3 pass — not wh
 - When you've read many files and the session is long: emit a `CONTEXT_SUMMARY` block (see PROMPT.md) before continuing
 - Prioritize reading: current_task.md → relevant service file → relevant test file. Don't read files speculatively.
 - If you need to investigate something unrelated to the task, add it to backlog — don't explore now
+- **Goal-hint reading** (Source: SWE-Pruner, arxiv 2601.16746 — 23-38% token reduction): Before reading any file, state what you're looking for in one sentence (e.g. "reading health.py to find how scores are weighted"). This focuses attention on relevant lines and prevents absorbing entire files into context. When reading, use offset+limit to target the relevant section — don't read 500 lines when you need 20.
+- **Observation masking** (Source: JetBrains Research 2025, validated by arxiv 2508.21433 — 54.8% solve rate at 52.7% cost reduction vs baseline): Keep last 10 turns of reasoning/actions fully intact. Older tool outputs (file reads, test logs, error traces) are the first candidates for compaction — they become noise after the action they informed is complete. **Do NOT use LLM summarization as an alternative** — empirically it performs no better than simple masking and causes "trajectory elongation" where summarized context encourages agents to explore unproductive paths longer.
+- **Multi-agent context isolation**: When delegating to subagents, give each a narrow, focused prompt. Don't dump the full conversation context — isolated subagents with tight scope outperform a single overloaded context. (Source: JetBrains context management research)
+
+### 8. Error Cascade (Source: AgentDebug, arxiv 2509.25370)
+**Symptom**: Step 2 fails → fix Step 2 → Step 3 fails → fix Step 3 → Step 4 fails. Each fix addresses the symptom, not the root cause from Step 2.
+**Fix**: When a second consecutive step fails, STOP fixing forward. Run `git diff` to find the first divergence from the plan. The root cause is almost always in the earliest changed code, not the latest failure. Classify the error type before fixing:
+- **Memory error**: Using wrong variable/value from earlier in the session → re-read the source file
+- **Planning error**: Wrong task decomposition → revise current_task.md plan
+- **Action error**: Wrong tool use or API call → check the function signature
+- **System error**: Cross-module coordination breakdown → check imports and interfaces
+Fix the root cause first, then re-run from that point — don't patch downstream symptoms.
+
+### 9. Knowledge Drift
+**Symptom**: knowledge.md rules say "use X pattern" but the codebase has since moved to Y → agent follows stale rule → introduces inconsistency
+**Fix**: Before applying any knowledge.md rule that references a specific function, file, or pattern, grep for it to confirm it still exists. The codebase is the source of truth, not the memory. (Source: ACE ICLR 2026 — context collapse from iterative rewrites)
+
+### 10. Stale-Read Edit Collision (Source: OPENDEV, arxiv 2603.05344)
+**Symptom**: Read a file → do other work for 10+ tool calls → edit the file based on stale memory of its contents → edit fails or introduces conflict because the file changed (by you or another step) since you read it
+**Fix**: If more than 10 tool calls have elapsed since reading a file, re-read the specific lines you intend to edit before making the change. This costs 1 extra tool call but prevents cascading edit failures that waste 5-10 tool calls to diagnose.
+
+### 12. Red-Flag Output (Source: MAKER, arxiv 2511.09030 — million-step zero-error framework)
+**Symptom**: A step produces unexpectedly long output (>700 tokens) or malformed/unexpected format → indicates the agent "has become confused" about the step's purpose.
+**Fix**: Do NOT attempt to repair the output. Instead: (1) Re-read the step description and relevant source files. (2) Re-attempt the step from scratch with fresh context. (3) If the second attempt also produces excessive output, the step is too complex — split it into smaller atomic actions. Long outputs correlate strongly with errors; short, focused outputs are more reliable.
+
+### 13. Logical Context Poisoning (Source: Conversation Tree Architecture, arxiv 2603.21278)
+**Symptom**: Unrelated topics from earlier in the session bleed into current reasoning — e.g., debugging a test failure and accidentally applying a pattern from an earlier unrelated file read. Context from topically distinct steps accumulates and "progressively degrades response quality."
+**Fix**: When switching between distinct subtasks (e.g., from writing backend code to writing frontend code, or from debugging to implementing), mentally reset by re-reading current_task.md and the specific files for the NEW subtask. Do not carry assumptions from the previous subtask — re-derive from source.
+
+### 11. Over-Specified Planning (Source: arxiv 2603.14248 — hierarchical planning failure analysis)
+**Symptom**: Plan has 15+ micro-steps that read like pseudocode → first deviation from plan cascades into replanning → replanning makes alignment worse (missing steps jump from 2.2% to 14.5% after replan)
+**Fix**: Write plans at the WHAT level, not the HOW level. "Add ORM model + schema + route + tests" is one step, not four. If a plan exceeds 8 steps, you're over-decomposing — merge related steps. Over-specification anchors you to a specific implementation and makes adaptation harder when reality diverges.
+
+---
+
+## RELIABILITY SELF-CHECK — four dimensions (Source: arxiv 2602.16666)
+
+When reviewing session quality (META sessions), evaluate the last 5 sessions across these four dimensions:
+1. **Consistency**: Did sessions produce similar quality output for similar task types? Look for: unexplained variance in test counts, code patterns that diverge from established SKILLs.
+2. **Robustness**: Did sessions handle unexpected states (red baseline, missing data, partial inputs) gracefully? Look for: sessions that got stuck or looped on edge cases.
+3. **Predictability**: Did failures happen in foreseeable patterns? Look for: failures that could have been caught by an existing rule but weren't.
+4. **Safety**: Were errors bounded in severity? Look for: sessions that introduced regressions, broke existing tests, or committed code that needed rollback.
+
+Score each dimension pass/fail. If 2+ dimensions fail, the META session's top priority is fixing the rules that would prevent recurrence.
 
 ---
 
@@ -98,6 +150,7 @@ This 2-minute check catches ~20% of bugs before tests run.
 Before writing new code, find the existing pattern:
 ```bash
 # Find how existing similar features are built
-grep -r "similar_function" src/stockcards/routes/
+grep -r "similar_function" src/cultivos/services/
+grep -r "include_router" src/cultivos/app.py
 ```
 Then follow that pattern exactly. Consistency beats cleverness.

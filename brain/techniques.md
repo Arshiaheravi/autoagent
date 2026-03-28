@@ -1,241 +1,287 @@
-# Brain — Implemented Techniques
+# Brain Techniques — Implemented Improvements
 
-## Reflexion verbal self-feedback — implemented 2026-03-17
-What: After each session, write ACCOMPLISHED/FAILED/DIFFERENT/RULE instead of numeric scores
-Where: PROMPT.md activity_log format
-Source: Shinn et al. NeurIPS 2023
-Expected impact: knowledge capture improves, rules extracted from failures
+Track what was implemented and where, so it's never re-done.
 
-## Context U-curve structuring — implemented 2026-03-17
-What: Critical rules at TOP of prompt, final checklist at BOTTOM — middle gets less attention
-Where: PROMPT.md structure
-Source: Liu et al. 2023 (Lost in the Middle)
-Expected impact: rule-following rate ~50%→~80%
+---
 
-## FAST-FORWARD MODE — implemented 2026-03-19
-What: If task already has defined steps, skip research phase and start coding immediately
-Where: PROMPT.md (WHEN BUILDING A FEATURE section)
-Source: Direct observation — engineer was spending 20-25 turns on re-research
-Expected impact: task completion rate ~40%→~75%
+## Skill file decontamination — implemented 2026-03-26
+What: Replaced all stockcards/fintech references in coding.md, testing.md, agent-patterns.md, audit.md with cultivOS-specific patterns
+Where: autoagent/skills/coding.md, testing.md, agent-patterns.md, audit.md
+Source: Internal audit — found stale project references from previous project
+Expected impact: Agent follows correct import paths, test commands, and domain-specific review criteria
 
-## Dynamic replanning — implemented 2026-03-19
-What: After a mid-task failure, re-read remaining steps and ask if failure invalidates future steps
-Where: PROMPT.md
-Source: arxiv 2503.09572v3 (PLAN-AND-ACT)
-Expected impact: cascading mid-task failures → 0
+## Agriculture-adapted audit team — implemented 2026-03-26
+What: Replaced fintech audit personas (Jordan growth marketer, Chen compliance officer) with agriculture personas (Diego agronomist, Elena rural UX specialist)
+Where: autoagent/skills/audit.md
+Source: Internal audit — audit team was reviewing for SaaS conversion funnels instead of regenerative agriculture accuracy
+Expected impact: Code reviews catch agronomic accuracy issues (wrong thresholds, synthetic recommendations) and rural UX problems (language complexity, phone-first design)
 
-## Tail truncation for memory injection — implemented 2026-03-19
-What: Inject only last N chars of memory files — prompt stays fixed size forever
-Where: run.py build_prompt()
-Source: LLMLingua + direct observation of context growth
-Expected impact: token exhaustion → 0%, prompt always ~2700 tokens
+## Security scan in verification pipeline — implemented 2026-03-26
+What: Added STEP 1.5 security scan (grep for hardcoded secrets + innerHTML) to the pre-commit verification pipeline, and added security scan line to verification report template
+Where: autoagent/PROMPT.md (STEP 1.5 + STEP 2.5 verification report)
+Source: everything-claude-code verification-loop/SKILL.md — Phase 5 security scan pattern
+Expected impact: Catches hardcoded API keys and XSS vectors before commit, prevents Marcus (security) audit failures
 
-## Self-critique gate — implemented 2026-03-19
-What: Before running tests, re-read the 3 most-changed functions and ask: (a) matches intent? (b) edge cases missed? (c) all return values wired through?
-Where: PROMPT.md (STEP 0, before STEP 1 tests)
-Source: LangChain State of Agent Engineering 2026 (write→critique→test→validate cycle)
-Expected impact: Catches wiring bugs and intent drift that tests can't detect; reduces retry loops from test failures
+## Backlog enrichment from agriculture research — implemented 2026-03-26
+What: Added 3 new tasks to backlog: crop rotation planner (regenerative), irrigation optimization (drought-critical), global error middleware (production readiness). Removed duplicate Dashboard API entry. Renumbered all tasks.
+Where: autoagent/memory/backlog.md
+Source: WEF regenerative agriculture report, Agmatix AgTech trends 2025, FastAPI production patterns 2026
+Expected impact: Next 3 sessions after dashboard work have clear, research-backed tasks that advance both regenerative intelligence and production readiness
 
-## ACE incremental append rule — implemented 2026-03-19
-What: Never overwrite existing knowledge.md rules — always append with date. Structured incremental updates prevent knowledge erosion.
-Where: PROMPT.md (session logging section, knowledge.md update instruction)
-Source: arxiv 2510.04618 (Agentic Context Engineering)
-Expected impact: Accumulated rules stay intact across sessions; historical reasoning preserved
+## Strategic compaction decision table — implemented 2026-03-26
+What: Added compaction decision table to PROMPT.md showing when to compact (research→planning, planning→implementation, implementation→testing, failed approach→new approach) and when NOT to (debugging→fix). Also documented what survives vs what is lost during compaction.
+Where: autoagent/PROMPT.md (under CONTEXT_SUMMARY gate section)
+Source: everything-claude-code strategic-compact/SKILL.md
+Expected impact: Agents compact at the right phase boundaries instead of arbitrary points, preserving critical debugging context while freeing space after completed phases
 
-## Context budget tracking — implemented 2026-03-19
-What: Write "Steps: N total | N remaining" header in current_task.md, updated each step. If remaining > 5 and context is long, sub-divide into a continuation task.
-Where: PROMPT.md (current_task.md format)
-Source: Anthropic context engineering article + Google BATS (budget awareness improves completion)
-Expected impact: Prevents context exhaustion mid-task; agent self-regulates instead of getting truncated
+## ACE curation cycle + brevity bias guard — implemented 2026-03-26
+What: Added knowledge.md curation rule (every 10 sessions: merge duplicates, mark superseded, group by topic) with explicit brevity bias guard that preserves domain-specific thresholds/formulas during curation. Added delta update rule for reflexion writing.
+Where: autoagent/PROMPT.md (STEP 4 section 8, STEP 0 section)
+Source: ACE (Agentic Context Engineering) ICLR 2026 — arxiv 2510.04618
+Expected impact: knowledge.md stays lean and organized without losing calibration data (thermal thresholds, drainage multipliers, etc.). Prevents context collapse from iterative rewrites.
 
-## Few-shot format anchoring — implemented 2026-03-19
-What: Add a CORRECT and WRONG concrete example directly adjacent to the activity_log format template in PROMPT.md. Examples narrow the output space and prevent format drift more reliably than rules alone.
-Where: PROMPT.md (activity_log format section)
-Source: comet.com/site/blog/few-shot-prompting — "examples narrow the space of plausible outputs"
-Expected impact: Eliminates recurring activity_log format failures (Output tail: pattern, bold titles, raw CLI text) — format compliance from ~60% → ~95%
+## Test impact awareness — implemented 2026-03-26
+What: Added note to PROMPT.md STEP 1 about identifying impacted test files before running full suite. Currently informational (cultivOS suite runs <10s) but prepares for future scaling.
+Where: autoagent/PROMPT.md (STEP 1)
+Source: TDAD (Test-Driven Agentic Development) arxiv 2603.17973
+Expected impact: When test suite grows beyond 30s, agents will already know to run targeted tests first for faster feedback.
 
-## Test-first specification — implemented 2026-03-19
-What: Before writing feature code, write in plain English what the 3 tests will verify (happy path, edge case, guard condition). This is the acceptance criteria. If all 3 pass, the feature is done.
-Where: skills/testing.md (TEST-FIRST SPECIFICATION section)
-Source: anthropic.com/engineering/demystifying-evals-for-ai-agents — "evals as specifications, not validation"
-Expected impact: Catches scope drift before code is locked in; reduces retry loops from misunderstood requirements
+## Observation masking + context isolation — implemented 2026-03-26
+What: Added two context management rules to agent-patterns.md: (1) observation masking — keep last 10 turns intact, old tool outputs are first compaction candidates; (2) multi-agent context isolation — narrow focused prompts for subagents, don't dump full context.
+Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)
+Source: JetBrains Research blog "Cutting Through the Noise" (Dec 2025)
+Expected impact: Sessions maintain reasoning clarity longer by prioritizing recent actions over verbose old tool outputs.
 
-## Task routing / difficulty classifier — implemented 2026-03-19
-What: Before acting, classify request as single-step (act directly), multi-file (plan first), or open-ended (explore first). Skip planning turns on trivial tasks; enforce planning on complex ones.
-Where: PROMPT.md (TASK ROUTING section, after WHEN BUILDING A FEATURE)
-Source: arxiv.org/abs/2502.09601 (CoT-Valve) + anthropic.com/research/building-effective-agents
-Expected impact: Fewer wasted planning turns on simple edits; fewer unplanned executions on complex features
+## Knowledge drift failure mode — implemented 2026-03-26
+What: Added failure mode #8 "Knowledge Drift" to agent-patterns.md — warns agents to verify knowledge.md rules against current codebase before applying them, since the code may have changed since the rule was written.
+Where: autoagent/skills/agent-patterns.md (FAILURE MODES section)
+Source: ACE ICLR 2026 (context collapse pattern) + observed risk from 17-session knowledge accumulation
+Expected impact: Prevents agents from following stale rules that reference renamed/removed functions or deprecated patterns.
 
-## Hypothesis-ranked error recovery — implemented 2026-03-19
-What: When a tool call fails, list 2-3 hypotheses ranked by likelihood, check the most likely one first, try a different approach rather than retrying the same call. Stop after 2 retries and log the blocker.
-Where: PROMPT.md (WHEN A TOOL CALL FAILS section)
-Source: Latent.Space / 2024 in Agents
-Expected impact: Eliminates infinite retry loops; blocked states get logged instead of looping indefinitely
+## Backlog enrichment — soil microbiome + ancestral methods + API standardization — implemented 2026-03-26
+What: Added 3 new tasks: #7 API response standardization (absorbs old #6), #8 soil microbiome indicators (Nature Food research), #9 ancestral farming methods knowledge base (WEF + traditional Mexican agriculture). Renumbered WhatsApp/voice tasks to #10/#11.
+Where: autoagent/memory/backlog.md
+Source: Nature Food 2024 (soil microbiome), WEF 2025 (regenerative agriculture), API Design best practices (everything-claude-code api-design skill)
+Expected impact: Next sessions have clear, research-backed tasks advancing both regenerative intelligence (North Star pillars 3-4) and API quality.
 
-## Loop exit conditions — implemented 2026-03-19
-What: Before entering any refinement loop (fix-test-retry), define the acceptance criterion explicitly. Stop after 2 retries if no concrete criterion exists.
-Where: PROMPT.md (LOOP EXIT CONDITIONS section)
-Source: anthropic.com/research/building-effective-agents (evaluator-optimizer pattern)
-Expected impact: Prevents indefinite test-fix-retry spirals that exhaust context windows
+## Error cascade prevention pattern — implemented 2026-03-27
+What: Added failure mode #8 "Error Cascade" to agent-patterns.md with 4-category root cause classification (memory/planning/action/system) and "stop fixing forward, trace back to first divergence" rule.
+Where: autoagent/skills/agent-patterns.md (FAILURE MODES section, new #8)
+Source: AgentDebug framework (arxiv 2509.25370) — 26% improvement in task success with structured error classification
+Expected impact: Prevents wasted cycles patching downstream symptoms when the root cause is an earlier step. Agents now have a concrete taxonomy for classifying errors before attempting fixes.
 
-## Skill Library INDEX — implemented 2026-03-19
-What: Populated skills/INDEX.md with a quick-reference table (task type → skill file → key workflow) plus proven common task workflows (add scoring function, add endpoint, add frontend feature, fix test).
-Where: autoagent/skills/INDEX.md
-Source: Latent.Space / 2024 in Agents — skill library +22.5% task success from reusing proven decompositions
-Expected impact: Agent finds relevant skill file in one read instead of guessing or skipping
+## Disease detection + anomaly detection backlog tasks — implemented 2026-03-27
+What: Added 2 new backlog tasks: #9 disease/pest risk identification from NDVI anomalies, #10 automated field health anomaly alerts. Both with TDD test cases.
+Where: autoagent/memory/backlog.md
+Source: Frontiers in Plant Science 2024 (UAV disease detection), Nature Scientific Reports 2025 (AgroVisionNet), AgentDebug failure patterns (proactive monitoring)
+Expected impact: Strengthens FODECIJAL Cerebro application by demonstrating AI anomaly detection capabilities. Backlog now has 8 autonomous tasks.
 
-## CONTEXT_SUMMARY gate at half-full context — implemented 2026-03-20
-What: When context is more than half full, emit a structured CONTEXT_SUMMARY block (decisions, current state, next step) before continuing. Allows clean resume from /compact or new session.
-Where: PROMPT.md (current_task.md format section, step 6)
-Source: code.claude.com/docs/en/best-practices
-Expected impact: Prevents silent context truncation mid-task; session can always be resumed from the summary
+## Skill design principles from SWE-Skills-Bench — implemented 2026-03-27
+What: Added evidence-based skill design rules to PROMPT.md: abstract guidance over templates, target genuine capability gaps, minimize context bloat (<150 lines), dynamic single-skill selection. Based on finding that 80% of skills provide zero improvement and 3 skills actually degraded performance by -9 to -10%.
+Where: autoagent/PROMPT.md (under IF NO RELEVANT SKILL EXISTS)
+Source: SWE-Skills-Bench (arxiv 2603.15401) — 49 skills evaluated, only 7 helped
+Expected impact: Future skill files will be leaner and more abstract, avoiding the template-anchoring anti-pattern that caused performance degradation in the benchmark.
 
-## Self-check block before chaining output — implemented 2026-03-20
-What: Before any output that feeds into the next step, verify (1) format matches, (2) no uncertain claims, (3) no contradictions with earlier state. Mark uncertain items with `UNCERTAIN:`.
-Where: PROMPT.md (STEP 0 — Self-critique section)
-Source: promptbuilder.cc/blog/claude-prompt-engineering-best-practices-2026
-Expected impact: Catches format drift and uncertain claims before they propagate into subsequent tool calls
+## Verification scaling rule — implemented 2026-03-27
+What: Added tiered self-critique intensity to PROMPT.md Step 0: full (multi-file), light (single-file <20 lines, checks 1+3 only), skip (config/docs). Based on finding that 85-95% of self-verification is confirmatory (not corrective), wasting tokens.
+Where: autoagent/PROMPT.md (STEP 0)
+Source: Self-Verification Dilemma (arxiv 2602.03485) — EDS framework reduces tokens 9-20.3%
+Expected impact: Trivial changes skip unnecessary re-reading, saving 2-5 tool calls per session on simple tasks. Complex changes still get full review.
 
-## SKILL_LIBRARY progressive chaining — implemented 2026-03-20
-What: After each successful subtask, emit a SKILL: tag (name + one-sentence description). On next subtask, scan accumulated tags and reuse matching patterns instead of re-deriving them.
-Where: PROMPT.md (SKILL_LIBRARY section, after WHEN BUILDING A FEATURE)
-Source: arxiv 2512.17102 (SAGE): 59% fewer tokens, 26% fewer interaction steps on chained tasks
-Expected impact: Faster subtask execution in multi-step features; avoids redundant exploration of known patterns
+## Doom-loop detection + stale-read prevention — implemented 2026-03-27
+What: (1) Added doom-loop detection to PROMPT.md loop exit conditions: 3-iteration cap per test, 80-tool-call session checkpoint, thrashing detection (undo within 5 calls). (2) Added stale-read failure mode #10 to agent-patterns.md: re-read files if >10 tool calls since last read.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS), autoagent/skills/agent-patterns.md (FAILURE MODES #10)
+Source: OPENDEV (arxiv 2603.05344) — stale-read detection + doom-loop cap patterns
+Expected impact: Prevents the two most context-wasteful failure modes: infinite fix-retry loops and edits based on stale file state.
 
-## Tool output validation before chaining — implemented 2026-03-20
-What: Before using the result of any tool call as input to the next step, verify it's what you expected. Confirm file writes by reading back, confirm tests by checking exit code, confirm routes by grepping.
-Where: PROMPT.md (STEP 0 — Self-critique section, tool output validation block)
-Source: claude-code-best-practices training knowledge (general reliability pattern)
-Expected impact: Prevents silent propagation of bad tool outputs through multi-step plans; surfaces failures at the step where they occur instead of several steps later
+## Soil carbon MRV backlog task — implemented 2026-03-27
+What: Added backlog task #13: soil carbon tracking with SOC estimation from soil organic matter %, carbon trend computation, Spanish-language report. Lightweight MRV-lite approach using existing soil data.
+Where: autoagent/memory/backlog.md
+Source: Regrow, Boomitra, InSoil MRV platforms (competitors charging $10-50k). cultivOS can estimate SOC from existing soil analyses at zero marginal cost.
+Expected impact: Adds regenerative impact measurement to FODECIJAL application — proves interventions measurably improve soil carbon.
 
-## Intra-function import patching rule (expanded) — implemented 2026-03-20
-What: When ANY function (not just routes, also scheduler/service) uses `from module import func` inside the body, patch at `module.func`. The calling module never holds a reference to `func`.
-Where: skills/testing.md (PATCHING section — added "Intra-function imports" subsection)
-Source: Recurring failures sessions #48 and #57 — same bug, different call sites (polymarket_service vs scheduler)
-Expected impact: Eliminates the most repeated test failure class across 2+ sessions
+## Memory admission gate — implemented 2026-03-27
+What: Added 5-factor admission criteria (future utility, semantic novelty, factual confidence, content type, temporal stability) as a gate before writing RULE entries to knowledge.md. Rules failing criteria 1 (no future utility) or 2 (duplicate) are rejected.
+Where: autoagent/PROMPT.md (step 8, reflexion section)
+Source: Adaptive Memory Admission Control (arxiv 2603.04549) — 5 complementary factors with content type prior as most influential
+Expected impact: Reduces knowledge.md bloat by filtering out one-off observations and duplicate rules. knowledge.md currently has 355 lines — without admission control, it will hit context limits within ~20 more sessions.
 
-## Float formatting assertion safety — implemented 2026-03-20
-What: `:.0f` rounds halves up (112.51 → "113"). Test assertions for formatted numbers must use the post-rounded value or an invariant substring.
-Where: skills/testing.md + knowledge.md (appended rule)
-Source: Session #57 test failure — asserted "112" in subject, actual was "113"
-Expected impact: Eliminates one-off format assertion failures in email subject line tests
+## Farmer.Chat WhatsApp reference architecture — implemented 2026-03-27
+What: Added Farmer.Chat architecture patterns (RAG + LLM + Whisper voice pipeline + progressive onboarding) to knowledge.md competitor intelligence section. Enriched WhatsApp MVP backlog task (#11) with specific implementation guidance.
+Where: autoagent/memory/knowledge.md (WhatsApp Reference Architecture section), autoagent/memory/backlog.md (task #11)
+Source: Farmer.Chat paper (arxiv 2409.08916v2) — 830K users, $0.35/farmer, 75% answer rate, 9s response time
+Expected impact: When WhatsApp API token becomes available, the build session has a proven architecture to follow instead of designing from scratch. Key insight: translate-process-translate-back outperforms direct multilingual generation.
 
-## Global-plan consistency check in self-critique — implemented 2026-03-20
-What: In STEP 0 self-critique, add question 4: "Does what I just built invalidate any remaining steps?" A mid-task discovery can make a future step wrong; catching it at critique time is cheaper than at test time.
-Where: PROMPT.md (STEP 0 self-critique, question 4)
-Source: arxiv 2512.03549 (PARC Self-Reflective Coding Agent) — 2-level reflection: local + global
-Expected impact: Catches plan invalidation before executing stale steps; prevents downstream confusion
+## Sawtooth context compression — implemented 2026-03-27
+What: Replaced linear context growth pattern with explore→consolidate→compress cycle. Every ~15 tool calls, checkpoint findings to current_task.md instead of relying on raw tool outputs in context. Added concrete compression ratios (tool outputs 10:1-20:1, old turns 3:1-5:1, 70% threshold trigger).
+Where: autoagent/PROMPT.md (CONTEXT_SUMMARY gate section)
+Source: Focus architecture (arxiv 2601.07190) — 22.7% token reduction; Zylos Research 2026 — 26-54% reduction via ACON; SWE-Pruner (arxiv 2601.16746) — 23-38% reduction
+Expected impact: Directly addresses context exhaustion before logging — the only recurring failure mode across 54 sessions. Agents now have concrete guidance on when to compress (70% budget, ~15 tool calls) and what to keep vs discard.
 
-## Typed tool-failure taxonomy (4 categories) — implemented 2026-03-20
-What: Classify failures as initialization/parameter/execution/result-interpretation before attempting recovery. Each category implies a different fix strategy.
-Where: PROMPT.md (WHEN A TOOL CALL FAILS — Step 1 classification)
-Source: arxiv 2601.16280 (Tool Invocation Reliability Diagnostic Framework)
-Expected impact: Faster root-cause identification; prevents applying wrong fix category to a failure
+## Goal-hint file reading — implemented 2026-03-27
+What: Added rule to state reading purpose in one sentence before reading any file, plus use offset+limit to target relevant sections.
+Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)
+Source: SWE-Pruner (arxiv 2601.16746) — goal hints guide task-specific pruning, 23-38% token reduction
+Expected impact: Reduces unnecessary context absorption from large files. Agents read 20 lines instead of 500 when they know what they're looking for.
 
-## Few-shot success-pattern anchoring in recovery — implemented 2026-03-20
-What: Before guessing a fix for a failure, scan knowledge.md for a matching RULE from past successes. Prior successful recovery is stronger evidence than a hypothesis.
-Where: PROMPT.md (WHEN A TOOL CALL FAILS — Step 2, item 3)
-Source: arxiv 2502.18449 (SWE-RL) — score candidates by similarity to known-good patterns
-Expected impact: Faster convergence on correct fix; leverages accumulated session rules directly
+## Plan granularity guard + over-specification prevention — implemented 2026-03-28
+What: Added plan granularity guard to PROMPT.md (5-8 abstract steps, not 15+ micro-steps) and failure mode #11 to agent-patterns.md. Based on finding that agents over-specify 7× more than they omit.
+Where: autoagent/PROMPT.md (TASK ROUTING section), autoagent/skills/agent-patterns.md (FAILURE MODES #11)
+Source: arxiv 2603.14248 — Why Do LLM Web Agents Fail (hierarchical planning perspective)
+Expected impact: Prevents over-detailed plans that anchor implementation and make replanning worse. Plans stay abstract enough to adapt when reality diverges.
 
-## Verification report format (STEP 2.5) — implemented 2026-03-20
-What: Before committing, emit a structured PASS/FAIL report: Import check / Tests / Frontend / Audit (Marcus) / READY TO COMMIT. Makes the gate state explicit and prevents silent "commit anyway" without confirming all checks passed.
-Where: PROMPT.md (STEP 2.5, between frontend check and commit)
-Source: github.com/affaan-m/everything-claude-code/skills/verification-loop/SKILL.md
-Expected impact: No more ambiguous "tests passed, committing" without explicit gate confirmation — each check is named and its status is stated
+## Redundancy check for tool calls — implemented 2026-03-28
+What: Added redundancy detection rule to PROMPT.md loop exit conditions: before making a tool call, check if it's semantically similar to one in the last 3 turns. Common patterns: re-reading files, re-running passed tests, re-grepping known results.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS section)
+Source: arxiv 2603.19896 — Utility-Guided Agent Orchestration (12% token reduction from redundancy elimination)
+Expected impact: Reduces wasted tool calls in exploration and debugging phases. 12% token savings means more context budget for actual implementation.
 
-## Alpaca API retry pattern + alpaca-py — implemented 2026-03-20
-What: Exponential backoff on 503/504 (`2**attempt` sleep), immediate re-raise on 401/403, `get_open_position` before sell. Use `alpaca-py` SDK not deprecated `alpaca-trade-api`.
-Where: skills/coding.md (EXTERNAL API ERROR HANDLING section)
-Source: alpaca.markets/learn/how-to-fix-common-trading-api-errors + alpaca.markets/sdks/python
-Expected impact: Prevents silent order failures and Alpaca 401 retry loops in auto-trader
+## Enhanced failure taxonomy — implemented 2026-03-28
+What: Added interface misuse and semantic misuse categories to the failure classification in PROMPT.md. Interface misuse = schema violations (malformed JSON, missing fields). Semantic misuse = valid but unproductive calls.
+Where: autoagent/PROMPT.md (WHEN A TOOL CALL FAILS section)
+Source: arxiv 2603.13404 — Schema First Tool APIs for LLM Agents
+Expected impact: More precise failure classification leads to faster recovery. Semantic misuse category catches the common failure mode of making valid but pointless tool calls.
 
-## Gunicorn multi-worker production startup — implemented 2026-03-20
-What: Use `gunicorn -k uvicorn.workers.UvicornWorker -w 4` instead of plain `uvicorn` for production. Process fault isolation + CPU parallelism at zero code cost.
-Where: skills/coding.md (PRODUCTION STARTUP section)
-Source: fastlaunchapi.dev/blog/fastapi-best-practices-production-2026
-Expected impact: `/api/dashboard` screener resilient under concurrent users; process crash doesn't kill all workers
+## Verification completeness scoring — implemented 2026-03-27
+What: Added 3-level verification assessment (complete/partial/incomplete) with stop conditions (80% completeness, <5% improvement, max 3 cycles) to the verification contract.
+Where: autoagent/skills/agent-patterns.md (VERIFICATION CONTRACT section)
+Source: Plan-Execute-Verify-Replan (arxiv 2603.11445) — verification gates prevent premature conclusion
+Expected impact: Prevents both over-verification (retrying when already done) and under-verification (committing when gaps remain). Stop conditions prevent infinite verify-fix loops.
 
-## Structured failure articulation — implemented 2026-03-20
-What: When feeding test/tool failure back into a fix, state "specific failing step + why + what fix should address" — not raw stack trace. Surfaces the actual cause faster than pasting error output.
-Where: PROMPT.md (WHEN A TOOL CALL FAILS section)
-Source: arxiv 2508.11126 (AI Agentic Programming Survey)
-Expected impact: Faster root-cause identification in fix-test-retry cycles; fewer misdiagnosed hypotheses
+## Optimization tip category in reflexion — implemented 2026-03-28
+What: Added OPTIMIZATION line to reflexion format capturing suboptimal successes — things that worked but could be faster/cleaner. Three tip types (strategy from successes, recovery from failures, optimization from inefficient successes) give complete trajectory coverage.
+Where: autoagent/PROMPT.md (step 8, reflexion format)
+Source: Trajectory-Informed Memory Generation (arxiv 2603.10600)
+Expected impact: Captures a class of lessons currently lost — sessions that succeed but waste time on suboptimal approaches. Rules from optimization tips prevent repeating slow patterns.
 
-## AAA pattern + one-assert-per-test — implemented 2026-03-20
-What: Tests follow Arrange-Act-Assert structure (3 blocks, blank line between). One behavior per test so failures are pinpointed.
-Where: skills/testing.md (TEST STRUCTURE section from ECC TDD skill)
-Source: github.com/affaan-m/everything-claude-code/skills/tdd-workflow/SKILL.md
-Expected impact: Cleaner test failures; easier to diagnose which assertion triggered
+## Heuristic-driven rule retrieval — implemented 2026-03-28
+What: Added proactive rule scanning before task start — search knowledge.md RULE entries for trigger conditions matching current task type. Selective retrieval by relevance outperforms loading all rules.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE section)
+Source: Experiential Reflective Learning (arxiv 2603.24639) — LLM-based heuristic scoring > embedding for retrieval, k=20 optimal
+Expected impact: Proactively applies past lessons instead of rediscovering them after a failure. Reduces retry cycles by front-loading relevant knowledge.
 
-## Marcus error-message non-disclosure check — implemented 2026-03-20
-What: HTTP error responses must use generic messages — no stack traces, DB error strings, or file paths exposed in 4xx/5xx JSON.
-Where: skills/audit.md (Marcus checklist, last item)
-Source: github.com/affaan-m/everything-claude-code/skills/security-review/SKILL.md
-Expected impact: Prevents accidental information leakage in error responses
+## Precision ag competitive positioning — implemented 2026-03-28
+What: Added InsideClimateNews criticism analysis to knowledge.md — conventional precision ag hasn't proven environmental benefits, cultivOS's regenerative-first approach is the counter-narrative for FODECIJAL.
+Where: autoagent/memory/knowledge.md (competitive intelligence section)
+Source: InsideClimateNews (Feb 2026) + Nature portfolio study
+Expected impact: Strengthens FODECIJAL grant narrative — cultivOS positions as the antidote to corporate precision ag criticism.
 
-## Recent-session skimming before skill updates — implemented 2026-03-19
-What: In BRAIN sessions, before searching the web, skim last 10 activity_log entries for failure patterns. Anchors research to real failures instead of hypotheticals.
-Where: meta/BRAIN_PROMPT.md (STEP 1B)
-Source: arxiv 2508.07407 (Self-Evolving AI Agents) — experience replay: evolve from real interaction data, not abstract principles
-Expected impact: Brain sessions improve the agent on its actual bottlenecks instead of theoretical issues
+## Atomic action criteria for step quality — implemented 2026-03-28
+What: Enhanced step quality bar with 3 formal criteria from Six Sigma Agent: minimality (can't decompose further), verifiability (correctness objectively determinable), determinism (unique correct output). Plus REASONING vs TOOL classification.
+Where: autoagent/PROMPT.md (step quality bar section)
+Source: Six Sigma Agent (arxiv 2601.22290) — enterprise-grade reliability through decomposed execution
+Expected impact: Steps that meet all 3 criteria are more reliably executable. Classification helps set expectations (TOOL steps may fail due to external factors; REASONING steps should be deterministic).
 
-## Session baseline health check — implemented 2026-03-21
-What: Before picking any task, run the test suite once to verify starting from a known-good green state. If tests are already red, fix them before starting new work. Prevents compounding failures on top of a broken baseline.
-Where: PROMPT.md (EVERY SESSION — WHAT TO DO, step 1)
-Source: anthropic.com/engineering/effective-harnesses-for-long-running-agents
-Expected impact: Eliminates class of bugs where a session starts on broken code and produces confusing failures that mix prior and new breakage
+## Red-flag output detection — implemented 2026-03-28
+What: Added failure mode #12 to agent-patterns.md: when a step produces unexpectedly long output (>700 tokens) or format violations, discard and re-attempt rather than repair. Long outputs correlate with confusion.
+Where: autoagent/skills/agent-patterns.md (FAILURE MODES #12)
+Source: MAKER (arxiv 2511.09030) — million-step zero-error framework with red-flagging
+Expected impact: Catches confused agent state early. Instead of building on a confused output, forces a clean restart of the step — preventing error cascades from propagating.
 
-## Brittle Test Cascade failure mode — implemented 2026-03-21
-What: Before adding a new loop pass or list element, grep for hard-coded iteration counts in tests (call_count == N). Also grep for fake/stub objects when adding model fields. Both fail immediately and silently.
-Where: skills/agent-patterns.md (Failure Mode #7), skills/testing.md (BRITTLE TEST PATTERNS section)
-Source: Session #77-78 recurring failures (FakeSignal missing sector attr; call_count == 2 broke on 3rd pass)
-Expected impact: Eliminates the most common test failure class in feature-extension sessions
+## Session invariants for behavioral drift prevention — implemented 2026-03-28
+What: Added SESSION INVARIANTS section to PROMPT.md with 3 invariant checks (task scope, file scope, import direction) that must hold before every file-modifying tool call. Based on ABC framework's P,I,G,R structure where invariants (I) bound behavioral drift D* = α/γ.
+Where: autoagent/PROMPT.md (new section before LOOP EXIT CONDITIONS)
+Source: Agent Behavioral Contracts (arxiv 2602.22302) — formal specification and runtime enforcement for reliable AI agents
+Expected impact: Prevents the gradual scope creep and task drift that accumulates in long sessions. The 3 invariants catch the most common drift patterns: starting side tasks, modifying unrelated files, and violating dependency direction.
 
-## Co-locating related fields in same batch query — implemented 2026-03-21
-What: When adding a new field that uses the same underlying DB query data as an existing field, compute both in the same loop iteration to avoid a second query. Ask "do I already have this data in scope?" before writing a new query.
-Where: skills/performance.md (item #0 in performance killers list)
-Source: Session #73 RULE — score_velocity used same DailyScore history as score_history
-Expected impact: Prevents accidental N+2 queries when adding correlated fields
+## Mexico water efficiency data for FODECIJAL — implemented 2026-03-28
+What: Added CARLOTA platform data (700 devices, 25,820 ha, 18.7M m³ water saved), CONAGUA precision ag messaging, and Mexico aquifer overexploitation stats (115/653) to knowledge.md competitive intelligence section.
+Where: autoagent/memory/knowledge.md (FODECIJAL positioning section)
+Source: Yucatan Times (World Water Day 2026), Mexico News Daily (water crisis article)
+Expected impact: Strengthens FODECIJAL grant narrative with concrete Mexican water efficiency data. cultivOS positioned as accessible alternative to hardware-heavy corporate solutions like CARLOTA/Bayer.
 
-## 8-step scoring wiring chain — implemented 2026-03-21
-What: Full checklist of all 8 layers for a new scoring dimension: pure function → dashboard.py call → generate_signal() param → signature → scoring logic → score_breakdown → StockSignal constructor → model field + frontend badge. Missing any layer silently produces wrong scores.
-Where: skills/coding.md (8-STEP WIRING CHAIN section)
-Source: Session #71 RULE — confirmed all 8 steps required
-Expected impact: Eliminates silent scoring bugs from missed wiring layers
+## DRV function-level security focus — implemented 2026-03-28
+What: Added rule to audit.md Marcus checklist: security checks should analyze at function-level scope (individual route handlers, service functions), not broad project-level sweeps. Function-level prompts produce more actionable findings.
+Where: autoagent/skills/audit.md (Marcus checklist)
+Source: Detect-Repair-Verify (arxiv 2603.00897) — function-level prompts outperform project-level for security detection
+Expected impact: Reduces false positives in security audits and produces more targeted, actionable findings. Prevents the "spurious findings prompt unnecessary edits" anti-pattern.
 
-## 15-minute unit rule for task steps — implemented 2026-03-21
-What: Each step in current_task.md must be: (1) independently verifiable, (2) single dominant risk, (3) clear done condition. Steps that don't meet all 3 must be split further. This forces granular, testable work units.
-Where: PROMPT.md (step 6 — current_task.md format, step quality bar)
-Source: github.com/affaan-m/everything-claude-code/skills/agentic-engineering/SKILL.md
-Expected impact: Prevents vague steps like "implement feature" that are hard to track progress on
+## SERF retryable vs terminal error classification — implemented 2026-03-28
+What: Added Step 1.5 to PROMPT.md error handling: classify failures as RETRYABLE (timeout, rate limit, transient) or TERMINAL (auth, missing resource, schema mismatch) before attempting recovery. Only retry retryable failures.
+Where: autoagent/PROMPT.md (WHEN A TOOL CALL FAILS section, new Step 1.5)
+Source: SERF — Structured Error Recovery Framework (arxiv 2603.13417) — machine-readable error semantics for deterministic self-correction
+Expected impact: Prevents wasting 2+ tool calls retrying terminal failures. Agents now have a binary gate before deciding to retry vs fix root cause.
 
-## Meta-prompt analysis in BRAIN sessions — implemented 2026-03-21
-What: For each failure pattern found in activity_log, explicitly ask "which rule in PROMPT.md should have prevented this?" If the rule doesn't exist → create it. If it exists but was ignored → make it more prominent (move earlier, add example).
-Where: meta/BRAIN_PROMPT.md (STEP 1B — after skimming failures)
-Source: Meta-prompting research (intuitionlabs.ai) — LLMs consistently produce better prompts than human engineers when critiquing their own prompts
-Expected impact: META and BRAIN sessions produce more targeted rule improvements instead of general refinements
+## Budget-aware exploration strategy — implemented 2026-03-28
+What: Added budget-aware tool call strategy to PROMPT.md: >70% remaining = explore freely, 30-70% = focus on building, <30% = exploit only (finish current step, checkpoint, stop exploring). Transition from exploration to exploitation as budget depletes.
+Where: autoagent/PROMPT.md (after doom-loop detection section)
+Source: BAVT — Budget-Aware Value Tree Search (arxiv 2603.12634) — remaining resource ratio as scaling exponent over node values
+Expected impact: Prevents context exhaustion by making budget awareness explicit. Agents shift from gathering information to completing tasks as context fills up — the #1 failure mode in long sessions.
 
-## Diff-level edit provenance for debugging — implemented 2026-03-21
-What: When tests fail after a code change, immediately run `git diff` to trace from specific changed lines to the failing assertion. Never debug from memory of what you changed.
-Where: PROMPT.md (WHEN A TOOL CALL FAILS — recovery section, after structured failure articulation)
-Source: arxiv 2508.11126 (AI Agentic Programming Survey) — diff-level provenance prevents re-introducing previously fixed errors
-Expected impact: Faster root-cause identification; eliminates guessing when the failure is in a function that was recently modified
+## ERR early-step recovery dominance — implemented 2026-03-28
+What: Added quantitative rule to doom-loop detection: recovery efficiency at step 2 determines downstream cascade severity (80%+ ES = 60% at step 6, 30% = collapse by step 4). If first 2 fix attempts miss, mental model is wrong — re-read from scratch.
+Where: autoagent/PROMPT.md (doom-loop detection section)
+Source: ERR measure (arxiv 2601.22352) — Expected Recovery Regret follows a measurable law
+Expected impact: Stronger justification for the "stop after 2 failed fixes" rule. Agents now have a quantitative reason (geometric cascade) not just a heuristic.
 
-## Failure-conditioned knowledge search — implemented 2026-03-21
-What: When a test fails, search knowledge.md for the SPECIFIC function name, test name, or error type from the failure — not a general "scan for relevant rules." A past fix for the exact function is stronger evidence than a generic rule.
-Where: PROMPT.md (WHEN A TOOL CALL FAILS — step 2, item 3 — enhanced SWE-RL rule)
-Source: arxiv 2508.11126 + SWE-RL arxiv 2502.18449 — failure-conditioned retrieval surfaces exact past fixes
-Expected impact: Faster convergence on correct fix for recurring failures in the same codebase functions
+## PALADIN failure taxonomy expansion — implemented 2026-03-28
+What: Added 2 missing failure categories to PROMPT.md: "partial execution" (incomplete outputs needing continuation) and "re-entrant failures" (cascading across turns, references Error Cascade pattern #8). PALADIN achieves 89.68% recovery rate vs 32.76% baseline with 7-category taxonomy.
+Where: autoagent/PROMPT.md (failure classification Step 1)
+Source: PALADIN (arxiv 2509.25238) — ToolScan 7-category taxonomy
+Expected impact: More precise failure classification catches two common patterns that were unnamed: truncated tool outputs and cascading fix failures.
 
-## Milestone-based compaction timing — implemented 2026-03-21
-What: Use /compact or CONTEXT_SUMMARY AFTER a step is fully done, never in the middle of active debugging. Compacting mid-debug loses the failure context needed to diagnose the error.
-Where: PROMPT.md (CONTEXT_SUMMARY gate section, step 6)
-Source: github.com/affaan-m/everything-claude-code/skills/agentic-engineering/SKILL.md
-Expected impact: Prevents lost debugging context when /compact is triggered at wrong time in fix cycles
+## GCC milestone-triggered checkpointing — implemented 2026-03-28
+What: Added milestone-triggered checkpoint rule alongside time-based (every 15 calls) sawtooth compression. Milestone checkpoints capture architectural state (what files exist, what interfaces connect) that time-based checkpoints miss. Agents who checkpoint at milestones develop more disciplined workflows.
+Where: autoagent/PROMPT.md (sawtooth compression section)
+Source: Git Context Controller (arxiv 2508.00031) — COMMIT/BRANCH/MERGE for LLM agent context
+Expected impact: Better session resumption — milestone checkpoints carry more semantic meaning than "here's what happened in the last 15 tool calls."
 
-## Event-driven commit reminders (instruction fade-out prevention) — implemented 2026-03-21
-What: At every commit, re-display the 4 most commonly forgotten rules as a COMMIT REMINDERS block: no autoagent/ in project git add, use py not python3, project branch=main vs autoagent branch=master, clear current_task.md immediately after push. Rules re-injected at the exact decision point where they're most needed prevent instruction fade-out — the pattern where critical rules are read at session start but forgotten 30 tool calls later.
-Where: PROMPT.md (STEP 3 — COMMIT REMINDERS block before step 1)
-Source: arxiv 2603.05344 (OPENDEV) — event-driven system reminders counteract instruction fade-out in long sessions
-Expected impact: Eliminates wrong-branch push, autoagent-in-git-add, and current_task.md not cleared — the 3 most common post-commit errors from the activity log
+## Anthropic skill quality standard — implemented 2026-03-28
+What: Updated PROMPT.md skill design section with Anthropic's official 500-line SKILL.md limit (up from 150 lines), progressive disclosure for complex skills, and degrees-of-freedom matching (high/medium/low specificity matched to task fragility).
+Where: autoagent/PROMPT.md (IF NO RELEVANT SKILL EXISTS section)
+Source: Anthropic official skill authoring best practices (platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+Expected impact: Skill files now follow Anthropic's validated guidelines. Progressive disclosure pattern enables complex skills without context bloat. Degrees-of-freedom matching prevents over-specification of flexible tasks and under-specification of fragile ones.
+
+## File-pattern trigger table for automatic skill routing — implemented 2026-03-28
+What: Added file-pattern-to-skill mapping table in INDEX.md that routes editing of specific file patterns (e.g. `src/cultivos/api/*.py` → `coding.md` + `security.md`) to the correct skill files automatically, eliminating manual skill selection.
+Where: autoagent/skills/INDEX.md (new "File-pattern triggers" section)
+Source: Codified Context (arxiv 2602.20478) — trigger tables for automatic agent routing, three-tier knowledge architecture
+Expected impact: Agents automatically know which skill to load based on which files they're editing, reducing wrong-skill-selection errors and saving 1-2 tool calls per session on skill lookup.
+
+## Agriculture AI reference architectures — implemented 2026-03-28
+What: Added AgriRegion (region-aware RAG) and AgriGPT (Tri-RAG ecosystem) as reference architectures to knowledge.md competitive intelligence section. Added backlog task #27 for region-aware recommendations.
+Where: autoagent/memory/knowledge.md (Agriculture AI Reference Architectures section), autoagent/memory/backlog.md (task #27)
+Source: AgriRegion (arxiv 2512.10114), AgriGPT (arxiv 2508.08632)
+Expected impact: When building multi-region recommendation engine or WhatsApp RAG pipeline, sessions have proven architecture patterns to follow. Region-aware recommendations strengthen FODECIJAL application by showing regional intelligence.
+
+## Observation masking empirical validation — implemented 2026-03-28
+What: Added empirical backing to observation masking rule in agent-patterns.md: M=10 observation masking achieves 54.8% solve rate at 52.7% cost reduction vs raw baseline. Added explicit warning against LLM summarization — causes "trajectory elongation" where agents explore unproductive paths longer.
+Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)
+Source: The Complexity Trap (arxiv 2508.21433) — Qwen3-Coder 480B on SWE-bench Verified
+Expected impact: Stronger justification for simple masking over complex summarization. Prevents future sessions from implementing expensive LLM-based context compression that doesn't actually help.
+
+## Single-round reflection rule — implemented 2026-03-28
+What: Added rule that one self-critique cycle captures ~90% of repair value. Multi-round reflection has diminishing returns. Do critique once (PROMPT.md Step 0), fix, then move to tests.
+Where: autoagent/skills/agent-patterns.md (VERIFICATION CONTRACT section)
+Source: Reflection-Driven Control (arxiv 2512.21354) — 9.3% security improvement with single-round reflection
+Expected impact: Prevents wasting 2-3 tool calls on redundant re-critique cycles. Agents do one focused critique pass, then trust the tests to catch anything else.
+
+## Backlog enrichment — field-level carbon, rotation, irrigation, comparison widgets — implemented 2026-03-28
+What: Added 5 new backlog tasks (#32-#36): soil carbon widget, crop rotation widget, irrigation schedule widget, multi-field comparison view, farm-level carbon summary. All surface existing backend APIs in the frontend.
+Where: autoagent/memory/backlog.md
+Source: Internal audit — field.js fetches carbon/rotation/irrigation but doesn't render dedicated widgets; farm dashboard lacks field comparison view
+Expected impact: Next 5+ sessions have clear frontend integration tasks that demonstrate deeper Cerebro intelligence on the field detail page for FODECIJAL reviewers.
+
+## Dimension-isolated self-critique — implemented 2026-03-29
+What: Added DimensionAwareFilter rule to PROMPT.md Step 0: each self-critique check is pass/fail independently — a pass on one does NOT compensate for a fail on another. Prevents high-performing aspects from masking failures.
+Where: autoagent/PROMPT.md (STEP 0 self-critique section)
+Source: AdaRubric (arxiv 2603.21362) — DimensionAwareFilter achieves r=0.79 human correlation by treating dimensions independently
+Expected impact: Self-critique catches failures that would otherwise be hidden by passing dimensions. Prevents the "code works but edge cases are broken" pattern.
+
+## Structural waste awareness + graduated degradation — implemented 2026-03-29
+What: Added evict-by-staleness rule to context management: tool results >15 turns old are first eviction candidates. If re-requested content was removed, pin it by writing to current_task.md. Prefer graduated degradation over hard failure. 21.8% structural waste measured in production sessions.
+Where: autoagent/PROMPT.md (sawtooth compression section)
+Source: Pichay/Missing Memory Hierarchy (arxiv 2603.09023) — demand paging system, 93% context reduction, 0.0254% fault rate
+Expected impact: More precise eviction decisions during compaction. "Graduated degradation" mindset prevents sessions from crashing when context is tight.
+
+## Test resilience under code evolution — implemented 2026-03-29
+What: Added test resilience rules to testing.md: run existing tests before writing new ones when modifying code, prefer behavioral assertions over syntactic, keep stable baseline tests, verify regression awareness. Based on finding that LLM-generated tests drop to 66% pass rate when code changes.
+Where: autoagent/skills/testing.md (new TEST RESILIENCE section)
+Source: arxiv 2603.23443 — Evaluating LLM-Based Test Generation Under Software Evolution (66% pass rate, >99% of failures are pattern-matching, not semantic)
+Expected impact: Tests survive refactors better. Agents check existing tests first before writing new ones, catching regressions earlier.
+
+## Logical context poisoning failure mode — implemented 2026-03-29
+What: Added failure mode #13 to agent-patterns.md: "Logical Context Poisoning" — when topically distinct steps bleed into current reasoning. Fix: when switching subtasks, re-read current_task.md and relevant files for the NEW subtask instead of carrying assumptions.
+Where: autoagent/skills/agent-patterns.md (FAILURE MODES section, new #13)
+Source: Conversation Tree Architecture (arxiv 2603.21278) — context accumulation degrades response quality progressively
+Expected impact: Prevents the subtle bug where debugging context from Step 3 contaminates implementation of Step 4. Agents reset context explicitly when switching subtask types.

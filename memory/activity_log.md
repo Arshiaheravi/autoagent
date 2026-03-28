@@ -1,5 +1,248 @@
 # Activity Log
 
+## 2026-03-29 01:00 — SESSION #133 — BRAIN SESSION
+RESEARCHED: arxiv agent papers (Missing Memory Hierarchy, Conversation Tree Architecture, Fact-Based Memory vs Long Context, LLM Test Generation Under Evolution, c-CRAB Code Review Benchmark, AdaRubric), Claude Code v2.1.83-86 changelog, precision ag drone trends 2026, FODECIJAL status, soil carbon MRV market ($2.3B), FastAPI production patterns
+DOWNLOADED: No skill files downloaded (no new agriculture-specific skills in repos)
+IMPLEMENTED: (1) Dimension-isolated self-critique scoring in PROMPT.md Step 0 — each check pass/fail independently, no masking. (2) Structural waste awareness + graduated degradation in PROMPT.md context management — evict tool results >15 turns, prefer degradation over failure. (3) Test resilience under code evolution rules in testing.md — run existing tests first when modifying code, prefer behavioral assertions. (4) Logical context poisoning failure mode #13 in agent-patterns.md — re-read files when switching subtasks.
+BACKLOGGED: No new backlog tasks — current backlog has 4 autonomous tasks which is sufficient.
+SOURCES: 11 new sources logged, 10 search terms recorded
+
+## 2026-03-29 00:30 — SESSION #132 — FEATURE
+DONE: Added "Secuestro de Carbono" card to farm dashboard — shows total CO2e (tonnes), per-hectare SOC rate, average SOC, and per-field breakdown with trend indicators (+/=/- and classification) when a farm is selected.
+IMPACT: FODECIJAL reviewers see farm-level MRV carbon tracking — total CO2e sequestered and per-field trends — demonstrating carbon market readiness and measurable regenerative impact.
+FILES: src/cultivos/models/carbon.py, src/cultivos/services/intelligence/analytics.py, src/cultivos/api/carbon.py, src/cultivos/api/__init__.py, frontend/index.html, frontend/app.js, tests/test_farm_carbon_summary.py
+
+## 2026-03-29 00:00 — SESSION #131 — FEATURE
+DONE: Added treatment timing card to field detail page — "Momento Optimo de Aplicacion" shows best day/time per treatment type (organic amendment, foliar spray, soil drench) based on 3-day forecast, with rain warnings, avoid-day guidance, and pending treatment names.
+IMPACT: FODECIJAL reviewers see Cerebro recommending WHEN to apply treatments based on weather — the #1 "intelligence" proof point, since farmers waste treatments by spraying before rain.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_treatment_timing_card.py
+
+## 2026-03-28 23:30 — SESSION #130 — META SESSION
+IMPROVED: (1) Added "read Pydantic response model before writing frontend code" rule to coding.md and knowledge.md — prevents property name bugs like rotation.seasons→rotation.plan. (2) Replenished backlog from 3 to 8 autonomous tasks — added treatment timing card, alert check trigger, soil data entry form, sensor fusion intel card, and login page. (3) Updated NORTH_STAR (tests 843→879). (4) Cleared stale current_task.md (task #33 was committed but not cleared). (5) Cleaned backlog (removed completed task #33, updated done.md).
+PATTERNS FOUND: Property name mismatch between frontend JS and backend Pydantic models (rotation.seasons vs rotation.plan) — caused by writing frontend code from memory instead of reading the actual response model. No other failures in recent sessions.
+PREDICTED IMPACT: New coding.md rule should prevent property name bugs in all future frontend widget sessions. Backlog has 8 tasks covering high-value FODECIJAL demo features (treatment timing, alert triggers, data entry, auth).
+
+## 2026-03-28 22:00 — SESSION #128 — FEATURE
+DONE: Added soil carbon widget to field detail page — shows SOC estimate (t/ha), CO2e equivalent, organic matter %, trend direction with color-coded classification badge, and regenerative recommendations.
+IMPACT: FODECIJAL reviewers see MRV carbon tracking at individual field level — SOC, CO2e, and trend in one card — demonstrating measurable regenerative impact per field.
+FILES: frontend/field.html, frontend/field.js, tests/test_carbon_widget.py
+
+## 2026-03-28 21:00 — SESSION #127 — FEATURE
+DONE: Added "Descargar Reporte PDF" button to farm dashboard — generates and downloads farm health PDF report via blob URL when a farm is selected.
+IMPACT: Farmers can now export PDF reports directly from the main dashboard for FIRA loan documentation and agronomist consultations — no need to navigate to field detail page.
+FILES: frontend/index.html, frontend/app.js, tests/test_farm_pdf_button.py
+
+## 2026-03-28 20:00 — SESSION #126 — FEATURE
+DONE: Added regional recommendations card to field detail page — shows Jalisco-specific climate zone, soil type, growing season, key crops, and field-level treatment recommendations filtered to the current field with urgency badges.
+IMPACT: FODECIJAL reviewers see Cerebro understands Jalisco's specific agricultural conditions at the field level — climate, volcanic soils, temporal/secas seasons — not generic advice.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_regional_card.py
+
+## 2026-03-28 19:00 — SESSION #125 — DEEP BRAIN+META
+DONE: Committed data completeness widget (from crashed session), pruned knowledge.md (456→411 lines), replenished backlog (3→8 tasks), implemented 2 agent techniques, researched 7+ sources.
+IMPACT: Field detail page now shows data collection gaps per sensor type. Agent harness has empirically-validated context management (observation masking beats LLM summarization) and single-round reflection rule. Backlog has 5 new frontend tasks surfacing carbon, rotation, and irrigation intelligence.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_data_completeness_widget.py + autoagent files
+
+## 2026-03-28 18:00 — SESSION #124 — FEATURE
+DONE: Added economic impact card to farm dashboard — shows annual water, fertilizer, and yield savings in MXN with green-accented total when a farm is selected.
+IMPACT: FODECIJAL reviewers see quantified $414K MXN/year savings claim as a visible dashboard element per farm — no longer just a pitch deck number.
+FILES: frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_economic_impact_card.py
+
+## 2026-03-28 17:00 — SESSION #123 — FEATURE
+DONE: Added multi-farm portfolio PDF report — POST /api/reports/portfolio generates executive summary with per-farm health table, treatment counts, carbon sequestration aggregate, and economic impact (water/fertilizer/yield savings in MXN).
+IMPACT: FODECIJAL reviewers can download a single PDF proving cross-farm intelligence at portfolio level (85 farms by Y3) — health scores, carbon MRV, and economic savings all in one document.
+FILES: src/cultivos/services/reports.py, src/cultivos/api/portfolio_report.py, src/cultivos/api/__init__.py, tests/test_portfolio_report.py
+
+## 2026-03-28 16:00 — SESSION #122 — FEATURE
+DONE: Added guided tour for FODECIJAL reviewers — tooltip overlay system walks through dashboard, field detail, intel, and knowledge pages with cross-page sessionStorage state, step navigation, and exit handling.
+IMPACT: FODECIJAL reviewers get a guided walkthrough that highlights key features in the correct order, ensuring they see every capability — from farm stats to regenerative knowledge base — without getting lost.
+FILES: frontend/tour.js, frontend/styles.css, frontend/index.html, frontend/field.html, frontend/intel.html, frontend/knowledge.html, frontend/walkthrough.html, tests/test_guided_tour.py
+
+## 2026-03-28 15:00 — SESSION #121 — META SESSION
+DONE: Replenished backlog from 2 to 9 autonomous tasks — added 7 frontend integration tasks surfacing existing backend APIs (regenerative score widget, economic impact card, action timeline, data completeness widget, regional recommendations card, PDF download button). Updated NORTH_STAR metrics (tests 759→801, added 5 new features to tracking). Updated test suite history.
+IMPACT: Next 7+ work sessions have clear high-value tasks — all surface existing backend intelligence in the frontend for FODECIJAL demo. No wasted sessions on task discovery.
+FILES: backlog.md, NORTH_STAR.md, knowledge.md, activity_log.md
+
+## 2026-03-28 14:00 — SESSION #120 — FEATURE
+DONE: Added multi-year seasonal comparison — year selector dropdown on field detail page filters temporal vs secas metrics by year, backend returns available_years list sorted descending.
+IMPACT: FODECIJAL reviewers can compare seasonal performance across years, demonstrating longitudinal regenerative impact — key for "measurable outcomes" criterion.
+FILES: src/cultivos/services/intelligence/seasonal_comparison.py, src/cultivos/api/seasonal_comparison.py, tests/test_seasonal_comparison.py, frontend/field.html, frontend/field.js, frontend/styles.css
+
+## 2026-03-28 13:00 — SESSION #119 — FEATURE
+DONE: Enriched demo seeder with 6-month time-series data — weekly NDVI/health (26/field), bi-weekly thermal (13/field), monthly soil (6/field), every-other-day weather (91/farm), 4 organic treatments per field with regenerative improvement arc and Jalisco seasonal modulation (temporal vs secas).
+IMPACT: FODECIJAL reviewers now see dashboard trends, seasonal comparisons, and treatment effectiveness with realistic 6-month data instead of point-in-time snapshots — every time-dependent feature (health trend, seasonal comparison, treatment effectiveness report) is now populated and demonstrable.
+FILES: scripts/seed_demo.py, tests/test_seed_demo.py
+
+## 2026-03-28 12:00 — SESSION #118 — FEATURE
+DONE: Added region-aware recommendation context — GET /api/farms/{id}/recommendations resolves farm state/country to agricultural region profile (Jalisco tropical/volcanic, Ontario temperate/glacial) and injects climate, soil, season, and currency context into treatment recommendations.
+IMPACT: FODECIJAL reviewers see Cerebro understands Jalisco's specific agricultural conditions, not generic advice. Ontario expansion ready with CAD cost estimates. Demonstrates AgriRegion-style regional intelligence.
+FILES: src/cultivos/services/intelligence/regions.py, src/cultivos/services/intelligence/recommendations.py, src/cultivos/api/farm_recommendations.py, src/cultivos/api/__init__.py, src/cultivos/app.py, tests/test_region_recommendations.py
+
+## 2026-03-28 11:00 — SESSION #104 — FEATURE
+DONE: Added NDVI/thermal/health drill-down to field detail page — clickable historical records with expandable detail showing pixel data, zone breakdown, and individual scores.
+IMPACT: FODECIJAL reviewers can now see full data depth per sensor type, not just latest values — demonstrates cultivOS stores and retrieves granular sensor data over time.
+FILES: frontend/field.js, frontend/styles.css
+
+## 2026-03-28 10:30 — SESSION #117 — BRAIN SESSION
+RESEARCHED: arxiv agent papers (Codified Context, MemAPO, Tool Preferences, Self-Improving at Test-Time, PRDBench), agriculture AI papers (AgriRegion region-aware RAG, AgriGPT Tri-RAG ecosystem, AgroLLM), Claude Code releases, WEF agricultural intelligence 2026
+DOWNLOADED: No skill files downloaded (no agriculture-specific skills found in any repo)
+IMPLEMENTED: (1) File-pattern trigger table in INDEX.md — automatic skill routing based on which files are being edited (from Codified Context arxiv 2602.20478). (2) Agriculture AI reference architectures in knowledge.md — AgriRegion region-aware RAG + AgriGPT Tri-RAG patterns for future recommendation engine and WhatsApp pipeline.
+BACKLOGGED: Task #27 — region-aware recommendations with geospatial metadata injection for Jalisco vs Ontario multi-market support (from AgriRegion pattern)
+SOURCES: 12 new sources logged, 9 search terms recorded
+
+## 2026-03-28 10:00 — SESSION #116 — FEATURE
+DONE: Added GET /api/status endpoint — returns API version, uptime, total farms/fields counts, and latest data timestamps per sensor type (soil, NDVI, thermal, weather).
+IMPACT: FODECIJAL demo has a public "system is alive" endpoint showing data freshness across all sensor types — useful for monitoring and reviewer confidence.
+FILES: src/cultivos/api/status.py, src/cultivos/api/__init__.py, src/cultivos/app.py, tests/test_platform_status.py
+
+## 2026-03-28 09:15 — SESSION #115 — TESTING
+DONE: Added end-to-end farmer journey integration test — two tests walking the full Cerebro pipeline from farm creation through treatment effectiveness measurement.
+IMPACT: FODECIJAL TRL 4→5 validation — proves the entire data flow works as an integrated system, not just per-endpoint. Test 1 covers the full happy path, test 2 validates pre/post treatment health score comparison.
+FILES: tests/test_e2e_farmer_journey.py
+
+## 2026-03-28 08:45 — SESSION #114 — FEATURE
+DONE: Added data completeness scoring endpoint — GET /api/farms/{id}/data-completeness returns per-field data readiness (soil/NDVI/thermal/treatments/weather) and farm aggregate 0-100% score.
+IMPACT: FODECIJAL reviewers see platform self-awareness — cultivOS knows which fields need more data collection, demonstrating operational guidance capability.
+FILES: src/cultivos/api/completeness.py, src/cultivos/services/intelligence/completeness.py, src/cultivos/api/__init__.py, src/cultivos/app.py, tests/test_data_completeness.py
+
+## 2026-03-28 — SESSION #113 — META SESSION
+IMPROVED: (1) Pruned knowledge.md — removed 8 frozen-in-code rules (thermal thresholds, wind conversion, drainage multipliers, boustrophedon formula, weather widget detail, superseded route ordering markers, Van Bemmelen formula, OpenWeather rain format), updated test suite table (712→759). (2) Replenished backlog from 4 to 9 autonomous tasks — added 5 backend/integration tasks (e2e integration test, data completeness scoring, platform health check, multi-farm portfolio PDF, demo time-series enrichment). (3) Updated NORTH_STAR metrics (tests 733→759). (4) Added session number to activity log format template in PROMPT.md for cross-referencing with done.md.
+PATTERNS FOUND: knowledge.md at 12110 tokens (over 12K target) — frozen-in-code specifics (exact thresholds, conversion factors, API response formats) accumulate from work sessions but have zero cross-session value since they're committed in source files. Backlog was 100% frontend tasks — no backend or integration tasks for FODECIJAL TRL validation.
+PREDICTED IMPACT: knowledge.md under 12K budget. Next 5+ sessions have diverse task choices (backend + frontend). Activity log entries now traceable via session numbers.
+
+## 2026-03-28 23:59 — FEATURE
+DONE: Added soil history timeline to field detail page — Historial de Suelo with chronological soil analyses, pH badge, organic matter, texture, and click-to-expand full nutrient detail (N/P/K, moisture, conductivity, depth, recommendations).
+IMPACT: FODECIJAL reviewers see longitudinal soil monitoring — regenerative agriculture impact tracking over time, not just a single snapshot.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_soil_history.py
+
+## 2026-03-28 23:59 — FEATURE
+DONE: Added "Exportar Datos" CSV export button to farm dashboard — downloads all field metrics (health, NDVI, soil, treatments) as CSV via existing /api/farms/{id}/export endpoint.
+IMPACT: Farmers and agronomists can download field data for FIRA loan documentation or offline analysis — practical utility that FODECIJAL reviewers can demo immediately.
+FILES: frontend/index.html, frontend/app.js, frontend/styles.css
+
+## 2026-03-28 23:59 — FEATURE
+DONE: Added sensor fusion quality widget to field detail page — confidence bar (green/yellow/red), 4 sensor badges (NDVI/thermal/soil/weather with active/inactive state), and contradiction cards with Spanish descriptions.
+IMPACT: FODECIJAL reviewers see Cerebro's multi-source validation — how sensors agree or conflict — demonstrating technical credibility of the intelligence layer.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_fusion_widget.py
+
+## 2026-03-28 23:59 — DEEP BRAIN+META SESSION
+RESEARCHED: arxiv papers (ERR recovery law, PALADIN ToolScan taxonomy, GCC context controller, ACRFence checkpoint attacks), Claude Code changelog, repo updates (anthropics/skills, everything-claude-code), AI agriculture startups 2026
+DOWNLOADED: No skill files downloaded (no agriculture-specific skills found)
+IMPLEMENTED: (1) ERR early-step recovery dominance rule in PROMPT.md — quantitative justification for stopping after 2 failed fixes, (2) PALADIN partial execution + re-entrant failure categories in PROMPT.md failure taxonomy, (3) GCC milestone-triggered checkpointing in PROMPT.md sawtooth section, (4) RegenCrops competitor intel in knowledge.md (33% soil carbon, 95% water savings)
+META: Updated NORTH_STAR (733 tests, session #109). Replenished backlog from 4 to 8 autonomous tasks (added dashboard aggregate, drill-down detail, multi-year seasonal, demo walkthrough tour). Zero failures in recent sessions — system stable.
+SOURCES: 9 new sources logged, 6 search terms recorded
+
+## 2026-03-28 23:59 — FEATURE
+DONE: Added anomaly detection widget to field detail page — health drop and NDVI anomaly cards with severity badges, score change metrics, and Spanish-language recommendations.
+IMPACT: FODECIJAL reviewers see Cerebro catching field problems in real time — health drops >15pts and NDVI drops >20% are surfaced with actionable next steps.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, src/cultivos/api/anomalies.py, src/cultivos/models/anomaly.py, src/cultivos/app.py, tests/test_anomaly_widget.py
+
+## 2026-03-28 22:00 — FEATURE
+DONE: Added Calendario Agricola TEK widget to farm dashboard — color-coded seasonal alerts grouped by type (preparacion/siembra/cosecha/mantenimiento) with Temporal/Secas season badge, fetched from existing seasonal-alerts API.
+IMPACT: FODECIJAL reviewers see ancestral knowledge integrated into the farm dashboard — Jalisco phenology calendar with TEK-informed planting windows visible at a glance.
+FILES: frontend/index.html, frontend/styles.css, frontend/app.js, tests/test_seasonal_calendar_widget.py
+
+## 2026-03-28 21:00 — FEATURE
+DONE: Added disease encyclopedia and symptom identification form to the knowledge page — searchable disease cards with severity badges, symptoms, organic treatments, and a form that posts symptoms to the identify API and displays ranked matches with confidence scores.
+IMPACT: FODECIJAL reviewers see Cerebro's diagnostic capability — AI-powered pest/disease identification from farmer-reported symptoms, reinforcing the intelligence-layer narrative.
+FILES: frontend/knowledge.html, frontend/knowledge.js, frontend/styles.css, tests/test_knowledge_diseases.py
+
+## 2026-03-28 20:00 — META SESSION
+IMPROVED: (1) Pruned knowledge.md from 76KB/16K+ tokens to 41KB/~10K tokens — stripped ACCOMPLISHED/FAILED lines (redundant with activity_log.md), deleted 11 hyper-specific frontend rendering reflexions (#104, #102, #101, #99, #97, #95, #94, #93, #92, #89, #85), removed 3 superseded SKILLs and 2 redundant filter rules (#24, #25), removed 5 frontend-specific rendering rules (#72, #71, #74, #79, #80). (2) Updated test suite history (665→712). (3) Updated NORTH_STAR session count.
+PATTERNS FOUND: knowledge.md hit 16K+ tokens (target is 12K) — 45% of bulk was ACCOMPLISHED/FAILED lines already captured in activity_log.md. Recent frontend sprint (sessions #83-104) generated many hyper-specific rendering rules with zero cross-session value (exact field names, CSS classes, bar width calculations).
+PREDICTED IMPACT: knowledge.md now under 12K token budget — future sessions load faster and stay within context limits. Pruning rule documented so next META can apply the same technique.
+
+## 2026-03-28 19:00 — FEATURE
+DONE: Added flight log history to field detail page — Historial de Vuelos section with aggregate stats (total flights, hours, coverage, drone breakdown) and chronological flight entries with drone type, mission type, duration, altitude, photos, coverage, and status badge.
+IMPACT: FODECIJAL reviewers see the complete drone-to-insight pipeline — from recorded flights to field health analysis. Shows cultivOS tracks operational data collection, not just analytics.
+FILES: frontend/field.html, frontend/field.js, tests/test_frontend_flights.py
+
+## 2026-03-28 18:00 — FEATURE
+DONE: Added treatment history timeline to field detail page — chronological "Historial de Tratamientos" section showing applied treatments with date, problema, tratamiento, urgency badge, organic badge, and farmer notes.
+IMPACT: FODECIJAL reviewers see a complete audit trail of applied treatments — all marked organic — proving the regenerative approach is systematic and tracked, not ad hoc.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, src/cultivos/api/treatments.py, src/cultivos/models/treatment.py, tests/test_treatment_timeline.py
+
+## 2026-03-28 17:00 — FEATURE
+DONE: Enhanced soil analysis panel with nutrient color coding for N, P, K, and organic matter (good/warning/critical thresholds) plus conditional recommendations display.
+IMPACT: FODECIJAL reviewers see soil health data with clear visual indicators — green/yellow/red badges show farmers exactly which nutrients need attention, reinforcing the regenerative agriculture intelligence story.
+FILES: frontend/field.js, tests/test_frontend_soil.py
+
+## 2026-03-28 16:00 — FEATURE
+DONE: Added farmer feedback UI to field detail page — Retroalimentacion section with submission form (treatment dropdown, rating 1-5, worked checkbox, notes, alternative method) and feedback history list showing star ratings, worked/no-funciono badge, and dates.
+IMPACT: Farmers can now rate treatments and share observations directly from the field page, closing the feedback loop that makes Cerebro learn from farmers — critical for FODECIJAL's "participatory technology" criterion.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_feedback.py
+
+## 2026-03-28 23:59 — BRAIN SESSION
+RESEARCHED: arxiv agent papers (MCP design patterns, budget-aware search, tool description quality), Anthropic skill authoring best practices, precision ag trends 2026, repo updates (anthropics/skills, everything-claude-code)
+DOWNLOADED: No skill files downloaded (no agriculture-specific skills found)
+IMPLEMENTED: (1) SERF retryable vs terminal error classification in PROMPT.md, (2) budget-aware exploration→exploitation strategy in PROMPT.md, (3) Anthropic skill quality standards (500-line limit, degrees of freedom, progressive disclosure) in PROMPT.md
+BACKLOGGED: Nothing new — existing backlog has 4 autonomous tasks remaining
+SOURCES: 14 new sources logged, 7 search terms recorded
+
+## 2026-03-28 23:30 — FEATURE
+DONE: Added growth stage tracker to field detail page — progress bar with 5-stage timeline (siembra→cosecha), days since planting, water multiplier, and nutrient focus.
+IMPACT: FODECIJAL reviewers see Cerebro tracks crop phenology — recommendations adapt to lifecycle stage, not just static NDVI snapshots.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_growth_stage.py
+
+## 2026-03-28 23:00 — FEATURE
+DONE: Added ancestral knowledge reference page at /conocimiento — searchable cards for ancestral methods, crop types, and natural fertilizers from existing knowledge base APIs.
+IMPACT: "Ancestral knowledge amplified by AI" is the core mission — a browsable knowledge base proves the claim visually for FODECIJAL reviewers.
+FILES: frontend/knowledge.html, frontend/knowledge.js, frontend/field.html, frontend/intel.html, frontend/styles.css, src/cultivos/app.py, tests/test_knowledge_page.py
+
+## 2026-03-28 22:00 — FEATURE
+DONE: Added microbiome health panel to field detail page — classification badge (Saludable/Moderado/Degradado), respiration rate, microbial biomass carbon, fungi:bacteria ratio, and sample history.
+IMPACT: FODECIJAL reviewers see Cerebro monitors below-ground soil health, not just above-ground NDVI — frontier of regenerative ag.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_microbiome_panel.py
+
+## 2026-03-28 21:00 — FEATURE
+DONE: Added alert configuration UI to farm dashboard — gear icon next to Notificaciones opens a form to set health floor, NDVI min, and temp max thresholds.
+IMPACT: Shows Cerebro adapts to individual farm needs — personalization is a key differentiator for FODECIJAL demo. Farmers can tune when they get alerted.
+FILES: frontend/index.html, frontend/app.js, frontend/styles.css, tests/test_frontend_alert_config.py
+
+## 2026-03-28 20:00 — META SESSION
+IMPROVED: (1) Replenished backlog from 4 autonomous tasks to 8 — added farmer feedback UI, soil analysis panel, treatment history timeline, flight log history (all frontend-focused, surfacing unsurfaced backend endpoints). (2) Added knowledge.md pruning rule to meta/PROMPT.md — delete hyper-specific reflexion rules older than 7 days, merge duplicates, target <12K tokens. (3) Added proactive backlog replenishment threshold to PROMPT.md — trigger at ≤2 remaining tasks, not zero. (4) Compacted test suite history table from 50+ rows to 9 milestone rows. (5) Updated NORTH_STAR (624 tests, session #95).
+PATTERNS FOUND: Zero failures in last 15+ sessions — system is stable. Recurring pattern: backlog depletion every 6-8 sessions (4th META noting this). knowledge.md growing unbounded at ~500 tokens/session (now 19K+ tokens) — reflexion rules increasingly hyper-specific with diminishing cross-session value.
+PREDICTED IMPACT: Backlog replenishment threshold rule should prevent backlog starvation proactively. Knowledge pruning rule gives future META sessions a concrete procedure to keep knowledge.md under budget. Next 8 work sessions have clear autonomous tasks.
+
+## 2026-03-28 19:00 — FEATURE
+DONE: Added intervention scores panel to field detail page — ranked treatment cards with priority scores, success probability, expected health delta, and cost/ha.
+IMPACT: Farmers see "what should I do next?" ranked by predicted impact — the most actionable visualization for FODECIJAL demo. Shows Cerebro doesn't just diagnose, it prescribes and ranks.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_interventions.py
+
+## 2026-03-28 18:00 — FEATURE
+DONE: Expanded disease risk panel on field detail page — shows individual risk items with tipo, urgency badges, organic labels, treatment recommendations, and weather context.
+IMPACT: FODECIJAL reviewers now see Cerebro can identify specific disease risks per field with actionable organic recommendations, not just a generic risk level.
+FILES: frontend/field.js, frontend/styles.css, tests/test_disease_panel.py
+
+## 2026-03-28 17:00 — FEATURE
+DONE: Added drone mission planning UI to field detail page — Plan de Vuelo section with flight duration, batteries, altitude, photos, distance, coverage, pattern, and waypoint summary.
+IMPACT: Shows FODECIJAL that Cerebro plans data collection flights, not just analyzes data — demonstrates full pipeline from mission planning to actionable intelligence.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_frontend_mission.py
+
+## 2026-03-28 12:00 — FEATURE
+DONE: Added TEK validation visualization to intel page — ranked method cards with trust score bars, positive/negative counts, average rating, sorted by trust descending.
+IMPACT: Core FODECIJAL narrative made visible: "Ancestral knowledge validated by farmer feedback." Reviewers see which traditional methods farmers trust most.
+FILES: frontend/intel.html, frontend/intel.js, frontend/styles.css, tests/test_tek_validation_ui.py
+
+## 2026-03-28 22:00 — FEATURE
+DONE: Added "Descargar Reporte" PDF download button to field detail page header — triggers POST /api/farms/{id}/report, downloads PDF blob with loading state and error handling.
+IMPACT: FODECIJAL reviewers can now download and share field reports directly from the detail page — exportable docs expected for grant evaluation.
+FILES: frontend/field.html, frontend/field.js, frontend/styles.css, tests/test_pdf_download_button.py
+
+## 2026-03-29 01:00 — FEATURE
+DONE: Added farm comparison UI to intel page — multi-select farm picker that auto-selects all farms (if ≤5), side-by-side comparison table with health badges, yield bars, hectares, field count, and treatment count.
+IMPACT: FODECIJAL reviewers can now compare farms at portfolio scale — cross-farm analytics demonstrates Cerebro works beyond individual fields.
+FILES: frontend/intel.html, frontend/intel.js, frontend/styles.css, tests/test_intel_compare_ui.py
+
+## 2026-03-29 00:00 — FEATURE
+DONE: Added carbon sequestration dashboard to intel page — aggregate SOC, CO2e (SOC * 3.67 * hectares), per-field breakdown with trend and classification.
+IMPACT: FODECIJAL reviewers see environmental impact metrics — total CO2e sequestered across all fields, individual field trends (ganando/estable/perdiendo), core to the grant's environmental evaluation criterion.
+FILES: frontend/intel.html, frontend/intel.js, src/cultivos/api/intel.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_intel_carbon.py
+
+## 2026-03-28 23:00 — FEATURE
+DONE: Added economic impact card to intel page — aggregate savings across all farms with per-farm breakdown bars for water, fertilizer, and yield in MXN.
+IMPACT: FODECIJAL reviewers can now see the headline $414K MXN/farm/year metric live on the intelligence dashboard with per-category breakdowns and farm-level detail.
+FILES: frontend/intel.html, frontend/intel.js, src/cultivos/api/intel.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_intel_economics.py
+
 ## 2026-03-28 22:00 — META SESSION
 IMPROVED: (1) Replenished backlog from 2 blocked items to 8 autonomous tasks + 2 blocked — all frontend-focused, surfacing unsurfaced backend endpoints (economic impact, carbon, farm comparison, PDF export, TEK validation, drone missions, disease panel, alert config). (2) Updated NORTH_STAR — added frontend pages metric (5 pages), updated route file count (35), added 5 features to additional features list. (3) Performed gap analysis between 80+ backend endpoints and 25 frontend-surfaced endpoints.
 PATTERNS FOUND: Zero failures in last 15+ sessions — system is running cleanly. Recurring pattern: backlog depletion every 6-8 sessions. Core gap: massive backend capability (100+ endpoints) but frontend only surfaces ~25. For FODECIJAL, the remaining work is almost entirely frontend visualization of existing backends.

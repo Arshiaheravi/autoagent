@@ -1,88 +1,387 @@
-# Brain — Sources Already Read
+# Brain Sources — Evaluated Resources
 
-Add every source you read here so you never re-read it.
+Track everything read so BRAIN sessions don't re-read old material.
 
-## Format
-- [URL or paper] — [what it covers] — read [date]
+---
 
-## Sources
+## Repos Checked
 
-- Shinn et al. NeurIPS 2023 (Reflexion) — verbal self-feedback improves accuracy 78.6%→97.1% — read 2026-03-17
-- arxiv 2405.06682 — self-reflection improves problem-solving 9-18.5 percentage points — read 2026-03-17
-- arxiv 2503.09572v3 (PLAN-AND-ACT) — dynamic replanning lifted WebArena-Lite 9.85%→57.58% — read 2026-03-19
-- arxiv 2503.13657v1 (Why Multi-Agent Systems Fail) — 14 failure modes; step repetition + incomplete verification top causes — read 2026-03-19
-- Google BATS arxiv 2511.17006 — real-time budget injection 24.6% vs 12.6% task completion — read 2026-03-19
-- Microsoft LLMLingua 2023 — 3-20x prompt compression with <5% quality loss — read 2026-03-17
-- datagrid.com — Fix AI Agents that Miss Critical Details From Context Windows (2025) — read 2026-03-17
-- Liu et al. 2023 (Lost in the Middle) — LLMs attend to beginning/end, middle content 40-60% less reliable — read 2026-03-17
-- HuggingFace agents course — Thought: Internal Reasoning and the ReAct Approach — read 2026-03-17
-- CSA Agentic AI Identity Management Report 2025 — read 2026-03-17
-- anthropic.com/engineering/effective-context-engineering-for-ai-agents — minimal tools, context-as-finite, just-in-time retrieval, compaction patterns — read 2026-03-19
-- arxiv 2510.04618 (ACE) — Agentic Context Engineering: evolving playbooks via generate→reflect→curate; +10.6% agent tasks, +8.6% finance benchmarks — read 2026-03-19
-- LangChain State of Agent Engineering 2026 — multi-agent write→critique→test→validate cycle; 89% have observability, only 52% have evals — read 2026-03-19
-- onereach.ai/blog/best-practices-for-ai-agent-implementations — micro-specialists, minimum permissions, behavioral boundaries — read 2026-03-19
-- comet.com/site/blog/few-shot-prompting — few-shot examples narrow output space, reduce hallucinated formats, cost/quality tradeoff — read 2026-03-19
-- arxiv 2508.07407 (Self-Evolving AI Agents survey) — comprehensive survey of agent evolution: experience replay, reflection, domain-specific adaptation — read 2026-03-19
-- blog.replit.com/decision-time-guidance — keeping coding agents reliable via explicit decision-point instructions — read 2026-03-19
-- anthropic.com/engineering/demystifying-evals-for-ai-agents — evals as specifications: define success criteria before coding, not after — read 2026-03-19
-- codescene.com/blog/agentic-ai-coding-best-practice-patterns — explicit measurable goals improve coding agent structured planning — read 2026-03-19
-- arxiv.org/abs/2502.09601 (CoT-Valve) — parameter-space control of reasoning chain length; short reasoning for easy tasks, long for hard — read 2026-03-19
-- anthropic.com/research/building-effective-agents — routing, parallelization, voting, evaluator-optimizer patterns; simplicity-first rule — read 2026-03-19
-- arxiv.org/abs/2501.12599 (Kimi k1.5) — define explicit rewards first; distill winning paths into short-form after success — read 2026-03-19
-- docs.anthropic.com/en/docs/build-with-claude/tool-use/best-practices — CoT gate before tool calls, strict schema conformance, tool search for large tool sets — read 2026-03-19
-- blog.langchain.com/memory-for-agents — background async memory writes keep latency flat while enabling cross-session learning — read 2026-03-19
-- engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea — Meta REA: hibernate-and-wake checkpoint, Validate→Combine→Exploit 3-phase plan, exploit/explore agent split — read 2026-03-20 — implemented (checkpoint pattern in PROMPT.md)
-- anthropic.com/research/measuring-agent-autonomy — confidence self-reporting before irreversible actions; deployment gap (prompts overly restrictive) — read 2026-03-20 — skipped (confidence gates add overhead for this agent)
-- arxiv 2510.07841 (TT-SI) — uncertain-case tagging + few-shot injection from weak-spot log; +5.48% accuracy gain on 68x fewer samples — read 2026-03-20 — skipped (requires fine-tune loop; agent is prompt-only)
-- yoheinakajima.com/better-ways-to-build-self-improving-ai-agents — experience replay as prompting (successful trajectories → few-shot); ALFWorld 73%→93% — read 2026-03-20 — backlogged
-- arxiv 2512.17102 (SAGE) — SKILL_LIBRARY progressive chaining: 59% fewer tokens, 26% fewer steps — read 2026-03-20 — implemented (SKILL_LIBRARY section in PROMPT.md)
-- code.claude.com/docs/en/best-practices — context window degradation; CONTEXT_SUMMARY gate at half-full — read 2026-03-20 — implemented (CONTEXT_SUMMARY gate in PROMPT.md)
-- promptbuilder.cc/blog/claude-prompt-engineering-best-practices-2026 — self-check block before chaining output; catches format/uncertainty/contradiction errors — read 2026-03-20 — implemented (self-check added to STEP 0)
-- github.com/anthropics/skills/skills/webapp-testing/SKILL.md — Playwright reconnaisance-then-action pattern; networkidle wait; screenshot before DOM inspect — read 2026-03-20 — implemented in playwright.md
-- github.com/anthropics/skills/skills/skill-creator/SKILL.md — skill creation workflow: intent→interview→write→eval (parallel subagent runs, evals.json, benchmark.json); keep SKILL.md under 500 lines — read 2026-03-20 — skipped (eval infrastructure not present)
-- fastercapital.com fintech growth hacking — live signal accuracy widget drives conversion; referral-gated PLAY tier access — read 2026-03-20 — backlogged in backlog.md
-- github.com/affaan-m/everything-claude-code/skills/security-review/SKILL.md — comprehensive OWASP security checklist (input validation, XSS, SQL injection, CSRF, rate limiting, sensitive log redaction) — read 2026-03-20 — implemented: merged error-message non-disclosure check into audit.md (Marcus)
-- github.com/affaan-m/everything-claude-code/skills/tdd-workflow/SKILL.md — TDD workflow steps; one-assert-per-test, AAA pattern, independent tests, test user-visible behavior — read 2026-03-20 — implemented: merged AAA + one-assert rules into testing.md
-- github.com/affaan-m/everything-claude-code/skills/api-design/SKILL.md — REST design: cursor vs offset pagination, 422 for semantic errors, resource naming — read 2026-03-20 — skipped (not immediately applicable; no new public APIs planned)
-- claude-code-best-practices (training knowledge) — tool output validation before chaining: verify write succeeded, test passed, route exists before using output in next step — 2026-03-20 — implemented: added to PROMPT.md self-check section
-- fintech-push-notification-UX (training knowledge) — push opt-in after 3+ card views; max 1 actionable push/day per user to avoid revocation — 2026-03-20 — implemented: added UX rule to VAPID backlog item
-- fintech-SaaS-retention (training knowledge) — personalized weekly digest (user's watchlist changes) outperforms generic market recaps for re-engagement — 2026-03-20 — backlogged: "personalized weekly signal digest" added to backlog.md
-- arxiv 2602.16666 (Science of AI Agent Reliability) — post-task confidence self-assessment: agent rates 0-100% and lists uncertain steps after consequential outputs — read 2026-03-20 — skipped (adds overhead, self-critique gate already covers intent verification)
-- arxiv 2508.11126 (AI Agentic Programming Survey) — structured failure feedback: when feeding failure back, state "specific failing step + why", not raw error; also CoT selectively (doubles tokens, noise for simple tasks) — read 2026-03-20 — implemented: structured failure articulation added to PROMPT.md WHEN A TOOL CALL FAILS section
-- github.com/anthropics/anthropic-cookbook — patterns/agents, extended_thinking, observability sections; tool_evaluation frameworks — read 2026-03-20 — backlogged: fetch patterns/agents for future brain session
-- onereach.ai/blog/best-practices-for-ai-agent-implementations — reflection after EACH step (not just end), minimal tool sets per responsibility — read 2026-03-20 — skipped: self-critique gate already covers step-level reflection; tool sets not configurable
-- fastlaunchapi.dev/blog/fastapi-best-practices-production-2026 — Gunicorn+UvicornWorker multi-process startup for production; process fault isolation + CPU parallelism — read 2026-03-20 — implemented: pattern added to coding.md; backlogged run.sh update
-- zestminds.com/blog/fastapi-deployment-guide — GET /health endpoint pattern checking Redis+external APIs; returns degraded status — read 2026-03-20 — backlogged in backlog.md
-- alpaca.markets/learn/how-to-fix-common-trading-api-errors — exponential backoff retry (503/504), immediate re-raise on 401/403, get_open_position before sell — read 2026-03-20 — implemented: pattern added to coding.md; alpaca-py migration backlogged
-- alpaca.markets/sdks/python (alpaca-py) — migrate from deprecated alpaca-trade-api to alpaca-py (Pydantic-first) — read 2026-03-20 — backlogged
-- github.com/affaan-m/everything-claude-code v1.9.0 — manifest-driven install, documentation-lookup skill, pytorch-patterns skill, SQLite state store — read 2026-03-20 — documentation-lookup backlogged; rest skipped (not applicable)
-- madx.digital/learn/growth-saas — guide users to "aha moment" within first session via in-app tooltips — read 2026-03-20 — skipped (email drip already serves onboarding; in-app tooltips low priority)
-- saashero.net B2B SaaS benchmarks 2026 — AI-driven personalization +25% conversion using real-time intent signals — read 2026-03-20 — skipped (no ML infra; personalized digest covers this partially)
-- refontelearning.com growth hacking 2026 — double-sided referral (both parties benefit); tie to plan upgrade credit — read 2026-03-20 — backlogged: referral program in backlog.md
-- github.com/affaan-m/everything-claude-code/skills/verification-loop/SKILL.md — 6-phase verification loop (Build/TypeCheck/Lint/Tests/SecurityScan/DiffReview); structured PASS/FAIL report format; READY/NOT READY gate before commit — read 2026-03-20 — implemented: condensed verification report (STEP 2.5) added to PROMPT.md commit gate
-- arxiv 2512.03549 (PARC Self-Reflective Coding Agent) — 2-level self-reflection: local correctness (did step pass?) AND global consistency (is overall plan still valid?); distinct from single-level critique — read 2026-03-20 — implemented: global consistency check (question 4) added to STEP 0 self-critique
-- arxiv 2601.01885 (AgeMem) — treat memory ops (store/retrieve/summarize/DISCARD) as explicit agent decisions, not passive accumulation; prevents stale-retrieval and context bloat — read 2026-03-20 — skipped (prompt-only, no active memory infrastructure; knowledge.md pruning is already manual)
-- arxiv 2502.18449 (SWE-RL) — anchor error-recovery candidates to known-good solution patterns from past successes (few-shot success templates), not just absence of error — read 2026-03-20 — implemented: "scan knowledge.md for matching RULE before guessing fix" added to WHEN A TOOL CALL FAILS
-- arxiv 2601.16280 (Tool Invocation Reliability Diagnostic) — typed failure taxonomy: initialization/parameter/execution/result-interpretation; each category routes to distinct recovery approach — read 2026-03-20 — implemented: 4-category taxonomy added to WHEN A TOOL CALL FAILS
-- arxiv 2601.08012 (Verifiably Safe Tool Use) — multi-tool chains need explicit intermediate-result verification (bounds check) before feeding output to next tool — read 2026-03-20 — skipped: already covered by "tool output validation before chaining" in STEP 0
-- arxiv 2602.07900 (Rethinking Agent-Generated Tests) — agent-written tests provide minimal value in bug-fixing agents; agents use tests for observation not validation — read 2026-03-21 — skipped: applies to patch-verification in bug-fixing agents (SWE-bench), NOT feature development; our tests are permanent fixtures not debugging tools
-- arxiv 2512.12806 (Fault-Tolerant Sandboxing) — transactional filesystem snapshots wrap agent actions in atomic transactions; 100% rollback success, 14.5% overhead — read 2026-03-21 — skipped: requires sandbox infrastructure we don't have; conceptually sound but not implementable in prompt-only agent
-- anthropic.com/engineering/effective-harnesses-for-long-running-agents — session initialization ritual: run e2e tests at session START to verify green baseline before picking work; separate init vs continuation prompts; feature-based task lists with passes:false — read 2026-03-21 — implemented: baseline health check added to PROMPT.md step 1
-- anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills — Agent Skills: progressive disclosure (metadata→core→supporting); skills can include executable scripts run deterministically; validates our INDEX.md+skill-file architecture — read 2026-03-21 — skipped: architecture already implemented; executable scripts in skills is a future enhancement
-- resources.anthropic.com/2026-agentic-coding-trends-report — 8 enterprise agentic coding trends; human-AI collaboration, multi-agent coordination, org-wide adoption — read 2026-03-21 — skipped: enterprise/team focus, no actionable single-agent rules
-- zhanymkanov/fastapi-best-practices (GitHub) — dependency injection caching within request scope; error validation in dependencies not routes; custom Pydantic base model for consistent serialization — read 2026-03-21 — skipped: dependency patterns already in use (_require_admin, _require_pro); Pydantic base model would be refactor with no user impact
-- github.com/affaan-m/everything-claude-code/skills/agentic-engineering/SKILL.md — 15-min unit rule (each step: independently verifiable + single risk + clear done); cost-aware model routing (Haiku/Sonnet/Opus tier escalation); compact AFTER milestone not during debugging — read 2026-03-21 — implemented: 15-min unit rule + compaction timing added to PROMPT.md
-- github.com/affaan-m/everything-claude-code/skills/context-budget/SKILL.md — per-component tokenization (agent descriptions, MCP schemas ~500 tokens each); tiered classification (always/sometimes/rarely needed); prospective capacity planning before adding tools — read 2026-03-21 — skipped: MCP-focused; our skills are already loaded on-demand; no MCP servers in use
-- intuitionlabs.ai/pdfs/meta-prompting-llms-crafting-enhancing-their-own-prompts.pdf — meta-prompting: after failed run, LLM critiques and revises its own system prompt; LLMs produce better prompts than humans — read 2026-03-21 — implemented: meta-prompt analysis added to BRAIN_PROMPT.md STEP 1B
-- arxiv 2508.11126 (AI Agentic Programming Survey, 2nd extract) — diff-level edit provenance: when tests fail, run git diff to trace specific changed lines to failing assertion; failure-conditioned retrieval: search knowledge by specific function/error name not general scan — read 2026-03-21 — implemented: diff-level provenance + failure-conditioned search added to PROMPT.md recovery section
-- arxiv 2602.16666 (Towards a Science of AI Agent Reliability) — pass@k vs pass∧k consistency split; outcome vs trajectory consistency decomposition — read 2026-03-21 — skipped: requires multi-run infrastructure; trajectory consistency is out of scope for single-context agent
-- madx.digital/learn/growth-saas — gamified onboarding completion bar (40-60% lower churn at activation moment); cancellation pause-before-cancel flow — read 2026-03-21 — backlogged: onboarding bar + pause flow added to backlog.md
-- merge.rocks/blog/trading-platform-design + medium UX guide — heat map view with hover-to-preview (Finviz/TradingView standard); persistent filter state (DAU/MAU impact) — read 2026-03-21 — backlogged: both added to backlog.md
-- fastlaunchapi.dev + modern-fastapi-architecture — lifespan context manager (replaces deprecated @app.on_event); structlog middleware with request-id propagation — read 2026-03-21 — implemented: lifespan pattern added to coding.md; structlog backlogged
-- edgartools.readthedocs.io + edgartools.io/13f-faster — edgartools pip library for SEC 13F-HR filings; 8x faster than BeautifulSoup via lxml+pandas; Company().get_filings("13F-HR").holdings DataFrame — read 2026-03-21 — backlogged: institutional 13F score modifier added to backlog.md
-- arxiv 2603.05344 (OPENDEV — Building Effective AI Coding Agents) — dual planning/execution separation; lazy tool discovery; event-driven reminders to prevent instruction fade-out in long sessions — read 2026-03-21 — implemented: COMMIT REMINDERS block added to PROMPT.md STEP 3 (re-states 4 most-forgotten rules at commit time)
-- arxiv 2509.25370 (Where LLM Agents Fail — AgentErrorTaxonomy) — failure taxonomy: memory/reflection/planning/action/system; cascade failure: one wrong step propagates through all subsequent decisions; AgentDebug corrective feedback loop +24% accuracy — read 2026-03-21 — skipped: cascade failure already covered by PARC global consistency check (STEP 0 Q4); AgentDebug requires external harness
-- arxiv 2509.13941 (Failures in Automated Issue Solving) — Expert-Executor supervisory pattern solved 22.2% of intractable issues; cognitive deadlocks primary cause — read 2026-03-21 — skipped: Expert-Executor critic pass already covered by self-critique gate (STEP 0)
-- arxiv 2602.14690 (Configuring Agentic AI Coding Tools) — analyzed 2926 GitHub repos; CLAUDE.md/AGENTS.md files are the dominant reliability mechanism; Claude Code users have broadest config range — read 2026-03-21 — skipped: validates our CLAUDE.md approach empirically; no new action needed
-- arxiv 2603.17150 (Intent Formalization) — lightweight test generation + AI-generated postconditions as intent gap bridge — read 2026-03-21 — skipped: abstract problem framing; our TEST-FIRST SPECIFICATION already covers intent clarification before coding
-- arxiv 2603.15309 (CCTU — Tool Use under Constraints) — models violate constraints in >50% of cases; no model above 20% under full constraint adherence — read 2026-03-21 — skipped: benchmark finding, not actionable technique; our verification gates already address constraint compliance
+- https://github.com/anthropics/skills — Anthropic official skills — checked 2026-03-26 — skipped (mostly creative/design skills, no agriculture-specific ones)
+- https://github.com/affaan-m/everything-claude-code — community harness — checked 2026-03-26 — implemented (verification-loop security scan, continuous-learning pattern review). Re-checked 2026-03-26 — noted new skills: python-patterns, python-testing, api-design, database-migrations, security-scan, e2e-testing, deployment-patterns. Extracted python-patterns + api-design patterns.
+- https://github.com/VoltAgent/awesome-agent-skills — 1,234+ agent skills collection — checked 2026-03-26 — skipped (general dev tools, no agriculture-specific skills)
+- https://github.com/alirezarezvani/claude-skills — 192+ claude skills — checked 2026-03-26 — noted for future reference
+- https://github.com/anthropics/anthropic-cookbook — Anthropic recipes — checked 2026-03-26 — noted (agent patterns notebooks, automatic-context-compaction notebook, memory cookbook — useful for future reference)
+- https://github.com/anthropics/courses — Anthropic courses — checked 2026-03-26 — skipped (tool_use course covers basics, nothing novel beyond docs)
+
+## Papers / Articles
+
+- https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents — Anthropic official harness guide — read 2026-03-26 — implemented (progress docs, single-feature iterations, startup verification already in PROMPT.md; JSON over markdown for config already via sessions.json)
+- https://arxiv.org/html/2508.11126v1 — "AI Agentic Programming: Survey of Techniques" — read 2026-03-26 — implemented (diff-level provenance, failure-conditioned retrieval already in PROMPT.md; hierarchical memory pattern noted)
+- https://fortune.com/2026/03/24/ai-agents-are-getting-more-capable-but-reliability-is-lagging-narayanan-kapoor/ — Fortune AI reliability article — read 2026-03-26 — skipped (general industry commentary, no actionable patterns)
+- https://www.langchain.com/state-of-agent-engineering — LangChain State of Agents — read 2026-03-26 — noted (57% agents in production, quality top barrier at 32%)
+- https://www.weforum.org/stories/2025/01/delivering-regenerative-agriculture-through-digitalization-and-ai/ — WEF regenerative ag + AI — read 2026-03-26 — backlogged (crop rotation, cover cropping as key regenerative practices in Mexico)
+- https://www.agmatix.com/blog/top-5-agtech-trends-for-2025-whats-next-for-regenerative-agriculture/ — Agmatix AgTech Trends 2025 — read 2026-03-26 — backlogged (unified multi-season analysis, carbon credit tracking)
+- https://farmonaut.com/remote-sensing/ndvi-drone-ndvi-mapping-7-powerful-advances-for-2026 — Farmonaut NDVI advances — read 2026-03-26 — competitor reference (satellite + drone NDVI, 350M hectares mapped annually)
+- https://fastlaunchapi.dev/blog/fastapi-best-practices-production-2026 — FastAPI production guide 2026 — read 2026-03-26 — backlogged (global error middleware task added to backlog)
+- https://arxiv.org/abs/2510.04618 — ACE: Agentic Context Engineering (ICLR 2026) — read 2026-03-26 — implemented (curation cycle, delta updates, brevity bias guard added to PROMPT.md and agent-patterns.md)
+- https://blog.jetbrains.com/research/2025/12/efficient-context-management/ — JetBrains context management research — read 2026-03-26 — implemented (observation masking, multi-agent context isolation added to agent-patterns.md)
+- https://arxiv.org/abs/2603.17973 — TDAD: Test-Driven Agentic Development — read 2026-03-26 — implemented (test impact awareness note added to PROMPT.md STEP 1)
+- https://arxiv.org/html/2506.11442v1 — ReVeal: Self-Evolving Code Agents via Iterative Generation-Verification — read 2026-03-26 — noted (RL-based self-verification, interesting but not actionable for current harness)
+- https://arxiv.org/html/2603.13724 — Testing with AI Agents: Empirical Study — read 2026-03-26 — noted (AI tests have more assertions + lower cyclomatic complexity — confirms our testing patterns are good)
+- https://softmaxdata.com/blog/the-biggest-lesson-from-ace-iclr-2026-the-power-of-agentic-engineering/ — ACE practical lessons blog — read 2026-03-26 — implemented (grow-and-refine strategy, context collapse warning)
+- https://www.nature.com/articles/s43016-024-01001-1 — Root-soil-microbiome management for regenerative agriculture (Nature Food 2024) — read 2026-03-26 — backlogged (soil microbiome indicators task #8)
+- https://www.omdena.com/blog/ai-agriculture-regenerative-practices-us — AI for Regenerative Agriculture (Omdena) — read 2026-03-26 — noted (AI soil monitoring replacing physical sampling, Biome Makers microbiome analysis)
+- https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf — Anthropic 2026 Agentic Coding Trends Report — read 2026-03-26 — skipped (PDF rendering failed, could not extract content)
+- https://arxiv.org/abs/2602.16666v1 — "Towards a Science of AI Agent Reliability" — read 2026-03-27 — implemented (4-dimension reliability framework: consistency, robustness, predictability, safety → added to agent-patterns.md)
+- https://arxiv.org/abs/2602.01869 — "ProcMEM: Learning Reusable Procedural Memory from Experience" — read 2026-03-27 — implemented (Skill-MDP format with activation/termination conditions → enhanced SKILL_LIBRARY in PROMPT.md)
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-27 — implemented (autonomous-loops exit patterns, search-first quick check, plankton write-time enforcement noted)
+- https://github.com/VoltAgent/awesome-ai-agent-papers — checked 2026-03-27 — noted (ProcMEM, CTHA, MonoScale papers — ProcMEM implemented)
+- https://www.getmaxim.ai/articles/context-window-management-strategies-for-long-context-ai-agents-and-chatbots/ — read 2026-03-27 — implemented (context budget allocation priority rules → enhanced CONTEXT_SUMMARY gate in PROMPT.md)
+- https://borgenproject.org/ai-in-latin-americas-agriculture/ — read 2026-03-27 — implemented (Kilimo, Agrosmart, Madre Tierra competitor data → knowledge.md + backlog SMS alerts task)
+- https://www.worldagritechmexico.com/articles/grupo-bimbo-transitioning-regenerative-agriculture-practices-smallholder-mexican-farmers — read 2026-03-27 — noted (Grupo Bimbo regenerative programs in Mexico, reference for future partnerships)
+- https://dev.to/thesius_code_7a136ae718b7/production-ready-fastapi-project-structure-2026-guide-b1g — read 2026-03-27 — skipped (standard factory pattern, already implemented in cultivOS)
+- https://dasroot.net/posts/2026/02/rate-limiting-ai-apis-async-middleware-fastapi-redis/ — read 2026-03-27 — noted (Redis rate limiting pattern, useful when we add multi-tenant API access)
+- https://arxiv.org/abs/2509.23864v1 — "AgentGuard: Runtime Verification of AI Agents" — read 2026-03-27 — noted (3-layer verification: I/O observation, dynamic MDP, probabilistic checking — interesting but too complex for current harness)
+
+- https://arxiv.org/abs/2509.25370 — "Where LLM Agents Fail" — AgentDebug 5-category failure taxonomy (memory/reflection/planning/action/system) — read 2026-03-27 — implemented (error cascade pattern #8 in agent-patterns.md)
+- https://arxiv.org/html/2603.21357 — AgentHER: Hindsight Experience Replay for LLM Agent Trajectories — read 2026-03-27 — noted (relabel failed runs as training data for narrower goals — interesting but not actionable for file-based harness)
+- https://arxiv.org/abs/2602.00276 — L-ICL: Localizing and Correcting LLM Planner Errors — read 2026-03-27 — noted (localize first constraint violation + inject minimal correction — already covered by our step-by-step verification pattern)
+- https://arxiv.org/abs/2502.12110 — A-Mem: Agentic Memory with Zettelkasten-style linking — read 2026-03-27 — noted (structured notes with relationship mapping — our knowledge.md SKILL tags serve similar purpose)
+- https://arxiv.org/abs/2512.13564 — "Memory in the Age of AI Agents" survey — noted 2026-03-27 — reference for future memory architecture improvements
+- https://arxiv.org/abs/2603.03293 — SE-Search: Self-Evolving Search Agent — noted 2026-03-27 — Think-Search-Memorize strategy, useful if we add search capabilities
+- https://arxiv.org/html/2603.07670 — Memory for Autonomous LLM Agents: Mechanisms survey — noted 2026-03-27 — comprehensive evaluation framework for agent memory
+- https://l.coecytjal.org.mx/convocatorias — COECyTJAL FODECIJAL 2026 — read 2026-03-27 — noted (TRL 4→5/6 maturity required, needs IP/copyright registration, fiscal address in Jalisco)
+- https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1435016/full — UAV deep learning for crop disease/pest detection — read 2026-03-27 — backlogged (95%+ accuracy with CNN + thermal, added disease detection task #9)
+- https://www.nature.com/articles/s41598-025-32384-1 — AI-driven drone for early crop disease detection (Nature Scientific Reports 2025) — noted 2026-03-27 — AgroVisionNet CNN-Transformer hybrid for sub-millimeter lesion detection
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-27 — v1.9.0 adds pytorch-patterns, documentation-lookup, bun-runtime, nextjs-turbopack, mcp-server-patterns. None agriculture-specific.
+- https://code.claude.com/docs/en/best-practices — Claude Code official best practices — read 2026-03-27 — noted (CLAUDE.md pruning: "if Claude does it correctly without the instruction, delete it")
+- https://arize.com/blog/claude-md-best-practices-learned-from-optimizing-claude-code-with-prompt-learning/ — CLAUDE.md optimization via Prompt Learning — read 2026-03-27 — noted (emphasis tuning with "IMPORTANT"/"MUST", lessons.md for mistake prevention, prune regularly)
+- https://www.faros.ai/blog/best-ai-coding-agents-2026 — AI coding agent reviews 2026 — read 2026-03-27 — skipped (product comparison, no actionable patterns)
+- https://arxiv.org/abs/2603.05344 — OPENDEV: Building Effective AI Coding Agents for the Terminal — read 2026-03-27 — implemented (doom-loop detection, stale-read detection, instruction fade-out reminders already covered)
+- https://arxiv.org/abs/2603.15401 — SWE-Skills-Bench: Do Agent Skills Actually Help? — read 2026-03-27 — implemented (skill design principles: abstract > templates, 80% of skills = zero improvement, context bloat warning)
+- https://arxiv.org/abs/2603.21489 — Effective Strategies for Asynchronous Software Engineering Agents — read 2026-03-27 — noted (git worktree isolation, compressed execution history, multi-agent coordination gains 14-27%, diminishing returns after 100 iterations)
+- https://arxiv.org/abs/2602.03485 — Self-Verification Dilemma: Experience-Driven Suppression of Overused Checking — read 2026-03-27 — implemented (verification scaling rule: full/light/skip based on change scope, 85-95% of self-checks are confirmatory)
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-27 — v1.9.0 selective install, 6 new agents, plankton-code-quality, cost-aware-llm-pipeline. No new agriculture-relevant skills.
+- https://github.com/anthropics/skills — re-checked 2026-03-27 — 17 skills total, last updated Mar 22. NCBI-database-skill added Mar 14. No agriculture-specific skills.
+- https://www.regrow.ag/ — Regrow: MRV for soil carbon at scale, 17 countries — noted 2026-03-27 — competitor reference for MRV/carbon features
+- https://boomitra.com/ — Boomitra: satellite + AI carbon removal credits — noted 2026-03-27 — competitor reference for carbon tracking
+- https://insoil.com/mrv-technology/ — InSoil: AI satellite MRV for regenerative practices — noted 2026-03-27 — competitor reference for practice verification
+- https://arxiv.org/abs/2512.24103 — Enhancing LLM Planning through Intrinsic Self-Critique — noted 2026-03-27 — significant gains without external verifiers, but Blocksworld domain (not directly actionable)
+- https://medium.com/@dave-patten/the-state-of-ai-coding-agents-2026 — State of AI Coding Agents 2026 — skipped 2026-03-27 (general industry overview, no actionable patterns)
+
+## Search Terms Used
+
+- "autonomous AI coding agent reliability patterns best practices 2025 2026" — searched 2026-03-26
+- "Claude Code agent skills SKILL.md github 2026" — searched 2026-03-26
+- "precision agriculture WhatsApp chatbot small farms NDVI drone platform 2025 2026" — searched 2026-03-26
+- "FastAPI production patterns middleware error handling 2025 2026" — searched 2026-03-26
+- "regenerative agriculture AI recommendation engine organic farming Mexico 2025 2026" — searched 2026-03-26
+- "autonomous AI coding agent best practices reliability 2026" — searched 2026-03-26
+- "LLM agent self-improvement context management techniques 2026" — searched 2026-03-26
+- "precision agriculture AI platform small farms NDVI soil health 2026" — searched 2026-03-26
+- "FastAPI production patterns async SQLAlchemy 2026" — searched 2026-03-26
+- "regenerative agriculture soil microbiome AI recommendations ancestral farming methods Mexico Latin America 2026" — searched 2026-03-26
+- "arXiv autonomous coding agent test generation verification 2026" — searched 2026-03-26
+- "autonomous AI coding agent best practices reliability 2026 arxiv" — searched 2026-03-27
+- "Claude Code agent skills SKILL.md github new 2026" — searched 2026-03-27
+- "precision agriculture AI small farms drone NDVI soil health platform 2026" — searched 2026-03-27
+- "FastAPI production patterns async middleware 2026" — searched 2026-03-27
+- "LLM agent context window management memory techniques 2026" — searched 2026-03-27
+- "regenerative agriculture AI platform Mexico Latin America small farms 2026" — searched 2026-03-27
+- "arXiv agent self-correction tool use verification loop 2026" — searched 2026-03-27
+- "autonomous AI coding agent best practices reliability 2026 arxiv new papers" — searched 2026-03-27
+- "Claude Code agent skills SKILL.md github new 2026 march" — searched 2026-03-27
+- "precision agriculture AI drone NDVI WhatsApp small farms Mexico 2026" — searched 2026-03-27
+- "LLM agent planning self-correction error recovery techniques 2026 arxiv" — searched 2026-03-27
+- "FastAPI SQLAlchemy production patterns async 2026 best practices" — searched 2026-03-27
+- "FODECIJAL COECYTJAL 2026 convocatoria requisitos innovacion tecnologica" — searched 2026-03-27
+- "arXiv agent memory retrieval augmented generation coding 2026 new" — searched 2026-03-27
+- "disease detection pest identification AI drone crop image classification deep learning 2026" — searched 2026-03-27
+- "claude code CLAUDE.md best practices project instructions optimization 2026" — searched 2026-03-27
+- "autonomous AI coding agent best practices reliability 2026 arxiv new papers march" — searched 2026-03-27
+- "Claude Code agent skills SKILL.md github new 2026 march april" — searched 2026-03-27
+- "precision agriculture AI drone soil health WhatsApp small farms Mexico Latin America 2026" — searched 2026-03-27
+- "FastAPI production patterns async background tasks 2026 best practices" — searched 2026-03-27
+- "arXiv LLM agent planning self-correction verification 2026 new papers" — searched 2026-03-27
+- "arxiv 2602.03485 self-verification dilemma LLM overused checking suppression" — searched 2026-03-27
+- "site:github.com anthropics/skills new commits 2026 march" — searched 2026-03-27
+- "arXiv OPENDEV multi-agent software development 2603.05344 2026" — searched 2026-03-27
+- "regenerative agriculture soil carbon measurement MRV AI platform Mexico 2026" — searched 2026-03-27
+
+## Session #43 Sources — 2026-03-27
+
+- https://arxiv.org/abs/2603.04549 — Adaptive Memory Admission Control for LLM Agents — read 2026-03-27 — implemented (5-factor admission gate added to PROMPT.md reflexion rules)
+- https://arxiv.org/abs/2603.12740 — ToolTree: MCTS-based tool planning with dual-feedback — read 2026-03-27 — skipped (training-time technique, not actionable for file-based harness)
+- https://arxiv.org/abs/2603.20432 — Coding Agents are Effective Long-Context Processors — read 2026-03-27 — noted (confirms file-system-as-memory approach; 17.3% over SOTA by using tools over attention)
+- https://arxiv.org/abs/2603.17831 — RPMS: Rule-Augmented Memory Synergy for embodied planning — read 2026-03-27 — noted (conflict resolution between rules and memory, not directly actionable)
+- https://arxiv.org/html/2409.08916v2 — Farmer.Chat: Scaling AI-Powered Agricultural Services for Smallholder Farmers — read 2026-03-27 — implemented (architecture patterns added to knowledge.md, WhatsApp backlog enriched)
+- https://qaltivate.com/blog/agtech-trends-2026/ — Top 6 AgTech Trends 2026 — read 2026-03-27 — noted (AI agents in farming, carbon farming MRV becoming profitable, validates soil carbon task #13)
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-27 — no new agriculture-relevant skills since last check. 5 new business skills (article-writing, market-research, investor-materials). 6 new language agents.
+- https://github.com/VoltAgent/awesome-ai-agent-papers — re-checked 2026-03-27 — no March 2026 papers added yet (last update was Feb 2026)
+- https://arxiv.org/html/2601.17581 — How AI Coding Agents Modify Code: Large-Scale GitHub PR Study — noted 2026-03-27 — Copilot-style agents produce more stable code (death rate 20-30pp lower than human baseline)
+- https://www.help.gooey.ai/farmerchat — Farmer.Chat by Digital Green + Gooey.AI — read 2026-03-27 — reference for WhatsApp agricultural chatbot implementation
+- https://github.com/mandarwagh9/KisanAI — KisanAI: Flask WhatsApp chatbot for farmers — noted 2026-03-27 — open-source reference for WhatsApp agricultural bot (Flask + Twilio)
+
+## Session #54 Sources — 2026-03-27
+
+- https://arxiv.org/html/2601.07190 — Active Context Compression: Autonomous Memory Management in LLM Agents (Focus architecture) — read 2026-03-27 — implemented (sawtooth compression pattern with ~15 tool-call checkpoints added to PROMPT.md, 22.7% token reduction measured)
+- https://zylos.ai/research/2026-02-28-ai-agent-context-compression-strategies — Zylos Research: AI Agent Context Compression Strategies — read 2026-03-27 — implemented (compression ratios: tool outputs 10:1-20:1, old turns 3:1-5:1, 70% threshold trigger added to PROMPT.md)
+- https://arxiv.org/html/2601.16746v1 — SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents — read 2026-03-27 — implemented (goal-hint file reading rule added to agent-patterns.md, 23-38% token reduction measured)
+- https://arxiv.org/html/2601.20404v1 — On the Impact of AGENTS.md Files on AI Coding Agent Efficiency — read 2026-03-27 — noted (validates CLAUDE.md approach: 28.64% faster execution, 16.58% fewer output tokens. Focus on conventions, architecture, project structure)
+- https://arxiv.org/html/2603.11445 — Plan-Execute-Verify-Replan Framework — read 2026-03-27 — implemented (verification completeness scoring with complete/partial/incomplete + stop conditions added to agent-patterns.md)
+- https://arxiv.org/abs/2602.19633 — TAPE: Tool-Guided Adaptive Planning and Constrained Execution — read 2026-03-27 — noted (multi-path graph planning + constrained decoding, too abstract for file-based harness)
+- https://arxiv.org/html/2503.09572v3 — Plan-and-Act: Dynamic Replanning for Long-Horizon Tasks — read 2026-03-27 — noted (dynamic replanning after each step, already covered by PROMPT.md global consistency check)
+- https://arxiv.org/abs/2512.08769 — Practical Guide for Production-Grade Agentic AI Workflows — read 2026-03-27 — noted (pure-function invocation, single-responsibility agents, externalized prompt management — already implemented in cultivOS)
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-27 — no new agriculture-relevant skills. v1.9.0 stable with language-specific agents.
+- https://skillsmp.com/ — SkillsMP: Agent Skills Marketplace — noted 2026-03-27 — new resource for finding Claude/Codex skills
+- https://openteam.community/ — OpenTEAM: Open Technology Ecosystem for Agricultural Management — noted 2026-03-27 — farmer-driven interoperable platform, potential integration partner
+- https://www.soilassociation.org/farmers-growers/our-farming-projects/ai-4-soil-health/ — AI 4 Soil Health — noted 2026-03-27 — soil health measurement app launching 2026, potential competitor/partner
+
+## Search Terms — Session #54
+
+- "arxiv autonomous AI coding agent best practices reliability 2026 new papers march april" — searched 2026-03-27
+- "Claude Code agent skills SKILL.md github new 2026 march april" — searched 2026-03-27
+- "precision agriculture AI drone NDVI WhatsApp small farms Mexico regenerative 2026" — searched 2026-03-27
+- "arxiv LLM agent context exhaustion recovery checkpoint techniques 2026" — searched 2026-03-27
+- "arxiv PARC adaptive replanning coding agent plan revision 2026" — searched 2026-03-27
+- "FastAPI background tasks scheduling cron production patterns 2026" — searched 2026-03-27
+- "FODECIJAL COECYTJAL 2026 resultados convocatoria innovacion tecnologica Jalisco" — searched 2026-03-27
+- "arxiv SWE-agent tool use efficiency reduce context usage coding agent 2026" — searched 2026-03-27
+- "regenerative agriculture soil health monitoring API open source platform 2026" — searched 2026-03-27
+
+## Session #64 Sources — 2026-03-28
+
+- https://arxiv.org/html/2603.13404 — Schema First Tool APIs for LLM Agents: tool misuse, recovery, budgeted performance — read 2026-03-28 — implemented (enhanced failure taxonomy with interface/semantic misuse categories in PROMPT.md)
+- https://arxiv.org/html/2603.19896 — Utility-Guided Agent Orchestration: reducing excessive tool calls — read 2026-03-28 — implemented (redundancy check rule added to PROMPT.md loop exit conditions, 12% token reduction)
+- https://arxiv.org/html/2603.14248 — Why Do LLM Web Agents Fail: hierarchical planning perspective — read 2026-03-28 — implemented (plan granularity guard in PROMPT.md + over-specification failure mode #11 in agent-patterns.md)
+- https://code.claude.com/docs/en/changelog — Claude Code March 2026 changelog — read 2026-03-28 — noted (effort frontmatter for skills, --channels MCP push, maxTurns/disallowedTools agent config, worktree isolation improvements)
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-28 — no new agriculture-relevant skills. v1.9.0 stable with 6 language agents + selective install.
+- https://soilcarbonfutures.earth/mrv/ — Soil Carbon Futures: open MRV models/tools for soil carbon — noted 2026-03-28 — reference for carbon tracking validation (adaptable components, remote sensing + AI models)
+
+## Search Terms — Session #64
+
+- "arxiv 2603 2604 LLM agent tool use planning error recovery coding 2026" — searched 2026-03-28
+- "Claude Code 7.x new features changelog 2026 march" — searched 2026-03-28
+- "regenerative agriculture digital MRV soil carbon API open source platform Mexico 2026" — searched 2026-03-28
+- "arxiv 2604 LLM agent autonomous coding software engineering new papers 2026" — searched 2026-03-28
+- "precision agriculture AI drone NDVI WhatsApp small farms Mexico regenerative 2026 new" — searched 2026-03-28
+- "FastAPI production patterns async background tasks celery 2026 best practices new" — searched 2026-03-28
+
+## Session #73 Sources — 2026-03-28 (DEEP BRAIN)
+
+- https://arxiv.org/html/2603.24639 — Experiential Reflective Learning for Self-Improving LLM Agents — read 2026-03-28 — implemented (heuristic-driven rule retrieval before task start added to PROMPT.md)
+- https://arxiv.org/html/2603.10600 — Trajectory-Informed Memory Generation for Self-Improving Agent Systems — read 2026-03-28 — implemented (OPTIMIZATION tip category added to reflexion format in PROMPT.md)
+- https://arxiv.org/html/2603.18718 — MemMA: Coordinating Memory Cycle through Multi-Agent Reasoning — read 2026-03-28 — noted (probe-based verification interesting but too complex for file-based system; focus-point guidance partially covered by memory admission gate)
+- https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md — Claude Code v2.1.83-2.1.86 changelog — read 2026-03-28 — noted (effort frontmatter for skills, initialPrompt for agents, Read tool deduplicates re-reads, conditional hooks, PowerShell tool, transcript search)
+- https://insideclimatenews.org/news/28022026/precision-agriculture-and-ai/ — Inside Climate News: precision ag criticism — read 2026-03-28 — implemented (competitive positioning added to knowledge.md — cultivOS is regenerative-first counter to Big Ag precision ag criticism)
+- https://arxiv.org/html/2512.07921v1 — DeepCode: Open Agentic Coding — noted 2026-03-28 — blueprint distillation + stateful code memory interesting but training-time technique
+- https://arxiv.org/html/2510.03463v1 — ALMAS: Autonomous LLM Multi-Agent SE Framework — noted 2026-03-28 — agile team roles for coding agents, LLM-as-retriever for codebase
+- https://arxiv.org/html/2602.07359 — W&D: Scaling Parallel Tool Calling — noted 2026-03-28 — confirms parallel tool calls improve speed, diminishing returns after depth >5
+- https://planetarysolutions.yale.edu/posts/2025-06-05-ai-powered-low-cost-soil-carbon-verification-scalable-and-continuous-monitoring — Yale AI soil carbon verification — noted 2026-03-28 — open-access soil carbon database in development
+- https://www.perennial.earth/ — Perennial: VT0014 Verra-approved digital soil mapping — noted 2026-03-28 — competitor reference for carbon MRV
+- https://eos.com/blog/how-eosda-monitors-sequestrated-carbon-with-ai-and-ml/ — EOSDA satellite ML for SOC — noted 2026-03-28 — competitor reference
+
+## Search Terms — Session #73
+
+- "arxiv LLM autonomous coding agent new techniques 2026 march april" — searched 2026-03-28
+- "Claude Code new features changelog march 2026" — searched 2026-03-28
+- "precision agriculture AI WhatsApp voice small farms Mexico regenerative 2026 new" — searched 2026-03-28
+- "FastAPI production patterns 2026 new best practices async" — searched 2026-03-28
+- "arxiv 2604 2603 LLM agent self-improvement memory retrieval coding 2026 new papers" — searched 2026-03-28
+- "site:arxiv.org LLM coding agent error recovery test generation 2026" — searched 2026-03-28
+- "arxiv 2604 LLM agent structured output tool use function calling improvements 2026" — searched 2026-03-28
+- "regenerative agriculture soil carbon measurement API open source Mexico LATAM 2026" — searched 2026-03-28
+
+## Session #82 Sources — 2026-03-28
+
+- https://arxiv.org/abs/2511.09030 — MAKER: Solving a Million-Step LLM Task with Zero Errors — read 2026-03-28 — implemented (red-flag output pattern added to agent-patterns.md #12; maximal decomposition validates atomic action criteria)
+- https://arxiv.org/abs/2601.22290 — Six Sigma Agent: Enterprise-Grade Reliability through Consensus-Driven Decomposed Execution — read 2026-03-28 — implemented (atomic action criteria: minimality/verifiability/determinism added to PROMPT.md step quality bar)
+- https://arxiv.org/html/2603.00897 — Detect-Repair-Verify for Securing LLM-Generated Code — read 2026-03-28 — implemented (function-level security focus rule added to audit.md Marcus checklist)
+- https://arxiv.org/abs/2603.19935 — Memori: Persistent Memory Layer for LLM Agents — read 2026-03-28 — noted (67% token reduction via semantic triples, 1,294 tokens/query — validates our structured knowledge.md approach)
+- https://arxiv.org/abs/2601.01885 — AgeMem: Agentic Memory with Unified LTM/STM Management — read 2026-03-28 — noted (6 memory operations as tools, RL-learned storage decisions — too complex for file-based harness, but filter threshold θ=0.6 is interesting)
+- https://arxiv.org/abs/2504.19678 — From LLM Reasoning to Autonomous AI Agents: Comprehensive Review — read 2026-03-28 — noted (60 benchmarks, ACP/MCP/A2A protocols survey, general review)
+- https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md — re-checked 2026-03-28 — no new releases after v2.1.86 (March 27)
+- https://github.com/affaan-m/everything-claude-code/releases — re-checked 2026-03-28 — no releases after v1.9.0 (March 21)
+- https://github.com/sickn33/antigravity-awesome-skills — 1,329+ agentic skills collection — checked 2026-03-28 — noted (no agriculture-specific skills, runtime hardening interesting but already covered by audit.md)
+- https://github.com/astronova001/Krushak-Agri-Chat-Bot — Krushak AgriChat: Django + Gemini WhatsApp agricultural chatbot — read 2026-03-28 — backlogged (added as WhatsApp reference in backlog; key insight: multi-language via LLM prompting, no separate NLP pipeline)
+- https://arxiv.org/html/2510.14453 — Natural Language Tools: NL approach to tool calling — noted 2026-03-28 — 18.4pp accuracy improvement + 70% variance reduction, but not applicable to our harness (we don't control tool calling format)
+
+## Search Terms — Session #82
+
+- "arxiv LLM autonomous coding agent new techniques papers 2026 april march" — searched 2026-03-28
+- "Claude Code new features changelog april 2026" — searched 2026-03-28
+- "precision agriculture AI drone NDVI WhatsApp small farms Mexico regenerative 2026 new" — searched 2026-03-28
+- "arxiv LLM agent memory context management new papers 2026" — searched 2026-03-28
+- "arxiv 2604 LLM agent test generation verification self-repair coding 2026 new papers" — searched 2026-03-28
+- "FastAPI production patterns async middleware rate limiting 2026 best practices new" — searched 2026-03-28
+
+## Session #100 Sources — 2026-03-28
+
+- https://arxiv.org/abs/2603.13417 — Bridging Protocol and Production: MCP Design Patterns (CABP, ATBA, SERF) — read 2026-03-28 — implemented (SERF retryable vs terminal error classification added to PROMPT.md Step 1.5)
+- https://arxiv.org/abs/2603.12634 — Budget-Aware Value Tree Search (BAVT): budget-conditioned exploration→exploitation — read 2026-03-28 — implemented (budget-aware exploration strategy added to PROMPT.md after doom-loop detection)
+- https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices — Anthropic official skill authoring best practices — read 2026-03-28 — implemented (500-line limit, degrees of freedom matching, progressive disclosure updated in PROMPT.md skill design section)
+- https://arxiv.org/abs/2602.14878 — MCP Tool Descriptions Are Smelly: 97.1% have defects, selective augmentation > blanket — read 2026-03-28 — noted (principle applicable to skill files: more detail != better)
+- https://arxiv.org/abs/2511.17006 — Budget-Aware Tool-Use Scaling (BATS): Budget Tracker plug-in for continuous budget awareness — noted 2026-03-28 — pattern captured in BAVT implementation
+- https://arxiv.org/abs/2603.13110 — AgentRM: OS-Inspired Resource Manager (MLFQ scheduler, context lifecycle manager) — noted 2026-03-28 — too complex for file-based harness, zombie reaping concept interesting
+- https://arxiv.org/abs/2601.12560 — Agentic AI Architectures, Taxonomies, and Evaluation survey — noted 2026-03-28 — controllable orchestration trend (state machines + checkpointing) validates our current_task.md approach
+- https://arxiv.org/abs/2602.06841 — From Features to Actions: Explainability in Agentic AI — noted 2026-03-28 — trace-grounded rubric analysis for failure diagnosis; already covered by diff-level provenance pattern
+
+## Session #109 Sources — 2026-03-28 (DEEP BRAIN+META)
+
+- https://arxiv.org/abs/2601.22352 — ERR: Recoverability Has a Law for Tool-Augmented Agents — read 2026-03-28 — implemented (early-step recovery dominance rule added to PROMPT.md doom-loop section; 80%+ recovery at step 2 = 60% at step 6, 30% = collapse by step 4)
+- https://arxiv.org/html/2509.25238 — PALADIN: Self-Correcting Language Model Agents (ToolScan taxonomy) — read 2026-03-28 — implemented (partial execution + re-entrant failure categories added to PROMPT.md failure taxonomy; 89.68% recovery rate vs 32.76% baseline)
+- https://arxiv.org/html/2508.00031v1 — Git Context Controller (GCC): COMMIT/BRANCH/MERGE for LLM agents — read 2026-03-28 — implemented (milestone-triggered checkpointing rule added to PROMPT.md sawtooth section)
+- https://arxiv.org/html/2603.20625v1 — ACRFence: Preventing Semantic Rollback Attacks in Agent Checkpoint-Restore — read 2026-03-28 — noted (semantic rollback risks in checkpoint-restore; not actionable for file-based harness — we don't have external tool calls with side effects)
+- https://arxiv.org/abs/2504.19678 — From LLM Reasoning to Autonomous AI Agents: Comprehensive Review (updated Mar 2026) — noted 2026-03-28 — survey of 60 benchmarks and ACP/MCP/A2A protocols; general reference
+- https://greyb.com/blog/ai-agriculture-startups/ — 10 AI Agriculture Startups 2026 — read 2026-03-28 — implemented (RegenCrops competitor intel added to knowledge.md: 33% soil carbon increase, 95% water savings, India-focused)
+- https://github.com/anthropics/skills — re-checked 2026-03-28 — 105k stars, 25 commits. No new agriculture-specific skills since last check.
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-28 — v1.9.0 stable (selective install, 12 languages, 6 new agents). No new agriculture-relevant skills.
+- https://code.claude.com/docs/en/changelog — Claude Code changelog re-checked 2026-03-28 — v2.1.86 (March 27): session ID header, VCS exclusions, resume fixes. No major new features.
+
+## Search Terms — Session #109
+
+- "arxiv LLM autonomous coding agent new techniques 2026 march april papers" — searched 2026-03-28
+- "arxiv agent tool use error recovery self-improvement 2604 2603 2026" — searched 2026-03-28
+- "Claude Code new features changelog april 2026" — searched 2026-03-28
+- "precision agriculture AI FODECIJAL COECYTJAL grant Mexico drone regenerative 2026" — searched 2026-03-28
+- "arxiv LLM agent context window checkpoint resume long session 2026 new" — searched 2026-03-28
+- "regenerative agriculture AI platform Mexico small farms WhatsApp voice 2026 startup" — searched 2026-03-28
+- https://www.icl-group.com/blog/agriculture-in-2026-moving-from-ai-hype-to-roi-resilience/ — ICL: Agriculture 2026 moving from AI hype to ROI — noted 2026-03-28 — 65% farms adopting precision ag, standardization + survivability as 2026 themes
+- https://github.com/anthropics/skills — re-checked 2026-03-28 — no new skills since last check (25 total commits, 105k stars)
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-28 — v1.9.0 still latest, no new agriculture-relevant additions
+- https://medium.com/@unicodeveloper/10-must-have-skills-for-claude-and-any-coding-agent-in-2026-b5451b013051 — 10 Must-Have Skills for Claude 2026 — noted 2026-03-28 — general skills overview, no novel patterns
+- https://github.com/shanraisshan/claude-code-best-practice — Claude Code best practice CLAUDE.md examples — noted 2026-03-28 — community reference
+- https://www.openaitoolshub.org/en/blog/best-claude-code-skills-2026 — 349 Agent Skills Ranked by GitHub Stars — noted 2026-03-28 — find-skills (418K), vercel-react (176K), web-design (137K) top 3
+
+## Session #133 Sources — 2026-03-29
+
+- https://arxiv.org/abs/2603.09023 — The Missing Memory Hierarchy: Demand Paging for LLM Context Windows (Pichay) — read 2026-03-29 — implemented (21.8% structural waste metric, evict-by-staleness rule, graduated degradation added to PROMPT.md sawtooth section)
+- https://arxiv.org/abs/2603.21278 — Conversation Tree Architecture: Context-Aware Multi-Branch Conversations — read 2026-03-29 — implemented (logical context poisoning failure mode #13 added to agent-patterns.md)
+- https://arxiv.org/abs/2603.04814 — Beyond the Context Window: Fact-Based Memory vs Long-Context LLMs — read 2026-03-29 — noted (break-even at ~10 turns for memory system; validates knowledge.md approach for long sessions)
+- https://arxiv.org/abs/2603.23443 — Evaluating LLM-Based Test Generation Under Software Evolution — read 2026-03-29 — implemented (test resilience rules added to testing.md: 66% pass rate drop on code changes, prefer behavioral assertions)
+- https://arxiv.org/abs/2603.23448 — c-CRAB: Code Review Agent Benchmark — read 2026-03-29 — noted (agents solve ~40% of review tasks; complementary to human review rather than replacement)
+- https://arxiv.org/abs/2603.21362 — AdaRubric: Task-Adaptive Rubrics for LLM Agent Evaluation — read 2026-03-29 — implemented (dimension-isolated scoring rule added to PROMPT.md Step 0; DimensionAwareFilter prevents masking failures)
+- https://code.claude.com/docs/en/changelog — Claude Code v2.1.83-2.1.86 changelog — re-checked 2026-03-29 — noted (conditional hooks with `if` field, `initialPrompt` for agents, Read tool deduplicates re-reads, CwdChanged/FileChanged hooks, PowerShell tool, transcript search)
+- https://github.com/anthropics/skills — re-checked 2026-03-29 — no new skills since March 22 check (25 commits, 105k stars)
+- https://sustainableatlas.org/post/trend-analysis-soil-carbon-mrv-incentives-where-the-value-pools-are-and-who-captures-them-644 — Soil Carbon MRV Trend Analysis — noted 2026-03-29 — $2.3B investment in digital MRV, satellite verification costs down 40%
+- https://www.seqana.com/ — Seqana: SOC sequestration for agrifood corporations — noted 2026-03-29 — competitor reference for MRV insetting
+- https://farmonaut.com/precision-farming/precision-agriculture-with-drones-2026-game-changer — Precision Ag Drones 2026 — noted 2026-03-29 — drone costs expected down 20-30% in 2026, $7B global market
+
+## Search Terms — Session #133
+
+- "arxiv LLM autonomous coding agent new papers 2026 march april techniques" — searched 2026-03-29
+- "Claude Code new features changelog march april 2026" — searched 2026-03-29
+- "precision agriculture AI regenerative small farms Mexico drone 2026 new" — searched 2026-03-29
+- "arxiv agent tool use self-correction structured output 2026 new papers april" — searched 2026-03-29
+- "arxiv 2604 2603 LLM coding agent test generation debugging self-repair 2026" — searched 2026-03-29
+- "FODECIJAL COECYTJAL 2026 convocatoria resultados innovacion tecnologica Jalisco abril" — searched 2026-03-29
+- "FastAPI production patterns 2026 best practices async middleware new" — searched 2026-03-29
+- "arxiv 2603 2604 LLM agent context window exhaustion recovery long session checkpoint 2026" — searched 2026-03-29
+- "regenerative agriculture soil carbon digital MRV Mexico LATAM 2026 new startup platform" — searched 2026-03-29
+- "arxiv 2603 2604 LLM agent task decomposition step verification autonomous coding 2026 new" — searched 2026-03-29
+
+## Session #117 Sources — 2026-03-28
+
+- https://arxiv.org/html/2602.20478v1 — Codified Context: Infrastructure for AI Agents in Complex Codebases — read 2026-03-28 — implemented (file-pattern trigger table concept added to INDEX.md for automatic skill routing; validated three-tier knowledge architecture already in place)
+- https://arxiv.org/html/2510.21413v1 — Context Engineering for AI Agents in Open-Source Software — read 2026-03-28 — noted (15 info categories for AGENTS.md files, 5 writing styles; validates our CLAUDE.md/PROJECT.md approach; only 5% of repos adopt AI config files)
+- https://arxiv.org/html/2505.18135v2 — Tool Preferences in Agentic LLMs are Unreliable — read 2026-03-28 — noted (assertive cues yield 7x tool usage bias, combined manipulations 11x; tool selection driven by surface text not reasoning; not actionable for our harness)
+- https://arxiv.org/html/2603.21520 — MemAPO: Generalizable Self-Evolving Memory for Automatic Prompt Optimization — read 2026-03-28 — noted (dual-memory: correct-template + error-pattern; error patterns retrieved globally, strategies by similarity; validates our knowledge.md RULE + SKILL approach)
+- https://arxiv.org/html/2510.07841v1 — Self-Improving LLM Agents at Test-Time — read 2026-03-28 — noted (LoRA fine-tuning at inference, +5.48% accuracy, 68x fewer samples; requires model access, not applicable to file-based harness)
+- https://arxiv.org/abs/2510.24358 — PRDBench: Automatically Benchmarking LLM Code Agents — read 2026-03-28 — noted (PRD-based evaluation, specialized judges outperform general LLMs, 90%+ human alignment; interesting but not actionable)
+- https://arxiv.org/html/2512.10114 — AgriRegion: Region-Aware Retrieval for High-Fidelity Agricultural Advice — read 2026-03-28 — backlogged (geospatial metadata injection + region-prioritized re-ranking; added task #27 for multi-region recommendations + reference in knowledge.md)
+- https://arxiv.org/html/2508.08632v1 — AgriGPT: A Large Language Model Ecosystem for Agriculture — read 2026-03-28 — noted (Tri-RAG: dense + sparse + knowledge graph reasoning; reference for future WhatsApp RAG pipeline; added to knowledge.md)
+- https://arxiv.org/html/2503.04788 — AgroLLM: Connecting Farmers through LLMs — noted 2026-03-28 — FAISS vector DB for agricultural RAG, open-source reference
+- https://www.weforum.org/stories/2026/01/ai-in-global-agriculture/ — WEF 3 Strategic Pillars for AI in Agriculture — read 2026-03-28 — 403 error, could not fetch content
+- https://www.weforum.org/stories/2026/01/ai-agricultural-intelligence-revolutionize-farming/ — WEF Agricultural Intelligence 2026 — noted 2026-03-28 — AI ag projected $4.7B by 2028, digital ag +$450B GDP in LMICs, 21% yield increase + 9% pesticide reduction in Telangana India trial
+- https://github.com/anthropics/claude-code/releases — re-checked 2026-03-28 — no new releases after v2.1.86 (March 27, 2026)
+
+## Search Terms — Session #117
+
+- "arxiv LLM autonomous coding agent new techniques 2026 april papers" — searched 2026-03-28
+- "Claude Code new features changelog april 2026" — searched 2026-03-28
+- "precision agriculture AI regenerative farming FODECIJAL Mexico grant 2026 new" — searched 2026-03-28
+- "arxiv LLM agent structured reasoning tool use reliability 2604 2026 new papers" — searched 2026-03-28
+
+## Session #125 Sources — 2026-03-28 (DEEP BRAIN+META)
+
+- https://arxiv.org/html/2508.21433v1 — The Complexity Trap: Simple Observation Masking ≈ LLM Summarization for Agent Context — read 2026-03-28 — implemented (empirical validation of M=10 observation masking added to agent-patterns.md; trajectory elongation warning for LLM summarization; 54.8% solve rate at 52.7% cost reduction)
+- https://arxiv.org/html/2603.04257v1 — Memex(RL): Indexed Experience Memory for Long-Horizon Agents — read 2026-03-28 — noted (dual-storage: compact working context + external archive with index pointers; 24.2→85.6% on long tasks, 43% context reduction; validates current_task.md checkpoint approach)
+- https://arxiv.org/html/2512.21354 — Reflection-Driven Control for Trustworthy Code Agents — read 2026-03-28 — implemented (single-round reflection rule added to agent-patterns.md; 90% of repair value captured in first cycle; lightweight binary check before deep reflection)
+- https://arxiv.org/abs/2504.19678 — From LLM Reasoning to Autonomous AI Agents: Comprehensive Review (updated Mar 2026) — noted 2026-03-28 — general survey, 60 benchmarks covered, no new actionable techniques beyond what's already implemented
+- https://arxiv.org/abs/2512.10398 — Confucius Code Agent: 59% SWE-Bench-Pro via persistent note-taking + modular tools — noted 2026-03-28 — AX/UX/DX separation interesting but abstract from summary; persistent note-taking validates our current_task.md approach
+- https://l.coecytjal.org.mx/convocatorias — COECyTJAL FODECIJAL + PROPIN 2026 convocatorias — read 2026-03-28 — implemented (PROPIN IP fund discovery added to knowledge.md for Seb's IP registration)
+- https://farmonaut.com/precision-farming/mexicos-precision-agriculture-revolution-inspired-by-farmonauts-success — Mexico AEM + UAEMEX satellite precision ag pilot — noted 2026-03-28 — competitor reference (satellite-based, not drone)
+
+- https://github.com/anthropics/skills — re-checked 2026-03-28 — new: prompt-caching.md reference guide (Mar 25), updated claude-api skill across all languages + Agent SDK docs. Useful for future Claude API integration.
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-03-28 — v1.9.0 still latest (Mar 21). New skills: codebase-onboarding, architecture-decision-records, agent-eval. SQLite state store + MCP health-check hook added. No agriculture-specific skills.
+- https://github.com/anthropics/anthropic-cookbook — re-checked 2026-03-28 — NEW: knowledge graph construction cookbook (Mar 27) using structured outputs (SDK >= 0.77.0). Entity/relation extraction for building knowledge graphs with Claude. Highly relevant for Cerebro crop-disease-treatment knowledge graph.
+- https://github.com/anthropics/courses — re-checked 2026-03-28 — dormant since Nov 2025, no new content.
+
+## Search Terms — Session #125
+
+- "arxiv LLM autonomous agent best practices reliability 2026 new papers" — searched 2026-03-28
+- "arxiv AI coding agent context management tool use optimization 2026" — searched 2026-03-28
+- "precision agriculture AI platform small farms Mexico regenerative 2026" — searched 2026-03-28
+- "Claude Code new features changelog march 2026" — searched 2026-03-28
+- "arxiv LLM agent tool result summarization compression reduce context 2026" — searched 2026-03-28
+- "arxiv agent self-correction reflection memory retrieval coding 2026 new" — searched 2026-03-28
+- "FODECIJAL COECYTJAL 2026 convocatoria resultados innovacion Jalisco mayo" — searched 2026-03-28
+- "arxiv 2604 LLM coding agent test generation self-repair context management 2026 new" — searched 2026-03-28
+- "site:github.com anthropics/claude-code releases 2026 april" — searched 2026-03-28
+- "WEF agricultural intelligence AI 2026 regenerative farming small farms developing countries" — searched 2026-03-28
+- "arxiv LLM agent prompt self-optimization automated prompt improvement 2026 new papers" — searched 2026-03-28
+- "arxiv LLM agent knowledge base retrieval augmented generation agriculture soil crop recommendation 2026" — searched 2026-03-28
+
+## Search Terms — Session #100
+
+- "arxiv autonomous AI coding agent reliability techniques 2026 march new papers" — searched 2026-03-28
+- "arxiv LLM agent tool use planning error recovery 2026 new papers march" — searched 2026-03-28
+- "Claude Code best practices agent skills 2026 march april new" — searched 2026-03-28
+- "precision agriculture AI regenerative farming small farms Mexico FODECIJAL 2026" — searched 2026-03-28
+- "arxiv agent structured error semantics tool budgeting MCP production deployment 2026" — searched 2026-03-28
+- "arxiv LLM agent adaptive tool budget allocation timeout management 2026" — searched 2026-03-28
+- "ICL Group agriculture 2026 AI ROI resilience regenerative farming data" — searched 2026-03-28
+- "site:github.com affaan-m everything-claude-code new skills april 2026" — searched 2026-03-28
+- "arxiv 2604 LLM agent structured output reliability tool calling improvements 2026 april" — searched 2026-03-28
+- "WhatsApp Business API agriculture chatbot voice message farmer small farms 2026 new implementation" — searched 2026-03-28
+- "arxiv agentic AI coding agent prompt engineering self-improvement 2026 april new papers" — searched 2026-03-28
+- "arxiv LLM agent task decomposition error recovery new techniques 2026 march april papers" — searched 2026-03-28
+
+## Session #91 Sources — 2026-03-28 (DEEP BRAIN)
+
+- https://arxiv.org/abs/2603.03329 — AutoHarness: Improving LLM Agents by Synthesizing Code Harness (Google/Kevin Murphy, ICLR'26 ws) — read 2026-03-28 — noted (generate→test→feedback→refine loop for constraint enforcement harness, smaller model beats larger with guardrails. Pattern already covered by our TDD + audit.md approach)
+- https://arxiv.org/abs/2602.22302 — Agent Behavioral Contracts: Formal Specification and Runtime Enforcement — read 2026-03-28 — implemented (P,I,G,R framework → session invariants pattern added to PROMPT.md. Key insight: behavioral drift D* = α/γ, invariant checks are the recovery mechanism γ)
+- https://arxiv.org/abs/2503.18666 — AgentSpec: Customizable Runtime Enforcement for Safe LLM Agents (ICSE'26) — read 2026-03-28 — noted (trigger-predicate-enforcement DSL, 95.56% precision for risk identification, 90%+ unsafe execution prevention. Already covered by audit.md checklist)
+- https://arxiv.org/abs/2601.12538 — Agentic Reasoning for Large Language Models: Survey — read 2026-03-28 — noted (3-layer framework: foundational/self-evolving/collective reasoning. General survey, no actionable rules beyond what we already have)
+- https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md — re-checked 2026-03-28 — no new releases after v2.1.86 (March 27)
+- https://github.com/affaan-m/everything-claude-code/releases — re-checked 2026-03-28 — no releases after v1.9.0 (March 21)
+- https://theyucatantimes.com/2026/03/world-water-day-ai-and-precision-agriculture-can-improve-water-efficiency/ — read 2026-03-28 — implemented (CARLOTA 700 devices / 25,820 ha / 18.7M m³ saved, CONAGUA precision ag messaging → knowledge.md FODECIJAL narrative)
+- https://www.cropway.com/the-future-of-farming-2025/ — read 2026-03-28 — noted (WhatsApp/SMS advisories for smallholders, carbon & regenerative tools, subscription models for affordability — validates cultivOS approach)
+- https://mexiconewsdaily.com/business/is-mexicos-agricultural-sector-experiencing-a-water-crisis/ — read 2026-03-28 — implemented (115/653 Mexican aquifers overexploited → knowledge.md water crisis data)
+
+## Search Terms — Session #91
+
+- "arxiv LLM autonomous coding agent new techniques papers 2026 march april" — searched 2026-03-28
+- "Claude Code new features changelog april 2026" — searched 2026-03-28
+- "precision agriculture AI drone WhatsApp small farms Mexico regenerative 2026 new platforms" — searched 2026-03-28
+- "arxiv LLM agent memory reasoning self-correction new papers 2026 april" — searched 2026-03-28
+- "arxiv 2603 2604 AutoHarness LLM agent code harness synthesis feedback 2026" — searched 2026-03-28
+- "arxiv agentic reasoning 2601.12538 LLM agent plan act learn 2026" — searched 2026-03-28
+- "site:github.com anthropics/claude-code releases 2026 march" — searched 2026-03-28
+- "FODECIJAL COECYTJAL 2026 convocatoria resultados innovacion tecnologica Jalisco agriculture" — searched 2026-03-28
+- "arxiv 2604 LLM coding agent test-driven development error recovery verification 2026 new papers" — searched 2026-03-28
+- "site:github.com affaan-m everything-claude-code new skills updates march april 2026" — searched 2026-03-28
+- "regenerative agriculture AI platform Mexico LATAM CONAGUA drought water efficiency 2026" — searched 2026-03-28
+- "arxiv 2604 LLM agent structured output tool use guardrails constraint enforcement 2026" — searched 2026-03-28
+- "arxiv 2603 2604 LLM agent context window efficiency token reduction coding 2026 new" — searched 2026-03-28
+
+## Search Terms — Session #43
+
+- "autonomous AI coding agent best practices reliability 2026 arxiv new papers march april" — searched 2026-03-27
+- "precision agriculture AI soil carbon MRV WhatsApp small farms Mexico 2026" — searched 2026-03-27
+- "Claude Code agent skills SKILL.md github new 2026 march april" — searched 2026-03-27
+- "FastAPI production patterns background tasks websocket 2026 best practices" — searched 2026-03-27
+- "arxiv 2603 LLM agent coding software engineering tool planning memory 2026" — searched 2026-03-27
+- "WhatsApp Business API agriculture chatbot farmer voice message small farms 2026" — searched 2026-03-27
+- "agtech trends 2026 AI agents carbon farming soil health digital MRV" — searched 2026-03-27
+- "everything-claude-code github new skills updates march 2026" — searched 2026-03-27
