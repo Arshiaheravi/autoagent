@@ -52,6 +52,10 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Next step: [specific next action]
    ```
    This lets the session continue cleanly from a /compact or new window.
+   **Staged compaction** (Source: OPENDEV arxiv 2603.05344 — progressive context reduction):
+   - **Stage 1** (after ~10 tool calls): Trim verbose tool outputs to 1-2 sentence summaries. Keep file paths, function names, error messages.
+   - **Stage 2** (after ~20 tool calls or half context): Emit full CONTEXT_SUMMARY block. Consider `/compact` if past a completed milestone.
+   - **Stage 3** (after ~30 tool calls or 3/4 context): Mandatory compact. Write remaining steps to current_task.md first so nothing is lost.
    **Compaction timing**: Compact AFTER completing a milestone (step fully done), never DURING active debugging — compacting mid-debug loses the failure context you need to diagnose the error. (Source: ECC agentic-engineering skill)
 8. Build each step. Check it off `- [x]` when done. Update the remaining count.
 9. When all steps done: proceed to the verification gate below — do NOT commit until it passes.
@@ -108,6 +112,12 @@ If the failure repeats a second time, stop and write to current_task.md: "BLOCKE
 **When feeding test/tool failure output back into a fix attempt**: Don't just paste the raw error. State: "The specific failing step was [X], it failed because [Y], and the fix should address [Z]." Structured failure articulation surfaces the real cause faster than raw stack traces. (Source: arxiv 2508.11126)
 
 **Diff-level provenance**: When tests fail after a code change, immediately run `git diff` to see exactly what changed. Trace from the specific changed lines to the failing assertion. Never debug from memory — the diff is the authoritative record of what you actually changed vs. what you intended. Treating each test run as independent causes agents to re-introduce previously fixed errors. (Source: arxiv 2508.11126 — diff-level edit provenance pattern)
+
+## SCOPE MANAGEMENT — keep changes small
+AI coding agent PRs that touch many files or make large changes get rejected at 5x the rate of focused PRs (Source: arxiv 2601.15195). Apply these constraints:
+- **File limit**: If a task requires changing 5+ files, split it into subtasks. Each subtask changes ≤4 files.
+- **Line limit**: If a single file diff exceeds 100 lines, ask: "Am I doing too much?" Split or simplify.
+- **One concern per commit**: Don't mix feature code + test fixes + refactoring in one commit.
 
 ## LOOP EXIT CONDITIONS
 Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:

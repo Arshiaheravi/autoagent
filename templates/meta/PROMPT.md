@@ -34,6 +34,14 @@ For each failure pattern, ask:
 - Does a new skill file need to be created?
 - Is the backlog ordered wrong (wrong priorities)?
 
+## STEP 2.5 — KNOWLEDGE PROMOTION CHECK
+Review `autoagent/memory/knowledge.md` for rules that have matured:
+- **Promotion criteria**: A rule is promotable if it's (a) 3+ sessions old, (b) validated by zero related failures since written, and (c) generalizable beyond one specific bug.
+- **Where to promote**: If the rule applies to all sessions → add to `autoagent/PROMPT.md`. If task-specific → add to the relevant `autoagent/skills/[type].md`. If it's a file-pattern trigger → add to `autoagent/skills/INDEX.md`.
+- **After promoting**: Add a `[PROMOTED → file.md]` tag to the original knowledge.md entry so it's not re-promoted. Do NOT delete the original — it serves as audit trail.
+- **Goal**: 1-2 promotions per META session. If no rules qualify, skip this step.
+(Source: alirezarezvani/claude-skills self-improving-agent pattern — memory → rule → enforced promotion lifecycle)
+
 ## STEP 3 — FIX
 
 ### Fix PROMPT.md rules

@@ -103,5 +103,10 @@
    "summary": "Added test verifying the orchestrator prompt correctly injects agent roster table when a project has agents defined",
    "files": ["engine/test_orchestrator.py"],
    "tests": {"before": 145, "after": 146, "status": "pass"},
-   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}}
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}},
+  {"session": 25, "date": "2026-03-28", "time": "04:00", "type": "deep",
+   "summary": "Research session found 10 new sources and implemented 4 improvements — knowledge promotion lifecycle, structured failure diagnosis table, staged context compaction, and scope management limits to keep changes focused",
+   "files": [".autoagent/PROMPT.md", ".autoagent/meta/PROMPT.md", ".autoagent/skills/agent-patterns.md", ".autoagent/brain/sources.md", ".autoagent/brain/techniques.md", ".autoagent/memory/knowledge.md", ".autoagent/memory/backlog.md", ".autoagent/memory/activity_log.md", "templates/PROMPT.md", "templates/meta/PROMPT.md"],
+   "tests": {"before": 148, "after": 148, "status": "pass"},
+   "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes — DEEP session"}}
 ]
