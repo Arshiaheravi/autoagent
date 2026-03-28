@@ -69,6 +69,9 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
 
+## PURE FUNCTION DESIGN — testability by default
+When adding new logic (analytics, rendering, validation, eviction), write it as a pure function: `Path → dict/list/int` with no side effects and no coupling to ProjectContext. Pure functions are testable with just `tmp_path`, reusable from CLI/dashboard/meta contexts, and composable. Do side effects (logging, file writes) in the caller, not the function. This pattern has been validated across 10+ sessions with zero related test failures. (Source: knowledge.md — consolidated from sessions #17, #33, #37, #39, #40)
+
 ## WHEN COMPOSING EXISTING SERVICES
 When a feature combines multiple existing services (e.g. health scoring uses NDVI + soil):
 - **Read the existing service files first** — know their function signatures and return types before writing the composition layer
@@ -85,6 +88,8 @@ On the next subtask, scan these tags before starting. If a relevant skill exists
 Examples:
 - `SKILL: add-pure-function — pure function takes DataFrames in, returns dict with typed fields`
 - `SKILL: wire-model-field — add field to model, grep for similar field in route, follow same wiring pattern`
+
+**Skill synthesis reflection**: After completing each multi-step task, ask: "Did I build a reusable pattern here? Could a custom tool/script/skill file accelerate similar work in the future?" If yes, create it immediately — either a skill tag above or a new `.autoagent/skills/[name].md` file. Agents that explicitly reflect on tool creation after each step achieve 19% higher task solve rates than those that don't. (Source: Live-SWE-agent arxiv 2511.13646 — self-evolving agents via runtime tool synthesis)
 
 ## TASK ROUTING — classify before acting
 Before starting any task, classify it:
