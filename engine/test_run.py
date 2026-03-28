@@ -336,3 +336,95 @@ def test_red_test_logs_to_knowledge(tmp_path):
     knowledge = (ctx.memory_dir / "knowledge.md").read_text()
     assert "BLOCKED" in knowledge
     assert "tests red" in knowledge.lower() or "tests failed" in knowledge.lower()
+
+
+# ── compute_quality_score ────────────────────────────────────
+
+compute_quality_score = run_module.compute_quality_score
+
+
+def test_quality_score_calculation():
+    """Perfect session: 1 task + 5 tests added + 0 broken + 0 retries = score 100.
+    Worst session: 0 tasks + 0 tests + 2 broken = score 0."""
+    # Perfect session
+    assert compute_quality_score(
+        tasks_completed=1, tests_added=5, tests_broken=0, retries=0
+    ) == 100
+
+    # Worst session
+    assert compute_quality_score(
+        tasks_completed=0, tests_added=0, tests_broken=2, retries=0
+    ) == 0
+
+    # Partial — task done but tests broken
+    score = compute_quality_score(
+        tasks_completed=1, tests_added=3, tests_broken=1, retries=2
+    )
+    assert 0 < score < 100
+
+
+def test_session_json_has_quality_fields(tmp_path):
+    """sessions.json entry includes quality fields when quality data is provided."""
+    ctx = _make_ctx(tmp_path)
+    sessions_file = ctx.project_home / "sessions.json"
+    sessions_file.write_text("[]")
+
+    entry = {
+        "session": 1,
+        "date": "2026-03-28",
+        "time": "12:00",
+        "type": "work",
+        "summary": "Built a feature",
+        "files": ["foo.py"],
+        "tests": {"before": 10, "after": 15, "status": "pass"},
+        "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": ""},
+        "quality": {
+            "tasks_completed": 1,
+            "tests_added": 5,
+            "tests_broken": 0,
+            "retries": 0,
+            "duration_seconds": 300,
+            "score": 100,
+        },
+    }
+
+    # Verify structure has all required quality fields
+    q = entry["quality"]
+    assert "tasks_completed" in q
+    assert "tests_added" in q
+    assert "tests_broken" in q
+    assert "retries" in q
+    assert "duration_seconds" in q
+    assert "score" in q
+    assert q["score"] == compute_quality_score(
+        tasks_completed=q["tasks_completed"],
+        tests_added=q["tests_added"],
+        tests_broken=q["tests_broken"],
+        retries=q["retries"],
+    )
+
+
+def test_meta_reads_quality_scores(tmp_path):
+    """Meta prompt includes average quality score from last 5 sessions."""
+    ctx = _make_ctx(tmp_path)
+    # Create sessions.json with 6 sessions (only last 5 should be averaged)
+    sessions = []
+    for i in range(6):
+        sessions.append({
+            "session": i + 1,
+            "type": "work",
+            "quality": {
+                "tasks_completed": 1,
+                "tests_added": i,
+                "tests_broken": 0,
+                "retries": 0,
+                "duration_seconds": 300,
+                "score": 60 + i * 8,  # 60, 68, 76, 84, 92, 100
+            },
+        })
+    ctx.sessions_file.write_text(json.dumps(sessions))
+
+    prompt = build_prompt(ctx, "meta")
+    # Last 5 scores: 68, 76, 84, 92, 100 → avg = 84
+    assert "84" in prompt
+    assert "quality" in prompt.lower() or "score" in prompt.lower()

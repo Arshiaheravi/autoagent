@@ -56,11 +56,19 @@ def get_project_detail(name: str) -> Optional[dict]:
 
     latest_tests = test_trend[-1] if test_trend else 0
 
+    # Quality score average from last 5 scored sessions
+    scored = [s for s in sessions if s.get("quality", {}).get("score") is not None]
+    avg_quality = None
+    if scored:
+        last5 = scored[-5:]
+        avg_quality = round(sum(s["quality"]["score"] for s in last5) / len(last5))
+
     metrics = {
         "total_sessions": len(sessions),
         "work_sessions": len(work_sessions),
         "latest_tests": latest_tests,
         "test_trend": test_trend,
+        "avg_quality": avg_quality,
     }
 
     # Backlog
@@ -168,12 +176,14 @@ def render_project_html(detail: dict) -> str:
         stype = s.get("type", "work")
         badge_class = f"badge-{stype}"
         tests = s.get("tests", {})
+        q_score = s.get("quality", {}).get("score", "—")
         session_rows += f"""
         <tr>
             <td>#{s.get('session','')}</td>
             <td><span class="badge {badge_class}">{stype}</span></td>
             <td>{s.get('summary', '')[:60]}</td>
             <td>{tests.get('before', '?')} → {tests.get('after', '?')}</td>
+            <td>{q_score}</td>
             <td>{s.get('date', '')}</td>
         </tr>"""
 
@@ -281,6 +291,10 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
         <div class="metric-value">{bl['remaining']}</div>
         <div class="metric-label">Tasks Remaining</div>
     </div>
+    <div class="metric-card">
+        <div class="metric-value">{m.get('avg_quality') if m.get('avg_quality') is not None else '—'}</div>
+        <div class="metric-label">Avg Quality Score</div>
+    </div>
 </div>
 
 <div id="active-session" class="active-session">
@@ -304,7 +318,7 @@ td {{ padding: 0.6rem 0.5rem; border-bottom: 1px solid #1a1a2a; font-size: 0.85r
 
 <h3 style="color:#888; margin-bottom:0.5rem;">Recent Sessions</h3>
 <table>
-<tr><th>#</th><th>Type</th><th>Summary</th><th>Tests</th><th>Date</th></tr>
+<tr><th>#</th><th>Type</th><th>Summary</th><th>Tests</th><th>Quality</th><th>Date</th></tr>
 {session_rows}
 </table>
 

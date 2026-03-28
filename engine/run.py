@@ -59,6 +59,24 @@ def log_cost(ctx: ProjectContext, usd: float):
 
 
 # ── Session type ───────────────────────────────────────────────
+def compute_quality_score(
+    tasks_completed: int, tests_added: int, tests_broken: int, retries: int
+) -> int:
+    """Compute a 0-100 quality score for a session.
+
+    Formula:
+      task_pts  = 40 if tasks_completed >= 1 else 0
+      test_pts  = min(tests_added * 12, 60)          # up to 60 for 5+ tests
+      broken_penalty = tests_broken * 20             # -20 per broken test
+      retry_penalty  = retries * 5                   # -5 per retry
+      score = clamp(task_pts + test_pts - broken_penalty - retry_penalty, 0, 100)
+    """
+    task_pts = 40 if tasks_completed >= 1 else 0
+    test_pts = min(tests_added * 12, 60)
+    penalty = tests_broken * 20 + retries * 5
+    return max(0, min(100, task_pts + test_pts - penalty))
+
+
 def get_session_type(session_num: int) -> str:
     if session_num % 20 == 0: return "deep"
     if session_num % 10 == 0: return "brain"
@@ -77,10 +95,24 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
 
     skills_list = ", ".join(p.name for p in ctx.all_skills())
 
+    # Quality score summary from sessions.json
+    quality_summary = ""
+    if ctx.sessions_file.exists():
+        try:
+            all_sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+            scored = [s for s in all_sessions if s.get("quality", {}).get("score") is not None]
+            if scored:
+                last5 = scored[-5:]
+                avg = round(sum(s["quality"]["score"] for s in last5) / len(last5))
+                quality_summary = f"\n\n## QUALITY SCORES (last {len(last5)} sessions)\nAverage quality score: {avg}/100"
+        except Exception:
+            pass
+
     memory = (
         f"\n\n## RECENT SESSIONS\n{tail(ctx.memory_dir / 'activity_log.md', 800)}"
         f"\n\n## BACKLOG\n{tail(ctx.memory_dir / 'backlog.md', 1200)}"
         f"\n\n## KNOWLEDGE\n{tail(ctx.memory_dir / 'knowledge.md', 1500)}"
+        f"{quality_summary}"
     )
 
     # Load project-specific prompt overlay if it exists
