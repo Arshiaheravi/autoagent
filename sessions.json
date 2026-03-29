@@ -3880,5 +3880,29 @@
       "failures": 0,
       "notes": "META session \u2014 no code changes"
     }
+  },
+  {
+    "session": 47,
+    "date": "2026-03-28",
+    "time": "23:30",
+    "type": "work",
+    "summary": "Added logs command so users can browse and search session history from the terminal",
+    "files": [
+      "engine/session_helpers.py",
+      "engine/cli.py",
+      "engine/test_session_helpers.py",
+      "engine/test_cli.py"
+    ],
+    "tests": {
+      "before": 285,
+      "after": 289,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
   }
 ]
