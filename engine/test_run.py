@@ -20,7 +20,16 @@ get_session_type = run_module.get_session_type
 budget_ok = run_module.budget_ok
 log_cost = run_module.log_cost
 build_prompt = run_module.build_prompt
-run_project = run_module.run_project
+
+# Import engine/runner.py — higher-level session loops extracted from run.py
+_runner_spec = importlib.util.spec_from_file_location(
+    "engine_runner", Path(__file__).parent / "runner.py"
+)
+runner_module = importlib.util.module_from_spec(_runner_spec)
+_runner_spec.loader.exec_module(runner_module)
+
+run_project = runner_module.run_project
+run_continuous = runner_module.run_continuous
 
 
 @pytest.fixture(autouse=True)
@@ -187,9 +196,9 @@ def test_run_project_multi_session_exits_at_limit(tmp_path):
     def passthrough_launch(ctx, stype, snum, run_fn=None):
         return True
 
-    with patch.object(run_module, "launch_with_retry", side_effect=passthrough_launch) as mock_launch, \
-         patch.object(run_module, "budget_ok", return_value=True), \
-         patch.object(run_module, "generate_dashboard"):
+    with patch.object(runner_module, "launch_with_retry", side_effect=passthrough_launch) as mock_launch, \
+         patch.object(runner_module, "budget_ok", return_value=True), \
+         patch.object(runner_module, "generate_dashboard"):
         run_project(ctx, tasks_limit=3)
 
     assert mock_launch.call_count == 3
@@ -213,9 +222,9 @@ def test_run_project_counter_increments_correctly(tmp_path):
             return False  # session 4 fails
         return True  # sessions 5, 6 succeed
 
-    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
-         patch.object(run_module, "budget_ok", return_value=True), \
-         patch.object(run_module, "generate_dashboard"):
+    with patch.object(runner_module, "launch_with_retry", side_effect=fake_launch), \
+         patch.object(runner_module, "budget_ok", return_value=True), \
+         patch.object(runner_module, "generate_dashboard"):
         run_project(ctx, tasks_limit=1)
 
     # Session 4 (work, fails) → work_done=0
@@ -435,8 +444,6 @@ def test_meta_reads_quality_scores(tmp_path):
 
 # ── run_continuous ──────────────────────────────────────────
 
-run_continuous = run_module.run_continuous
-
 
 def test_continuous_flag_runs_until_stopped(tmp_path):
     """--continuous flag loops sessions without exit until KeyboardInterrupt."""
@@ -450,9 +457,9 @@ def test_continuous_flag_runs_until_stopped(tmp_path):
             raise KeyboardInterrupt
         return True
 
-    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
-         patch.object(run_module, "budget_ok", return_value=True), \
-         patch.object(run_module, "generate_dashboard"), \
+    with patch.object(runner_module, "launch_with_retry", side_effect=fake_launch), \
+         patch.object(runner_module, "budget_ok", return_value=True), \
+         patch.object(runner_module, "generate_dashboard"), \
          patch("time.sleep"):
         run_continuous([ctx])
 
@@ -475,9 +482,9 @@ def test_continuous_respects_cooldown(tmp_path):
     def capture_sleep(seconds):
         sleep_values.append(seconds)
 
-    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
-         patch.object(run_module, "budget_ok", return_value=True), \
-         patch.object(run_module, "generate_dashboard"), \
+    with patch.object(runner_module, "launch_with_retry", side_effect=fake_launch), \
+         patch.object(runner_module, "budget_ok", return_value=True), \
+         patch.object(runner_module, "generate_dashboard"), \
          patch("time.sleep", side_effect=capture_sleep):
         run_continuous([ctx], cooldown=60)
 
@@ -498,9 +505,9 @@ def test_continuous_until_time(tmp_path):
         call_count[0] += 1
         return True
 
-    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
-         patch.object(run_module, "budget_ok", return_value=True), \
-         patch.object(run_module, "generate_dashboard"), \
+    with patch.object(runner_module, "launch_with_retry", side_effect=fake_launch), \
+         patch.object(runner_module, "budget_ok", return_value=True), \
+         patch.object(runner_module, "generate_dashboard"), \
          patch("time.sleep"):
         run_continuous([ctx], until=past_cutoff)
 
@@ -524,9 +531,9 @@ def test_continuous_round_robin(tmp_path):
             raise KeyboardInterrupt
         return True
 
-    with patch.object(run_module, "launch_with_retry", side_effect=fake_launch), \
-         patch.object(run_module, "budget_ok", return_value=True), \
-         patch.object(run_module, "generate_dashboard"), \
+    with patch.object(runner_module, "launch_with_retry", side_effect=fake_launch), \
+         patch.object(runner_module, "budget_ok", return_value=True), \
+         patch.object(runner_module, "generate_dashboard"), \
          patch("time.sleep"):
         run_continuous([ctx1, ctx2])
 
@@ -638,7 +645,7 @@ def test_show_status_displays_analytics(tmp_path, capsys):
         {"session": 2, "type": "meta", "summary": "Improved prompts",
          "tests": {"before": 15, "after": 15, "status": "pass"}},
     ]))
-    run_module.show_status(ctx)
+    runner_module.show_status(ctx)
     out = capsys.readouterr().out
     assert "Sessions: 2" in out
     assert "Tests: 15" in out
@@ -670,10 +677,8 @@ def test_run_py_under_300_lines():
     assert line_count <= 300, f"run.py is {line_count} lines (limit: 300)"
 
 
-def test_backward_compat_reexports():
-    """run.py still re-exports functions moved to runner.py for backward compatibility."""
-    assert callable(run_module.run_project)
-    assert callable(run_module.run_continuous)
-    assert callable(run_module.show_status)
-    assert callable(run_module.ask_mode)
-    assert callable(run_module.generate_dashboard)
+def test_runner_py_under_300_lines():
+    """runner.py must stay under 300 lines."""
+    runner_file = Path(__file__).parent / "runner.py"
+    line_count = len(runner_file.read_text().splitlines())
+    assert line_count <= 300, f"runner.py is {line_count} lines (limit: 300)"

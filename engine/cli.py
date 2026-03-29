@@ -20,7 +20,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from registry import register, get, list_projects, remove, migrate_v1, promote_skill, extract_universal_rules, validate_project, AGENCY_HOME
-from run import run_project, run_continuous, show_status, ask_mode
+from runner import run_project, run_continuous, show_status, ask_mode
 from session_helpers import filter_sessions
 from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents

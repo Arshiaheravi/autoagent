@@ -40,6 +40,12 @@ _run_spec = importlib.util.spec_from_file_location(
 run_module = importlib.util.module_from_spec(_run_spec)
 _run_spec.loader.exec_module(run_module)
 
+_runner_spec = importlib.util.spec_from_file_location(
+    "engine_runner", Path(__file__).parent / "runner.py"
+)
+runner_module = importlib.util.module_from_spec(_runner_spec)
+_runner_spec.loader.exec_module(runner_module)
+
 
 def _create_test_project(tmp_path):
     """Helper: create a project via setup_project and return the context."""
@@ -63,7 +69,7 @@ def test_intake_then_run_test_mode(tmp_path, capsys):
     ctx = _create_test_project(tmp_path)
 
     # run_project in test_mode doesn't spawn Claude — it just validates the setup
-    run_module.run_project(ctx, test_mode=True)
+    runner_module.run_project(ctx, test_mode=True)
 
     captured = capsys.readouterr()
     assert "DRY RUN" in captured.out
@@ -293,7 +299,7 @@ def test_multi_project_independent_test_mode(tmp_path, capsys):
     projects = _register_three_projects(tmp_path)
 
     for ctx in projects:
-        run_module.run_project(ctx, test_mode=True)
+        runner_module.run_project(ctx, test_mode=True)
 
     captured = capsys.readouterr()
     # Each project should appear in the dry-run output

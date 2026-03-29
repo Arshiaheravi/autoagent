@@ -208,18 +208,3 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
             try: proc.wait(timeout=5)
             except: proc.kill()
         raise
-
-
-# ── Backward-compatible re-exports from runner.py ─────────────
-# These functions were extracted to runner.py but are re-exported
-# here so existing imports (cli.py, launcher.py) continue to work.
-import importlib.util as _ilu
-_runner_spec = _ilu.spec_from_file_location("engine_runner", Path(__file__).parent / "runner.py")
-_runner_mod = _ilu.module_from_spec(_runner_spec)
-_runner_spec.loader.exec_module(_runner_mod)
-
-generate_dashboard = _runner_mod.generate_dashboard
-show_status = _runner_mod.show_status
-ask_mode = _runner_mod.ask_mode
-run_continuous = _runner_mod.run_continuous
-run_project = _runner_mod.run_project
