@@ -3927,5 +3927,28 @@
       "failures": 0,
       "notes": "No frontend changes"
     }
+  },
+  {
+    "session": 49,
+    "date": "2026-03-28",
+    "time": "15:00",
+    "type": "work",
+    "summary": "Split dashboard_html.py from 457 to 295 lines by extracting replay, comparison, and sparkline renderers into dashboard_components.py \u2014 keeps files under the 300-line hard rule",
+    "files": [
+      "engine/dashboard_html.py",
+      "engine/dashboard_components.py",
+      "engine/test_dashboard_html.py"
+    ],
+    "tests": {
+      "before": 295,
+      "after": 297,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No UI changes \u2014 pure Python file split"
+    }
   }
 ]

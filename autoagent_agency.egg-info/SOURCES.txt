@@ -9,6 +9,7 @@ engine/__init__.py
 engine/cli.py
 engine/conftest.py
 engine/constraint_checker.py
+engine/dashboard_components.py
 engine/dashboard_html.py
 engine/dashboard_server.py
 engine/event_emitter.py
