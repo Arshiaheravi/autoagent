@@ -20,6 +20,7 @@ engine/memory.py
 engine/orchestrator.py
 engine/registry.py
 engine/run.py
+engine/session_analytics.py
 engine/session_helpers.py
 engine/task_graph.py
 engine/test_cli.py

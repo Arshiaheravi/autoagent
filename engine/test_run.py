@@ -645,3 +645,35 @@ def test_show_status_displays_analytics(tmp_path, capsys):
     assert "+5 added" in out
     assert "Built feature A" in out
     assert "work: 1" in out
+
+
+# ── runner.py extraction tests ──────────────────────────────
+
+def test_runner_imports():
+    """Functions extracted to runner.py can be imported directly from it."""
+    runner_spec = importlib.util.spec_from_file_location(
+        "engine_runner", Path(__file__).parent / "runner.py"
+    )
+    runner_mod = importlib.util.module_from_spec(runner_spec)
+    runner_spec.loader.exec_module(runner_mod)
+    assert callable(runner_mod.run_project)
+    assert callable(runner_mod.run_continuous)
+    assert callable(runner_mod.show_status)
+    assert callable(runner_mod.ask_mode)
+    assert callable(runner_mod.generate_dashboard)
+
+
+def test_run_py_under_300_lines():
+    """run.py must stay under 300 lines after extraction."""
+    run_file = Path(__file__).parent / "run.py"
+    line_count = len(run_file.read_text().splitlines())
+    assert line_count <= 300, f"run.py is {line_count} lines (limit: 300)"
+
+
+def test_backward_compat_reexports():
+    """run.py still re-exports functions moved to runner.py for backward compatibility."""
+    assert callable(run_module.run_project)
+    assert callable(run_module.run_continuous)
+    assert callable(run_module.show_status)
+    assert callable(run_module.ask_mode)
+    assert callable(run_module.generate_dashboard)
