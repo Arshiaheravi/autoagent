@@ -7,6 +7,7 @@ autoagent_agency.egg-info/entry_points.txt
 autoagent_agency.egg-info/top_level.txt
 engine/__init__.py
 engine/cli.py
+engine/cli_commands.py
 engine/conftest.py
 engine/constraint_checker.py
 engine/dashboard_components.py
@@ -20,8 +21,10 @@ engine/memory.py
 engine/orchestrator.py
 engine/registry.py
 engine/run.py
+engine/runner.py
 engine/session_analytics.py
 engine/session_helpers.py
+engine/session_hooks.py
 engine/task_graph.py
 engine/test_cli.py
 engine/test_constraint_checker.py
