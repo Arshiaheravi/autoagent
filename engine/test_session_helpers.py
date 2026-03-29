@@ -15,6 +15,13 @@ _sh_spec = importlib.util.spec_from_file_location(
 sh = importlib.util.module_from_spec(_sh_spec)
 _sh_spec.loader.exec_module(sh)
 
+# Import session_analytics explicitly
+_sa_spec = importlib.util.spec_from_file_location(
+    "session_analytics", Path(__file__).parent / "session_analytics.py"
+)
+sa = importlib.util.module_from_spec(_sa_spec)
+_sa_spec.loader.exec_module(sa)
+
 
 @pytest.fixture(autouse=True)
 def setup_agency(isolated_agency_home):
@@ -352,13 +359,57 @@ def test_weekly_cost_summary(tmp_path):
         "2026-03-25": 2.00,   # 3 days ago — included
         "2026-03-28": 3.00,   # today — included
     }))
-    with patch("session_helpers.date") as mock_date:
-        mock_date.today.return_value = __import__("datetime").date(2026, 3, 28)
-        mock_date.fromisoformat = __import__("datetime").date.fromisoformat
+    # weekly_cost_summary was defined in session_analytics — patch date in
+    # the function's own global namespace (which is session_analytics.__dict__)
+    import datetime as _dt
+    orig_date = sh.weekly_cost_summary.__globals__["date"]
+    mock_date = type("MockDate", (), {
+        "today": staticmethod(lambda: _dt.date(2026, 3, 28)),
+        "fromisoformat": staticmethod(_dt.date.fromisoformat),
+    })
+    sh.weekly_cost_summary.__globals__["date"] = mock_date
+    try:
         result = sh.weekly_cost_summary(bf)
+    finally:
+        sh.weekly_cost_summary.__globals__["date"] = orig_date
     assert result == pytest.approx(6.00)
 
 
 def test_weekly_cost_missing_file(tmp_path):
     """weekly_cost_summary returns 0.0 when budget file doesn't exist."""
     assert sh.weekly_cost_summary(tmp_path / "nope.json") == 0.0
+
+
+# ── Split validation ────────────────────────────────────────
+
+def test_analytics_from_new_module():
+    """Analytics functions are importable from session_analytics."""
+    assert callable(sa.lifetime_cost_summary)
+    assert callable(sa.weekly_cost_summary)
+    assert callable(sa.parse_session_analytics)
+    assert callable(sa.filter_sessions)
+    assert callable(sa.log_session_entry)
+    assert callable(sa.compute_quality_score)
+    assert callable(sa.get_session_type)
+    assert callable(sa.generate_hooks_config)
+    assert callable(sa.write_hooks_config)
+
+
+def test_session_helpers_under_300_lines():
+    """session_helpers.py must stay under 300 lines after extraction."""
+    sh_path = Path(__file__).parent / "session_helpers.py"
+    line_count = len(sh_path.read_text().splitlines())
+    assert line_count < 300, f"session_helpers.py is {line_count} lines (limit: 300)"
+
+
+def test_backwards_compat_reexports():
+    """Moved functions are still importable from session_helpers (backward compat)."""
+    assert callable(sh.lifetime_cost_summary)
+    assert callable(sh.weekly_cost_summary)
+    assert callable(sh.parse_session_analytics)
+    assert callable(sh.filter_sessions)
+    assert callable(sh.log_session_entry)
+    assert callable(sh.compute_quality_score)
+    assert callable(sh.get_session_type)
+    assert callable(sh.generate_hooks_config)
+    assert callable(sh.write_hooks_config)
