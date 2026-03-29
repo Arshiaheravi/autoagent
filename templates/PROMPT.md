@@ -23,7 +23,8 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - If neither committed nor staged nor modified, continue from the first unchecked step.
 3. If no current task, read `.autoagent/memory/backlog.md` — pick the highest value unchecked task that you can complete autonomously. **Skip tasks marked "Seb action" or "blocked on external input"** — these require human action you cannot take. Pick the next autonomous task instead. Never start a session on a task you can't finish without human input.
    **ONE TASK PER SESSION — NO EXCEPTIONS.** Once you pick a task, that is your ONLY task. Do not start a second task, do not "quickly fix" something unrelated, do not add bonus features. If you discover something else that needs doing, add it to backlog.md and move on. Scope creep is the #1 session killer.
-4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one
+4. If backlog is empty — read the codebase, find what would add most value, add 10 tasks, pick top one.
+   **Curiosity-driven exploration** (Source: AgentEvolver self-questioning — arxiv 2511.10395): If gap-scanning finds no obvious missing tests or North Star gaps, ask: "What parts of this codebase have I never read? What assumptions am I making about how things work?" Generate exploratory tasks that verify assumptions or document undiscovered behavior. Examples: "Read and test the error handling in X", "Verify Y handles edge case Z".
 5. **Pick the right skill file** — read `.autoagent/skills/INDEX.md`, find the row that matches your task type, then read ONLY that skill file. Do not read all skill files. Examples:
    - Writing a backend route → `coding.md`
    - Creating an Excel export → `xlsx.md`

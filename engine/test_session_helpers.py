@@ -256,6 +256,33 @@ def test_posttooluse_runs_lint(tmp_path):
                 f"Expected syntax check command, got {commands}"
 
 
+def test_pretooluse_blocks_dangerous_bash(tmp_path):
+    """PreToolUse hook blocks dangerous bash commands like rm -rf / and force push."""
+    ctx = _make_ctx(tmp_path)
+    config = sh.generate_hooks_config(ctx)
+    pre_hooks = config["hooks"]["PreToolUse"]
+    matchers = [h["matcher"] for h in pre_hooks]
+    assert "Bash" in matchers, f"Expected Bash matcher, got {matchers}"
+    for group in pre_hooks:
+        if group["matcher"] == "Bash":
+            commands = [h["command"] for h in group["hooks"]]
+            cmd = commands[0]
+            assert "rm" in cmd and "force" in cmd.lower() or "DROP" in cmd, \
+                f"Expected dangerous command patterns, got {cmd}"
+
+
+def test_posttooluse_runs_autotest(tmp_path):
+    """PostToolUse hook includes auto-test runner for .py files."""
+    ctx = _make_ctx(tmp_path)
+    config = sh.generate_hooks_config(ctx)
+    post_hooks = config["hooks"]["PostToolUse"]
+    for group in post_hooks:
+        if "Write" in group["matcher"] and "Edit" in group["matcher"]:
+            commands = [h["command"] for h in group["hooks"]]
+            assert any("pytest" in c for c in commands), \
+                f"Expected pytest auto-test command, got {commands}"
+
+
 # ── filter_sessions ──────────────────────────────────────────
 
 _SAMPLE_SESSIONS = [

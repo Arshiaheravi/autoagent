@@ -409,8 +409,10 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
 
     Returns a dict suitable for writing to .claude/settings.local.json.
     Hooks:
-      - PreToolUse: Block Write/Edit to .gitignored paths via git check-ignore
-      - PostToolUse: Run Python syntax check on written/edited .py files
+      - PreToolUse (Write|Edit): Block edits to .gitignored paths
+      - PreToolUse (Bash): Block dangerous commands (rm -rf, force push, drop table)
+      - PostToolUse (Write|Edit): Python syntax check on .py files
+      - PostToolUse (Write|Edit): Auto-run relevant pytest after .py file edits
     """
     # PreToolUse: block edits to gitignored files
     gitignore_check = (
@@ -424,6 +426,19 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
         "\""
     )
 
+    # PreToolUse: block dangerous bash commands
+    dangerous_cmd_check = (
+        "python3 -c \""
+        "import sys, json, re; "
+        "d = json.load(sys.stdin); "
+        "c = d.get('tool_input', {}).get('command', ''); "
+        "patterns = [r'rm\\s+-rf\\s+/', r'git\\s+push\\s+.*--force', "
+        "r'git\\s+reset\\s+--hard', r'DROP\\s+TABLE', r'DROP\\s+DATABASE']; "
+        "blocked = any(re.search(p, c, re.IGNORECASE) for p in patterns); "
+        "sys.exit(2) if blocked else sys.exit(0)"
+        "\""
+    )
+
     # PostToolUse: syntax-check .py files after Write/Edit
     syntax_check = (
         "python3 -c \""
@@ -431,6 +446,20 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
         "d = json.load(sys.stdin); "
         "p = d.get('tool_input', {}).get('file_path', ''); "
         "py_compile.compile(p, doraise=True) if p.endswith('.py') else None"
+        "\""
+    )
+
+    # PostToolUse: auto-run relevant test file after .py edits
+    auto_test = (
+        "python3 -c \""
+        "import sys, json, subprocess, os; "
+        "d = json.load(sys.stdin); "
+        "p = d.get('tool_input', {}).get('file_path', ''); "
+        "exit() if not p.endswith('.py') else None; "
+        "d2 = os.path.dirname(p); bn = os.path.basename(p); "
+        "tf = os.path.join(d2, 'test_' + bn) if not bn.startswith('test_') else p; "
+        "subprocess.run(['python3', '-m', 'pytest', tf, '-x', '-q'], "
+        "capture_output=True) if os.path.exists(tf) else None"
         "\""
     )
 
@@ -442,13 +471,20 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
                     "hooks": [
                         {"type": "command", "command": gitignore_check}
                     ],
-                }
+                },
+                {
+                    "matcher": "Bash",
+                    "hooks": [
+                        {"type": "command", "command": dangerous_cmd_check}
+                    ],
+                },
             ],
             "PostToolUse": [
                 {
                     "matcher": "Write|Edit",
                     "hooks": [
-                        {"type": "command", "command": syntax_check}
+                        {"type": "command", "command": syntax_check},
+                        {"type": "command", "command": auto_test},
                     ],
                 }
             ],
