@@ -6,6 +6,7 @@ autoagent_agency.egg-info/dependency_links.txt
 autoagent_agency.egg-info/entry_points.txt
 autoagent_agency.egg-info/top_level.txt
 engine/__init__.py
+engine/agent_utils.py
 engine/cli.py
 engine/cli_commands.py
 engine/conftest.py
@@ -41,5 +42,6 @@ engine/test_orchestrator.py
 engine/test_packaging.py
 engine/test_registry.py
 engine/test_run.py
+engine/test_runner.py
 engine/test_session_helpers.py
 engine/test_task_graph.py
