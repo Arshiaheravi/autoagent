@@ -3904,5 +3904,28 @@
       "failures": 0,
       "notes": "No frontend changes"
     }
+  },
+  {
+    "session": 48,
+    "date": "2026-03-28",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Added lifetime and weekly cost summaries to autoagent status so users see total spend at a glance",
+    "files": [
+      "engine/session_helpers.py",
+      "engine/run.py",
+      "engine/test_session_helpers.py"
+    ],
+    "tests": {
+      "before": 289,
+      "after": 293,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No frontend changes"
+    }
   }
 ]
