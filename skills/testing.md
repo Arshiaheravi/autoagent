@@ -57,6 +57,9 @@ Before writing ANY feature code, state the full verification criteria:
 ```
 Feature is done when ALL criteria pass — not when the code looks correct.
 
+## WORD-BOUNDARY MATCHING FOR TERM SEARCHES
+When testing for presence or absence of specific terms in generated content (e.g. jargon detection, keyword validation), always use word-boundary regex (`re.search(rf"\b{term}\b", text)`) — substring matching produces false positives on embedded substrings (e.g. "orm" matching "format").
+
 ## END-TO-END VERIFICATION (not just unit tests)
 After unit tests pass, verify as a real user would:
 ```bash
