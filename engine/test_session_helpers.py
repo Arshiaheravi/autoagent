@@ -413,3 +413,17 @@ def test_backwards_compat_reexports():
     assert callable(sh.get_session_type)
     assert callable(sh.generate_hooks_config)
     assert callable(sh.write_hooks_config)
+
+
+def test_hooks_importable_from_session_hooks():
+    """Hooks functions are importable from session_hooks module."""
+    import session_hooks
+    assert callable(session_hooks.generate_hooks_config)
+    assert callable(session_hooks.write_hooks_config)
+
+
+def test_session_analytics_under_300_lines():
+    """session_analytics.py must stay under 300 lines after extraction."""
+    sa_path = Path(__file__).parent / "session_analytics.py"
+    line_count = len(sa_path.read_text().splitlines())
+    assert line_count <= 300, f"session_analytics.py is {line_count} lines (limit: 300)"
