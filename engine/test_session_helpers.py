@@ -293,3 +293,45 @@ def test_filter_sessions_search(tmp_path):
     result = sh.filter_sessions(sf, search="ndvi")
     assert len(result) == 1
     assert result[0]["session"] == 5
+
+
+# ── lifetime_cost_summary ──────────────────────────────────
+
+def test_lifetime_cost_summary(tmp_path):
+    """lifetime_cost_summary sums ALL date entries from budget file."""
+    bf = tmp_path / "daily_budget.json"
+    bf.write_text(json.dumps({
+        "2026-03-25": 1.50,
+        "2026-03-26": 2.25,
+        "2026-03-27": 0.75,
+        "2026-03-28": 3.00,
+    }))
+    assert sh.lifetime_cost_summary(bf) == pytest.approx(7.50)
+
+
+def test_lifetime_cost_missing_file(tmp_path):
+    """lifetime_cost_summary returns 0.0 when budget file doesn't exist."""
+    assert sh.lifetime_cost_summary(tmp_path / "nope.json") == 0.0
+
+
+# ── weekly_cost_summary ────────────────────────────────────
+
+def test_weekly_cost_summary(tmp_path):
+    """weekly_cost_summary sums only entries from the last 7 days."""
+    bf = tmp_path / "daily_budget.json"
+    bf.write_text(json.dumps({
+        "2026-03-15": 10.00,  # older than 7 days — excluded
+        "2026-03-22": 1.00,   # 6 days ago — included
+        "2026-03-25": 2.00,   # 3 days ago — included
+        "2026-03-28": 3.00,   # today — included
+    }))
+    with patch("session_helpers.date") as mock_date:
+        mock_date.today.return_value = __import__("datetime").date(2026, 3, 28)
+        mock_date.fromisoformat = __import__("datetime").date.fromisoformat
+        result = sh.weekly_cost_summary(bf)
+    assert result == pytest.approx(6.00)
+
+
+def test_weekly_cost_missing_file(tmp_path):
+    """weekly_cost_summary returns 0.0 when budget file doesn't exist."""
+    assert sh.weekly_cost_summary(tmp_path / "nope.json") == 0.0

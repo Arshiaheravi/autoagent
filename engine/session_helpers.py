@@ -9,6 +9,7 @@ frontend detection, test gates, and template syncing.
 import json
 import re
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
 
 from registry import ProjectContext
@@ -17,6 +18,40 @@ from constraint_checker import (
     extract_constraints, extract_all_constraints,
     classify_constraint, check_file_constraints,
 )
+
+
+# ── Cost summaries ───────────────────────────────────────────
+def lifetime_cost_summary(budget_file: Path) -> float:
+    """Sum all date entries in daily_budget.json. Returns 0.0 if file missing."""
+    if not budget_file.exists():
+        return 0.0
+    try:
+        data = json.loads(budget_file.read_text(encoding="utf-8"))
+    except Exception:
+        return 0.0
+    return sum(v for v in data.values() if isinstance(v, (int, float)))
+
+
+def weekly_cost_summary(budget_file: Path) -> float:
+    """Sum entries from the last 7 days in daily_budget.json. Returns 0.0 if file missing."""
+    if not budget_file.exists():
+        return 0.0
+    try:
+        data = json.loads(budget_file.read_text(encoding="utf-8"))
+    except Exception:
+        return 0.0
+    cutoff = date.today() - timedelta(days=7)
+    total = 0.0
+    for k, v in data.items():
+        if not isinstance(v, (int, float)):
+            continue
+        try:
+            d = date.fromisoformat(k)
+        except ValueError:
+            continue
+        if d > cutoff:
+            total += v
+    return total
 
 
 # ── Session analytics ────────────────────────────────────────

@@ -25,7 +25,7 @@ from session_helpers import (
     detect_frontend_changes, capture_screenshot,
     _detect_agent, _extract_test_command, _pre_push_gate,
     _constraint_gate, _sync_templates, parse_session_analytics,
-    write_hooks_config,
+    write_hooks_config, lifetime_cost_summary, weekly_cost_summary,
 )
 
 # V1 launcher.py at repo root shadows engine/launcher.py — use importlib
@@ -243,8 +243,12 @@ def show_status(ctx: ProjectContext):
     # Session analytics from sessions.json
     analytics = parse_session_analytics(ctx.sessions_file)
 
+    lifetime = lifetime_cost_summary(ctx.budget_file)
+    weekly = weekly_cost_summary(ctx.budget_file)
+
     print(f"\n  ┌─── {ctx.name} ───")
     print(f"  │ Budget today: ${spent:.4f} / ${limit:.2f}")
+    print(f"  │ Last 7 days: ${weekly:.4f}  │  Lifetime: ${lifetime:.4f}")
     print(f"  │ Sessions: {analytics['total_sessions']}  │  Tests: {analytics['test_count_latest']} (+{analytics['tests_added']} added)")
     if analytics["avg_quality"]:
         print(f"  │ Avg quality: {analytics['avg_quality']}/100")
