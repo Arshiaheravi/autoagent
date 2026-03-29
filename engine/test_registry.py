@@ -328,3 +328,28 @@ def test_validate_missing_backlog(fake_project, isolated_agency_home):
 
     warnings = registry.validate_project(ctx)
     assert any("backlog" in w.lower() for w in warnings)
+
+
+# ── Registry split: registry_utils.py ──
+
+def test_registry_under_300_lines():
+    """registry.py must stay under 300 lines after extraction."""
+    import inspect
+    source_file = inspect.getfile(registry)
+    line_count = len(Path(source_file).read_text().splitlines())
+    assert line_count < 300, f"registry.py is {line_count} lines, must be < 300"
+
+
+def test_promote_skill_from_new_module(fake_project, isolated_agency_home):
+    """promote_skill is importable from registry_utils and works correctly."""
+    import registry_utils
+    ctx = registry.register("myproj", fake_project)
+    project_skills = ctx.project_home / "skills"
+    project_skills.mkdir(exist_ok=True)
+    (project_skills / "my-skill.md").write_text("# My Skill\nContent here")
+
+    registry_utils.promote_skill("myproj", "my-skill")
+
+    shared = isolated_agency_home / "skills" / "my-skill.md"
+    assert shared.exists()
+    assert "Content here" in shared.read_text()
