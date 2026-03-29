@@ -20,6 +20,7 @@ engine/launcher.py
 engine/memory.py
 engine/orchestrator.py
 engine/registry.py
+engine/registry_utils.py
 engine/run.py
 engine/runner.py
 engine/session_analytics.py

@@ -8,46 +8,64 @@
 
 ---
 
-### 95. Regenerative scorecard page at /regenerativo
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/regenerative-score
-- Farm/field selector → score gauge (0-100) + breakdown cards (organic %, soil carbon, treatment history, ancestral methods)
-- Tests: page loads, score renders, breakdown cards show, empty state for no data
-- WHY: FODECIJAL's regenerative narrative in one visual — proves platform drives sustainable agriculture outcomes
+### 97. TEK ancestral knowledge validation page at /tek
+- API exists: GET /api/intel/tek-validation
+- Method cards with trust scores from farmer feedback, usage counts, effectiveness ratings, regional context
+- Tests: page loads, method cards render with trust scores, filter by method type works
+- WHY: VALIDATES traditional knowledge with data — core FODECIJAL differentiator. No competitor does this.
 
-### 96. Soil carbon sequestration report at /carbono
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/carbon + /api/farms/{farm_id}/carbon
-- Farm/field selector → carbon trends chart + CO2e equivalent + stats strip + per-field breakdown
-- Tests: page loads, chart renders, stats update, farm-level aggregate shows, empty state
-- WHY: Carbon MRV at zero marginal cost differentiates cultivOS from $10-50K competitors — ESG appeal for FODECIJAL
+### 98. Comprehensive field intelligence page at /inteligencia
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/intelligence
+- Farm/field selector → unified view showing ALL Cerebro data: health, NDVI, thermal, soil, microbiome, weather, growth stage, disease risk, yield prediction, carbon, treatments, sensor fusion
+- Tests: page loads, all data sections render, empty sections show placeholder, farm/field selector works
+- WHY: The "one page to rule them all" — shows the complete AI intelligence pipeline in a single view for FODECIJAL demo
 
-### 97. Anomaly detection center at /anomalias
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/anomalies
-- Farm/field selector → anomaly timeline cards (health drops >15pt, NDVI >20%, thermal spikes) + severity badges
-- Tests: page loads, anomaly cards render, severity color coding, empty state for no anomalies
-- WHY: Proactive AI catching problems before farmers notice — proves Cerebro intelligence value
+### 99. Seasonal comparison page at /estaciones
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/seasonal-comparison
+- Farm/field selector → side-by-side temporal (rainy) vs secas (dry) season comparison: health scores, treatments applied, NDVI averages
+- Tests: page loads, season cards render with metrics, comparison table shows deltas
+- WHY: Shows how management practices translate across Jalisco's agricultural seasons — proves platform understands local agronomic cycles
 
-### 98. Microbiome health page at /microbioma
-- API exists: data within intelligence endpoint + microbiome analysis service
-- Farm/field selector → fungi/bacteria ratios, microbial diversity index, treatment impact on microbiome
-- Tests: page loads, ratios render, diversity index shows, empty state
-- WHY: Soil microbiome is cutting-edge regenerative agriculture indicator — differentiates cultivOS from satellite-only competitors
+### 100. Yield prediction page at /rendimiento
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/yield
+- Farm/field selector → yield estimate card (predicted kg/ha, ±uncertainty band), contributing factors breakdown (health score, NDVI, soil, weather), confidence level
+- Tests: page loads, yield card renders with estimate range, farm/field selector works, empty state shows placeholder
+- WHY: AI predicting crop outcomes = strongest FODECIJAL value prop. Yield → revenue → ROI. Every farm wants to know "how much will I harvest?"
 
-### 92. Crop rotation planner page at /rotacion
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/rotation
-- Field selector → visual rotation calendar showing suggested crops per season with soil benefit notes
-- Tests: page loads, rotation plan renders, season cards show crop + benefit, empty state for no data
-- WHY: Regenerative agriculture showcase — rotation is core to soil health, directly supports FODECIJAL regenerative narrative
+### 101. Unified action timeline page at /acciones
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/action-timeline
+- Farm/field selector → 7-day calendar of recommended actions (irrigation, treatments, monitoring), priority badges, action type icons
+- Tests: page loads, action cards render with dates and priorities, farm/field selector works
+- WHY: Actionable intelligence in one view — FODECIJAL reviewers see the AI telling farmers exactly what to do each day
 
-### 93. Drone mission planner page at /mision
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/mission-plan
-- Farm/field selector → mission type dropdown → generate button → waypoint list, coverage area, estimated flight time
-- Tests: page loads, mission form renders, generate triggers API call, results display waypoints
-- WHY: Automated flight planning proves AI-driven drone operations — key FODECIJAL hardware+intelligence differentiator
+### 102. Data completeness dashboard at /completitud
+- API exists: GET /api/farms/{farm_id}/data-completeness
+- Farm selector → completeness score (0-100%), breakdown by data source (NDVI, thermal, soil, weather, treatments), missing data recommendations
+- Tests: page loads, completeness score renders, breakdown cards show per-source status
+- WHY: Shows platform self-awareness — AI knows what data it has and what it needs. Trust signal for FODECIJAL reviewers evaluating TRL maturity
+
+### 103. Seasonal alerts page at /alertas-estacionales
+- API exists: GET /api/farms/{farm_id}/seasonal-alerts
+- Farm selector → TEK calendar-based alerts for current season, crop-specific preparacion/siembra/cosecha/mantenimiento alerts with timing
+- Tests: page loads, alert cards render with type badges, farm selector works
+- WHY: Ancestral knowledge (TEK) driving real-time alerts — core FODECIJAL differentiator. No competitor connects indigenous calendars to actionable field alerts
+
+### 104. Intervention ranking page at /intervenciones
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/intervention-scores
+- Farm/field selector → ranked treatment cards sorted by predicted impact, cost-effectiveness ratio, organic/ancestral badges
+- Tests: page loads, intervention cards render sorted by score, farm/field selector works
+- WHY: AI-prioritized treatment recommendations with cost analysis — shows Cerebro making economically optimal regenerative decisions
+
+### 105. Treatment effectiveness report page at /efectividad
+- API exists: GET /api/intel/treatment-effectiveness-report
+- Cross-farm treatment effectiveness analysis — which treatments work best, before/after health deltas, usage frequency
+- Tests: page loads, effectiveness cards render with delta values, stats strip shows aggregate metrics
+- WHY: Evidence-based treatment validation — proves the platform learns what works over time. Critical for FODECIJAL's "scientific rigor" criterion
 
 ---
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
-- Reference architecture: Farmer.Chat (830K users, $0.35/farmer) — see knowledge.md "WhatsApp Reference Architecture"
+- Reference architecture: Farmer.Chat (1M+ users, $0.35/farmer) — see knowledge.md "WhatsApp Reference Architecture"
 - Pattern: Whisper ASR → translate to English → Claude API RAG → translate to Spanish → TTS
 ### 21. Voice-to-insight pipeline (blocked on WhatsApp)

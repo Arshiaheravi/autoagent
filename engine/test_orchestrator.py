@@ -295,6 +295,37 @@ def test_detect_agent_skips_nonexistent(project_with_agents):
     assert result is None
 
 
+# ── Module size constraint ──
+
+def test_orchestrator_under_300_lines():
+    """orchestrator.py stays under 300-line hard limit after extraction."""
+    orch_file = Path(__file__).parent / "orchestrator.py"
+    line_count = len(orch_file.read_text(encoding="utf-8").splitlines())
+    assert line_count < 300, f"orchestrator.py is {line_count} lines (limit: 300)"
+
+
+# ── agent_utils module ──
+
+def test_generate_agent_from_new_module():
+    """generate_agent_md is importable from agent_utils (the new home)."""
+    import agent_utils
+    content = agent_utils.generate_agent_md(
+        name="soil-scientist",
+        description="Analyzes soil composition",
+        project_name="cultivOS",
+    )
+    assert "Soil Scientist" in content
+    assert "cultivOS" in content
+
+
+def test_list_agents_from_new_module(project_with_agents):
+    """list_agents is importable from agent_utils."""
+    import agent_utils
+    agents = agent_utils.list_agents(project_with_agents)
+    names = {a["name"] for a in agents}
+    assert "crop-analyst" in names
+
+
 # ── Auto-backlog generation ──
 
 def test_auto_backlog_skips_when_enough(project_with_agents):
