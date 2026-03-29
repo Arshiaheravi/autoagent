@@ -248,3 +248,27 @@ def test_cmd_validate_no_args(capsys):
     cli.cmd_validate([])
     out = capsys.readouterr().out
     assert "Usage" in out or "usage" in out.lower()
+
+
+# ---------- cmd_logs ----------
+
+def test_cmd_logs(capsys, tmp_path):
+    """cmd_logs with --type work --last 2 filters and prints formatted output."""
+    proj = tmp_path / "logproj"
+    proj.mkdir()
+    ctx = registry.register("logproj", str(proj))
+    # Write sessions.json into the project home
+    sessions_data = [
+        {"session": 1, "type": "work", "date": "2026-03-26", "summary": "Built feature A"},
+        {"session": 2, "type": "meta", "date": "2026-03-26", "summary": "Improved prompts"},
+        {"session": 3, "type": "work", "date": "2026-03-27", "summary": "Built feature B"},
+        {"session": 4, "type": "work", "date": "2026-03-28", "summary": "Added soil endpoint"},
+    ]
+    ctx.sessions_file.write_text(json.dumps(sessions_data), encoding="utf-8")
+    cli.cmd_logs(["logproj", "--type", "work", "--last", "2"])
+    out = capsys.readouterr().out
+    # Should show only the last 2 work sessions
+    assert "Built feature B" in out
+    assert "Added soil endpoint" in out
+    assert "Improved prompts" not in out
+    assert "Built feature A" not in out

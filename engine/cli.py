@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from registry import register, get, list_projects, remove, migrate_v1, promote_skill, extract_universal_rules, validate_project, AGENCY_HOME
 from run import run_project, run_continuous, show_status, ask_mode
+from session_helpers import filter_sessions
 from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents
 from dashboard_server import serve as serve_dashboard
@@ -44,6 +45,7 @@ def print_usage():
     autoagent agent create <project> <name> "desc" Create a new agent from description
     autoagent skill promote <project> <skill>     Promote a project skill to shared
     autoagent dashboard                           Open live dashboard (localhost:8080)
+    autoagent logs <project> [options]             Show filtered session history
     autoagent validate <project>                  Check project health
     autoagent remove <project>                    Unregister a project
 
@@ -290,6 +292,58 @@ def cmd_validate(args):
     print()
 
 
+def cmd_logs(args):
+    if not args:
+        print("  Usage: autoagent logs <project> [--type work|meta|brain] [--last N] [--search \"term\"]")
+        return
+
+    project_name = args[0]
+    rest = args[1:]
+
+    try:
+        ctx = get(project_name)
+    except KeyError as e:
+        print(f"  Error: {e}")
+        return
+
+    session_type = None
+    last_n = None
+    search = None
+
+    if "--type" in rest:
+        idx = rest.index("--type")
+        if idx + 1 < len(rest):
+            session_type = rest[idx + 1]
+    if "--last" in rest:
+        idx = rest.index("--last")
+        if idx + 1 < len(rest):
+            last_n = int(rest[idx + 1])
+    if "--search" in rest:
+        idx = rest.index("--search")
+        if idx + 1 < len(rest):
+            search = rest[idx + 1]
+
+    sessions = filter_sessions(
+        ctx.sessions_file,
+        session_type=session_type,
+        last_n=last_n,
+        search=search,
+    )
+
+    if not sessions:
+        print(f"\n  No sessions found for {project_name} with those filters.")
+        return
+
+    print(f"\n  Session logs for {project_name} ({len(sessions)} results):\n")
+    for s in sessions:
+        sid = s.get("session", "?")
+        stype = s.get("type", "?")
+        date = s.get("date", "")
+        summary = s.get("summary", "")
+        print(f"  #{sid:<4} [{stype:<5}] {date}  {summary}")
+    print()
+
+
 def cmd_remove(args):
     if not args:
         print("  Usage: autoagent remove <project>")
@@ -318,6 +372,7 @@ def main():
         "intake": lambda: cmd_intake(rest),
         "agent": lambda: cmd_agent(rest),
         "skill": lambda: cmd_skill(rest),
+        "logs": lambda: cmd_logs(rest),
         "validate": lambda: cmd_validate(rest),
         "dashboard": lambda: serve_dashboard(),
         "init": lambda: init_agency(AGENCY_HOME),

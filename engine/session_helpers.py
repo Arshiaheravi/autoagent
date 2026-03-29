@@ -82,6 +82,42 @@ def parse_session_analytics(sessions_file: Path) -> dict:
     }
 
 
+# ── Session filtering ────────────────────────────────────────
+def filter_sessions(
+    sessions_file: Path,
+    session_type: str | None = None,
+    last_n: int | None = None,
+    search: str | None = None,
+) -> list[dict]:
+    """Filter sessions from sessions.json by type, recency, and/or search term.
+
+    Filters are applied in order: type → search → last_n.
+    Returns list of matching session dicts (oldest-first within the result).
+    """
+    if not sessions_file.exists():
+        return []
+    try:
+        sessions = json.loads(sessions_file.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if not sessions:
+        return []
+
+    result = list(sessions)
+
+    if session_type:
+        result = [s for s in result if s.get("type") == session_type]
+
+    if search:
+        term = search.lower()
+        result = [s for s in result if term in s.get("summary", "").lower()]
+
+    if last_n is not None and last_n > 0:
+        result = result[-last_n:]
+
+    return result
+
+
 # ── Quality score ─────────────────────────────────────────────
 def compute_quality_score(
     tasks_completed: int, tests_added: int, tests_broken: int, retries: int

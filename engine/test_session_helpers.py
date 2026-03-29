@@ -254,3 +254,42 @@ def test_posttooluse_runs_lint(tmp_path):
             commands = [h["command"] for h in group["hooks"]]
             assert any("python3" in c and "syntax" in c.lower() or "py_compile" in c or "compile" in c for c in commands), \
                 f"Expected syntax check command, got {commands}"
+
+
+# ── filter_sessions ──────────────────────────────────────────
+
+_SAMPLE_SESSIONS = [
+    {"session": 1, "type": "work", "date": "2026-03-26", "summary": "Built dashboard page"},
+    {"session": 2, "type": "meta", "date": "2026-03-26", "summary": "Fixed prompt drift"},
+    {"session": 3, "type": "work", "date": "2026-03-27", "summary": "Added soil endpoint"},
+    {"session": 4, "type": "brain", "date": "2026-03-27", "summary": "Researched new techniques"},
+    {"session": 5, "type": "work", "date": "2026-03-28", "summary": "Built NDVI pipeline"},
+]
+
+
+def test_filter_sessions_by_type(tmp_path):
+    """filter_sessions with session_type returns only sessions of that type."""
+    sf = tmp_path / "sessions.json"
+    _write_sessions(sf, _SAMPLE_SESSIONS)
+    result = sh.filter_sessions(sf, session_type="work")
+    assert len(result) == 3
+    assert all(s["type"] == "work" for s in result)
+
+
+def test_filter_sessions_last_n(tmp_path):
+    """filter_sessions with last_n returns N most recent sessions."""
+    sf = tmp_path / "sessions.json"
+    _write_sessions(sf, _SAMPLE_SESSIONS)
+    result = sh.filter_sessions(sf, last_n=2)
+    assert len(result) == 2
+    assert result[0]["session"] == 4
+    assert result[1]["session"] == 5
+
+
+def test_filter_sessions_search(tmp_path):
+    """filter_sessions with search term matches summary text (case-insensitive)."""
+    sf = tmp_path / "sessions.json"
+    _write_sessions(sf, _SAMPLE_SESSIONS)
+    result = sh.filter_sessions(sf, search="ndvi")
+    assert len(result) == 1
+    assert result[0]["session"] == 5
