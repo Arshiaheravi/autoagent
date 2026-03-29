@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 import cli
+import cli_commands
 import registry
 
 
@@ -33,14 +34,14 @@ def test_cmd_list_with_projects(capsys, tmp_path):
 
 def test_cmd_run_no_args(capsys):
     """cmd_run with no args prints an error about specifying a project."""
-    cli.cmd_run([])
+    cli_commands.cmd_run([])
     out = capsys.readouterr().out
     assert "Error" in out
 
 
 def test_cmd_run_unknown_project(capsys):
     """cmd_run with a non-existent project prints an error."""
-    cli.cmd_run(["nonexistent"])
+    cli_commands.cmd_run(["nonexistent"])
     out = capsys.readouterr().out
     assert "Error" in out
 
@@ -50,7 +51,7 @@ def test_cmd_run_invalid_type(capsys, tmp_path):
     proj = tmp_path / "testproj"
     proj.mkdir()
     registry.register("testproj", str(proj))
-    cli.cmd_run(["testproj", "--type", "bogus"])
+    cli_commands.cmd_run(["testproj", "--type", "bogus"])
     out = capsys.readouterr().out
     assert "unknown session type" in out
 
@@ -60,8 +61,8 @@ def test_cmd_run_test_mode(tmp_path):
     proj = tmp_path / "testproj"
     proj.mkdir()
     registry.register("testproj", str(proj))
-    with patch.object(cli, "run_project") as mock_run:
-        cli.cmd_run(["testproj", "--test"])
+    with patch.object(cli_commands, "run_project") as mock_run:
+        cli_commands.cmd_run(["testproj", "--test"])
         mock_run.assert_called_once()
         _, kwargs = mock_run.call_args
         assert kwargs["test_mode"] is True
@@ -72,8 +73,8 @@ def test_cmd_run_once_and_type(tmp_path):
     proj = tmp_path / "testproj"
     proj.mkdir()
     registry.register("testproj", str(proj))
-    with patch.object(cli, "run_project") as mock_run:
-        cli.cmd_run(["testproj", "--once", "--type", "meta", "--test"])
+    with patch.object(cli_commands, "run_project") as mock_run:
+        cli_commands.cmd_run(["testproj", "--once", "--type", "meta", "--test"])
         mock_run.assert_called_once()
         _, kwargs = mock_run.call_args
         assert kwargs["tasks_limit"] == 1
@@ -148,9 +149,9 @@ def test_cmd_run_continuous_calls_run_continuous(tmp_path):
     proj = tmp_path / "testproj"
     proj.mkdir()
     registry.register("testproj", str(proj))
-    with patch.object(cli, "run_continuous") as mock_cont, \
-         patch.object(cli, "ask_mode", return_value="cli"):
-        cli.cmd_run(["testproj", "--continuous", "--test"])
+    with patch.object(cli_commands, "run_continuous") as mock_cont, \
+         patch.object(cli_commands, "ask_mode", return_value="cli"):
+        cli_commands.cmd_run(["testproj", "--continuous", "--test"])
         mock_cont.assert_called_once()
         called_contexts = mock_cont.call_args[0][0]
         assert len(called_contexts) == 1
@@ -165,8 +166,8 @@ def test_cmd_run_continuous_all_round_robin(tmp_path):
     p2.mkdir()
     registry.register("proj1", str(p1))
     registry.register("proj2", str(p2))
-    with patch.object(cli, "run_continuous") as mock_cont:
-        cli.cmd_run(["--continuous", "--all"])
+    with patch.object(cli_commands, "run_continuous") as mock_cont:
+        cli_commands.cmd_run(["--continuous", "--all"])
         mock_cont.assert_called_once()
         called_contexts = mock_cont.call_args[0][0]
         names = [c.name for c in called_contexts]
@@ -179,9 +180,9 @@ def test_cmd_run_continuous_until(tmp_path):
     proj = tmp_path / "testproj"
     proj.mkdir()
     registry.register("testproj", str(proj))
-    with patch.object(cli, "run_continuous") as mock_cont, \
-         patch.object(cli, "ask_mode", return_value="cli"):
-        cli.cmd_run(["testproj", "--continuous", "--until", "09:00", "--test"])
+    with patch.object(cli_commands, "run_continuous") as mock_cont, \
+         patch.object(cli_commands, "ask_mode", return_value="cli"):
+        cli_commands.cmd_run(["testproj", "--continuous", "--until", "09:00", "--test"])
         mock_cont.assert_called_once()
         kwargs = mock_cont.call_args[1]
         assert kwargs.get("until") == "09:00"
@@ -191,7 +192,7 @@ def test_cmd_run_continuous_until(tmp_path):
 
 def test_cmd_skill_no_args(capsys):
     """cmd_skill with no args prints usage."""
-    cli.cmd_skill([])
+    cli_commands.cmd_skill([])
     out = capsys.readouterr().out
     assert "Usage" in out
 
@@ -206,7 +207,7 @@ def test_cmd_skill_promote(capsys, tmp_path):
     project_skills.mkdir(exist_ok=True)
     (project_skills / "my-skill.md").write_text("# My Skill")
 
-    cli.cmd_skill(["promote", "myproj", "my-skill"])
+    cli_commands.cmd_skill(["promote", "myproj", "my-skill"])
     out = capsys.readouterr().out
     assert "Promoted" in out
     assert "my-skill" in out
@@ -217,7 +218,7 @@ def test_cmd_skill_promote_missing_skill(capsys, tmp_path):
     proj = tmp_path / "myproj"
     proj.mkdir()
     registry.register("myproj", str(proj))
-    cli.cmd_skill(["promote", "myproj", "nope"])
+    cli_commands.cmd_skill(["promote", "myproj", "nope"])
     out = capsys.readouterr().out
     assert "Error" in out
 
@@ -238,14 +239,14 @@ def test_cmd_validate(capsys, tmp_path):
     proj.mkdir()
     ctx = registry.register("testproj", str(proj))
     # No agents, no backlog — should have warnings
-    cli.cmd_validate(["testproj"])
+    cli_commands.cmd_validate(["testproj"])
     out = capsys.readouterr().out
     assert "Warning" in out or "warning" in out.lower()
 
 
 def test_cmd_validate_no_args(capsys):
     """cmd_validate with no args prints usage."""
-    cli.cmd_validate([])
+    cli_commands.cmd_validate([])
     out = capsys.readouterr().out
     assert "Usage" in out or "usage" in out.lower()
 
@@ -265,10 +266,25 @@ def test_cmd_logs(capsys, tmp_path):
         {"session": 4, "type": "work", "date": "2026-03-28", "summary": "Added soil endpoint"},
     ]
     ctx.sessions_file.write_text(json.dumps(sessions_data), encoding="utf-8")
-    cli.cmd_logs(["logproj", "--type", "work", "--last", "2"])
+    cli_commands.cmd_logs(["logproj", "--type", "work", "--last", "2"])
     out = capsys.readouterr().out
     # Should show only the last 2 work sessions
     assert "Built feature B" in out
     assert "Added soil endpoint" in out
     assert "Improved prompts" not in out
     assert "Built feature A" not in out
+
+
+# ---------- module split checks ----------
+
+def test_cli_py_under_300_lines():
+    """cli.py must stay under 300 lines."""
+    cli_file = Path(__file__).parent / "cli.py"
+    line_count = len(cli_file.read_text().splitlines())
+    assert line_count <= 300, f"cli.py is {line_count} lines (limit: 300)"
+
+
+def test_cli_commands_module_exists():
+    """cli_commands.py must exist as a separate module."""
+    cli_commands_file = Path(__file__).parent / "cli_commands.py"
+    assert cli_commands_file.exists(), "cli_commands.py not found"

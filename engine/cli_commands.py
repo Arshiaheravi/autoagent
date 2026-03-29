@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AutoAgent Agency — Complex CLI Command Handlers
+
+Extracted from cli.py to keep it under 300 lines.
+Contains: cmd_run, cmd_agent, cmd_skill, cmd_logs, cmd_validate.
+"""
+from registry import get, list_projects, validate_project
+from runner import run_project, run_continuous, show_status, ask_mode
+from session_helpers import filter_sessions
+from orchestrator import generate_agent_md, list_agents
+
+
+def cmd_run(args):
+    if not args:
+        print("  Error: specify a project name. Run: autoagent list")
+        return
+
+    rest = list(args)
+
+    continuous = "--continuous" in rest
+    run_all = "--all" in rest
+    until_time = None
+    forced_type = None
+    test_mode = "--test" in rest
+    tasks_limit = None
+
+    if "--until" in rest:
+        idx = rest.index("--until")
+        if idx + 1 < len(rest):
+            until_time = rest[idx + 1]
+    if "--once" in rest:
+        tasks_limit = 1
+    if "--tasks" in rest:
+        idx = rest.index("--tasks")
+        if idx + 1 < len(rest):
+            tasks_limit = int(rest[idx + 1])
+    if "--type" in rest:
+        idx = rest.index("--type")
+        if idx + 1 < len(rest):
+            forced_type = rest[idx + 1]
+            if forced_type not in ("work", "meta", "brain", "deep"):
+                print(f"  Error: unknown session type '{forced_type}'")
+                return
+
+    # Continuous + --all mode: round-robin across all registered projects
+    if continuous and run_all:
+        projects = list_projects()
+        if not projects:
+            print("  Error: no projects registered. Run: autoagent register <name> <path>")
+            return
+        contexts = []
+        for p in projects:
+            try:
+                ctx = get(p["name"])
+                ctx.ensure_symlink()
+                contexts.append(ctx)
+            except KeyError:
+                pass
+        if not contexts:
+            print("  Error: no valid projects found.")
+            return
+        run_continuous(contexts, until=until_time, forced_type=forced_type)
+        return
+
+    # Need a project name for all other modes
+    project_name = args[0]
+
+    try:
+        ctx = get(project_name)
+    except KeyError as e:
+        print(f"  Error: {e}")
+        return
+
+    # Continuous mode for a single project
+    if continuous:
+        if not test_mode:
+            try:
+                ctx.config["mode"] = ask_mode()
+            except (EOFError, KeyboardInterrupt):
+                ctx.config["mode"] = "cli"
+        ctx.ensure_symlink()
+        run_continuous([ctx], until=until_time, forced_type=forced_type)
+        return
+
+    # Ask mode if not test
+    if not test_mode:
+        try:
+            ctx.config["mode"] = ask_mode()
+        except (EOFError, KeyboardInterrupt):
+            ctx.config["mode"] = "cli"
+        print(f"\n  [AutoAgent] Mode: {ctx.config['mode'].upper()}")
+
+    ctx.ensure_symlink()
+    run_project(ctx, tasks_limit=tasks_limit, forced_type=forced_type, test_mode=test_mode)
+
+
+def cmd_agent(args):
+    if not args or args[0] == "list":
+        project_name = args[1] if len(args) > 1 else None
+        if not project_name:
+            print("  Usage: autoagent agent list <project>")
+            return
+        try:
+            ctx = get(project_name)
+            agents = list_agents(ctx)
+            if not agents:
+                print(f"\n  No agents defined for {project_name}.")
+                return
+            print(f"\n  Agents for {project_name}:")
+            print(f"  {'Name':<25} {'Description'}")
+            print(f"  {'─' * 25} {'─' * 50}")
+            for a in agents:
+                print(f"  {a['name']:<25} {a['description'][:50]}")
+            print()
+        except KeyError as e:
+            print(f"  Error: {e}")
+
+    elif args[0] == "create":
+        if len(args) < 4:
+            print("  Usage: autoagent agent create <project> <agent-name> \"description\"")
+            return
+        project_name, agent_name, description = args[1], args[2], " ".join(args[3:])
+        try:
+            ctx = get(project_name)
+            content = generate_agent_md(agent_name, description, project_name)
+            agent_file = ctx.agents_dir / f"{agent_name}.md"
+            agent_file.write_text(content, encoding="utf-8")
+            print(f"  Created agent '{agent_name}' for {project_name}")
+            print(f"    → {agent_file}")
+            print(f"  Edit the file to refine the agent's expertise and protocols.")
+        except KeyError as e:
+            print(f"  Error: {e}")
+    else:
+        print("  Usage: autoagent agent <list|create> ...")
+
+
+def cmd_skill(args):
+    from registry import promote_skill
+    if not args:
+        print("  Usage: autoagent skill promote <project> <skill>")
+        return
+    if args[0] == "promote":
+        if len(args) < 3:
+            print("  Usage: autoagent skill promote <project> <skill>")
+            return
+        project_name, skill_name = args[1], args[2]
+        try:
+            promote_skill(project_name, skill_name)
+            print(f"  Promoted '{skill_name}' from {project_name} → shared skills")
+        except (KeyError, FileNotFoundError) as e:
+            print(f"  Error: {e}")
+    else:
+        print(f"  Unknown skill subcommand: {args[0]}")
+        print("  Usage: autoagent skill promote <project> <skill>")
+
+
+def cmd_validate(args):
+    if not args:
+        print("  Usage: autoagent validate <project>")
+        return
+    try:
+        ctx = get(args[0])
+    except KeyError as e:
+        print(f"  Error: {e}")
+        return
+    warnings = validate_project(ctx)
+    if not warnings:
+        print(f"\n  {ctx.name}: All checks passed ✓")
+    else:
+        print(f"\n  {ctx.name}: {len(warnings)} warning(s)")
+        for w in warnings:
+            print(f"    ⚠ {w}")
+    print()
+
+
+def cmd_logs(args):
+    if not args:
+        print("  Usage: autoagent logs <project> [--type work|meta|brain] [--last N] [--search \"term\"]")
+        return
+
+    project_name = args[0]
+    rest = args[1:]
+
+    try:
+        ctx = get(project_name)
+    except KeyError as e:
+        print(f"  Error: {e}")
+        return
+
+    session_type = None
+    last_n = None
+    search = None
+
+    if "--type" in rest:
+        idx = rest.index("--type")
+        if idx + 1 < len(rest):
+            session_type = rest[idx + 1]
+    if "--last" in rest:
+        idx = rest.index("--last")
+        if idx + 1 < len(rest):
+            last_n = int(rest[idx + 1])
+    if "--search" in rest:
+        idx = rest.index("--search")
+        if idx + 1 < len(rest):
+            search = rest[idx + 1]
+
+    sessions = filter_sessions(
+        ctx.sessions_file,
+        session_type=session_type,
+        last_n=last_n,
+        search=search,
+    )
+
+    if not sessions:
+        print(f"\n  No sessions found for {project_name} with those filters.")
+        return
+
+    print(f"\n  Session logs for {project_name} ({len(sessions)} results):\n")
+    for s in sessions:
+        sid = s.get("session", "?")
+        stype = s.get("type", "?")
+        date = s.get("date", "")
+        summary = s.get("summary", "")
+        print(f"  #{sid:<4} [{stype:<5}] {date}  {summary}")
+    print()
