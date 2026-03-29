@@ -187,3 +187,26 @@ def test_comparison_sparklines():
     # Each project with 2+ trend points should have an SVG sparkline
     assert html.count("<svg") >= 2  # alpha and beta have 5-point trends
     assert "polyline" in html
+
+
+# ── Component extraction tests ──
+
+def test_comparison_renders_from_components():
+    """render_comparison_html can be imported from dashboard_components directly."""
+    import dashboard_components
+    projects = _make_comparison_projects()
+    html = dashboard_components.render_comparison_html(projects)
+    assert "<table" in html
+    assert "alpha" in html
+    assert "beta" in html
+    # Also verify sparkline is importable from components
+    svg = dashboard_components._sparkline_svg([10, 20, 30])
+    assert "<svg" in svg
+
+
+def test_dashboard_html_under_300_lines():
+    """dashboard_html.py must stay under 300 lines after the split."""
+    from pathlib import Path
+    src = Path(__file__).resolve().parent / "dashboard_html.py"
+    line_count = len(src.read_text().splitlines())
+    assert line_count <= 300, f"dashboard_html.py is {line_count} lines — must be ≤300"
