@@ -55,6 +55,19 @@ py -X utf8 autoagent/launcher.py --once --type brain  # Force BRAIN session
 - `NORTH_STAR.md` — The ONE metric the agent optimizes for
 - `config.json` (optional) — Model choice, budget, interval, git tokens. Defaults work without it.
 
+## Session Persistence (Memory Agent)
+
+On **every conversation start**, check `memory/active_session.md`:
+- If it has unfinished tasks (unchecked `- [ ]` items), **resume from where it left off**. Greet the user with a summary of what's pending.
+- If all tasks are done or the file is empty/idle, start fresh.
+
+When the user gives you a task list:
+1. Write it to `memory/active_session.md` with status, context, and timestamps
+2. Update it as you complete tasks (check boxes, add key decisions)
+3. When all tasks are done, reset the file to idle state
+
+The file is auto-committed and pushed to GitHub via a PostToolUse hook (`scripts/save_session.sh`), so it survives terminal crashes and machine restarts.
+
 ## Key Design Decisions
 
 - The agent picks tasks by North Star impact — pure refactors/cleanup with no metric impact get skipped.
