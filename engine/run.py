@@ -10,7 +10,7 @@ Usage (via CLI):
     autoagent status cultivOS
 """
 import io, json, os, shutil, subprocess, sys, time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 if sys.platform == "win32":
@@ -307,6 +307,9 @@ def run_continuous(contexts: list[ProjectContext], cooldown: int = 60,
         try:
             hh, mm = until.split(":")
             cutoff = datetime.now().replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+            # If cutoff is in the past, it means tomorrow (e.g. --until 07:00 at 23:00)
+            if cutoff <= datetime.now().replace(second=0, microsecond=0) - timedelta(minutes=5):
+                cutoff += timedelta(days=1)
             return datetime.now() >= cutoff
         except Exception:
             return False
