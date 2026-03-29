@@ -20,7 +20,7 @@ RULE: [2026-03-28] When adding a new tagged route, check test_openapi_docs.py fo
 
 ## Consolidated Rules — Architecture Patterns
 
-RULE: [2026-03-29] When resuming a crashed session: (1) read all untracked/modified files FIRST, (2) if all code is written, run tests immediately → audit → commit. Never re-implement. (Consolidated from sessions #108, #110, #132)
+RULE: [2026-03-29] When resuming a crashed session: (1) check git diff + untracked files FIRST, (2) read existing files to assess what's done, (3) for frontend JS: grep all getElementById/querySelector targets and verify each exists in HTML, (4) if all code is written, run tests immediately → audit → commit. Never re-implement. (Consolidated from sessions #108, #110, #132, #171, #172, #176)
 
 RULE: [2026-03-28] Farm dashboard widgets: hidden div in index.html, `loadX(farmId)` in selectFarm Promise.all, hide in closeFarmDetail, fetchJSON with null check. Field detail widgets: HTML section with id, fetchJSON in field page Promise.all, renderX with null guard + placeholder. (Consolidated)
 
@@ -178,6 +178,12 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 
 **Carbon MRV**: cultivOS estimates SOC from existing soil organic matter % — zero marginal cost vs competitors charging $10-50k.
 
+**Regenerative ag market** (2026): 15.97% CAGR, projected $5.77B by 2034. Carbon farming as revenue stream. Biofertilizers reducing chemical dependency 40%. (Source: StartUs Insights)
+
+**LATAM agtech funding ecosystem** (2026): Mexico surpassed Brazil in VC deployment Q2 2025 ($437M, +85% YoY). Guadalajara becoming agtech hub alongside Mexico City. Key investors: Yield Lab LATAM ($50M Opportunity Fund + $20M Ignition Fund for early-stage), Regenera Ventures (Mexico-focused, redeemable equity in agriculture/forestry/food systems). Puna Bio (Series A, Corteva + Gates Foundation) using extremophile microorganisms for soil regeneration, 20K acres in LATAM. cultivOS positioning: early-stage fit for Yield Lab Ignition Fund or Regenera. (Sources: AgFunder News, The Yield Lab LATAM, GrowthList)
+
+**Wikifarmer** (Europe): €7.1M raised March 2026, positioning as "OS for agricultural trade." Validates cultivOS "OS for farming" framing. (Source: EU-Startups)
+
 ## Reference Architectures
 
 **AgriRegion** (arxiv 2512.10114): Region-aware RAG with geospatial metadata injection + region-prioritized re-ranking.
@@ -186,34 +192,33 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 
 **Farmer.Chat** (Digital Green): 1M+ farmers, 16 languages. Voice: Whisper → translate → LLM → translate back → TTS. Key: translate-process-translate-back outperforms direct multilingual generation. Progressive onboarding. $0.35/farmer.
 
-### Session #162 Reflexion — 2026-03-28
-RULE: (activity log trimming rule merged into consolidated rules above)
-
-### Session #164 Reflexion — 2026-03-29
-ACCOMPLISHED: Added /gestion management CRUD page — farm/field create, edit, delete with confirmation dialogs and inline edit modals.
-RULE: (merged into consolidated rule "Before starting a backlog task, check if the widget is already implemented")
-
 ### Session #165 Reflexion — 2026-03-29
 RULE: [2026-03-29] When building a file upload page, use FormData + fetch (not JSON body) — FastAPI UploadFile requires multipart/form-data.
 
-### Session #163 Reflexion — 2026-03-29
-RULE: [2026-03-29] When seeding NDVIResult in tests, columns are ndvi_mean/ndvi_std/ndvi_min/ndvi_max (not mean_ndvi), plus required non-nullable: pixels_total, stress_pct, zones=[].
-
 ### Session #166 Reflexion — 2026-03-29
 RULE: [2026-03-29] When fetching per-item detail data (e.g. effectiveness per treatment), filter to only relevant items first (applied treatments), then use Promise.all for parallel fetches — avoids unnecessary API calls.
+
+
+### Session #173 Reflexion — 2026-03-28 (BRAIN)
+RULE: [2026-03-28] Most arxiv papers on agent techniques are already covered by existing harness rules after 170+ sessions. Diminishing returns on pure research — prioritize failure-driven improvements over exploratory searches.
+
 
 ## Test Suite History
 
 | Date | Tests | Note |
 |------|-------|------|
 | 2026-03-26 | 22 | First tests |
-| 2026-03-26 | 131 | JWT auth |
 | 2026-03-27 | 400 | Heatmap + comparison + intel |
-| 2026-03-28 | 700 | Flight logs + treatment timeline |
 | 2026-03-28 | 923 | Sensor fusion + auth flow |
-| 2026-03-28 | 1047 | Field boundary + demo seeder |
 | 2026-03-28 | 1109 | Enhanced registration form |
-| 2026-03-29 | 1129 | Farm recommendations page (#163) |
-| 2026-03-29 | 1151 | Farm/field management CRUD page (#164) |
-| 2026-03-29 | 1168 | Soil CSV import page (#165) |
-| 2026-03-29 | 1178 | Treatment effectiveness cards (#166) |
+| 2026-03-29 | 1250 | Onboarding wizard (#172) |
+| 2026-03-28 | 1316 | Thermal stress dashboard (#178) |
+
+### Session #177 Reflexion — 2026-03-28
+RULE: [2026-03-28] When building a config/settings page, wire sliders bidirectionally: API response → slider values on load, slider values → PUT body on save. Test both load and save directions.
+
+### Session #178 Reflexion — 2026-03-28
+RULE: [2026-03-28] The soil-history page pattern (IIFE, farm/field selectors, Chart.js, stats strip, data table) is fully reusable for any field-level time-series dashboard. Copy structure, change variable names and API endpoint.
+
+### Session #174 Reflexion — 2026-03-29
+RULE: [2026-03-29] Active token generation (re-stating task scope in 1-2 sentences) refreshes attention to instructions more effectively than passively re-reading prompt files. Use at milestone checkpoints. Cost: ~30 tokens. (Source: Agent Drift ASI arxiv 2601.04170)

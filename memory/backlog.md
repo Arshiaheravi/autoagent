@@ -8,47 +8,29 @@
 
 ---
 
-### 85. Interactive API docs page at /docs-api
-- OpenAPI already served by FastAPI at /docs — create a branded cultivOS API reference page
-- Clean landing page linking to /docs (Swagger) and /redoc with cultivOS branding, Spanish descriptions, example payloads
-- Tests: page loads, links to /docs and /redoc present, cultivOS branding visible
-- WHY: FODECIJAL reviewers evaluating TRL 5-6 want to see developer-ready APIs — shows platform maturity
+### 95. Regenerative scorecard page at /regenerativo
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/regenerative-score
+- Farm/field selector → score gauge (0-100) + breakdown cards (organic %, soil carbon, treatment history, ancestral methods)
+- Tests: page loads, score renders, breakdown cards show, empty state for no data
+- WHY: FODECIJAL's regenerative narrative in one visual — proves platform drives sustainable agriculture outcomes
 
-### 86. Farm overview summary card on dashboard
-- APIs exist: GET /api/farms/{farm_id}/fields, GET /api/farms/{farm_id}/economic-impact, GET /api/farms/{farm_id}/heatmap
-- Add an expanded summary card when farm is selected: field count, total hectares, latest health summary, treatment count, top risk
-- Tests: card renders with seeded farm, shows field count and hectares, shows health summary
-- WHY: Single-glance farm health overview — replaces needing to click into each field individually
+### 96. Soil carbon sequestration report at /carbono
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/carbon + /api/farms/{farm_id}/carbon
+- Farm/field selector → carbon trends chart + CO2e equivalent + stats strip + per-field breakdown
+- Tests: page loads, chart renders, stats update, farm-level aggregate shows, empty state
+- WHY: Carbon MRV at zero marginal cost differentiates cultivOS from $10-50K competitors — ESG appeal for FODECIJAL
 
-### 87. Multi-farm comparison table on intel page
-- API exists: GET /api/intel/farm-comparison — side-by-side farm metrics
-- Existing intel.js already has some comparison — enhance with sortable columns, sparkline trends, export CSV button
-- Tests: comparison table renders, sorting works, CSV export button present
-- WHY: Portfolio-level decision support — FODECIJAL reviewers see intelligence at scale
+### 97. Anomaly detection center at /anomalias
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/anomalies
+- Farm/field selector → anomaly timeline cards (health drops >15pt, NDVI >20%, thermal spikes) + severity badges
+- Tests: page loads, anomaly cards render, severity color coding, empty state for no anomalies
+- WHY: Proactive AI catching problems before farmers notice — proves Cerebro intelligence value
 
-### 88. Onboarding wizard for new farms
-- APIs exist: POST /api/farms, POST /api/farms/{id}/fields
-- Multi-step wizard: name farm → add fields → set crop types → optional soil data → done
-- Tests: wizard steps render, step navigation works, farm created on completion
-- WHY: FODECIJAL demo flow — reviewer creates a farm in 60 seconds vs navigating CRUD forms
-
-### 89. Field health history timeline page
-- APIs exist: GET /api/farms/{farm_id}/fields/{field_id}/health/history, GET /api/farms/{farm_id}/fields/{field_id}/treatments
-- Dedicated timeline view combining health scores + treatments + alerts on a single chronological axis
-- Tests: timeline renders, events sorted by date, treatment events show outcomes
-- WHY: Longitudinal intelligence — proves platform tracks farm health over time
-
-### 90. Soil analysis history page at /suelo
-- APIs exist: GET /api/farms/{farm_id}/fields/{field_id}/soil (list), GET /api/intel/soil-trends
-- Dedicated page: field selector → soil analysis timeline with pH, organic matter, NPK trends as Chart.js line charts
-- Tests: page loads, chart containers render, soil data displayed for selected field
-- WHY: Proves data pipeline depth — FODECIJAL reviewers see historical soil tracking, not just snapshots
-
-### 91. Alert configuration page at /alertas-config
-- APIs exist: GET/POST/PUT /api/farms/{farm_id}/alert-config
-- Farm selector → threshold sliders for health score, NDVI, thermal, soil moisture → save config
-- Tests: page loads, config form renders, save button sends PUT, current config loads on select
-- WHY: Shows operational maturity — farmers configure their own alert thresholds instead of one-size-fits-all
+### 98. Microbiome health page at /microbioma
+- API exists: data within intelligence endpoint + microbiome analysis service
+- Farm/field selector → fungi/bacteria ratios, microbial diversity index, treatment impact on microbiome
+- Tests: page loads, ratios render, diversity index shows, empty state
+- WHY: Soil microbiome is cutting-edge regenerative agriculture indicator — differentiates cultivOS from satellite-only competitors
 
 ### 92. Crop rotation planner page at /rotacion
 - API exists: GET /api/farms/{farm_id}/fields/{field_id}/rotation
@@ -56,11 +38,11 @@
 - Tests: page loads, rotation plan renders, season cards show crop + benefit, empty state for no data
 - WHY: Regenerative agriculture showcase — rotation is core to soil health, directly supports FODECIJAL regenerative narrative
 
-### 93. Farm economic impact report page at /impacto-economico
-- APIs exist: GET /api/farms/{farm_id}/economic-impact, GET /api/intel/economics
-- Farm selector → savings breakdown (water, fertilizer, yield), MXN amounts, before/after comparison
-- Tests: page loads, economic cards render with MXN values, chart shows savings categories
-- WHY: $414K MXN/farm/year is the business case — a dedicated page makes the ROI undeniable for grant reviewers
+### 93. Drone mission planner page at /mision
+- API exists: GET /api/farms/{farm_id}/fields/{field_id}/mission-plan
+- Farm/field selector → mission type dropdown → generate button → waypoint list, coverage area, estimated flight time
+- Tests: page loads, mission form renders, generate triggers API call, results display waypoints
+- WHY: Automated flight planning proves AI-driven drone operations — key FODECIJAL hardware+intelligence differentiator
 
 ---
 
