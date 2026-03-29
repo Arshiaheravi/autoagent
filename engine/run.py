@@ -26,6 +26,7 @@ from session_helpers import (
     _detect_agent, _extract_test_command, _pre_push_gate,
     _constraint_gate, _sync_templates, parse_session_analytics,
     write_hooks_config, lifetime_cost_summary, weekly_cost_summary,
+    log_session_entry,
 )
 
 # V1 launcher.py at repo root shadows engine/launcher.py — use importlib
@@ -199,6 +200,10 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
                     else:
                         knowledge_file.write_text(entry, encoding="utf-8")
                     success = False
+
+        # Infrastructure-level session logging — safety net for when agent
+        # crashes before reaching STEP 4 (its own sessions.json append)
+        log_session_entry(ctx, session_num, session_type, success)
 
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
                    success=success)

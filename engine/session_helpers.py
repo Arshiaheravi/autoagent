@@ -9,7 +9,7 @@ frontend detection, test gates, and template syncing.
 import json
 import re
 import subprocess
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from registry import ProjectContext
@@ -151,6 +151,103 @@ def filter_sessions(
         result = result[-last_n:]
 
     return result
+
+
+# ── Infrastructure-level session logging ─────────────────────
+def log_session_entry(ctx: ProjectContext, session_num: int,
+                      session_type: str, success: bool):
+    """Append a session entry to sessions.json from infrastructure data.
+
+    Runs AFTER the Claude process finishes. Checks if the agent already
+    logged this session (by session number). If not, builds a minimal
+    entry from git log and test results so no session is ever lost.
+    """
+    sessions = []
+    if ctx.sessions_file.exists():
+        try:
+            sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+        except Exception:
+            sessions = []
+
+    # Skip if agent already logged this session
+    if any(s.get("session") == session_num for s in sessions):
+        return
+
+    # Extract summary from latest git commit (if agent committed)
+    summary = ""
+    files_changed = []
+    try:
+        result = subprocess.run(
+            ["git", "log", "-1", "--format=%s"],
+            cwd=str(ctx.project_root), capture_output=True, text=True, timeout=10,
+        )
+        if result.returncode == 0:
+            summary = result.stdout.strip()
+            # Strip "agent: " prefix for cleaner summary
+            if summary.lower().startswith("agent: "):
+                summary = summary[7:]
+    except Exception:
+        pass
+
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--name-only", "HEAD~1", "HEAD"],
+            cwd=str(ctx.project_root), capture_output=True, text=True, timeout=10,
+        )
+        if result.returncode == 0:
+            files_changed = [f for f in result.stdout.strip().splitlines() if f]
+    except Exception:
+        pass
+
+    # Count tests via test command
+    test_count = 0
+    test_status = "skip"
+    test_cmd = _extract_test_command(ctx)
+    if test_cmd and session_type == "work":
+        try:
+            result = subprocess.run(
+                test_cmd, shell=True, cwd=str(ctx.project_root),
+                capture_output=True, text=True, timeout=300,
+            )
+            test_status = "pass" if result.returncode == 0 else "fail"
+            # Try to extract test count from pytest output
+            m = re.search(r'(\d+) passed', result.stdout)
+            if m:
+                test_count = int(m.group(1))
+        except Exception:
+            test_status = "skip"
+
+    # Determine if this was a ghost (success=False but commit exists)
+    is_ghost = not success and summary != ""
+
+    entry = {
+        "session": session_num,
+        "date": date.today().isoformat(),
+        "time": datetime.now().strftime("%H:%M"),
+        "type": session_type,
+        "summary": summary or f"Session #{session_num} ({session_type})"
+                              + (" — crashed before logging" if not success else ""),
+        "files": files_changed,
+        "tests": {
+            "before": 0,
+            "after": test_count,
+            "status": test_status,
+        },
+        "frontend": {
+            "status": "skip",
+            "checks": 0,
+            "failures": 0,
+            "notes": "Logged by infrastructure (agent did not log)",
+        },
+    }
+    if is_ghost:
+        entry["notes"] = "GHOST — agent committed but crashed before logging"
+
+    sessions.append(entry)
+    ctx.sessions_file.write_text(
+        json.dumps(sessions, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(f"  [AutoAgent] Session #{session_num} logged to sessions.json (infrastructure fallback)")
 
 
 # ── Quality score ─────────────────────────────────────────────
