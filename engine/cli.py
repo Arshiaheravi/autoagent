@@ -19,7 +19,7 @@ import os
 # Add engine directory to path so imports work
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from registry import register, get, list_projects, remove, migrate_v1, promote_skill, extract_universal_rules, AGENCY_HOME
+from registry import register, get, list_projects, remove, migrate_v1, promote_skill, extract_universal_rules, validate_project, AGENCY_HOME
 from run import run_project, run_continuous, show_status, ask_mode
 from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents
@@ -44,6 +44,7 @@ def print_usage():
     autoagent agent create <project> <name> "desc" Create a new agent from description
     autoagent skill promote <project> <skill>     Promote a project skill to shared
     autoagent dashboard                           Open live dashboard (localhost:8080)
+    autoagent validate <project>                  Check project health
     autoagent remove <project>                    Unregister a project
 
   Run options:
@@ -270,6 +271,25 @@ def cmd_skill(args):
         print("  Usage: autoagent skill promote <project> <skill>")
 
 
+def cmd_validate(args):
+    if not args:
+        print("  Usage: autoagent validate <project>")
+        return
+    try:
+        ctx = get(args[0])
+    except KeyError as e:
+        print(f"  Error: {e}")
+        return
+    warnings = validate_project(ctx)
+    if not warnings:
+        print(f"\n  {ctx.name}: All checks passed ✓")
+    else:
+        print(f"\n  {ctx.name}: {len(warnings)} warning(s)")
+        for w in warnings:
+            print(f"    ⚠ {w}")
+    print()
+
+
 def cmd_remove(args):
     if not args:
         print("  Usage: autoagent remove <project>")
@@ -298,6 +318,7 @@ def main():
         "intake": lambda: cmd_intake(rest),
         "agent": lambda: cmd_agent(rest),
         "skill": lambda: cmd_skill(rest),
+        "validate": lambda: cmd_validate(rest),
         "dashboard": lambda: serve_dashboard(),
         "init": lambda: init_agency(AGENCY_HOME),
     }

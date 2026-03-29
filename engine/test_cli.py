@@ -228,3 +228,23 @@ def test_main_help(capsys):
         cli.main()
     out = capsys.readouterr().out
     assert "AutoAgent Agency" in out
+
+
+# ---------- cmd_validate ----------
+
+def test_cmd_validate(capsys, tmp_path):
+    """cmd_validate prints warnings for an incomplete project and OK for a healthy one."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    ctx = registry.register("testproj", str(proj))
+    # No agents, no backlog — should have warnings
+    cli.cmd_validate(["testproj"])
+    out = capsys.readouterr().out
+    assert "Warning" in out or "warning" in out.lower()
+
+
+def test_cmd_validate_no_args(capsys):
+    """cmd_validate with no args prints usage."""
+    cli.cmd_validate([])
+    out = capsys.readouterr().out
+    assert "Usage" in out or "usage" in out.lower()

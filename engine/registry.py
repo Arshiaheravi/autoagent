@@ -242,6 +242,38 @@ def extract_universal_rules(ctx: ProjectContext) -> list[str]:
     return rules
 
 
+def validate_project(ctx: ProjectContext) -> list[str]:
+    """Check project health and return a list of warning strings. Empty = healthy."""
+    warnings = []
+
+    # 1. PROJECT.md exists
+    if not ctx.project_file.exists():
+        warnings.append("Missing PROJECT.md — project has no configuration file")
+
+    # 2. NORTH_STAR.md exists
+    if not ctx.north_star_file.exists():
+        warnings.append("Missing NORTH_STAR.md — no mission or success metrics defined")
+
+    # 3. Agents dir has at least one .md file
+    if not ctx.agents_dir.exists() or not list(ctx.agents_dir.glob("*.md")):
+        warnings.append("No agents defined — create agents with: autoagent agent create")
+
+    # 4. Backlog has unchecked items
+    backlog = ctx.memory_dir / "backlog.md"
+    if not backlog.exists():
+        warnings.append("Missing backlog.md — no tasks queued for the agent")
+    else:
+        content = backlog.read_text(encoding="utf-8")
+        if "- [ ]" not in content:
+            warnings.append("Backlog has no unchecked tasks — agent has nothing to work on")
+
+    # 5. Memory dir exists
+    if not ctx.memory_dir.exists():
+        warnings.append("Missing memory directory — run ensure_dirs() first")
+
+    return warnings
+
+
 def migrate_v1(v1_dir: str | Path, name: Optional[str] = None, project_root: Optional[str | Path] = None) -> ProjectContext:
     """Import a V1 autoagent directory into the V2 agency structure."""
     v1 = Path(v1_dir).resolve()

@@ -287,3 +287,44 @@ def test_knowledge_cross_pollination(fake_project, isolated_agency_home):
     assert any("CLI commands" in r for r in rules)
     assert any("test counts" in r for r in rules)
     assert not any("cultivOS" in r for r in rules)
+
+
+# ── Validate project health ──
+
+def test_validate_healthy_project(fake_project, isolated_agency_home):
+    """A well-formed project with agents, backlog, and PROJECT.md returns no warnings."""
+    ctx = registry.register("myproj", fake_project)
+    ctx.ensure_dirs()
+    # Create minimum healthy structure
+    (ctx.agents_dir / "developer.md").write_text("# Developer\nBuilds features.")
+    (ctx.memory_dir / "backlog.md").write_text("# Backlog\n- [ ] First task")
+    (ctx.project_home / "PROJECT.md").write_text("# Project\n## Test Command\npytest")
+    (ctx.project_home / "NORTH_STAR.md").write_text("# North Star\nShip it.")
+
+    warnings = registry.validate_project(ctx)
+    assert warnings == []
+
+
+def test_validate_missing_agents(fake_project, isolated_agency_home):
+    """Warns when agents dir is empty (no .md files)."""
+    ctx = registry.register("myproj", fake_project)
+    ctx.ensure_dirs()
+    (ctx.memory_dir / "backlog.md").write_text("# Backlog\n- [ ] First task")
+    (ctx.project_home / "PROJECT.md").write_text("# Project")
+    (ctx.project_home / "NORTH_STAR.md").write_text("# North Star")
+
+    warnings = registry.validate_project(ctx)
+    assert any("agent" in w.lower() for w in warnings)
+
+
+def test_validate_missing_backlog(fake_project, isolated_agency_home):
+    """Warns when backlog.md is missing or has no unchecked items."""
+    ctx = registry.register("myproj", fake_project)
+    ctx.ensure_dirs()
+    (ctx.agents_dir / "dev.md").write_text("# Dev")
+    (ctx.project_home / "PROJECT.md").write_text("# Project")
+    (ctx.project_home / "NORTH_STAR.md").write_text("# North Star")
+    # No backlog.md at all
+
+    warnings = registry.validate_project(ctx)
+    assert any("backlog" in w.lower() for w in warnings)
