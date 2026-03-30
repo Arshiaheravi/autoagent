@@ -104,15 +104,29 @@ def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
 
     # Check top backlog task for [agent: X] hint
     bl = ctx.memory_dir / "backlog.md"
+    task_text = ""
     if bl.exists():
         for line in bl.read_text(encoding="utf-8").splitlines():
             hint = parse_agent_hint(line)
             if hint:
-                # Verify agent exists
                 agent_file = ctx.agents_dir / f"{hint}.md"
                 if agent_file.exists():
                     return hint
-                break  # first task hint found but agent doesn't exist — skip
+                break
+            # Capture first task line for auto-routing
+            stripped = line.strip()
+            if not task_text and stripped and not stripped.startswith("#") and stripped.startswith("###"):
+                task_text = stripped
+
+    # Auto-route: match task text against agent keyword index
+    if task_text:
+        try:
+            from agent_index import auto_route
+            agent = auto_route(ctx, task_text)
+            if agent:
+                return agent
+        except Exception:
+            pass
 
     return None
 

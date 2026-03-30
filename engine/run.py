@@ -67,15 +67,19 @@ def log_cost(ctx: ProjectContext, usd: float):
 
 
 # ── Run one session ────────────────────────────────────────────
-def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> bool:
+_SENTINEL = object()  # distinguishes "no override" from "explicitly generic (None)"
+
+
+def run_session(ctx: ProjectContext, session_type: str, session_num: int,
+                agent_override=_SENTINEL) -> bool:
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
         print("  [AutoAgent] Claude CLI not found. Install: npm install -g @anthropic-ai/claude-code")
         return False
 
     prompt = build_prompt(ctx, session_type)
 
-    # Detect agent from backlog hint or current_task
-    agent_name = _detect_agent(ctx, session_type)
+    # Detect agent: use override if provided, otherwise auto-detect
+    agent_name = agent_override if agent_override is not _SENTINEL else _detect_agent(ctx, session_type)
     agent_label = f" [{agent_name}]" if agent_name else ""
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()}{agent_label} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
 
@@ -198,8 +202,18 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int) -> boo
         # crashes before reaching STEP 4 (its own sessions.json append)
         log_session_entry(ctx, session_num, session_type, success)
 
+        # Update per-agent memory and cross-agent performance
+        if agent_name:
+            try:
+                from agent_memory import update_agent_memory, update_performance
+                update_agent_memory(ctx, agent_name, session_num, success,
+                                    summary=f"{session_type} session #{session_num}")
+                update_performance(ctx, agent_name, success)
+            except Exception:
+                pass  # memory update is non-critical
+
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
-                   success=success)
+                   success=success, agent=agent_name)
         return success
     except KeyboardInterrupt:
         print("\n  [AutoAgent] Stopping session... (task steps saved in current_task.md — will resume next run)")

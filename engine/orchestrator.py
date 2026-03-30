@@ -16,16 +16,45 @@ def parse_agent_hint(line: str) -> Optional[str]:
 
 
 def build_agent_boot_prompt(ctx: ProjectContext, agent_name: Optional[str], session_type: str) -> str:
-    """Build the boot prompt for Claude, optionally scoped to a specific agent."""
-    skills_names = ", ".join(p.name for p in ctx.all_skills())
+    """Build the boot prompt for Claude, optionally scoped to a specific agent.
+
+    When an agent is assigned:
+      1. Injects condensed agent .md inline (expertise, principles, first skill)
+      2. Filters skills list to only agent-relevant ones
+      3. Injects agent memory context if available
+    """
+    from agent_utils import condense_agent_prompt, filter_skills_for_agent, load_agent_prompt
 
     boot = f"You are working on the project '{ctx.name}'. "
 
     if agent_name:
-        boot += (
-            f"You are the {agent_name} agent. "
-            f"Read .autoagent/agents/{agent_name}.md for your role and expertise. "
-        )
+        # Inject condensed agent expertise directly into boot prompt
+        agent_md = load_agent_prompt(ctx, agent_name)
+        condensed = condense_agent_prompt(agent_md, max_chars=2500)
+        if condensed:
+            boot += f"\n\n--- AGENT ROLE: {agent_name} ---\n{condensed}\n--- END AGENT ROLE ---\n\n"
+        else:
+            boot += f"You are the {agent_name} agent. Read .autoagent/agents/{agent_name}.md for your role. "
+
+        # Filter skills to agent-relevant subset
+        try:
+            from agent_index import extract_agent_keywords
+            agent_kw = extract_agent_keywords(agent_md)
+            relevant_skills = filter_skills_for_agent(ctx.all_skills(), agent_kw)
+            skills_names = ", ".join(p.name for p in relevant_skills)
+        except Exception:
+            skills_names = ", ".join(p.name for p in ctx.all_skills())
+
+        # Inject agent memory if available
+        try:
+            from agent_memory import inject_agent_memory_context
+            mem_ctx = inject_agent_memory_context(ctx, agent_name, max_chars=400)
+            if mem_ctx:
+                boot += f"\n{mem_ctx}\n"
+        except Exception:
+            pass
+    else:
+        skills_names = ", ".join(p.name for p in ctx.all_skills())
 
     boot += (
         f"Read .autoagent/PROMPT.md for session rules. "
