@@ -50,6 +50,10 @@ RULE: [2026-03-28] For idempotent seed scripts, use a marker string ("[DEMO]") i
 
 RULE: [2026-03-28] When enhancing an existing render function, add new content below the existing layout — don't interleave. (Source: session #149)
 
+RULE: [2026-03-31] For "latest per group" queries in SQLAlchemy: subquery with func.max + group_by, then join main query on both group key AND max value. Reusable for any "latest record per entity" need. (Source: session #214)
+
+RULE: [2026-03-31] Cross-farm aggregate pages (no farm/field selector) use state filter + auto-load pattern: IIFE with allData cache, populateFilter on load, filterByX as window function, renderCards with stats update. (Source: session #217)
+
 ## Consolidated Rules — Domain Knowledge
 
 RULE: [2026-03-26] Jalisco agricultural seasons: temporal (Jun-Oct, rainy), secas (Nov-May, dry), transicion. Secas spans year boundaries — Jan-May dates use year-1 for start_year. (Source: sessions #15, #36)
@@ -93,6 +97,8 @@ RULE: [2026-03-27] Effectiveness before/after comparison: find closest score BEF
 RULE: [2026-03-26] Frontend tests: API-shape tests (page loads, JSON structure, Spanish labels). Use textContent-based esc() for innerHTML escaping. (Source: session #10)
 
 RULE: [2026-03-27] Aggregation endpoints joining two tables: explicit `.join()` — SQLAlchemy returns tuples. (Source: session #48)
+
+RULE: [2026-03-31] TreatmentRecord fixtures require `prevencion` (NOT NULL). FarmerFeedback uses `field_id` + `treatment_id` + `farmer_notes` (not `farmer_name`/`comments`). Always grep ORM model before writing fixture. (Source: session #213)
 
 ## Consolidated Rules — Agent/Meta
 
@@ -140,6 +146,13 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Archived Reflexions (#191-#217)
+All sessions completed successfully. Key rules already consolidated above. Notable:
+- #213: TreatmentRecord/FarmerFeedback fixture gotcha → consolidated rule above
+- #214: "Latest per group" subquery pattern → consolidated rule above  
+- #215: Treatment-health correlation pattern → consolidated rule above
+- #217: Cross-farm aggregate page pattern → consolidated rule above
+
 SKILL: add-history-trend-endpoint — pure trend function (linear regression) + HistoryOut schema + API route ordered before dynamic path params
 
 SKILL: add-pdf-report — pure service (data dicts in, bytes out) + API route Response(media_type="application/pdf") + pageCompression=0 for testability
@@ -160,29 +173,16 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
   WHEN: new drone flight planning feature
   DONE: pure function returns typed dict with waypoints, tests verify coverage
 
-## Competitor Intelligence — 2026-03-27
+## Competitor Intelligence (2026-03)
 
-**Kilimo** (Argentina→Mexico): AI irrigation via satellite. 2,000+ farmers, 72B liters saved.
-**Agrosmart** (Brazil): 100K+ farmers. 60% water reduction. Sensor-heavy.
-**xFarm Technologies** (Europe→LATAM): €36M Series C. Traceability, regenerative, MRV.
-**Madre Tierra** (Michoacán): 150 strawberry + 600 farmers. 50% carbon reduction.
-**RegenCrops** (India): AI pest/disease + regenerative. Closest competitor but India-focused, no ancestral knowledge.
+**Key competitors**: Kilimo (Argentina, satellite irrigation, 2K+ farmers), Agrosmart (Brazil, 100K+ farmers, sensor-heavy), xFarm (Europe, €36M, MRV), Madre Tierra (Michoacán, 600 farmers, carbon), Bayer Mexico (Jalisco, corporate-scale, Fieldview).
+**cultivOS differentiation**: Ancestral knowledge (unique), drone-first (vs satellite), organic-only, Jalisco-specific, smallholder-accessible, carbon MRV at zero marginal cost.
+**Market validation**: Regen ag 15.97% CAGR → $5.77B by 2034. Mexico VC surpassed Brazil ($437M, +85% YoY). Regen4Gen confirms "locally-relevant content is the constraining gap." 
+**Funding targets**: Yield Lab LATAM Ignition Fund, Regenera Ventures (Mexico-focused).
 
-**cultivOS differentiation**: Ancestral knowledge (unique), drone-first (vs satellite), organic-only, Jalisco-specific.
+## Ancestral Knowledge — Maya Milpa System
 
-**Precision ag criticism**: InsideClimateNews (Feb 2026) — conventional precision ag hasn't proven environmental benefits. cultivOS counter: regenerative-first.
-
-**Mexico water data**: CONAGUA: 115/653 aquifers overexploited. cultivOS: thermal + irrigation via WhatsApp vs hardware-heavy.
-
-**Local data imperative**: Rest of World (Mar 2026) — Western AI models fail in non-Western agriculture. cultivOS: Jalisco-specific.
-
-**Carbon MRV**: cultivOS estimates SOC from existing soil organic matter % — zero marginal cost vs competitors charging $10-50k.
-
-**Regenerative ag market** (2026): 15.97% CAGR, projected $5.77B by 2034. Carbon farming as revenue stream. Biofertilizers reducing chemical dependency 40%. (Source: StartUs Insights)
-
-**LATAM agtech funding ecosystem** (2026): Mexico surpassed Brazil in VC deployment Q2 2025 ($437M, +85% YoY). Guadalajara becoming agtech hub alongside Mexico City. Key investors: Yield Lab LATAM ($50M Opportunity Fund + $20M Ignition Fund for early-stage), Regenera Ventures (Mexico-focused, redeemable equity in agriculture/forestry/food systems). Puna Bio (Series A, Corteva + Gates Foundation) using extremophile microorganisms for soil regeneration, 20K acres in LATAM. cultivOS positioning: early-stage fit for Yield Lab Ignition Fund or Regenera. (Sources: AgFunder News, The Yield Lab LATAM, GrowthList)
-
-**Wikifarmer** (Europe): €7.1M raised March 2026, positioning as "OS for agricultural trade." Validates cultivOS "OS for farming" framing. (Source: EU-Startups)
+**Milpa**: maize + beans + squash polyculture, 3,500+ years on karst soils. Beans fix N, squash retains moisture. 160 species, ~20 indigenous soil types, 16 rain classifications (xok k'iin calendar). 75% of Maya farmers abandoning traditional practices — platform preservation has cultural value. Sources: FAO GIAHS, UC Press Elementa 2025, ScienceDirect.
 
 ## Reference Architectures
 
@@ -192,16 +192,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 
 **Farmer.Chat** (Digital Green): 1M+ farmers, 16 languages. Voice: Whisper → translate → LLM → translate back → TTS. Key: translate-process-translate-back outperforms direct multilingual generation. Progressive onboarding. $0.35/farmer.
 
-### Session #165 Reflexion — 2026-03-29
-RULE: [2026-03-29] When building a file upload page, use FormData + fetch (not JSON body) — FastAPI UploadFile requires multipart/form-data.
-
-### Session #166 Reflexion — 2026-03-29
-RULE: [2026-03-29] When fetching per-item detail data (e.g. effectiveness per treatment), filter to only relevant items first (applied treatments), then use Promise.all for parallel fetches — avoids unnecessary API calls.
-
-
-### Session #173 Reflexion — 2026-03-28 (BRAIN)
-RULE: [2026-03-28] Most arxiv papers on agent techniques are already covered by existing harness rules after 170+ sessions. Diminishing returns on pure research — prioritize failure-driven improvements over exploratory searches.
-
 
 ## Test Suite History
 
@@ -210,15 +200,8 @@ RULE: [2026-03-28] Most arxiv papers on agent techniques are already covered by 
 | 2026-03-26 | 22 | First tests |
 | 2026-03-27 | 400 | Heatmap + comparison + intel |
 | 2026-03-28 | 923 | Sensor fusion + auth flow |
-| 2026-03-28 | 1109 | Enhanced registration form |
 | 2026-03-29 | 1250 | Onboarding wizard (#172) |
-| 2026-03-28 | 1316 | Thermal stress dashboard (#178) |
+| 2026-03-29 | 1605 | Seasonal comparison (#193) |
+| 2026-03-31 | 1770 | Regional intelligence (#217) |
 
-### Session #177 Reflexion — 2026-03-28
-RULE: [2026-03-28] When building a config/settings page, wire sliders bidirectionally: API response → slider values on load, slider values → PUT body on save. Test both load and save directions.
 
-### Session #178 Reflexion — 2026-03-28
-RULE: [2026-03-28] The soil-history page pattern (IIFE, farm/field selectors, Chart.js, stats strip, data table) is fully reusable for any field-level time-series dashboard. Copy structure, change variable names and API endpoint.
-
-### Session #174 Reflexion — 2026-03-29
-RULE: [2026-03-29] Active token generation (re-stating task scope in 1-2 sentences) refreshes attention to instructions more effectively than passively re-reading prompt files. Use at milestone checkpoints. Cost: ~30 tokens. (Source: Agent Drift ASI arxiv 2601.04170)
