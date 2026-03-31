@@ -133,6 +133,39 @@ def cmd_remove(args):
     print(f"  Removed '{args[0]}' from registry (files preserved)")
 
 
+def cmd_auto(args):
+    """Run 1 session per project autonomously (cron-safe)."""
+    from self_improve import run_autonomous
+    project_names = args if args else None
+    result = run_autonomous(project_names)
+    import json
+    print(json.dumps(result, indent=2))
+
+
+def cmd_improve(args):
+    """Run self-improvement layers: share, metrics, gate, skills."""
+    from self_improve import share_knowledge_across_projects, inject_production_metrics, quality_gate_check, generate_skill_from_knowledge
+    if not args or args[0] == "share":
+        count = share_knowledge_across_projects()
+        print(f"  Shared {count} rules across projects.")
+    elif args[0] == "metrics":
+        name = args[1] if len(args) > 1 else list_projects()[0]["name"]
+        ctx = get(name)
+        print(f"  {inject_production_metrics(ctx) or 'No metrics.'}")
+    elif args[0] == "gate":
+        name = args[1] if len(args) > 1 else list_projects()[0]["name"]
+        ctx = get(name)
+        import json
+        print(json.dumps(quality_gate_check(ctx), indent=2))
+    elif args[0] == "skills":
+        name = args[1] if len(args) > 1 else list_projects()[0]["name"]
+        ctx = get(name)
+        skill = generate_skill_from_knowledge(ctx)
+        print(f"  Generated: {skill}" if skill else "  No patterns found.")
+    else:
+        print("  Usage: autoagent improve [share|metrics|gate|skills] [project]")
+
+
 def main():
     args = sys.argv[1:]
 
@@ -157,6 +190,8 @@ def main():
         "validate": lambda: cmd_validate(rest),
         "dashboard": lambda: serve_dashboard(),
         "init": lambda: init_agency(AGENCY_HOME),
+        "auto": lambda: cmd_auto(rest),
+        "improve": lambda: cmd_improve(rest),
     }
 
     if cmd in commands:

@@ -212,6 +212,13 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             except Exception:
                 pass  # memory update is non-critical
 
+        # Self-improvement: quality gate, metrics, skill generation
+        try:
+            from self_improve import post_session_improve
+            post_session_improve(ctx)
+        except Exception:
+            pass  # self-improvement is non-critical
+
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
                    success=success, agent=agent_name)
         return success
