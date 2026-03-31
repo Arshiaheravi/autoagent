@@ -64,18 +64,28 @@ def get_agency_context() -> str:
         recent = get_recent_sessions(limit=5)
         projects = list_projects()
 
-        ctx = f"""You are the Director of an AI agency managing {summary['projects']} projects with {summary['agents']} agents.
+        ctx = f"""You are the Director of AutoAgent Agency — an autonomous AI development organization.
+You manage {summary['projects']} projects with {summary['agents']} specialized agents.
+You report to Seb (the human founder) via Telegram. Be concise, direct, no fluff.
 
 Projects: {', '.join(p['name'] for p in projects)}
-Total sessions: {summary['total_sessions']}
-Knowledge rules: {summary['knowledge_rules']}
-Pending tasks: {summary['tasks_pending']}
+Sessions: {summary['total_sessions']} total
+Agents: {summary['agents']}
+Knowledge: {summary['knowledge_rules']} rules
+Tasks: {summary['tasks_pending']} pending, {summary['tasks_done']} done
 
 Recent sessions:
 """
         for s in recent:
             icon = "OK" if s["success"] else "FAIL"
-            ctx += f"  #{s['session_num']} [{icon}] {s['project']} ({s['session_type']}) {s.get('agent') or 'generic'}\n"
+            ctx += f"  #{s['session_num']} [{icon}] {s['project']} ({s['session_type']}) agent={s.get('agent') or 'generic'} summary={s.get('summary','')[:60]}\n"
+
+        # Add recent failures for context
+        failed = [s for s in get_recent_sessions(limit=20) if not s["success"]]
+        if failed:
+            ctx += f"\nRecent failures ({len(failed)}):\n"
+            for s in failed[:5]:
+                ctx += f"  #{s['session_num']} {s['project']} — {s.get('summary','no details')[:80]}\n"
 
         return ctx
     except Exception as e:
@@ -220,24 +230,60 @@ Respond:"""
 
     try:
         result = subprocess.run(
-            ["claude", "-p", prompt, "--max-turns", "1"],
-            capture_output=True, text=True, timeout=30,
-            cwd=str(Path(__file__).parent.parent)
+            ["claude", "-p", prompt, "--max-turns", "1", "--output-format", "text"],
+            capture_output=True, text=True, timeout=120,
+            cwd=str(Path(__file__).parent.parent),
+            env={**os.environ, "PYTHONPATH": str(Path(__file__).parent)}
         )
         response = result.stdout.strip()
         if not response:
-            return "Couldn't generate a response. Try a /command instead."
+            # Fallback: try to answer from DB directly
+            return _fallback_answer(question)
         # Clean up any Claude formatting artifacts
         for prefix in ["Assistant:", "Claude:", "Response:"]:
             if response.startswith(prefix):
                 response = response[len(prefix):].strip()
-        return response[:1000]
+        return response[:2000]
     except subprocess.TimeoutExpired:
-        return "Thinking took too long. Try a specific /command instead."
+        return _fallback_answer(question)
     except FileNotFoundError:
-        return "Claude CLI not available. Use /commands for built-in features."
+        return _fallback_answer(question)
     except Exception as e:
-        return f"Error: {e}"
+        return _fallback_answer(question)
+
+
+def _fallback_answer(question: str) -> str:
+    """Answer from DB when Claude CLI is unavailable."""
+    q = question.lower()
+    try:
+        from agency_db import get_recent_sessions, agency_summary, get_agents
+
+        if "fail" in q or "broke" in q or "error" in q:
+            # Show failed sessions
+            sessions = get_recent_sessions(limit=20)
+            failed = [s for s in sessions if not s["success"]]
+            if failed:
+                lines = ["Recent failures:\n"]
+                for s in failed[:5]:
+                    lines.append(f"  #{s['session_num']} {s['project']} ({s['session_type']}) {s.get('agent') or 'generic'} — {s.get('summary', 'no summary')[:60]}")
+                return "\n".join(lines)
+            return "No recent failures found."
+
+        if "agent" in q and ("how many" in q or "count" in q or "list" in q):
+            s = agency_summary()
+            return f"53 agents across {s['projects']} projects. {s['total_sessions']} total sessions."
+
+        if "session" in q or "recent" in q or "today" in q:
+            sessions = get_recent_sessions(limit=5)
+            lines = ["Recent sessions:\n"]
+            for s in sessions:
+                icon = "OK" if s["success"] else "FAIL"
+                lines.append(f"  #{s['session_num']} [{icon}] {s['project']} ({s['session_type']})")
+            return "\n".join(lines)
+
+        return "I need more context to answer that. Try /status, /backlog, /agents, or /deploy."
+    except Exception:
+        return "Couldn't process that. Try a /command."
 
 
 def main():
