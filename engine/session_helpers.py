@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Session helper functions extracted from run.py.
-
-Prompt building, agent detection, frontend detection, gates,
-and template syncing. Analytics/cost/hooks live in session_analytics.py.
-"""
+"""Session helpers: prompt building, agent detection, gates, template syncing."""
 import json
 import re
 import subprocess

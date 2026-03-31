@@ -160,7 +160,6 @@ def launch_with_retry(ctx: ProjectContext, session_type: str,
         return True
 
     # Agent fallback chain: try architect, then generic
-    from run import _SENTINEL
     try:
         from session_helpers import _detect_agent
         original_agent = _detect_agent(ctx, session_type)

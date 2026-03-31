@@ -88,29 +88,29 @@ def test_launch_success_no_retry(tmp_path):
 
 
 def test_launch_retries_on_failure(tmp_path):
-    """When run_fn fails, launcher retries up to max_retries times."""
+    """When run_fn fails first, launcher repairs then retries once."""
     ctx = _make_ctx(tmp_path)
     calls = []
 
-    def mock_run(c, st, sn):
+    def mock_run(c, st, sn, **kw):
         calls.append(sn)
-        # Fail first 2 times, succeed on 3rd
-        return len(calls) >= 3
+        # Fail first attempt, succeed on retry after repair
+        return len(calls) >= 2
 
     with patch.object(launcher, "run_repair_session", return_value=True):
         result = launcher.launch_with_retry(
             ctx, "work", 10, run_fn=mock_run, max_retries=3
         )
     assert result is True
-    assert len(calls) == 3
+    assert len(calls) == 2
 
 
 def test_launch_gives_up_after_max_retries(tmp_path):
-    """After max_retries failures, launcher returns False."""
+    """After repair + retry fails, launcher returns False."""
     ctx = _make_ctx(tmp_path)
     calls = []
 
-    def always_fail(c, st, sn):
+    def always_fail(c, st, sn, **kw):
         calls.append(1)
         return False
 
@@ -119,8 +119,8 @@ def test_launch_gives_up_after_max_retries(tmp_path):
             ctx, "work", 5, run_fn=always_fail, max_retries=2
         )
     assert result is False
-    # Original attempt + 2 retries = 3 total calls
-    assert len(calls) == 3
+    # Original attempt + 1 retry after repair = 2 calls (no agent files = no fallback chain)
+    assert len(calls) == 2
 
 
 def test_launch_logs_heal_attempts(tmp_path):
