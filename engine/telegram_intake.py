@@ -138,6 +138,135 @@ node_modules/
 ''',
         },
     },
+    "nextjs": {
+        "dirs": ["src/app", "src/components", "src/lib", "public"],
+        "files": {
+            "src/app/layout.tsx": '''export default function RootLayout({{ children }}: {{ children: React.ReactNode }}) {{
+  return (
+    <html lang="en">
+      <body>{{children}}</body>
+    </html>
+  )
+}}
+''',
+            "src/app/page.tsx": '''export default function Home() {{
+  return (
+    <main style={{{{ padding: "40px", fontFamily: "system-ui", maxWidth: 800, margin: "0 auto" }}}}>
+      <h1>{display_name}</h1>
+      <p>Your app is running. Start building!</p>
+    </main>
+  )
+}}
+''',
+            "src/app/api/health/route.ts": '''import {{ NextResponse }} from "next/server"
+export async function GET() {{
+  return NextResponse.json({{ status: "ok" }})
+}}
+''',
+            "src/lib/db.ts": '''// Database client — add your ORM here (Prisma, Drizzle, etc.)
+export const db = {{}}
+''',
+            "package.json": '''{{"name": "{name}", "version": "0.1.0", "private": true, "scripts": {{"dev": "next dev", "build": "next build", "start": "next start", "test": "jest"}}, "dependencies": {{"next": "^14.0.0", "react": "^18.0.0", "react-dom": "^18.0.0"}}, "devDependencies": {{"@types/node": "^20.0.0", "@types/react": "^18.0.0", "typescript": "^5.0.0", "jest": "^29.0.0", "@testing-library/react": "^14.0.0"}}}}''',
+            "tsconfig.json": '''{{"compilerOptions": {{"target": "ES2017", "lib": ["dom", "dom.iterable", "esnext"], "allowJs": true, "skipLibCheck": true, "strict": true, "noEmit": true, "esModuleInterop": true, "module": "esnext", "moduleResolution": "bundler", "resolveJsonModule": true, "isolatedModules": true, "jsx": "preserve", "incremental": true, "paths": {{"@/*": ["./src/*"]}}}}, "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"], "exclude": ["node_modules"]}}''',
+            "__tests__/health.test.ts": '''describe("Health", () => {{
+  it("returns ok", async () => {{
+    const res = await fetch("http://localhost:3000/api/health")
+    const data = await res.json()
+    expect(data.status).toBe("ok")
+  }})
+}})
+''',
+            ".gitignore": '''node_modules/
+.next/
+.env
+.autoagent/
+''',
+        },
+    },
+    "express": {
+        "dirs": ["src/routes", "src/services", "src/models", "src/middleware", "public", "tests"],
+        "files": {
+            "src/app.js": '''const express = require("express")
+const path = require("path")
+const app = express()
+
+app.use(express.json())
+app.use(express.static(path.join(__dirname, "..", "public")))
+
+app.get("/api/health", (req, res) => res.json({{ status: "ok" }}))
+
+// Mount routes
+// const usersRouter = require("./routes/users")
+// app.use("/api/users", usersRouter)
+
+module.exports = app
+''',
+            "src/index.js": '''const app = require("./app")
+const PORT = process.env.PORT || 3000
+app.listen(PORT, () => console.log(`Server running on port ${{PORT}}`))
+''',
+            "src/routes/.gitkeep": "",
+            "src/services/.gitkeep": "",
+            "src/models/.gitkeep": "",
+            "package.json": '''{{"name": "{name}", "version": "0.1.0", "main": "src/index.js", "scripts": {{"start": "node src/index.js", "dev": "nodemon src/index.js", "test": "jest"}}, "dependencies": {{"express": "^4.18.0"}}, "devDependencies": {{"jest": "^29.0.0", "supertest": "^6.3.0", "nodemon": "^3.0.0"}}}}''',
+            "tests/health.test.js": '''const request = require("supertest")
+const app = require("../src/app")
+
+describe("GET /api/health", () => {{
+  it("returns ok", async () => {{
+    const res = await request(app).get("/api/health")
+    expect(res.status).toBe(200)
+    expect(res.body.status).toBe("ok")
+  }})
+}})
+''',
+            "public/index.html": '''<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{display_name}</title></head>
+<body style="font-family:system-ui;max-width:800px;margin:0 auto;padding:40px;">
+<h1>{display_name}</h1><p>Your app is running.</p>
+</body></html>
+''',
+            ".gitignore": "node_modules/\n.env\n.autoagent/\n",
+        },
+    },
+    "react": {
+        "dirs": ["src/components", "src/pages", "src/hooks", "src/lib", "public"],
+        "files": {
+            "src/App.tsx": '''import React from "react"
+
+export default function App() {{
+  return (
+    <div style={{{{ padding: 40, fontFamily: "system-ui", maxWidth: 800, margin: "0 auto" }}}}>
+      <h1>{display_name}</h1>
+      <p>Your app is running. Start building!</p>
+    </div>
+  )
+}}
+''',
+            "src/main.tsx": '''import React from "react"
+import ReactDOM from "react-dom/client"
+import App from "./App"
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode><App /></React.StrictMode>
+)
+''',
+            "index.html": '''<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{display_name}</title></head>
+<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+</html>
+''',
+            "package.json": '''{{"name": "{name}", "version": "0.1.0", "type": "module", "scripts": {{"dev": "vite", "build": "vite build", "preview": "vite preview", "test": "vitest"}}, "dependencies": {{"react": "^18.0.0", "react-dom": "^18.0.0"}}, "devDependencies": {{"@types/react": "^18.0.0", "@types/react-dom": "^18.0.0", "typescript": "^5.0.0", "vite": "^5.0.0", "@vitejs/plugin-react": "^4.0.0", "vitest": "^1.0.0"}}}}''',
+            "vite.config.ts": '''import {{ defineConfig }} from "vite"
+import react from "@vitejs/plugin-react"
+export default defineConfig({{ plugins: [react()] }})
+''',
+            "tsconfig.json": '''{{"compilerOptions": {{"target": "ES2020", "module": "ESNext", "lib": ["ES2020", "DOM"], "jsx": "react-jsx", "moduleResolution": "bundler", "strict": true, "noEmit": true}}, "include": ["src"]}}''',
+            ".gitignore": "node_modules/\ndist/\n.env\n.autoagent/\n",
+        },
+    },
 }
 
 
@@ -264,8 +393,19 @@ def _finalize_intake(chat_id: int) -> str:
     extra = answers[7] if len(answers) > 7 else ""
 
     # Normalize tech stack
-    if "pick" in tech_stack.lower() or "you choose" in tech_stack.lower():
+    ts = tech_stack.lower().strip()
+    if "pick" in ts or "you choose" in ts or "don't know" in ts or "idk" in ts:
         tech_stack = "fastapi"
+    elif "next" in ts:
+        tech_stack = "nextjs"
+    elif "react" in ts and "native" not in ts:
+        tech_stack = "react"
+    elif "express" in ts or "node" in ts:
+        tech_stack = "express"
+    elif "python" in ts or "fast" in ts or "flask" in ts or "django" in ts:
+        tech_stack = "fastapi"
+    else:
+        tech_stack = "fastapi"  # default
 
     # Generate project name
     name = problem.split()[0:3]
