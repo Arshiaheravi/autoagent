@@ -7,6 +7,7 @@ autoagent_agency.egg-info/entry_points.txt
 autoagent_agency.egg-info/top_level.txt
 engine/__init__.py
 engine/agency_db.py
+engine/agency_db_queries.py
 engine/agent_index.py
 engine/agent_memory.py
 engine/agent_utils.py

@@ -284,3 +284,27 @@ def test_agency_summary_with_data():
     assert s["tasks_done"] == 0
     assert s["messages"] == 1
     assert s["success_rate_pct"] == 50
+
+
+# ── Split verification ───────────────────────────────────────────
+
+def test_agency_db_split_preserves_imports():
+    """All public functions remain importable from agency_db after split."""
+    import agency_db_queries
+    # Verify agency_db_queries exports the query/reporting functions
+    for name in ("get_projects", "get_recent_sessions", "get_session_stats",
+                 "get_agents", "get_top_agents", "get_knowledge", "prune_knowledge",
+                 "get_tasks", "get_messages", "get_metrics",
+                 "agency_summary", "migrate_from_files"):
+        assert hasattr(agency_db_queries, name), f"agency_db_queries missing {name}"
+    # Verify agency_db still re-exports them for backward compatibility
+    for name in ("get_projects", "get_recent_sessions", "get_session_stats",
+                 "get_agents", "get_top_agents", "get_knowledge", "prune_knowledge",
+                 "get_tasks", "get_messages", "get_metrics",
+                 "agency_summary"):
+        assert hasattr(agency_db, name), f"agency_db missing re-export {name}"
+    # Verify agency_db retains the write functions natively
+    for name in ("upsert_project", "log_session", "upsert_agent",
+                 "update_agent_stats", "add_knowledge", "add_task",
+                 "update_task", "log_message", "record_metric"):
+        assert hasattr(agency_db, name), f"agency_db missing {name}"
