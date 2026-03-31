@@ -217,7 +217,15 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             from self_improve import post_session_improve
             post_session_improve(ctx)
         except Exception:
-            pass  # self-improvement is non-critical
+            pass
+
+        # Notify Seb via Telegram
+        try:
+            from comms import session_complete, is_paused
+            session_complete(ctx.name, session_num, session_type, success,
+                             agent=agent_name or "", summary="")
+        except Exception:
+            pass
 
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
                    success=success, agent=agent_name)

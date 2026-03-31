@@ -135,7 +135,16 @@ def run_autonomous(project_names: Optional[list[str]] = None,
 
     for ctx in contexts:
         try:
-            # Run 1 session per project per invocation (safe for cron)
+            # Check if paused via Telegram /pause command
+            try:
+                from comms import is_paused
+                if is_paused():
+                    logger.info("Agency PAUSED — skipping %s", ctx.name)
+                    results["projects"][ctx.name] = {"skipped": "paused"}
+                    continue
+            except Exception:
+                pass
+
             session_num = 1
             if ctx.counter_file.exists():
                 try:
