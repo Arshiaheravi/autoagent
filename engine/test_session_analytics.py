@@ -1,0 +1,131 @@
+"""Tests for session_analytics.py — log_session_entry functional tests."""
+import json
+from pathlib import Path
+from unittest.mock import patch, MagicMock
+
+import pytest
+from registry import ProjectContext
+import session_analytics as sa
+
+
+# ── Helpers ──────────────────────────────────────────────────────────
+
+def _make_ctx(tmp_path, name="testproj"):
+    """Build a minimal ProjectContext for testing."""
+    project_root = tmp_path / "repo"
+    project_root.mkdir()
+    agency_home = tmp_path / "agency"
+    ctx = ProjectContext(name=name, project_root=project_root, agency_home=agency_home)
+    ctx.ensure_dirs()
+    ctx.project_file.write_text("# Test\n", encoding="utf-8")
+    return ctx
+
+
+def _mock_subprocess_run(git_log_msg="agent: built feature", git_diff_files="file.py\n"):
+    """Return a side_effect that handles git log, git diff, and test commands."""
+    def side_effect(cmd, **kwargs):
+        mock = MagicMock()
+        if isinstance(cmd, list) and "log" in cmd:
+            mock.returncode = 0
+            mock.stdout = git_log_msg
+        elif isinstance(cmd, list) and "diff" in cmd:
+            mock.returncode = 0
+            mock.stdout = git_diff_files
+        else:
+            # test command — skip
+            mock.returncode = 1
+            mock.stdout = ""
+        return mock
+    return side_effect
+
+
+# ── log_session_entry: writes JSON ─────────────────────────────────
+
+def test_log_session_entry_writes_json(tmp_path):
+    """log_session_entry creates sessions.json with correct entry structure."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(sa, "subprocess") as mock_sp:
+        mock_sp.run.side_effect = _mock_subprocess_run(
+            git_log_msg="agent: added health scoring",
+            git_diff_files="services/health.py\ntests/test_health.py\n",
+        )
+        mock_sp.TimeoutExpired = TimeoutError
+        sa.log_session_entry(ctx, session_num=42, session_type="work", success=True)
+
+    assert ctx.sessions_file.exists()
+    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+    assert len(sessions) == 1
+
+    entry = sessions[0]
+    assert entry["session"] == 42
+    assert entry["type"] == "work"
+    assert "health scoring" in entry["summary"]
+    assert "services/health.py" in entry["files"]
+    assert entry["tests"]["status"] in ("pass", "fail", "skip")
+
+
+def test_log_session_entry_skips_duplicate(tmp_path):
+    """If session_num already exists in sessions.json, entry is not duplicated."""
+    ctx = _make_ctx(tmp_path)
+
+    # Pre-populate with session 10
+    existing = [{"session": 10, "type": "work", "summary": "already logged"}]
+    ctx.sessions_file.write_text(json.dumps(existing), encoding="utf-8")
+
+    with patch.object(sa, "subprocess") as mock_sp:
+        mock_sp.run.side_effect = _mock_subprocess_run()
+        mock_sp.TimeoutExpired = TimeoutError
+        sa.log_session_entry(ctx, session_num=10, session_type="work", success=True)
+
+    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+    assert len(sessions) == 1  # no duplicate added
+    assert sessions[0]["summary"] == "already logged"
+
+
+def test_log_session_entry_ghost_note(tmp_path):
+    """When success=False but git commit exists, entry is marked as GHOST."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(sa, "subprocess") as mock_sp:
+        mock_sp.run.side_effect = _mock_subprocess_run(
+            git_log_msg="agent: partial work",
+        )
+        mock_sp.TimeoutExpired = TimeoutError
+        sa.log_session_entry(ctx, session_num=7, session_type="work", success=False)
+
+    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+    assert len(sessions) == 1
+    assert "GHOST" in sessions[0].get("notes", "")
+
+
+def test_log_session_entry_strips_agent_prefix(tmp_path):
+    """Git commit messages with 'agent: ' prefix get cleaned in summary."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(sa, "subprocess") as mock_sp:
+        mock_sp.run.side_effect = _mock_subprocess_run(
+            git_log_msg="agent: added new feature",
+        )
+        mock_sp.TimeoutExpired = TimeoutError
+        sa.log_session_entry(ctx, session_num=1, session_type="work", success=True)
+
+    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+    # Should strip "agent: " prefix
+    assert sessions[0]["summary"] == "added new feature"
+
+
+def test_log_session_entry_no_sessions_file(tmp_path):
+    """When sessions.json doesn't exist, log_session_entry creates it."""
+    ctx = _make_ctx(tmp_path)
+    assert not ctx.sessions_file.exists()
+
+    with patch.object(sa, "subprocess") as mock_sp:
+        mock_sp.run.side_effect = _mock_subprocess_run()
+        mock_sp.TimeoutExpired = TimeoutError
+        sa.log_session_entry(ctx, session_num=1, session_type="meta", success=True)
+
+    assert ctx.sessions_file.exists()
+    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+    assert len(sessions) == 1
+    assert sessions[0]["type"] == "meta"
