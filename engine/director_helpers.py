@@ -109,9 +109,18 @@ def handle_command(cmd: str) -> str:
         except Exception as e:
             return f"Error: {e}"
 
+    elif cmd.startswith("/new"):
+        try:
+            from telegram_intake import start_intake
+            desc = cmd[4:].strip()
+            return start_intake(6850361597, desc)
+        except Exception as e:
+            return f"Error starting intake: {e}"
+
     elif cmd == "/help":
         return (
             "🤖 <b>Director Commands</b>\n\n"
+            "/new [idea] — Start a new project (guided intake)\n"
             "/status — Agency overview\n"
             "/backlog — Current backlogs\n"
             "/deploy — Check deploy status\n"

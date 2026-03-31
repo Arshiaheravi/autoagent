@@ -59,6 +59,16 @@ def handle_message(text: str) -> str:
     """
     text_lower = text.strip().lower()
 
+    # Check if intake is active — route answers to intake flow
+    try:
+        from telegram_intake import is_intake_active, process_intake_answer, cancel_intake
+        if is_intake_active(CHAT_ID):
+            if text_lower in ("/cancel", "cancel"):
+                return cancel_intake(CHAT_ID)
+            return process_intake_answer(CHAT_ID, text.strip())
+    except Exception:
+        pass
+
     # Quick commands (no Claude needed)
     if text_lower.startswith("/"):
         return handle_command(text_lower)
