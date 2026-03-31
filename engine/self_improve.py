@@ -425,6 +425,7 @@ if __name__ == "__main__":
 """)
         sys.exit(0)
 
+    import os
     os.chdir(Path(__file__).parent)
     cmd = args[0]
 
