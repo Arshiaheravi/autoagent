@@ -52,18 +52,44 @@ def set_paused(paused: bool):
 
 # ── Send Messages ─────────────────────────────────────────────────
 
-def _send(text: str, parse_mode: str = "HTML") -> bool:
+def _send(text: str, parse_mode: str = "HTML", reply_markup: dict = None) -> bool:
     """Send a Telegram message. Returns True on success."""
     try:
-        resp = requests.post(f"{API_BASE}/sendMessage", json={
+        payload = {
             "chat_id": CHAT_ID,
-            "text": text[:4096],  # Telegram limit
+            "text": text[:4096],
             "parse_mode": parse_mode,
-        }, timeout=TIMEOUT)
+        }
+        if reply_markup:
+            payload["reply_markup"] = json.dumps(reply_markup)
+        resp = requests.post(f"{API_BASE}/sendMessage", json=payload, timeout=TIMEOUT)
         return resp.json().get("ok", False)
     except Exception as e:
         logger.warning("Telegram send failed: %s", e)
         return False
+
+
+def send_photo(photo_path: str, caption: str = "") -> bool:
+    """Send a screenshot/image via Telegram."""
+    try:
+        with open(photo_path, "rb") as f:
+            resp = requests.post(f"{API_BASE}/sendPhoto", data={
+                "chat_id": CHAT_ID,
+                "caption": caption[:1024],
+                "parse_mode": "HTML",
+            }, files={"photo": f}, timeout=30)
+        return resp.json().get("ok", False)
+    except Exception as e:
+        logger.warning("Photo send failed: %s", e)
+        return False
+
+
+def send_with_buttons(text: str, buttons: list[list[dict]]) -> bool:
+    """Send a message with inline keyboard buttons.
+
+    buttons format: [[{"text": "Label", "callback_data": "action"}], ...]
+    """
+    return _send(text, reply_markup={"inline_keyboard": buttons})
 
 
 def notify(message: str, project: str = "", agent: str = "") -> bool:
@@ -97,15 +123,20 @@ def share_insight(insight: str, project: str = "", agent: str = "") -> bool:
 
 
 def session_complete(project: str, session_num: int, session_type: str,
-                     success: bool, agent: str = "", summary: str = "") -> bool:
-    """Notify that a session finished."""
+                     success: bool, agent: str = "", summary: str = "",
+                     screenshot_path: str = "") -> bool:
+    """Notify that a session finished. Optionally attach screenshot."""
     icon = "✅" if success else "❌"
     agent_str = f" [{agent}]" if agent else ""
     text = (
         f"{icon} <b>{project}</b> — Session #{session_num} ({session_type}){agent_str}\n"
         f"{summary[:200] if summary else 'Completed.'}"
     )
-    return _send(text)
+    _send(text)
+    # Send screenshot if available
+    if screenshot_path:
+        send_photo(screenshot_path, f"Visual: {project} after session #{session_num}")
+    return True
 
 
 def deploy_status(project: str, status: str, url: str = "") -> bool:

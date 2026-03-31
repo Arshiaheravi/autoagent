@@ -55,17 +55,22 @@ def handle_command(cmd: str) -> str:
     """Handle slash commands directly."""
     if cmd == "/status":
         try:
-            from agency_db import agency_summary
+            from agency_db import agency_summary, get_recent_sessions
             s = agency_summary()
+            recent = get_recent_sessions(limit=3)
+            recent_lines = ""
+            for r in recent:
+                icon = "✅" if r["success"] else "❌"
+                recent_lines += f"\n  {icon} #{r['session_num']} {r['project']} ({r.get('agent') or 'generic'})"
             return (
                 f"📊 <b>Agency Status</b>\n\n"
-                f"Projects: {s['projects']}\n"
-                f"Sessions: {s['total_sessions']}\n"
-                f"Agents: {s['agents']}\n"
-                f"Knowledge: {s['knowledge_rules']} rules\n"
-                f"Tasks pending: {s['tasks_pending']}\n"
-                f"Tasks done: {s['tasks_done']}\n"
-                f"Messages: {s['messages']}"
+                f"🏗 Projects: <b>{s['projects']}</b>\n"
+                f"🔄 Sessions: <b>{s['total_sessions']}</b>\n"
+                f"🤖 Agents: <b>{s['agents']}</b>\n"
+                f"🧠 Knowledge: <b>{s['knowledge_rules']}</b> rules\n"
+                f"📋 Tasks: <b>{s['tasks_pending']}</b> pending, <b>{s['tasks_done']}</b> done\n"
+                f"💬 Messages: <b>{s['messages']}</b>"
+                f"\n\n<b>Latest:</b>{recent_lines}"
             )
         except Exception as e:
             return f"Error: {e}"
@@ -109,6 +114,41 @@ def handle_command(cmd: str) -> str:
         except Exception as e:
             return f"Error: {e}"
 
+    elif cmd.startswith("/screenshot") or cmd.startswith("/ss"):
+        parts = cmd.split()
+        project = parts[1] if len(parts) > 1 else "StockCards"
+        try:
+            from visual_check import take_screenshots
+            from registry import get
+            from comms import send_photo
+            ctx = get(project)
+            results = take_screenshots(ctx, pages=["/"])
+            sent = 0
+            for r in results:
+                if r.get("file"):
+                    overflow_warn = " ⚠️ OVERFLOW" if r.get("overflow") else ""
+                    errors_warn = f" ⚠️ {r['console_errors']} JS errors" if r.get("console_errors", 0) > 0 else ""
+                    send_photo(r["file"], f"<b>{project}</b> — {r['viewport']} ({r['width']}px){overflow_warn}{errors_warn}")
+                    sent += 1
+            return f"📸 Sent {sent} screenshots for {project}."
+        except Exception as e:
+            return f"Screenshot failed: {e}"
+
+    elif cmd.startswith("/projects"):
+        try:
+            from registry import list_projects, get
+            from agency_db import get_session_stats
+            lines = ["🏗 <b>Projects</b>\n"]
+            for p in list_projects():
+                stats = get_session_stats(p["name"])
+                total = stats.get("total", 0)
+                success = stats.get("successes", 0) or 0
+                rate = f"{success/max(total,1)*100:.0f}%" if total > 0 else "—"
+                lines.append(f"  <b>{p['name']}</b> — {total} sessions, {rate} success")
+            return "\n".join(lines)
+        except Exception as e:
+            return f"Error: {e}"
+
     elif cmd.startswith("/new"):
         try:
             from telegram_intake import start_intake
@@ -120,16 +160,21 @@ def handle_command(cmd: str) -> str:
     elif cmd == "/help":
         return (
             "🤖 <b>Director Commands</b>\n\n"
-            "/new [idea] — Start a new project (guided intake)\n"
+            "<b>Build</b>\n"
+            "/new [idea] — Start a new project\n"
+            "/run [project] — Trigger a session\n"
+            "/projects — All projects overview\n\n"
+            "<b>Monitor</b>\n"
             "/status — Agency overview\n"
             "/backlog — Current backlogs\n"
-            "/deploy — Check deploy status\n"
-            "/agents — Top performing agents\n"
-            "/run [project] — Trigger a session\n"
-            "/pause — Pause autonomous runs\n"
-            "/resume — Resume autonomous runs\n"
+            "/deploy — Check deploy health\n"
+            "/agents — Top performers\n"
+            "/ss [project] — Take screenshots\n\n"
+            "<b>Control</b>\n"
+            "/pause — Pause cron\n"
+            "/resume — Resume cron\n"
             "/help — This message\n\n"
-            "Or just talk to me naturally — I'll use my full context to help."
+            "Or just talk to me — I know everything about your projects."
         )
 
     elif cmd.startswith("/run"):
