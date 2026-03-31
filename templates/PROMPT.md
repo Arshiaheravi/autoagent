@@ -130,6 +130,8 @@ Before entering any refinement loop (e.g. fix-test-retry cycle), define the acce
 - "Pass: feature works as described in current_task.md step N" — concrete
 If no criterion exists, stop looping after 2 retries and log the blocker to current_task.md instead of looping indefinitely.
 
+**Doom-loop fingerprinting** (Source: production agent loop patterns + opencode PR #12623): Track the last tool call name + error class. If the same (tool, error) pair repeats 3 times, you are in a doom loop — stop retrying the same approach. Instead: (1) write `BLOCKED: [tool] × [error] × 3` to current_task.md, (2) try a fundamentally different approach or (3) skip the step and move on. No-progress detection: if 3 consecutive tool calls produce no new information (same output hash), treat it as a loop.
+
 ## IF NO RELEVANT SKILL EXISTS
 Create `.autoagent/skills/[tasktype].md` with rules you discover while working.
 Example: if you hit a tricky database migration pattern, write `skills/database.md`.
@@ -137,6 +139,8 @@ Example: if you hit a tricky database migration pattern, write `skills/database.
 ## AFTER COMPLETING ANY TASK — GATE: DO NOT COMMIT UNTIL BOTH PASS
 
 ### STEP 0 — Self-critique + draft reflexion RULE (before running tests)
+**Correlated-error warning**: Self-critique uses the same model that wrote the code. Same-family review has correlated failure modes — both generator and reviewer share the same blind spots (Source: arxiv 2603.25773). Therefore: tests (executable specifications) are the PRIMARY quality gate. Self-critique is SECONDARY — it catches intent mismatches and wiring gaps that tests don't cover, but never trust self-critique alone to validate correctness.
+
 Re-read the 3 most-changed functions/sections you just wrote. Ask:
 1. Does this match what was intended? (compare to current_task.md step description)
 2. Is there an obvious edge case I missed?
