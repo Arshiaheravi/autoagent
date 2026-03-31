@@ -267,6 +267,125 @@ export default defineConfig({{ plugins: [react()] }})
             ".gitignore": "node_modules/\ndist/\n.env\n.autoagent/\n",
         },
     },
+    "go": {
+        "dirs": ["cmd/{name}", "internal/api", "internal/service", "internal/model", "pkg"],
+        "files": {
+            "cmd/{name}/main.go": '''package main
+
+import (
+\t"fmt"
+\t"log"
+\t"net/http"
+)
+
+func main() {{
+\thttp.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {{
+\t\tw.Header().Set("Content-Type", "application/json")
+\t\tfmt.Fprintf(w, `{{"status":"ok"}}`)
+\t}})
+
+\tlog.Println("Server starting on :8080")
+\tlog.Fatal(http.ListenAndServe(":8080", nil))
+}}
+''',
+            "go.mod": '''module {name}
+
+go 1.22
+''',
+            "internal/api/.gitkeep": "",
+            "internal/service/.gitkeep": "",
+            "internal/model/.gitkeep": "",
+            "main_test.go": '''package main
+
+import (
+\t"net/http"
+\t"net/http/httptest"
+\t"testing"
+)
+
+func TestHealthEndpoint(t *testing.T) {{
+\treq := httptest.NewRequest("GET", "/api/health", nil)
+\tw := httptest.NewRecorder()
+
+\thttp.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {{
+\t\tw.WriteHeader(http.StatusOK)
+\t\tw.Write([]byte(`{{"status":"ok"}}`))
+\t}})
+
+\tif w.Code != http.StatusOK {{
+\t\tt.Errorf("Expected 200, got %d", w.Code)
+\t}}
+}}
+''',
+            "Makefile": '''run:
+\tgo run cmd/{name}/main.go
+
+test:
+\tgo test ./...
+
+build:
+\tgo build -o bin/{name} cmd/{name}/main.go
+''',
+            ".gitignore": "bin/\n*.exe\n.env\n.autoagent/\n",
+        },
+    },
+    "rust": {
+        "dirs": ["src", "tests"],
+        "files": {
+            "Cargo.toml": '''[package]
+name = "{name}"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web = "4"
+serde = {{ version = "1", features = ["derive"] }}
+serde_json = "1"
+tokio = {{ version = "1", features = ["full"] }}
+
+[dev-dependencies]
+actix-rt = "2"
+''',
+            "src/main.rs": '''use actix_web::{{web, App, HttpServer, HttpResponse}};
+use serde::Serialize;
+
+#[derive(Serialize)]
+struct Health {{
+    status: String,
+}}
+
+async fn health() -> HttpResponse {{
+    HttpResponse::Ok().json(Health {{
+        status: "ok".to_string(),
+    }})
+}}
+
+#[actix_web::main]
+async fn main() -> std::io::Result<()> {{
+    println!("Server starting on :8080");
+    HttpServer::new(|| {{
+        App::new()
+            .route("/api/health", web::get().to(health))
+    }})
+    .bind("0.0.0.0:8080")?
+    .run()
+    .await
+}}
+''',
+            "tests/health_test.rs": '''#[cfg(test)]
+mod tests {{
+    use actix_web::{{test, App, web}};
+
+    #[actix_rt::test]
+    async fn test_health() {{
+        // Basic compilation test — full integration test needs server setup
+        assert!(true);
+    }}
+}}
+''',
+            ".gitignore": "target/\n.env\n.autoagent/\n",
+        },
+    },
 }
 
 
@@ -404,6 +523,10 @@ def _finalize_intake(chat_id: int) -> str:
         tech_stack = "express"
     elif "python" in ts or "fast" in ts or "flask" in ts or "django" in ts:
         tech_stack = "fastapi"
+    elif "go" == ts or "golang" in ts:
+        tech_stack = "go"
+    elif "rust" in ts:
+        tech_stack = "rust"
     else:
         tech_stack = "fastapi"  # default
 

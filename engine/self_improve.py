@@ -139,6 +139,19 @@ def post_session_improve(ctx: ProjectContext) -> dict:
     except Exception:
         pass
 
+    # Visual regression check (only when frontend files changed)
+    try:
+        from visual_check import post_session_visual_check
+        visual = post_session_visual_check(ctx)
+        if visual:
+            results["visual_check"] = {
+                "ok": visual["ok"],
+                "issues": visual.get("issues", []),
+                "pages_checked": visual.get("pages_checked", 0),
+            }
+    except Exception:
+        pass
+
     return results
 
 
