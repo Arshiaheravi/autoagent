@@ -224,6 +224,28 @@ def handle_command(cmd: str) -> str:
         except Exception as e:
             return f"Error: {e}"
 
+    elif cmd.startswith("/flags"):
+        parts = cmd.split()
+        if len(parts) < 2:
+            return "Usage: /flags <project> [flag on|off]"
+        try:
+            from registry import get
+            from features import list_flags, set_flag
+            ctx = get(parts[1])
+            if len(parts) == 2:
+                flags = list_flags(ctx)
+                lines = [f"🏴 <b>{ctx.name} Feature Flags</b>\n"]
+                for name, on in flags.items():
+                    lines.append(f"  {'ON' if on else 'OFF'}  {name}")
+                return "\n".join(lines)
+            elif len(parts) >= 4:
+                flag, state = parts[2], parts[3].lower()
+                set_flag(ctx, flag, state in ("on", "true", "1"))
+                return f"{'ON' if state in ('on','true','1') else 'OFF'}  {flag} for {ctx.name}"
+            return "Usage: /flags <project> <flag> <on|off>"
+        except Exception as e:
+            return f"Error: {e}"
+
     elif cmd.startswith("/council"):
         question = cmd[8:].strip()
         if not question:

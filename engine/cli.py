@@ -135,6 +135,20 @@ def cmd_remove(args):
     print(f"  Removed '{args[0]}' from registry (files preserved)")
 
 
+def cmd_flags(args):
+    """List or toggle feature flags."""
+    if not args: print("  Usage: autoagent flags <project> [flag on|off]"); return
+    try:
+        ctx = get(args[0])
+        from features import list_flags, set_flag, AVAILABLE_FLAGS
+        if len(args) == 1:
+            for name, on in list_flags(ctx).items(): print(f"  {'ON' if on else 'OFF':>3}  {name}")
+        elif len(args) >= 3:
+            flag, state = args[1], args[2].lower() in ("on", "true", "1", "yes")
+            set_flag(ctx, flag, state); print(f"  {flag} → {'ON' if state else 'OFF'}")
+    except KeyError as e: print(f"  Error: {e}")
+
+
 def cmd_auto(args):
     """Run 1 session per project autonomously (cron-safe)."""
     from self_improve import run_autonomous
@@ -270,6 +284,7 @@ def main():
         "improve": lambda: cmd_improve(rest),
         "parallel": lambda: cmd_parallel(rest),
         "graph": lambda: cmd_graph(rest),
+        "flags": lambda: cmd_flags(rest),
     }
 
     if cmd in commands:

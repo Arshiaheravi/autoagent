@@ -93,6 +93,13 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     wt_label = f" [worktree]" if worktree_dir else ""
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()}{agent_label}{wt_label} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
 
+    # ULTRAPLAN: deep planning for complex tasks (when flag enabled)
+    try:
+        from features import maybe_ultraplan
+        maybe_ultraplan(ctx, session_type)
+    except Exception:
+        pass
+
     # Build agent-scoped boot prompt
     boot_prompt = build_agent_boot_prompt(ctx, agent_name, session_type)
 
@@ -107,6 +114,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     emit_event(ef, project=ctx.name, session=session_num, type="session_start",
                session_type=session_type, agent=agent_name)
 
+    # Frustration detection — monitors for stuck loops
+    try:
+        from features import FrustrationDetector, get_flag
+        frustration = FrustrationDetector() if get_flag(ctx, "frustration") else None
+    except Exception:
+        frustration = None
     proc = None
     mode = ctx.config.get("mode", "cli")
     run_cwd = str(worktree_dir) if worktree_dir else str(ctx.project_root)
@@ -131,7 +144,9 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                 if t == "assistant":
                     for block in ev.get("message", {}).get("content", []):
                         if block.get("type") == "text" and block.get("text", "").strip():
-                            print(block["text"].strip(), flush=True)
+                            text_out = block["text"].strip()
+                            print(text_out, flush=True)
+                            if frustration: frustration.observe_text(text_out)
                         elif block.get("type") == "tool_use":
                             inp = block.get("input", {})
                             name = block.get("name", "")
@@ -152,6 +167,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                                 print(f"  → {name}", flush=True)
                             emit_event(ef, project=ctx.name, session=session_num,
                                        type="tool_use", tool=name, action=action, target=target)
+                            if frustration: frustration.observe_tool(name, target)
                 elif t == "result":
                     if mode == "api":
                         cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
@@ -168,36 +184,31 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         proc.wait()
         success = proc.returncode == 0
 
-        # Council gate: convene on high-stakes sessions (every 5th work session)
+        # Check if agent was stuck in a loop
+        if frustration and frustration.is_stuck():
+            fs = frustration.summary()
+            print(f"  [AutoAgent] STUCK LOOP — score {fs['score']}, errors {fs['consecutive_errors']}")
+            kf = ctx.memory_dir / "knowledge.md"
+            hot = ", ".join(f for f, _ in fs["hot_files"])
+            entry = f"\nRULE: [STUCK] Session #{session_num} — score {fs['score']}. Hot: {hot}. Break task smaller.\n"
+            if kf.exists(): kf.write_text(kf.read_text(encoding="utf-8") + entry, encoding="utf-8")
+            success = False
+
+        # Council gate: convene on every 5th work session
         if success and session_type == "work" and session_num % 5 == 0:
             try:
                 from council import convene_council
-                diff = subprocess.run(
-                    ["git", "diff", "--stat", "HEAD~1"],
-                    cwd=str(ctx.project_root), capture_output=True, text=True, timeout=10
-                ).stdout[:1000]
+                diff = subprocess.run(["git", "diff", "--stat", "HEAD~1"],
+                    cwd=str(ctx.project_root), capture_output=True, text=True, timeout=10).stdout[:1000]
                 if diff.strip():
-                    council_result = convene_council(
-                        f"Should we ship this change to {ctx.name}?",
-                        context=f"Git diff summary:\n{diff}"
-                    )
-                    if council_result.get("confidence") == "LOW":
-                        print(f"  [Council] LOW confidence — flagging for review")
-                        knowledge_file = ctx.memory_dir / "knowledge.md"
-                        entry = (
-                            f"\nRULE: [COUNCIL] Session #{session_num} — "
-                            f"LOW confidence. Winner: {council_result.get('winner')}. "
-                            f"Review before deploying.\n"
-                        )
-                        if knowledge_file.exists():
-                            knowledge_file.write_text(
-                                knowledge_file.read_text(encoding="utf-8") + entry,
-                                encoding="utf-8",
-                            )
-                    else:
-                        print(f"  [Council] {council_result.get('confidence')} confidence — {council_result.get('winner')} won")
+                    cr = convene_council(f"Ship this change to {ctx.name}?", context=f"Diff:\n{diff}")
+                    print(f"  [Council] {cr.get('confidence','?')} — {cr.get('winner','?')}")
+                    if cr.get("confidence") == "LOW":
+                        kf = ctx.memory_dir / "knowledge.md"
+                        if kf.exists(): kf.write_text(kf.read_text(encoding="utf-8") +
+                            f"\nRULE: [COUNCIL] #{session_num} LOW confidence. Review before deploy.\n", encoding="utf-8")
             except Exception:
-                pass  # council is non-blocking
+                pass
 
         # Pre-push gate: verify tests are green after the session
         if success and session_type == "work":
