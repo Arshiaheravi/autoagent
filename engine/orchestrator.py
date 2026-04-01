@@ -112,9 +112,10 @@ def get_ready_tasks(ctx: ProjectContext) -> list[dict]:
     ready = graph.find_ready()
     return [
         {"id": n.id, "name": n.name, "agent_hint": n.agent_hint,
-         "depends_on": n.depends_on}
+         "depends_on": n.depends_on, "priority": n.priority}
         for n in ready
     ]
+
 
 
 def build_orchestrator_prompt(ctx: Optional[ProjectContext]) -> str:
@@ -239,10 +240,7 @@ def _find_test_gaps(project_root: Path) -> list[dict]:
 
 def auto_generate_backlog(ctx: "ProjectContext") -> list[str]:
     """Generate EARS-quality backlog items when backlog has <3 unchecked items.
-
-    Scans for:
-    1. Test gaps — modules with no test file or <5 tests
-    2. North Star gaps — metrics below target
+    Scans for: test gaps (no test file / <5 tests), North Star gaps.
 
     Returns list of EARS-formatted strings (trigger + test name + file scope).
     """
@@ -296,7 +294,5 @@ def auto_generate_backlog(ctx: "ProjectContext") -> list[str]:
                             )
                     except ValueError:
                         pass
-
     return items
-
 

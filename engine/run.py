@@ -168,6 +168,37 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         proc.wait()
         success = proc.returncode == 0
 
+        # Council gate: convene on high-stakes sessions (every 5th work session)
+        if success and session_type == "work" and session_num % 5 == 0:
+            try:
+                from council import convene_council
+                diff = subprocess.run(
+                    ["git", "diff", "--stat", "HEAD~1"],
+                    cwd=str(ctx.project_root), capture_output=True, text=True, timeout=10
+                ).stdout[:1000]
+                if diff.strip():
+                    council_result = convene_council(
+                        f"Should we ship this change to {ctx.name}?",
+                        context=f"Git diff summary:\n{diff}"
+                    )
+                    if council_result.get("confidence") == "LOW":
+                        print(f"  [Council] LOW confidence — flagging for review")
+                        knowledge_file = ctx.memory_dir / "knowledge.md"
+                        entry = (
+                            f"\nRULE: [COUNCIL] Session #{session_num} — "
+                            f"LOW confidence. Winner: {council_result.get('winner')}. "
+                            f"Review before deploying.\n"
+                        )
+                        if knowledge_file.exists():
+                            knowledge_file.write_text(
+                                knowledge_file.read_text(encoding="utf-8") + entry,
+                                encoding="utf-8",
+                            )
+                    else:
+                        print(f"  [Council] {council_result.get('confidence')} confidence — {council_result.get('winner')} won")
+            except Exception:
+                pass  # council is non-blocking
+
         # Pre-push gate: verify tests are green after the session
         if success and session_type == "work":
             gate_ok = _pre_push_gate(ctx, session_num)

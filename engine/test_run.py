@@ -71,17 +71,22 @@ def test_session_type_work():
 
 
 def test_session_type_meta():
-    """Every 5th session (not 10th or 20th) is meta."""
+    """Every 5th session (not 10th, 20th, or 25th) is meta."""
     assert get_session_type(5) == "meta"
     assert get_session_type(15) == "meta"
-    assert get_session_type(25) == "meta"
+    assert get_session_type(35) == "meta"
 
 
 def test_session_type_brain():
-    """Every 10th session (not 20th) is brain."""
+    """Every 10th session (not 20th or 50th) is brain."""
     assert get_session_type(10) == "brain"
     assert get_session_type(30) == "brain"
-    assert get_session_type(50) == "brain"
+
+
+def test_session_type_audit():
+    """Every 25th session is audit."""
+    assert get_session_type(25) == "audit"
+    assert get_session_type(50) == "audit"
 
 
 def test_session_type_deep():

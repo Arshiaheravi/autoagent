@@ -282,6 +282,33 @@ def convene_council(question: str, context: str = "") -> dict:
     }
 
 
+def council_pick_task(project_name: str, ready_tasks: list[dict],
+                      north_star: str = "") -> str | None:
+    """Use the council to pick the highest-impact task from ready tasks.
+
+    Only convened when 3+ tasks are ready. Returns task ID or None.
+    """
+    if len(ready_tasks) < 3:
+        return None
+
+    task_list = "\n".join(
+        f"  [{t['id']}] {t['name']} (agent: {t.get('agent_hint') or 'auto'}, "
+        f"priority: {t.get('priority', 'medium')})"
+        for t in ready_tasks[:6]
+    )
+
+    result = convene_council(
+        f"Which task should {project_name} work on next for maximum impact?",
+        context=f"North Star:\n{north_star[:500]}\n\nReady tasks:\n{task_list}"
+    )
+
+    synthesis = result.get("synthesis", "")
+    for t in ready_tasks:
+        if t["id"] in synthesis or t["name"][:30] in synthesis:
+            return t["id"]
+    return None
+
+
 # ── Quick test ───────────────────────────────────────────────────────
 
 if __name__ == "__main__":

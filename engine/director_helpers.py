@@ -170,6 +170,9 @@ def handle_command(cmd: str) -> str:
             "/deploy — Check deploy health\n"
             "/agents — Top performers\n"
             "/ss [project] — Take screenshots\n\n"
+            "<b>Decide</b>\n"
+            "/council [question] — Ask the Bull/Bear/Pragmatist council\n"
+            "/graph [project] — Task dependency analysis\n\n"
             "<b>Control</b>\n"
             "/pause — Pause cron\n"
             "/resume — Resume cron\n"
@@ -220,6 +223,35 @@ def handle_command(cmd: str) -> str:
             )
         except Exception as e:
             return f"Error: {e}"
+
+    elif cmd.startswith("/council"):
+        question = cmd[8:].strip()
+        if not question:
+            return "Usage: /council <question>\n\nExample: /council Should we deploy cultivOS to Railway this week?"
+        try:
+            from council import convene_council
+            result = convene_council(question)
+            if "error" in result:
+                return f"Council error: {result['error']}"
+
+            # Format for Telegram
+            perspectives = "\n".join(
+                f"  <b>{r['name']}</b>: {r['response'][:120]}..."
+                for r in result["stage1"]
+            )
+            rankings = " > ".join(
+                a["name"] for a in result["stage2"]["aggregate"]
+            )
+            return (
+                f"🏛 <b>Council Result</b>\n\n"
+                f"<b>Question:</b> {question[:200]}\n\n"
+                f"<b>Perspectives:</b>\n{perspectives}\n\n"
+                f"<b>Ranking:</b> {rankings}\n\n"
+                f"<b>Synthesis:</b>\n{result['synthesis'][:800]}\n\n"
+                f"Confidence: <b>{result['confidence']}</b>"
+            )
+        except Exception as e:
+            return f"Council failed: {e}"
 
     elif cmd == "/pause":
         try:
