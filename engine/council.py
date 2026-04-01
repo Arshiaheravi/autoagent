@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""LLM Council — multi-perspective decision making via Claude CLI.
+
+Inspired by Karpathy's llm-council: fan-out a question to multiple
+"personas," anonymize their answers, have them peer-rank, then a
+chairman synthesizes the best response.
+
+Zero cost on Max plan — all calls go through `claude -p`.
+
+Usage:
+    from council import convene_council
+    result = convene_council("Should we deploy this migration to prod?")
+    print(result["synthesis"])  # Chairman's final answer
+    print(result["rankings"])   # Aggregate peer rankings
+
+Architecture:
+    Stage 1: 3 personas answer independently (sequential — CLI limitation)
+    Stage 2: Each persona ranks the other 2 (anonymized as Response A/B/C)
+    Stage 3: Chairman synthesizes with full context
+"""
+import json
+import logging
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Optional
+
+logger = logging.getLogger(__name__)
+
+
+def _find_claude() -> str:
+    found = shutil.which("claude")
+    if found:
+        return found
+    return "claude"
+
+
+def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
+    """Call Claude CLI and return text response."""
+    claude = _find_claude()
+    try:
+        result = subprocess.run(
+            [claude, "-p", prompt, "--max-turns", str(max_turns),
+             "--output-format", "text"],
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+            timeout=timeout,
+            cwd=str(Path.home()),
+        )
+        return result.stdout.strip() if result.returncode == 0 else ""
+    except (subprocess.TimeoutExpired, Exception) as e:
+        logger.warning("Council call failed: %s", e)
+        return ""
+
+
+# ── Personas ────────────────────────────────────────────────────────
+
+PERSONAS = {
+    "bull": {
+        "name": "The Bull",
+        "prompt": (
+            "You are an optimistic analyst. Your job is to find the STRONGEST case "
+            "in favor of the proposal. Be specific, cite evidence, quantify upside. "
+            "Acknowledge risks only briefly. Your goal is to convince the council this is a good idea."
+        ),
+    },
+    "bear": {
+        "name": "The Bear",
+        "prompt": (
+            "You are a skeptical risk analyst. Your job is to find EVERY reason this could fail. "
+            "Look for hidden risks, edge cases, second-order effects, historical precedents of failure. "
+            "Be specific and adversarial. Your goal is to protect the organization from bad decisions."
+        ),
+    },
+    "pragmatist": {
+        "name": "The Pragmatist",
+        "prompt": (
+            "You are a practical decision-maker. Weigh both sides honestly. "
+            "Focus on: what's the expected outcome? What's the cost of being wrong? "
+            "What's the minimum viable version? Give a concrete recommendation with conditions."
+        ),
+    },
+}
+
+CHAIRMAN_PROMPT = (
+    "You are the Chairman of an LLM Council. You have received three perspectives "
+    "on a question, plus peer rankings from each council member. Your job is to "
+    "synthesize the BEST possible answer by combining the strongest arguments from "
+    "all perspectives. Be decisive — give a clear recommendation, not a wishy-washy "
+    "compromise. Under 300 words. End with a confidence level: HIGH / MEDIUM / LOW."
+)
+
+
+# ── Stage 1: Collect perspectives ────────────────────────────────────
+
+def _stage1_collect(question: str, context: str = "") -> list[dict]:
+    """Ask each persona the same question. Returns list of {persona, name, response}."""
+    results = []
+    ctx = f"\n\nContext:\n{context}" if context else ""
+
+    for key, persona in PERSONAS.items():
+        prompt = f"{persona['prompt']}\n\nQuestion: {question}{ctx}\n\nRespond concisely (under 200 words)."
+        response = _call_claude(prompt)
+        if response:
+            results.append({
+                "persona": key,
+                "name": persona["name"],
+                "response": response,
+            })
+            logger.info("Council Stage 1: %s responded (%d chars)", persona["name"], len(response))
+
+    return results
+
+
+# ── Stage 2: Anonymous peer ranking ──────────────────────────────────
+
+def _stage2_rank(question: str, stage1_results: list[dict]) -> dict:
+    """Each persona ranks the others' responses (anonymized)."""
+    labels = [chr(65 + i) for i in range(len(stage1_results))]  # A, B, C
+    label_map = {labels[i]: stage1_results[i]["name"] for i in range(len(stage1_results))}
+
+    # Build anonymized response block
+    anon_block = "\n\n".join(
+        f"--- Response {labels[i]} ---\n{r['response']}"
+        for i, r in enumerate(stage1_results)
+    )
+
+    rankings = []
+    for i, result in enumerate(stage1_results):
+        other_labels = [l for j, l in enumerate(labels) if j != i]
+        prompt = (
+            f"You are evaluating anonymous responses to this question:\n\n"
+            f"Question: {question}\n\n"
+            f"Here are the responses:\n{anon_block}\n\n"
+            f"Evaluate each response's quality (accuracy, reasoning, actionability). "
+            f"Then output your ranking in EXACTLY this format:\n\n"
+            f"FINAL RANKING:\n1. Response X\n2. Response Y\n3. Response Z\n\n"
+            f"Where X, Y, Z are the letters A through {labels[-1]}. Best first."
+        )
+        ranking_text = _call_claude(prompt)
+        parsed = _parse_ranking(ranking_text, labels)
+        rankings.append({
+            "evaluator": result["name"],
+            "ranking_text": ranking_text,
+            "parsed_ranking": parsed,
+        })
+        logger.info("Council Stage 2: %s ranked → %s", result["name"], parsed)
+
+    # Aggregate: average position per response
+    aggregate = _aggregate_rankings(rankings, labels, label_map)
+
+    return {
+        "rankings": rankings,
+        "label_map": label_map,
+        "aggregate": aggregate,
+    }
+
+
+def _parse_ranking(text: str, labels: list[str]) -> list[str]:
+    """Extract ordered labels from ranking text."""
+    # Try structured format first
+    if "FINAL RANKING:" in text.upper():
+        section = text.upper().split("FINAL RANKING:")[-1]
+        found = re.findall(r'RESPONSE\s+([A-Z])', section)
+        valid = [f for f in found if f in labels]
+        if len(valid) >= 2:
+            return valid
+
+    # Fallback: find any Response X patterns in order
+    found = re.findall(r'Response\s+([A-Z])', text, re.IGNORECASE)
+    valid = []
+    for f in found:
+        f = f.upper()
+        if f in labels and f not in valid:
+            valid.append(f)
+    return valid if len(valid) >= 2 else labels  # worst case: original order
+
+
+def _aggregate_rankings(rankings: list[dict], labels: list[str],
+                        label_map: dict) -> list[dict]:
+    """Compute average rank position per response. Lower = better."""
+    scores: dict[str, list[int]] = {l: [] for l in labels}
+
+    for r in rankings:
+        for position, label in enumerate(r["parsed_ranking"]):
+            if label in scores:
+                scores[label].append(position + 1)  # 1-indexed
+
+    results = []
+    for label in labels:
+        positions = scores[label]
+        avg = sum(positions) / len(positions) if positions else 99
+        results.append({
+            "label": label,
+            "name": label_map.get(label, "Unknown"),
+            "avg_position": round(avg, 2),
+            "positions": positions,
+        })
+
+    results.sort(key=lambda x: x["avg_position"])
+    return results
+
+
+# ── Stage 3: Chairman synthesis ──────────────────────────────────────
+
+def _stage3_synthesize(question: str, stage1_results: list[dict],
+                       stage2: dict) -> str:
+    """Chairman synthesizes the final answer."""
+    responses_block = "\n\n".join(
+        f"--- {r['name']} ---\n{r['response']}"
+        for r in stage1_results
+    )
+
+    agg = stage2["aggregate"]
+    ranking_summary = ", ".join(
+        f"{i+1}. {a['name']} (avg rank {a['avg_position']})"
+        for i, a in enumerate(agg)
+    )
+
+    prompt = (
+        f"{CHAIRMAN_PROMPT}\n\n"
+        f"Question: {question}\n\n"
+        f"Council responses:\n{responses_block}\n\n"
+        f"Peer ranking (best to worst): {ranking_summary}\n\n"
+        f"Synthesize the council's best thinking into a decisive recommendation."
+    )
+
+    return _call_claude(prompt, timeout=180)
+
+
+# ── Public API ───────────────────────────────────────────────────────
+
+def convene_council(question: str, context: str = "") -> dict:
+    """Run a full 3-stage council on a question.
+
+    Args:
+        question: The question or decision to evaluate.
+        context: Optional background context (code diff, project state, etc.)
+
+    Returns:
+        {
+            "question": str,
+            "stage1": [{"persona": str, "name": str, "response": str}],
+            "stage2": {"rankings": [...], "aggregate": [...]},
+            "synthesis": str,
+            "winner": str,  # name of top-ranked persona
+            "confidence": str,  # HIGH/MEDIUM/LOW extracted from synthesis
+        }
+    """
+    logger.info("Council convened for: %s", question[:80])
+
+    # Stage 1: Collect perspectives
+    stage1 = _stage1_collect(question, context)
+    if len(stage1) < 2:
+        return {"question": question, "error": "Not enough council members responded"}
+
+    # Stage 2: Peer ranking
+    stage2 = _stage2_rank(question, stage1)
+
+    # Stage 3: Chairman synthesis
+    synthesis = _stage3_synthesize(question, stage1, stage2)
+
+    # Extract confidence from synthesis
+    confidence = "MEDIUM"
+    for level in ("HIGH", "LOW", "MEDIUM"):
+        if level in synthesis.upper()[-50:]:
+            confidence = level
+            break
+
+    winner = stage2["aggregate"][0]["name"] if stage2["aggregate"] else "Unknown"
+
+    return {
+        "question": question,
+        "stage1": stage1,
+        "stage2": stage2,
+        "synthesis": synthesis,
+        "winner": winner,
+        "confidence": confidence,
+    }
+
+
+# ── Quick test ───────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    import sys
+    q = " ".join(sys.argv[1:]) if len(sys.argv) > 1 else "Should we deploy on Friday afternoon?"
+    print(f"\nConvening council for: {q}\n{'='*60}")
+    result = convene_council(q)
+    if "error" in result:
+        print(f"Error: {result['error']}")
+    else:
+        print(f"\n{'='*60}\nSTAGE 1 — Perspectives\n{'='*60}")
+        for r in result["stage1"]:
+            print(f"\n[{r['name']}]\n{r['response']}")
+        print(f"\n{'='*60}\nSTAGE 2 — Rankings\n{'='*60}")
+        for a in result["stage2"]["aggregate"]:
+            print(f"  {a['name']}: avg position {a['avg_position']}")
+        print(f"\n{'='*60}\nSTAGE 3 — Chairman Synthesis\n{'='*60}")
+        print(f"\n{result['synthesis']}")
+        print(f"\nWinner: {result['winner']} | Confidence: {result['confidence']}")
