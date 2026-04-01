@@ -27,11 +27,16 @@ from session_analytics import (  # noqa: F401
 )
 
 
+# ── Prompt sanitization ──────────────────────────────────────
+_INJECT_RE = re.compile(r'(?i)(ignore\s+(all\s+)?(previous|above|prior)|forget\s+(all|everything)|disregard\s+(all|previous)|new\s+instructions?:|system\s*:|you\s+are\s+now|pretend\s+to\s+be|act\s+as\s+if)')
+def _sanitize(text: str) -> str: return _INJECT_RE.sub('[REDACTED]', text)
+
 # ── Build prompt ──────────────────────────────────────────────
 def build_prompt(ctx: ProjectContext, session_type: str) -> str:
     def tail(path, chars=1500):
         if not path.exists(): return ""
-        return path.read_text(encoding="utf-8", errors="replace")[-chars:]
+        raw = path.read_text(encoding="utf-8", errors="replace")[-chars:]
+        return _sanitize(raw)
 
     base = ctx.prompt_file.read_text(encoding="utf-8") if ctx.prompt_file.exists() else ""
     project = ctx.project_file.read_text(encoding="utf-8") if ctx.project_file.exists() else ""
@@ -51,12 +56,10 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
         except Exception:
             pass
 
-    memory = (
-        f"\n\n## RECENT SESSIONS\n{tail(ctx.memory_dir / 'activity_log.md', 800)}"
-        f"\n\n## BACKLOG\n{tail(ctx.memory_dir / 'backlog.md', 1200)}"
-        f"\n\n## KNOWLEDGE\n{tail(ctx.memory_dir / 'knowledge.md', 1500)}"
-        f"{quality_summary}"
-    )
+    _m = ctx.memory_dir
+    memory = (f"\n\n## RECENT SESSIONS\n{tail(_m / 'activity_log.md', 800)}"
+        f"\n\n## BACKLOG\n{tail(_m / 'backlog.md', 1200)}"
+        f"\n\n## KNOWLEDGE\n{tail(_m / 'knowledge.md', 1500)}{quality_summary}")
 
     # Load project-specific prompt overlay if it exists
     overlay_file = ctx.project_home / "PROMPT_OVERLAY.md"
@@ -74,14 +77,10 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
         return meta_prompt + memory
 
     if session_type in ("brain", "deep"):
-        brain_prompt = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
-        meta_prompt = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
-        if session_type == "deep":
-            return brain_prompt + "\n\n" + meta_prompt + memory
-        return brain_prompt + memory
-
+        brain = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
+        meta = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
+        return (brain + "\n\n" + meta + memory) if session_type == "deep" else (brain + memory)
     return base + memory
-
 
 # ── Agent detection ───────────────────────────────────────────
 def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
