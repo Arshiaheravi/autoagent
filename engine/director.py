@@ -17,6 +17,7 @@ Runs until Ctrl-C or machine shutdown. Designed for:
     - tmux/screen session
 """
 import logging
+import os
 import time
 
 import requests
@@ -34,8 +35,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger("director")
 
-BOT_TOKEN = "8720455639:AAFb5v0hZrcEQNfqi4vndBNS6n8B8LiT2AA"
-CHAT_ID = 6850361597
+BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+CHAT_ID = int(os.environ.get("TELEGRAM_CHAT_ID", "0"))
 API_BASE = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
 

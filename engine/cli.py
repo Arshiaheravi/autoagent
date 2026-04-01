@@ -48,6 +48,8 @@ def print_usage():
     autoagent dashboard                           Open live dashboard (localhost:8080)
     autoagent logs <project> [options]             Show filtered session history
     autoagent validate <project>                  Check project health
+    autoagent graph <project>                     Show task dependency graph analysis
+    autoagent parallel <project> [--max N]        Run parallel sessions via worktrees
     autoagent remove <project>                    Unregister a project
 
   Run options:
@@ -142,6 +144,80 @@ def cmd_auto(args):
     print(json.dumps(result, indent=2))
 
 
+def cmd_parallel(args):
+    """Run parallel sessions using worktree isolation."""
+    if not args:
+        print("  Usage: autoagent parallel <project> [--max N]")
+        return
+    project_name = args[0]
+    max_parallel = 2
+    if "--max" in args:
+        idx = args.index("--max")
+        if idx + 1 < len(args):
+            max_parallel = int(args[idx + 1])
+    try:
+        ctx = get(project_name)
+        from launcher import launch_parallel
+        from runner import _next_session_num
+        session_num = _next_session_num(ctx)
+        results = launch_parallel(ctx, session_num, max_parallel=max_parallel)
+        for r in results:
+            icon = "OK" if r["success"] else "FAIL"
+            print(f"  [{icon}] {r['task']} (agent: {r['agent']})")
+    except KeyError as e:
+        print(f"  Error: {e}")
+
+
+def cmd_graph(args):
+    """Show task graph analysis for a project."""
+    if not args:
+        print("  Usage: autoagent graph <project>")
+        return
+    try:
+        ctx = get(args[0])
+        from task_graph import TaskGraph
+        backlog = ctx.memory_dir / "backlog.md"
+        if not backlog.exists():
+            print("  No backlog found.")
+            return
+        graph = TaskGraph.from_backlog(backlog.read_text(encoding="utf-8"))
+        s = graph.summary()
+        print(f"\n  Task Graph — {ctx.name}")
+        print(f"  {'─' * 40}")
+        print(f"  Total tasks:      {s['total']}")
+        print(f"  Completed:        {s['done']}")
+        print(f"  Remaining:        {s['remaining']}")
+        print(f"  Ready now:        {s['ready_now']}")
+        print(f"  Blocked:          {s['blocked']}")
+        print(f"  Parallel batches: {s['parallel_batches']}")
+        print(f"  Critical path:    {s['critical_path_length']} steps")
+        print(f"  Min sequential:   {s['min_sequential_steps']} batches")
+
+        ready = graph.find_ready()
+        if ready:
+            print(f"\n  Ready tasks:")
+            for t in ready[:5]:
+                agent = f" [{t.agent_hint}]" if t.agent_hint else ""
+                pri = f" ({t.priority})" if t.priority != "medium" else ""
+                print(f"    - {t.name}{agent}{pri}")
+
+        blocked = graph.blocked_tasks()
+        if blocked:
+            print(f"\n  Blocked tasks:")
+            for t, blockers in blocked[:5]:
+                print(f"    - {t.name} (waiting on: {', '.join(blockers)})")
+
+        batches = graph.find_parallel_batches()
+        if batches:
+            print(f"\n  Next parallel batch ({len(batches[0])} tasks):")
+            for t in batches[0]:
+                agent = f" [{t.agent_hint}]" if t.agent_hint else ""
+                print(f"    - {t.name}{agent}")
+        print()
+    except KeyError as e:
+        print(f"  Error: {e}")
+
+
 def cmd_improve(args):
     """Run self-improvement layers: share, metrics, gate, skills."""
     from self_improve import share_knowledge_across_projects, inject_production_metrics, quality_gate_check, generate_skill_from_knowledge
@@ -192,6 +268,8 @@ def main():
         "init": lambda: init_agency(AGENCY_HOME),
         "auto": lambda: cmd_auto(rest),
         "improve": lambda: cmd_improve(rest),
+        "parallel": lambda: cmd_parallel(rest),
+        "graph": lambda: cmd_graph(rest),
     }
 
     if cmd in commands:

@@ -68,7 +68,7 @@ YOUR TASK (do all steps):
 3. Fix it with the minimal change needed — do NOT refactor anything else
 4. Verify syntax: py -X utf8 -c "import ast; ast.parse(open('autoagent/run.py', encoding='utf-8').read()); print('syntax ok')"
 5. If syntax ok, commit the fix:
-   cd autoagent && git add run.py && git commit -m "self-heal attempt {attempt}: fix {error_output[:80].strip()}" && git push https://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@github.com/Arshiaheravi/autoagent.git master
+   cd autoagent && git add run.py && git commit -m "self-heal attempt {attempt}: fix {error_output[:80].strip()}" && git push origin master
 
 RULES:
 - Fix ONLY what caused the crash — nothing else

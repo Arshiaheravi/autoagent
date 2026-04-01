@@ -70,6 +70,15 @@ def build_agent_boot_prompt(ctx: ProjectContext, agent_name: Optional[str], sess
         boot += "Read .autoagent/meta/PROMPT.md for this session's instructions. "
     if session_type in ("brain", "deep"):
         boot += "Read .autoagent/meta/BRAIN_PROMPT.md for this session's instructions. "
+    if session_type == "audit":
+        boot += (
+            "This is a SECURITY AUDIT session. Read .autoagent/skills/security-audit.md for the audit checklist. "
+            "Scan ALL source files for: hardcoded secrets, auth bypasses, injection vectors, "
+            "exposed sensitive data, missing rate limiting, weak JWT secrets, CORS misconfig. "
+            "Write findings to .autoagent/memory/security_findings.md with severity levels. "
+            "For CRITICAL findings, add fix tasks to .autoagent/memory/backlog.md immediately. "
+            "You are the security-auditor agent. Think like an attacker. "
+        )
 
     boot += "Follow the instructions exactly."
     return boot

@@ -4,9 +4,13 @@ Self-healing session launcher — wraps run_session with retry logic.
 When a WORK session fails (tests red, constraint violation, crash),
 the launcher runs a short repair session to diagnose and fix, then retries.
 
+Supports parallel execution: launch_parallel() runs multiple independent
+tasks simultaneously using git worktrees for isolation.
+
 Pure functions: build_repair_prompt (str in, str out).
 Orchestrator: launch_with_retry (injectable run_fn for testing).
 """
+import logging
 import os
 import shutil
 import subprocess
@@ -15,6 +19,8 @@ from datetime import datetime
 from pathlib import Path
 
 from registry import ProjectContext
+
+logger = logging.getLogger(__name__)
 
 _MAX_FAILURE_CHARS = 3000
 
@@ -193,3 +199,90 @@ def launch_with_retry(ctx: ProjectContext, session_type: str,
 
     print(f"  [Launcher] All retries exhausted for session #{session_num}.")
     return False
+
+
+def launch_parallel(ctx: ProjectContext, session_num: int,
+                    max_parallel: int = 2) -> list[dict]:
+    """Launch parallel agent sessions using worktree isolation.
+
+    Reads the task graph, finds independent tasks that can run in parallel,
+    and spawns each in its own git worktree.
+
+    Returns list of {"task": str, "agent": str, "success": bool}.
+    """
+    from task_graph import TaskGraph
+    from worktree import create_worktree, merge_worktree, cleanup_worktree
+    from run import run_session
+
+    # Load backlog and find parallel batches
+    backlog_file = ctx.memory_dir / "backlog.md"
+    if not backlog_file.exists():
+        print("  [Launcher] No backlog found.")
+        return []
+
+    text = backlog_file.read_text(encoding="utf-8")
+    graph = TaskGraph.from_backlog(text)
+
+    if graph.has_cycle():
+        print("  [Launcher] WARNING: Task graph has cycles — running sequentially.")
+        return []
+
+    batches = graph.find_parallel_batches(max_batch_size=max_parallel)
+    if not batches:
+        print("  [Launcher] No ready tasks in backlog.")
+        return []
+
+    summary = graph.summary()
+    print(f"  [Launcher] Task graph: {summary['remaining']} remaining, "
+          f"{summary['ready_now']} ready, {summary['parallel_batches']} batches, "
+          f"critical path: {summary['critical_path_length']} steps")
+
+    # Execute first batch (independent tasks)
+    batch = batches[0]
+    results = []
+
+    if len(batch) == 1:
+        # Single task — no need for worktree isolation
+        task = batch[0]
+        print(f"  [Launcher] Single task: {task.name} (agent: {task.agent_hint or 'auto'})")
+        success = launch_with_retry(ctx, "work", session_num)
+        results.append({
+            "task": task.name,
+            "agent": task.agent_hint or "auto",
+            "success": success,
+        })
+    else:
+        # Multiple independent tasks — use worktrees
+        print(f"  [Launcher] Parallel batch: {len(batch)} independent tasks")
+        for i, task in enumerate(batch):
+            agent = task.agent_hint
+            sub_session = session_num + i
+            print(f"    [{i+1}/{len(batch)}] {task.name} (agent: {agent or 'auto'})")
+
+            # Create worktree for this agent
+            ws = create_worktree(ctx.project_root, agent or "generic", sub_session)
+            if not ws:
+                print(f"    Failed to create worktree — running in main tree")
+                success = run_session(ctx, "work", sub_session, agent_override=agent)
+            else:
+                # Run session in worktree
+                success = run_session(ctx, "work", sub_session,
+                                      agent_override=agent,
+                                      worktree_dir=ws.worktree_dir)
+
+                # Merge back and cleanup
+                if success:
+                    merged = merge_worktree(ws, ctx.project_root)
+                    if not merged:
+                        print(f"    WARNING: Merge failed for {task.name} — "
+                              f"changes preserved on branch {ws.branch_name}")
+                        success = False
+                cleanup_worktree(ws, ctx.project_root, delete_branch=success)
+
+            results.append({
+                "task": task.name,
+                "agent": agent or "auto",
+                "success": success,
+            })
+
+    return results

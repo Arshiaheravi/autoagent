@@ -149,7 +149,7 @@ def handle_sse(handler, _shutdown_event=None, events_file=None):
     handler.send_header("Content-Type", "text/event-stream")
     handler.send_header("Cache-Control", "no-cache")
     handler.send_header("Connection", "keep-alive")
-    handler.send_header("Access-Control-Allow-Origin", "*")
+    handler.send_header("Access-Control-Allow-Origin", "http://localhost:8080")
     handler.end_headers()
 
     if events_file is None:
@@ -234,7 +234,7 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
         def _json_response(self, data):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Origin", "http://localhost:8080")
             self.end_headers()
             self.wfile.write(json.dumps(data).encode("utf-8"))
 

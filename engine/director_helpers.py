@@ -194,6 +194,33 @@ def handle_command(cmd: str) -> str:
                 return f"Error: {e}"
         return "Usage: /run <project_name>"
 
+    elif cmd.startswith("/graph"):
+        parts = cmd.split()
+        project = parts[1] if len(parts) > 1 else None
+        if not project:
+            return "Usage: /graph <project_name>"
+        try:
+            from registry import get
+            from task_graph import TaskGraph
+            ctx = get(project)
+            backlog = ctx.memory_dir / "backlog.md"
+            if not backlog.exists():
+                return f"No backlog for {project}."
+            graph = TaskGraph.from_backlog(backlog.read_text(encoding="utf-8"))
+            s = graph.summary()
+            ready = graph.find_ready()
+            ready_list = "\n".join(f"  - {t.name}" for t in ready[:5])
+            return (
+                f"📊 <b>{project} Task Graph</b>\n\n"
+                f"Total: {s['total']} | Done: {s['done']} | Remaining: {s['remaining']}\n"
+                f"Ready: {s['ready_now']} | Blocked: {s['blocked']}\n"
+                f"Parallel batches: {s['parallel_batches']}\n"
+                f"Critical path: {s['critical_path_length']} steps\n\n"
+                f"<b>Ready now:</b>\n{ready_list}"
+            )
+        except Exception as e:
+            return f"Error: {e}"
+
     elif cmd == "/pause":
         try:
             from comms import set_paused

@@ -86,7 +86,11 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
 # ── Agent detection ───────────────────────────────────────────
 def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
     """Detect which agent should run this session from backlog hints or current_task."""
-    if session_type != "work":
+    if session_type == "audit":
+        # AUDIT sessions always use security-auditor
+        agent_file = ctx.agents_dir / "security-auditor.md"
+        return "security-auditor" if agent_file.exists() else None
+    if session_type not in ("work",):
         return None  # meta/brain/deep don't use agent scoping
 
     # Check current_task first — if it has AGENT: X, use that
@@ -208,12 +212,18 @@ def _extract_test_command(ctx: ProjectContext) -> str | None:
 
 def _pre_push_gate(ctx: ProjectContext, session_num: int = 0) -> bool:
     """Run the project's test suite. Return True if all tests pass, False if any fail."""
+    import shlex
     test_cmd = _extract_test_command(ctx)
     if not test_cmd:
         return True  # no test command configured — pass by default
+    # Validate test command — only allow known test runners
+    _ALLOWED_RUNNERS = {"pytest", "python", "python3", "npm", "npx", "node", "cargo", "go", "make"}
+    first_word = test_cmd.strip().split()[0] if test_cmd.strip() else ""
+    if first_word not in _ALLOWED_RUNNERS:
+        return True  # unknown runner — don't block, but don't execute arbitrary commands
     try:
         result = subprocess.run(
-            test_cmd, shell=True, cwd=str(ctx.project_root),
+            shlex.split(test_cmd), shell=False, cwd=str(ctx.project_root),
             capture_output=True, text=True, timeout=300,
         )
         return result.returncode == 0

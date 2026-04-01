@@ -277,6 +277,7 @@ def compute_quality_score(
 
 # ── Session type ──────────────────────────────────────────────
 def get_session_type(session_num: int) -> str:
+    if session_num % 25 == 0: return "audit"
     if session_num % 20 == 0: return "deep"
     if session_num % 10 == 0: return "brain"
     if session_num % 5  == 0: return "meta"

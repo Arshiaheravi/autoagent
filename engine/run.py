@@ -71,7 +71,16 @@ _SENTINEL = object()  # distinguishes "no override" from "explicitly generic (No
 
 
 def run_session(ctx: ProjectContext, session_type: str, session_num: int,
-                agent_override=_SENTINEL) -> bool:
+                agent_override=_SENTINEL, worktree_dir=None) -> bool:
+    """Run a single agent session.
+
+    Args:
+        ctx: Project context.
+        session_type: work, meta, brain, deep.
+        session_num: Current session number.
+        agent_override: Force a specific agent (or None for generic).
+        worktree_dir: If set, run in this worktree directory instead of project root.
+    """
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
         print("  [AutoAgent] Claude CLI not found. Install: npm install -g @anthropic-ai/claude-code")
         return False
@@ -81,7 +90,8 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     # Detect agent: use override if provided, otherwise auto-detect
     agent_name = agent_override if agent_override is not _SENTINEL else _detect_agent(ctx, session_type)
     agent_label = f" [{agent_name}]" if agent_name else ""
-    print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()}{agent_label} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
+    wt_label = f" [worktree]" if worktree_dir else ""
+    print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()}{agent_label}{wt_label} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
 
     # Build agent-scoped boot prompt
     boot_prompt = build_agent_boot_prompt(ctx, agent_name, session_type)
@@ -99,6 +109,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
 
     proc = None
     mode = ctx.config.get("mode", "cli")
+    run_cwd = str(worktree_dir) if worktree_dir else str(ctx.project_root)
     try:
         proc = subprocess.Popen(
             [CLAUDE, "-p", boot_prompt,
@@ -106,7 +117,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
              "--verbose",
              "--dangerously-skip-permissions",
              "--max-turns", str(ctx.config.get("session_max_turns", 50))],
-            cwd=str(ctx.project_root),
+            cwd=run_cwd,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", errors="replace"

@@ -29,8 +29,11 @@ logger = logging.getLogger(__name__)
 
 # ── Config ────────────────────────────────────────────────────────
 
-BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "8720455639:AAFb5v0hZrcEQNfqi4vndBNS6n8B8LiT2AA")
-CHAT_ID = int(os.environ.get("TELEGRAM_CHAT_ID", "6850361597"))
+BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+CHAT_ID = int(os.environ.get("TELEGRAM_CHAT_ID", "0"))
+
+if not BOT_TOKEN:
+    logger.warning("TELEGRAM_BOT_TOKEN not set — Telegram notifications disabled")
 API_BASE = f"https://api.telegram.org/bot{BOT_TOKEN}"
 TIMEOUT = 15
 
