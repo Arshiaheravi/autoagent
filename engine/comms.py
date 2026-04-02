@@ -55,8 +55,8 @@ def set_paused(paused: bool):
 
 # ── Send Messages ─────────────────────────────────────────────────
 
-def _send(text: str, parse_mode: str = "HTML", reply_markup: dict = None) -> bool:
-    """Send a Telegram message. Returns True on success."""
+def _send(text: str, parse_mode: str = "HTML", reply_markup: dict = None) -> Optional[int]:
+    """Send a Telegram message. Returns message_id (int) on success, None on failure."""
     try:
         payload = {
             "chat_id": CHAT_ID,
@@ -66,10 +66,13 @@ def _send(text: str, parse_mode: str = "HTML", reply_markup: dict = None) -> boo
         if reply_markup:
             payload["reply_markup"] = json.dumps(reply_markup)
         resp = requests.post(f"{API_BASE}/sendMessage", json=payload, timeout=TIMEOUT)
-        return resp.json().get("ok", False)
+        data = resp.json()
+        if data.get("ok"):
+            return data.get("result", {}).get("message_id")
+        return None
     except Exception as e:
         logger.warning("Telegram send failed: %s", e)
-        return False
+        return None
 
 
 def send_photo(photo_path: str, caption: str = "") -> bool:
@@ -92,7 +95,7 @@ def send_with_buttons(text: str, buttons: list[list[dict]]) -> bool:
 
     buttons format: [[{"text": "Label", "callback_data": "action"}], ...]
     """
-    return _send(text, reply_markup={"inline_keyboard": buttons})
+    return _send(text, reply_markup={"inline_keyboard": buttons}) is not None
 
 
 def notify(message: str, project: str = "", agent: str = "") -> bool:
@@ -102,7 +105,7 @@ def notify(message: str, project: str = "", agent: str = "") -> bool:
         prefix += f"<b>[{project}]</b> "
     if agent:
         prefix += f"<i>({agent})</i> "
-    return _send(f"{prefix}{message}")
+    return _send(f"{prefix}{message}") is not None
 
 
 def escalate(issue: str, project: str = "", agent: str = "") -> bool:
@@ -112,7 +115,7 @@ def escalate(issue: str, project: str = "", agent: str = "") -> bool:
         prefix += f"Project: <b>{project}</b>\n"
     if agent:
         prefix += f"Agent: <i>{agent}</i>\n"
-    return _send(f"{prefix}\n{issue}\n\n<i>Reply to this message to respond.</i>")
+    return _send(f"{prefix}\n{issue}\n\n<i>Reply to this message to respond.</i>") is not None
 
 
 def share_insight(insight: str, project: str = "", agent: str = "") -> bool:
@@ -122,7 +125,7 @@ def share_insight(insight: str, project: str = "", agent: str = "") -> bool:
         prefix += f"From: <b>{project}</b>"
     if agent:
         prefix += f" / <i>{agent}</i>"
-    return _send(f"{prefix}\n\n{insight}")
+    return _send(f"{prefix}\n\n{insight}") is not None
 
 
 def session_complete(project: str, session_num: int, session_type: str,
@@ -148,12 +151,13 @@ def deploy_status(project: str, status: str, url: str = "") -> bool:
     text = f"{icon} <b>{project}</b> deploy: {status}"
     if url:
         text += f"\n{url}"
-    return _send(text)
+    return _send(text) is not None
 
 
 # ── Ask & Wait for Reply ──────────────────────────────────────────
 
 _pending_question: Optional[dict] = None
+_question_message_id: Optional[int] = None
 _reply_event = threading.Event()
 _reply_text: str = ""
 
@@ -163,8 +167,10 @@ def ask(question: str, project: str = "", agent: str = "",
     """Send a question and wait for Seb's reply (up to timeout).
 
     Returns the reply text, or None if timeout.
+    Only accepts replies that are threaded to the specific question message
+    (reply_to_message_id must match), preventing wrong-message routing.
     """
-    global _pending_question, _reply_text
+    global _pending_question, _question_message_id, _reply_text
 
     prefix = "❓ <b>QUESTION</b>\n"
     if project:
@@ -172,9 +178,10 @@ def ask(question: str, project: str = "", agent: str = "",
     if agent:
         prefix += f"Agent: <i>{agent}</i>\n"
 
-    _send(f"{prefix}\n{question}\n\n<i>Reply within {timeout_seconds // 60}min...</i>")
+    msg_id = _send(f"{prefix}\n{question}\n\n<i>Reply within {timeout_seconds // 60}min...</i>")
 
     _pending_question = {"question": question, "project": project, "agent": agent}
+    _question_message_id = msg_id
     _reply_event.clear()
     _reply_text = ""
 
@@ -185,6 +192,7 @@ def ask(question: str, project: str = "", agent: str = "",
     # Wait for reply or timeout
     got_reply = _reply_event.wait(timeout=timeout_seconds)
     _pending_question = None
+    _question_message_id = None
 
     if got_reply and _reply_text:
         return _reply_text
@@ -192,7 +200,12 @@ def ask(question: str, project: str = "", agent: str = "",
 
 
 def _poll_for_reply():
-    """Poll Telegram for new messages (replies to questions)."""
+    """Poll Telegram for new messages (replies to questions).
+
+    Only accepts messages that are threaded replies to the specific question
+    (reply_to_message.message_id == _question_message_id). This prevents
+    unrelated messages from being routed as answers to the wrong question.
+    """
     global _reply_text
     last_update_id = 0
 
@@ -221,14 +234,20 @@ def _poll_for_reply():
                     text = msg.get("text", "")
                     chat_id = msg.get("chat", {}).get("id")
 
-                    if chat_id == CHAT_ID and text and not text.startswith("/"):
+                    # Only accept replies threaded to the question message
+                    reply_to = msg.get("reply_to_message", {})
+                    reply_to_id = reply_to.get("message_id") if reply_to else None
+
+                    if (chat_id == CHAT_ID and text and not text.startswith("/")
+                            and reply_to_id == _question_message_id
+                            and _question_message_id is not None):
                         _reply_text = text
                         _reply_event.set()
                         _send("✅ Got it. Passing your reply back to the agent.")
                         return
 
                     # Handle commands
-                    if chat_id == CHAT_ID and text.startswith("/"):
+                    if chat_id == CHAT_ID and text and text.startswith("/"):
                         _handle_command(text)
         except Exception:
             pass
@@ -341,11 +360,15 @@ def _background_listener():
 
                     if chat_id == CHAT_ID and text and text.startswith("/"):
                         _handle_command(text)
-                    elif chat_id == CHAT_ID and text and _pending_question:
-                        # Route reply to waiting agent
-                        global _reply_text
-                        _reply_text = text
-                        _reply_event.set()
+                    elif (chat_id == CHAT_ID and text and _pending_question
+                          and _question_message_id is not None):
+                        # Only route replies threaded to the question
+                        reply_to = msg.get("reply_to_message", {})
+                        reply_to_id = reply_to.get("message_id") if reply_to else None
+                        if reply_to_id == _question_message_id:
+                            global _reply_text
+                            _reply_text = text
+                            _reply_event.set()
         except Exception:
             time.sleep(5)
 
