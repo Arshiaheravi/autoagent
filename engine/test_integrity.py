@@ -108,3 +108,92 @@ def test_verify_dict_mode_detects_change(tmp_path):
     violations = verify_hashes(baseline, current)
     assert len(violations) == 1
     assert "PROMPT.md" in violations[0]
+
+
+# ── File locking tests ──────────────────────────────────────────
+
+def test_lock_instruction_files_sets_readonly(tmp_path):
+    """lock_instruction_files makes files read-only (no write permission)."""
+    import stat
+    from integrity import lock_instruction_files
+    p = tmp_path / "PROMPT.md"
+    p.write_text("rules")
+    sk = tmp_path / "skills"
+    sk.mkdir()
+    (sk / "coding.md").write_text("coding skill")
+    lock_instruction_files(tmp_path)
+    # Check write bit is cleared for owner
+    assert not (p.stat().st_mode & stat.S_IWUSR)
+    assert not ((sk / "coding.md").stat().st_mode & stat.S_IWUSR)
+
+
+def test_unlock_instruction_files_restores_writable(tmp_path):
+    """unlock_instruction_files restores write permission."""
+    import stat
+    from integrity import lock_instruction_files, unlock_instruction_files
+    p = tmp_path / "PROMPT.md"
+    p.write_text("rules")
+    lock_instruction_files(tmp_path)
+    assert not (p.stat().st_mode & stat.S_IWUSR)
+    unlock_instruction_files(tmp_path)
+    assert p.stat().st_mode & stat.S_IWUSR
+
+
+def test_lock_unlock_round_trip(tmp_path):
+    """Lock then unlock leaves files in original writable state."""
+    import stat
+    from integrity import lock_instruction_files, unlock_instruction_files
+    p = tmp_path / "PROMPT.md"
+    p.write_text("rules")
+    original_mode = p.stat().st_mode
+    lock_instruction_files(tmp_path)
+    unlock_instruction_files(tmp_path)
+    assert p.stat().st_mode == original_mode
+
+
+def test_lock_skips_missing_files(tmp_path):
+    """lock_instruction_files doesn't crash on missing files."""
+    from integrity import lock_instruction_files
+    # No files exist — should not raise
+    lock_instruction_files(tmp_path)
+
+
+# ── ctx-aware lock/unlock tests ────────────────────────────────
+
+def _make_fake_ctx(tmp_path):
+    """Create a minimal object mimicking ProjectContext for lock tests."""
+    class FakeCtx:
+        prompt_file = tmp_path / "templates" / "PROMPT.md"
+        project_file = tmp_path / "project" / "PROJECT.md"
+        north_star_file = tmp_path / "project" / "NORTH_STAR.md"
+        def skills_dirs(self):
+            return [tmp_path / "skills"]
+    # Create the files
+    for f in [FakeCtx.prompt_file, FakeCtx.project_file, FakeCtx.north_star_file]:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("content")
+    (tmp_path / "skills").mkdir(exist_ok=True)
+    (tmp_path / "skills" / "coding.md").write_text("skill")
+    return FakeCtx()
+
+
+def test_lock_ctx_instruction_files_sets_readonly(tmp_path):
+    """lock_ctx_instruction_files makes all instruction files read-only."""
+    import stat
+    from integrity import lock_ctx_instruction_files
+    ctx = _make_fake_ctx(tmp_path)
+    lock_ctx_instruction_files(ctx)
+    for f in [ctx.prompt_file, ctx.project_file, ctx.north_star_file,
+              tmp_path / "skills" / "coding.md"]:
+        assert not (f.stat().st_mode & stat.S_IWUSR)
+
+
+def test_unlock_ctx_instruction_files_restores_writable(tmp_path):
+    """unlock_ctx_instruction_files restores write permission."""
+    import stat
+    from integrity import lock_ctx_instruction_files, unlock_ctx_instruction_files
+    ctx = _make_fake_ctx(tmp_path)
+    lock_ctx_instruction_files(ctx)
+    unlock_ctx_instruction_files(ctx)
+    for f in [ctx.prompt_file, ctx.project_file, ctx.north_star_file]:
+        assert f.stat().st_mode & stat.S_IWUSR

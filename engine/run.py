@@ -28,6 +28,7 @@ from session_helpers import (
     write_hooks_config, lifetime_cost_summary, weekly_cost_summary,
     log_session_entry,
 )
+from integrity import lock_ctx_instruction_files, unlock_ctx_instruction_files, snapshot_critical, check_integrity
 
 
 def _find_claude() -> str:
@@ -80,26 +81,14 @@ _SENTINEL = object()  # distinguishes "no override" from "explicitly generic (No
 
 def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                 agent_override=_SENTINEL, worktree_dir=None) -> bool:
-    """Run a single agent session.
-
-    Args:
-        ctx: Project context.
-        session_type: work, meta, brain, deep.
-        session_num: Current session number.
-        agent_override: Force a specific agent (or None for generic).
-        worktree_dir: If set, run in this worktree directory instead of project root.
-    """
+    """Run a single agent session."""
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
         print("  [AutoAgent] Claude CLI not found. Install: npm install -g @anthropic-ai/claude-code")
         return False
 
     # Integrity baseline — snapshot critical files before session
-    integrity_baseline = {}
-    try:
-        from integrity import snapshot_critical
-        integrity_baseline = snapshot_critical(ctx)
-    except Exception:
-        pass
+    try: integrity_baseline = snapshot_critical(ctx)
+    except Exception: integrity_baseline = {}
 
     prompt = build_prompt(ctx, session_type)
 
@@ -136,6 +125,15 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         frustration = FrustrationDetector() if get_flag(ctx, "frustration") else None
     except Exception:
         frustration = None
+    # Lock instruction files during work sessions to prevent agent tampering
+    locked = False
+    if session_type == "work":
+        try:
+            lock_ctx_instruction_files(ctx)
+            locked = True
+        except Exception:
+            pass
+
     proc = None
     mode = ctx.config.get("mode", "cli")
     run_cwd = str(worktree_dir) if worktree_dir else str(ctx.project_root)
@@ -242,16 +240,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
 
         # Integrity check — verify critical files were not tampered with
         if success and integrity_baseline and session_type == "work":
-            try:
-                from integrity import check_integrity
-                violations = check_integrity(integrity_baseline)
-                if violations:
-                    print(f"  [AutoAgent] INTEGRITY VIOLATION — {len(violations)} file(s) modified:")
-                    for v in violations:
-                        print(f"    ✗ {v}")
-                    _log_knowledge(ctx, f"\nRULE: [INTEGRITY] Session #{session_num} — ALERT: {', '.join(violations)}. Investigate.\n")
-            except Exception:
-                pass
+            violations = check_integrity(integrity_baseline)
+            if violations:
+                print(f"  [AutoAgent] INTEGRITY VIOLATION — {len(violations)} file(s) modified:")
+                for v in violations:
+                    print(f"    ✗ {v}")
+                _log_knowledge(ctx, f"\nRULE: [INTEGRITY] Session #{session_num} — ALERT: {', '.join(violations)}. Investigate.\n")
 
         # Infrastructure-level session logging — safety net for when agent
         # crashes before reaching STEP 4 (its own sessions.json append)
@@ -292,3 +286,9 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             try: proc.wait(timeout=5)
             except: proc.kill()
         raise
+    finally:
+        if locked:
+            try:
+                unlock_ctx_instruction_files(ctx)
+            except Exception:
+                pass

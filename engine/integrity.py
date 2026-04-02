@@ -6,6 +6,8 @@ and skills/*.md during agent work sessions.
 """
 import hashlib
 import json
+import os
+import stat
 from pathlib import Path
 from typing import Dict, List
 
@@ -109,6 +111,56 @@ def check_integrity(baseline: Dict[str, str]) -> List[str]:
         if p in current and current[p] != expected:
             violations.append(f"MODIFIED: {Path(p).name}")
     return violations
+
+
+def _get_critical_files(root: Path) -> List[Path]:
+    """Collect all critical instruction files under root."""
+    files = []
+    for name in CRITICAL_PATTERNS:
+        f = root / name
+        if f.exists():
+            files.append(f)
+    for glob in CRITICAL_GLOBS:
+        files.extend(sorted(root.glob(glob)))
+    return files
+
+
+def lock_instruction_files(root: Path) -> None:
+    """Remove write permission from critical instruction files."""
+    for f in _get_critical_files(root):
+        mode = f.stat().st_mode
+        f.chmod(mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
+
+
+def unlock_instruction_files(root: Path) -> None:
+    """Restore owner write permission on critical instruction files."""
+    for f in _get_critical_files(root):
+        mode = f.stat().st_mode
+        f.chmod(mode | stat.S_IWUSR)
+
+
+def lock_ctx_instruction_files(ctx) -> None:
+    """Remove write permission from all critical instruction files for a project."""
+    files = [ctx.prompt_file, ctx.project_file, ctx.north_star_file]
+    for sd in ctx.skills_dirs():
+        if sd.exists():
+            files.extend(sorted(sd.glob("*.md")))
+    for f in files:
+        if f.exists():
+            mode = f.stat().st_mode
+            f.chmod(mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
+
+
+def unlock_ctx_instruction_files(ctx) -> None:
+    """Restore owner write permission on all critical instruction files for a project."""
+    files = [ctx.prompt_file, ctx.project_file, ctx.north_star_file]
+    for sd in ctx.skills_dirs():
+        if sd.exists():
+            files.extend(sorted(sd.glob("*.md")))
+    for f in files:
+        if f.exists():
+            mode = f.stat().st_mode
+            f.chmod(mode | stat.S_IWUSR)
 
 
 def _sha256(path: Path) -> str:
