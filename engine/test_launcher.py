@@ -192,3 +192,106 @@ def test_run_repair_session_returns_false_on_failure(tmp_path):
             ctx, "constraint violation", session_num=5
         )
     assert result is False
+
+
+# ── launch_parallel ────────────────────────────────────────────────
+
+
+def _backlog_3_independent_1_dependent():
+    """Backlog: T1, T2, T3 independent; T4 depends on T1."""
+    return textwrap.dedent("""\
+        - [ ] [T1] Build login page [agent: frontend]
+        - [ ] [T2] Add user model [agent: backend]
+        - [ ] [T3] Write README [agent: docs]
+        - [ ] [T4] Integration tests (depends: T1)
+    """)
+
+
+def test_parallel_batch_detection(tmp_path):
+    """3 independent + 1 dependent task → first batch has 3 tasks."""
+    ctx = _make_ctx(tmp_path)
+    backlog = ctx.memory_dir / "backlog.md"
+    backlog.write_text(_backlog_3_independent_1_dependent(), encoding="utf-8")
+
+    # Mock run_session and worktree functions — we only test batch detection
+    with patch.object(launcher, "launch_with_retry", return_value=True), \
+         patch("worktree.create_worktree") as mock_create, \
+         patch("worktree.merge_worktree", return_value=True), \
+         patch("worktree.cleanup_worktree"), \
+         patch("run.run_session", return_value=True) as mock_run:
+        mock_create.return_value = MagicMock(
+            worktree_dir=tmp_path / "wt", branch_name="agent/x/s1"
+        )
+        results = launcher.launch_parallel(ctx, session_num=100, max_parallel=3)
+
+    # First batch should contain exactly T1, T2, T3 (all independent)
+    task_names = [r["task"] for r in results]
+    assert len(results) == 3
+    assert "Build login page" in task_names
+    assert "Add user model" in task_names
+    assert "Write README" in task_names
+
+
+def test_parallel_worktree_lifecycle(tmp_path):
+    """Multi-task batch: creates worktree per task, runs, merges, cleans up."""
+    ctx = _make_ctx(tmp_path)
+    backlog = ctx.memory_dir / "backlog.md"
+    backlog.write_text(textwrap.dedent("""\
+        - [ ] [T1] Task A [agent: alpha]
+        - [ ] [T2] Task B [agent: beta]
+    """), encoding="utf-8")
+
+    fake_ws = MagicMock()
+    fake_ws.worktree_dir = tmp_path / "wt"
+    fake_ws.branch_name = "agent/alpha/s100"
+
+    with patch("worktree.create_worktree", return_value=fake_ws) as mock_create, \
+         patch("worktree.merge_worktree", return_value=True) as mock_merge, \
+         patch("worktree.cleanup_worktree") as mock_cleanup, \
+         patch("run.run_session", return_value=True) as mock_run:
+        results = launcher.launch_parallel(ctx, session_num=100, max_parallel=3)
+
+    # 2 tasks → 2 worktrees created, 2 sessions run, 2 merges, 2 cleanups
+    assert mock_create.call_count == 2
+    assert mock_run.call_count == 2
+    assert mock_merge.call_count == 2
+    assert mock_cleanup.call_count == 2
+    assert all(r["success"] for r in results)
+
+
+def test_parallel_single_task_no_worktree(tmp_path):
+    """Single ready task uses launch_with_retry, no worktree created."""
+    ctx = _make_ctx(tmp_path)
+    backlog = ctx.memory_dir / "backlog.md"
+    backlog.write_text("- [ ] [T1] Solo task\n", encoding="utf-8")
+
+    with patch.object(launcher, "launch_with_retry", return_value=True) as mock_lwr, \
+         patch("worktree.create_worktree") as mock_create:
+        results = launcher.launch_parallel(ctx, session_num=50)
+
+    assert len(results) == 1
+    assert results[0]["success"] is True
+    assert results[0]["task"] == "Solo task"
+    mock_lwr.assert_called_once()
+    mock_create.assert_not_called()
+
+
+def test_parallel_empty_backlog(tmp_path):
+    """No backlog file → returns empty list."""
+    ctx = _make_ctx(tmp_path)
+    # No backlog.md written
+    results = launcher.launch_parallel(ctx, session_num=1)
+    assert results == []
+
+
+def test_parallel_cyclic_graph_returns_empty(tmp_path):
+    """Cyclic dependencies → returns empty list (sequential fallback)."""
+    ctx = _make_ctx(tmp_path)
+    backlog = ctx.memory_dir / "backlog.md"
+    backlog.write_text(textwrap.dedent("""\
+        - [ ] [T1] Task A (depends: T2)
+        - [ ] [T2] Task B (depends: T1)
+    """), encoding="utf-8")
+
+    results = launcher.launch_parallel(ctx, session_num=1)
+    assert results == []
