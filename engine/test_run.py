@@ -355,6 +355,43 @@ def test_red_test_logs_to_knowledge(tmp_path):
     assert "tests red" in knowledge.lower() or "tests failed" in knowledge.lower()
 
 
+def test_run_session_locks_during_work_unlocks_after(tmp_path):
+    """Work sessions lock instruction files before Claude and unlock after."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(run_module, "lock_ctx_instruction_files") as mock_lock, \
+         patch.object(run_module, "unlock_ctx_instruction_files") as mock_unlock, \
+         patch.object(run_module, "_pre_push_gate", return_value=True), \
+         patch("subprocess.Popen") as mock_popen:
+        mock_proc = mock_popen.return_value
+        mock_proc.stdout = iter([])
+        mock_proc.wait.return_value = None
+        mock_proc.returncode = 0
+
+        run_session(ctx, "work", 99)
+
+    mock_lock.assert_called_once_with(ctx)
+    mock_unlock.assert_called_once_with(ctx)
+
+
+def test_run_session_skips_lock_for_meta(tmp_path):
+    """Meta sessions do NOT lock instruction files (they need to edit them)."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(run_module, "lock_ctx_instruction_files") as mock_lock, \
+         patch.object(run_module, "unlock_ctx_instruction_files") as mock_unlock, \
+         patch("subprocess.Popen") as mock_popen:
+        mock_proc = mock_popen.return_value
+        mock_proc.stdout = iter([])
+        mock_proc.wait.return_value = None
+        mock_proc.returncode = 0
+
+        run_session(ctx, "meta", 99)
+
+    mock_lock.assert_not_called()
+    mock_unlock.assert_not_called()
+
+
 # ── compute_quality_score ────────────────────────────────────
 
 compute_quality_score = run_module.compute_quality_score
