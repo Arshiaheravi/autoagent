@@ -61,6 +61,9 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
 8. Build each step. Check it off `- [x]` when done. Update the remaining count.
 9. When all steps done: proceed to the verification gate below — do NOT commit until it passes.
 
+## MODULE SPLITTING — backward-compatible re-exports
+When splitting a module into two files, keep backward-compatible re-exports in the original file: `from new_module import X, Y  # noqa: F401`. This preserves the public API surface so all existing callers and tests continue working unchanged. Before adding new features to a file near the line limit, check `wc -l` first — extract helpers BEFORE wiring, not after exceeding the limit.
+
 ## WHEN BUILDING A FEATURE
 - **Quick existence check** (30 seconds, before any coding):
   1. Does this function/endpoint already exist? → `grep -r "def function_name\|/api/endpoint" src/`
