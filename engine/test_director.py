@@ -2,6 +2,7 @@
 """Unit tests for director.py and director_helpers.py — Telegram bot helpers."""
 import sys
 import types
+from pathlib import Path
 import pytest
 
 
@@ -45,6 +46,12 @@ def _stub_modules(monkeypatch):
     # registry stub
     reg_mod = types.ModuleType("registry")
     reg_mod.list_projects = lambda: [{"name": "testproj"}]
+    # Stub get() to return a mock ProjectContext with memory_dir
+    _mock_ctx = types.SimpleNamespace(
+        name="testproj",
+        memory_dir=Path("/tmp/_director_test_stub"),
+    )
+    reg_mod.get = lambda name: _mock_ctx
     monkeypatch.setitem(sys.modules, "registry", reg_mod)
 
     # comms stub
@@ -186,3 +193,115 @@ def test_director_ai_importable():
     import director_ai
     assert callable(director_ai.ask_claude)
     assert callable(director_ai._fallback_answer)
+
+
+# ---- send() tests ----
+
+def test_send_returns_true_on_success(monkeypatch):
+    """send() returns True when Telegram API returns ok."""
+    import director
+    assert director.send("hello") is True
+
+
+def test_send_returns_false_on_exception(monkeypatch):
+    """send() returns False when requests.post raises."""
+    req_mod = sys.modules["requests"]
+    original_post = req_mod.post
+    req_mod.post = lambda *a, **kw: (_ for _ in ()).throw(ConnectionError("fail"))
+    try:
+        import director
+        assert director.send("hello") is False
+    finally:
+        req_mod.post = original_post
+
+
+# ---- handle_message() routing tests ----
+
+def test_handle_message_routes_commands():
+    """handle_message routes slash commands to handle_command."""
+    import director
+    result = director.handle_message("/help")
+    assert "/status" in result
+
+
+def test_handle_message_routes_freetext_to_fallback():
+    """handle_message routes freetext to _fallback_answer."""
+    import director
+    result = director.handle_message("hi")
+    assert isinstance(result, str) and len(result) > 0
+
+
+# ---- additional handle_command branches ----
+
+def test_handle_command_backlog():
+    """handle_command('/backlog') returns backlog info or empty message."""
+    import director_helpers
+    result = director_helpers.handle_command("/backlog")
+    assert isinstance(result, str)
+    # Either shows backlog items or says empty
+    assert "Backlog" in result or "empty" in result.lower()
+
+
+def test_handle_command_deploy():
+    """handle_command('/deploy') returns deploy status."""
+    import director_helpers
+    result = director_helpers.handle_command("/deploy")
+    assert "Deploy" in result
+
+
+def test_handle_command_projects():
+    """handle_command('/projects') returns projects list."""
+    import director_helpers
+    result = director_helpers.handle_command("/projects")
+    assert "testproj" in result or "Projects" in result
+
+
+def test_handle_command_pause():
+    """handle_command('/pause') returns pause confirmation."""
+    import director_helpers
+    result = director_helpers.handle_command("/pause")
+    assert "PAUSE" in result.upper() or "pause" in result.lower()
+
+
+def test_handle_command_resume():
+    """handle_command('/resume') returns resume confirmation."""
+    import director_helpers
+    result = director_helpers.handle_command("/resume")
+    assert "RESUME" in result.upper() or "resume" in result.lower()
+
+
+# ---- _fallback_answer branch coverage ----
+
+def test_fallback_answer_failure_question():
+    """_fallback_answer handles failure-related questions."""
+    import director_helpers
+    result = director_helpers._fallback_answer("what failed recently?")
+    assert isinstance(result, str) and len(result) > 0
+
+
+def test_fallback_answer_agent_count():
+    """_fallback_answer handles 'how many agents' questions."""
+    import director_helpers
+    result = director_helpers._fallback_answer("how many agents do we have?")
+    assert "agent" in result.lower() or "53" in result
+
+
+def test_fallback_answer_knowledge():
+    """_fallback_answer handles knowledge questions."""
+    import director_helpers
+    result = director_helpers._fallback_answer("what rules have we learned?")
+    assert "rule" in result.lower()
+
+
+# ---- ask_claude fallback on missing CLI ----
+
+def test_ask_claude_falls_back_on_missing_cli(monkeypatch):
+    """ask_claude falls back when claude CLI is not found."""
+    import director_ai
+    # subprocess.run will raise FileNotFoundError for missing 'claude' binary
+    import subprocess as sp
+    original_run = sp.run
+    monkeypatch.setattr(sp, "run", lambda *a, **kw: (_ for _ in ()).throw(FileNotFoundError()))
+    result = director_ai.ask_claude("what's going on?")
+    monkeypatch.setattr(sp, "run", original_run)
+    assert isinstance(result, str) and len(result) > 0

@@ -165,3 +165,104 @@ def test_self_improve_reexports_analyzers():
     assert callable(inject_production_metrics)
     assert callable(generate_skill_from_knowledge)
     assert callable(quality_gate_check)
+
+
+# ── post_session_improve ───────────────────────────────────────
+
+def test_post_session_improve_returns_dict(tmp_path):
+    """post_session_improve returns a dict with quality_gate and metrics keys."""
+    from self_improve import post_session_improve
+    ctx = _make_ctx(tmp_path, "postproj")
+    (ctx.memory_dir / "knowledge.md").write_text("# Knowledge\n")
+    result = post_session_improve(ctx)
+    assert isinstance(result, dict)
+    assert "quality_gate" in result
+    assert "metrics" in result
+
+
+def test_post_session_improve_quality_gate_ok_no_sessions(tmp_path):
+    """post_session_improve quality_gate is ok when no sessions exist."""
+    from self_improve import post_session_improve
+    ctx = _make_ctx(tmp_path, "emptysess")
+    result = post_session_improve(ctx)
+    assert result["quality_gate"]["ok"] is True
+
+
+def test_post_session_improve_metrics_empty_no_sessions(tmp_path):
+    """post_session_improve metrics is empty string when no sessions."""
+    from self_improve import post_session_improve
+    ctx = _make_ctx(tmp_path, "nometric")
+    result = post_session_improve(ctx)
+    assert result["metrics"] == ""
+
+
+def test_post_session_improve_with_sessions(tmp_path):
+    """post_session_improve processes sessions and returns metrics."""
+    from self_improve import post_session_improve
+    ctx = _make_ctx(tmp_path, "withsess")
+    sessions = [
+        {"session": 1, "quality": {"tests_after": 50, "score": 80}},
+        {"session": 2, "quality": {"tests_after": 55, "score": 85}},
+    ]
+    ctx.sessions_file.write_text(json.dumps(sessions))
+    (ctx.memory_dir / "knowledge.md").write_text("# Knowledge\n")
+    result = post_session_improve(ctx)
+    assert result["quality_gate"]["ok"] is True
+    assert result["quality_gate"]["delta"] == 5
+    assert "METRIC:" in result["metrics"]
+
+
+# ── generate_skill edge cases ─────────────────────────────────
+
+def test_generate_skill_no_knowledge_file(tmp_path):
+    """Returns None when knowledge.md doesn't exist."""
+    from self_improve_analyzers import generate_skill_from_knowledge
+    ctx = _make_ctx(tmp_path, "nofile")
+    (ctx.memory_dir / "knowledge.md").unlink(missing_ok=True)
+    assert generate_skill_from_knowledge(ctx) is None
+
+
+def test_generate_skill_skips_existing(tmp_path):
+    """Returns None when the skill file already exists."""
+    from self_improve_analyzers import generate_skill_from_knowledge
+    ctx = _make_ctx(tmp_path, "exists")
+    rules = "\n".join([
+        "RULE: always run test_foo before committing",
+        "RULE: use pytest fixtures for test_ setup",
+        "RULE: assert test_ output matches expected",
+        "RULE: conftest.py defines shared fixtures",
+        "RULE: pytest -x stops on first failure",
+    ])
+    (ctx.memory_dir / "knowledge.md").write_text(rules)
+    # Pre-create the skill file
+    skill_dir = ctx.project_home / "skills"
+    skill_dir.mkdir(parents=True, exist_ok=True)
+    (skill_dir / "testing.md").write_text("# existing")
+    assert generate_skill_from_knowledge(ctx) is None
+
+
+# ── quality_gate edge cases ───────────────────────────────────
+
+def test_quality_gate_single_session(tmp_path):
+    """Returns ok=True when only 1 session exists (can't compare)."""
+    from self_improve_analyzers import quality_gate_check
+    ctx = _make_ctx(tmp_path, "single")
+    ctx.sessions_file.write_text(json.dumps([{"session": 1, "quality": {"tests_after": 50}}]))
+    result = quality_gate_check(ctx)
+    assert result["ok"] is True
+
+
+def test_quality_gate_non_numeric_tests(tmp_path):
+    """Handles non-numeric tests_after gracefully."""
+    from self_improve_analyzers import quality_gate_check
+    ctx = _make_ctx(tmp_path, "baddata")
+    sessions = [
+        {"session": 1, "quality": {"tests_after": "fifty"}},
+        {"session": 2, "quality": {"tests_after": "sixty"}},
+    ]
+    ctx.sessions_file.write_text(json.dumps(sessions))
+    (ctx.memory_dir / "knowledge.md").write_text("# Knowledge\n")
+    result = quality_gate_check(ctx)
+    # Both non-numeric → treated as 0, delta=0, ok=True
+    assert result["ok"] is True
+    assert result["delta"] == 0
