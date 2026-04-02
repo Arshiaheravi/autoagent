@@ -102,6 +102,22 @@ def test_build_prompt_brain(tmp_path):
     assert "# Project" not in result
 
 
+def test_audit_prompt_loads(tmp_path):
+    """Audit session uses AUDIT_PROMPT.md + security skill ref + memory."""
+    ctx = _make_ctx(tmp_path)
+    # Create the audit prompt in meta dir (simulating template sync)
+    ctx.meta_dir.mkdir(parents=True, exist_ok=True)
+    (ctx.meta_dir / "AUDIT_PROMPT.md").write_text(
+        "# Security Audit Instructions\nScan for vulnerabilities."
+    )
+    result = sh.build_prompt(ctx, "audit")
+    assert "# Security Audit Instructions" in result
+    assert "## RECENT SESSIONS" in result
+    # Audit should NOT include the base work prompt or project file
+    assert "# Base Prompt" not in result
+    assert "# Project" not in result
+
+
 # ── detect_frontend_changes ──────────────────────────────────
 
 def test_detect_frontend_returns_true_for_html(tmp_path):

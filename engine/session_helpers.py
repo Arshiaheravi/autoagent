@@ -42,9 +42,7 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
     project = ctx.project_file.read_text(encoding="utf-8") if ctx.project_file.exists() else ""
 
     skills_list = ", ".join(p.name for p in ctx.all_skills())
-
-    # Quality score summary from sessions.json
-    quality_summary = ""
+    quality_summary = ""  # from sessions.json
     if ctx.sessions_file.exists():
         try:
             all_sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
@@ -61,10 +59,8 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
         f"\n\n## BACKLOG\n{tail(_m / 'backlog.md', 1200)}"
         f"\n\n## KNOWLEDGE\n{tail(_m / 'knowledge.md', 1500)}{quality_summary}")
 
-    # Load project-specific prompt overlay if it exists
     overlay_file = ctx.project_home / "PROMPT_OVERLAY.md"
     overlay = overlay_file.read_text(encoding="utf-8") if overlay_file.exists() else ""
-
     if session_type == "work":
         skills_note = f"\nAVAILABLE SKILLS: {skills_list}\nRead relevant skill files before starting your task." if skills_list else ""
         return project + "\n\n" + base + "\n\n" + overlay + skills_note + memory
@@ -80,6 +76,10 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
         brain = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
         meta = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
         return (brain + "\n\n" + meta + memory) if session_type == "deep" else (brain + memory)
+
+    if session_type == "audit":
+        af = ctx.meta_dir / "AUDIT_PROMPT.md"
+        return (af.read_text(encoding="utf-8") if af.exists() else "") + memory
     return base + memory
 
 # ── Agent detection ───────────────────────────────────────────
