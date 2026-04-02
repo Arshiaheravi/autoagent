@@ -97,6 +97,12 @@ PREDICTED IMPACT: [what should get better]
 - Every change traceable to a real failure in the activity log
 - No vague changes — every edit must prevent a specific failure
 
+## INSTRUCTION FILE QUALITY GATE
+Before adding ANY rule to PROMPT.md or a skill file, ask:
+- **Is this inferable from the codebase?** If an agent could figure it out by reading the code or running a command, don't add it. Only include non-inferable details (specific tooling, custom build commands, project-specific conventions). Research shows verbose instruction files increase token cost by 20%+ while reducing success rates by 3%. (Source: arxiv 2602.11988)
+- **Is this preventing a real failure?** Every rule must trace to a concrete past failure or a measured risk. "Good practice" is not sufficient justification.
+- **Is this shorter than 3 sentences?** If a rule needs more, it belongs in a skill file, not PROMPT.md.
+
 ## WHAT TO AVOID
 - Don't add rules for things that never failed — only fix real problems
 - Don't make rules longer for the sake of it — shorter and clearer is better

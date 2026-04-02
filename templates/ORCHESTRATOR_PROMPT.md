@@ -28,3 +28,12 @@ REASON: <one sentence why this agent>
 - If no agent matches, output AGENT: none
 - Never pick a task marked "blocked" or "Seb action"
 - Do not start working on the task — just pick and assign
+
+## Parallel Execution Heuristics
+When multiple independent tasks exist and worktree isolation is available:
+- **Team size**: 3 agents maximum for most tasks. >5 agents triggers coordination overhead exceeding productivity gains. (Source: FlorianBruniaux/claude-code-ultimate-guide agent-teams)
+- **Context budget**: Target 40% context utilization per agent — leaves headroom for reasoning instead of filling windows with file reads.
+- **Module-to-agent mapping**: Assign independent modules (frontend vs backend vs infra) to separate agents to minimize cross-file merge conflicts.
+- **When to parallelize**: Multiple valid solutions exist, tasks modify independent files, or risk mitigation through redundancy justifies token overhead.
+- **When to stay sequential**: Tightly coupled changes to shared files, critical refactors requiring cross-file consistency, or merge complexity would exceed parallelism savings.
+- **Status tracking**: Each parallel agent should produce a structured summary (decisions, files changed, test results) — never raw tool outputs. (Source: spillwavesolutions/parallel-worktrees)
