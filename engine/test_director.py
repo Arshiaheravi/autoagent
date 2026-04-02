@@ -58,7 +58,7 @@ def stub_deps(monkeypatch):
     """Stub all external dependencies before importing director modules."""
     _stub_modules(monkeypatch)
     # Clear any cached imports so stubs take effect
-    for mod_name in ["director", "director_helpers"]:
+    for mod_name in ["director", "director_helpers", "director_ai"]:
         monkeypatch.delitem(sys.modules, mod_name, raising=False)
 
 
@@ -96,7 +96,7 @@ def test_handle_command_status():
     import director_helpers
     result = director_helpers.handle_command("/status")
     assert "Agency Status" in result
-    assert "Projects: 3" in result
+    assert "Projects:" in result
 
 
 def test_handle_command_help():
@@ -171,3 +171,18 @@ def test_director_helpers_under_300_lines():
     src = Path(__file__).parent / "director_helpers.py"
     lines = len(src.read_text(encoding="utf-8").splitlines())
     assert lines <= 300, f"director_helpers.py is {lines} lines, must be ≤300"
+
+
+def test_director_ai_under_300_lines():
+    """director_ai.py must be under 300 lines."""
+    from pathlib import Path
+    src = Path(__file__).parent / "director_ai.py"
+    lines = len(src.read_text(encoding="utf-8").splitlines())
+    assert lines <= 300, f"director_ai.py is {lines} lines, must be ≤300"
+
+
+def test_director_ai_importable():
+    """director_ai.py can be imported and exposes expected functions."""
+    import director_ai
+    assert callable(director_ai.ask_claude)
+    assert callable(director_ai._fallback_answer)

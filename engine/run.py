@@ -66,6 +66,14 @@ def log_cost(ctx: ProjectContext, usd: float):
     ctx.budget_file.write_text(json.dumps(data, indent=2))
 
 
+# ── Helpers ────────────────────────────────────────────────────
+def _log_knowledge(ctx: ProjectContext, entry: str):
+    """Append a rule entry to knowledge.md."""
+    kf = ctx.memory_dir / "knowledge.md"
+    existing = kf.read_text(encoding="utf-8") if kf.exists() else ""
+    kf.write_text(existing + entry, encoding="utf-8")
+
+
 # ── Run one session ────────────────────────────────────────────
 _SENTINEL = object()  # distinguishes "no override" from "explicitly generic (None)"
 
@@ -84,6 +92,14 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
         print("  [AutoAgent] Claude CLI not found. Install: npm install -g @anthropic-ai/claude-code")
         return False
+
+    # Integrity baseline — snapshot critical files before session
+    integrity_baseline = {}
+    try:
+        from integrity import snapshot_critical
+        integrity_baseline = snapshot_critical(ctx)
+    except Exception:
+        pass
 
     prompt = build_prompt(ctx, session_type)
 
@@ -188,10 +204,8 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         if frustration and frustration.is_stuck():
             fs = frustration.summary()
             print(f"  [AutoAgent] STUCK LOOP — score {fs['score']}, errors {fs['consecutive_errors']}")
-            kf = ctx.memory_dir / "knowledge.md"
             hot = ", ".join(f for f, _ in fs["hot_files"])
-            entry = f"\nRULE: [STUCK] Session #{session_num} — score {fs['score']}. Hot: {hot}. Break task smaller.\n"
-            if kf.exists(): kf.write_text(kf.read_text(encoding="utf-8") + entry, encoding="utf-8")
+            _log_knowledge(ctx, f"\nRULE: [STUCK] Session #{session_num} — score {fs['score']}. Hot: {hot}. Break task smaller.\n")
             success = False
 
         # Council gate: convene on every 5th work session
@@ -204,9 +218,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                     cr = convene_council(f"Ship this change to {ctx.name}?", context=f"Diff:\n{diff}")
                     print(f"  [Council] {cr.get('confidence','?')} — {cr.get('winner','?')}")
                     if cr.get("confidence") == "LOW":
-                        kf = ctx.memory_dir / "knowledge.md"
-                        if kf.exists(): kf.write_text(kf.read_text(encoding="utf-8") +
-                            f"\nRULE: [COUNCIL] #{session_num} LOW confidence. Review before deploy.\n", encoding="utf-8")
+                        _log_knowledge(ctx, f"\nRULE: [COUNCIL] #{session_num} LOW confidence. Review before deploy.\n")
             except Exception:
                 pass
 
@@ -215,19 +227,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             gate_ok = _pre_push_gate(ctx, session_num)
             if not gate_ok:
                 print(f"  [AutoAgent] PRE-PUSH GATE FAILED — tests are red after session #{session_num}. Code NOT pushed.")
-                # Log to knowledge.md
-                knowledge_file = ctx.memory_dir / "knowledge.md"
-                entry = (
-                    f"\nRULE: [PRE-PUSH GATE] Session #{session_num} — "
-                    f"BLOCKED: tests failed. Code was NOT pushed.\n"
-                )
-                if knowledge_file.exists():
-                    knowledge_file.write_text(
-                        knowledge_file.read_text(encoding="utf-8") + entry,
-                        encoding="utf-8",
-                    )
-                else:
-                    knowledge_file.write_text(entry, encoding="utf-8")
+                _log_knowledge(ctx, f"\nRULE: [PRE-PUSH GATE] Session #{session_num} — BLOCKED: tests failed. Code was NOT pushed.\n")
                 success = False
 
             # Constraint gate: check NEVER/ALWAYS/MUST rule violations
@@ -237,19 +237,21 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                     print(f"  [AutoAgent] CONSTRAINT GATE — {len(violations)} violation(s):")
                     for v in violations:
                         print(f"    ✗ {v['file']} violates: {v['rule']['rule']}")
-                    knowledge_file = ctx.memory_dir / "knowledge.md"
-                    entry = (
-                        f"\nRULE: [CONSTRAINT GATE] Session #{session_num} — "
-                        f"BLOCKED: {len(violations)} constraint violation(s).\n"
-                    )
-                    if knowledge_file.exists():
-                        knowledge_file.write_text(
-                            knowledge_file.read_text(encoding="utf-8") + entry,
-                            encoding="utf-8",
-                        )
-                    else:
-                        knowledge_file.write_text(entry, encoding="utf-8")
+                    _log_knowledge(ctx, f"\nRULE: [CONSTRAINT GATE] Session #{session_num} — BLOCKED: {len(violations)} constraint violation(s).\n")
                     success = False
+
+        # Integrity check — verify critical files were not tampered with
+        if success and integrity_baseline and session_type == "work":
+            try:
+                from integrity import check_integrity
+                violations = check_integrity(integrity_baseline)
+                if violations:
+                    print(f"  [AutoAgent] INTEGRITY VIOLATION — {len(violations)} file(s) modified:")
+                    for v in violations:
+                        print(f"    ✗ {v}")
+                    _log_knowledge(ctx, f"\nRULE: [INTEGRITY] Session #{session_num} — ALERT: {', '.join(violations)}. Investigate.\n")
+            except Exception:
+                pass
 
         # Infrastructure-level session logging — safety net for when agent
         # crashes before reaching STEP 4 (its own sessions.json append)
