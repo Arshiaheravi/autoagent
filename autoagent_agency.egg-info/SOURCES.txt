@@ -27,6 +27,7 @@ engine/director.py
 engine/director_ai.py
 engine/director_commands.py
 engine/director_helpers.py
+engine/dream.py
 engine/event_emitter.py
 engine/features.py
 engine/init_agency.py
@@ -60,6 +61,7 @@ engine/test_dashboard.py
 engine/test_dashboard_components.py
 engine/test_dashboard_html.py
 engine/test_director.py
+engine/test_dream.py
 engine/test_event_emitter.py
 engine/test_init_agency.py
 engine/test_intake.py
@@ -79,5 +81,6 @@ engine/test_session_helpers.py
 engine/test_subagent.py
 engine/test_task_graph.py
 engine/test_worktree.py
+engine/tool_inspector.py
 engine/visual_check.py
 engine/worktree.py
