@@ -19,6 +19,7 @@ from registry import ProjectContext, list_projects, get
 # Backward-compatible re-exports — callers can still import from self_improve
 from self_improve_analyzers import (  # noqa: F401
     share_knowledge_across_projects,
+    share_security_findings_across_projects,
     inject_production_metrics,
     generate_skill_from_knowledge,
     quality_gate_check,
@@ -97,10 +98,15 @@ def run_autonomous(project_names: Optional[list[str]] = None,
             logger.error("Auto session failed for %s: %s", ctx.name, e)
             results["projects"][ctx.name] = {"error": str(e)}
 
-    # Post-run: share knowledge across projects
+    # Post-run: share knowledge and security findings across projects
     try:
         shared = share_knowledge_across_projects()
         results["knowledge_shared"] = shared
+    except Exception:
+        pass
+    try:
+        sec_shared = share_security_findings_across_projects()
+        results["security_findings_shared"] = sec_shared
     except Exception:
         pass
 

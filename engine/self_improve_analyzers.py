@@ -106,6 +106,78 @@ def share_knowledge_across_projects() -> int:
 
 
 # ══════════════════════════════════════════════════════════════════
+# 1b. CROSS-PROJECT SECURITY FINDING SHARING
+# ══════════════════════════════════════════════════════════════════
+
+def share_security_findings_across_projects() -> int:
+    """Scan all projects' knowledge.md for security findings and share to others.
+
+    A finding is "security-relevant" if it contains [SECURITY] tag or
+    security keywords (injection, XSS, auth bypass, SSRF, secret, vulnerability).
+
+    Returns count of findings shared.
+    """
+    projects = list_projects()
+    if len(projects) < 2:
+        return 0
+
+    security_keywords = [
+        "[security]", "injection", "xss", "ssrf", "auth bypass",
+        "vulnerability", "secret leak", "csrf", "rce", "path traversal",
+        "privilege escalation", "insecure deserialization",
+    ]
+
+    # Collect security findings from all projects
+    all_findings: dict[str, list[str]] = {}  # project_name → findings
+    for p in projects:
+        try:
+            ctx = get(p["name"])
+            kf = ctx.memory_dir / "knowledge.md"
+            if not kf.exists():
+                continue
+            findings = []
+            for line in kf.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if not stripped.startswith("RULE:"):
+                    continue
+                if any(kw in stripped.lower() for kw in security_keywords):
+                    findings.append(stripped)
+            all_findings[p["name"]] = findings
+        except Exception:
+            continue
+
+    # Share findings to projects that don't have them
+    shared = 0
+    for p in projects:
+        try:
+            ctx = get(p["name"])
+            kf = ctx.memory_dir / "knowledge.md"
+            existing = set()
+            if kf.exists():
+                existing = {line.strip().lower() for line in kf.read_text(encoding="utf-8").splitlines()}
+
+            new_findings = []
+            for source_name, findings in all_findings.items():
+                if source_name == p["name"]:
+                    continue  # Don't share back to the source
+                for finding in findings:
+                    if finding.lower().strip() not in existing:
+                        new_findings.append(finding)
+
+            if new_findings:
+                with open(kf, "a", encoding="utf-8") as f:
+                    f.write(f"\n\n# Security findings from other projects ({datetime.now().strftime('%Y-%m-%d')})\n")
+                    for finding in new_findings[:20]:  # cap to avoid bloat
+                        f.write(f"{finding}\n")
+                shared += len(new_findings)
+                logger.info("Shared %d security findings to %s", len(new_findings), p["name"])
+        except Exception:
+            continue
+
+    return shared
+
+
+# ══════════════════════════════════════════════════════════════════
 # 2. PRODUCTION FEEDBACK LOOP
 # ══════════════════════════════════════════════════════════════════
 

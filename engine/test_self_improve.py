@@ -241,6 +241,59 @@ def test_generate_skill_skips_existing(tmp_path):
     assert generate_skill_from_knowledge(ctx) is None
 
 
+# ── share_security_findings_across_projects ────────────────────
+
+def test_cross_project_vuln_sharing_needs_two_projects(tmp_path):
+    """Returns 0 when fewer than 2 projects exist."""
+    from self_improve_analyzers import share_security_findings_across_projects
+    ctx = _make_ctx(tmp_path, "solo")
+    registry.register(ctx.name, str(ctx.project_root))
+    assert share_security_findings_across_projects() == 0
+
+
+def test_cross_project_vuln_sharing(tmp_path):
+    """Security findings from one project are shared to others."""
+    from self_improve_analyzers import share_security_findings_across_projects
+    ctx1 = _make_ctx(tmp_path, "proj_a")
+    ctx2 = _make_ctx(tmp_path, "proj_b")
+    registry.register(ctx1.name, str(ctx1.project_root))
+    registry.register(ctx2.name, str(ctx2.project_root))
+    # Write a security finding in proj_a's knowledge
+    (ctx1.memory_dir / "knowledge.md").write_text(
+        "RULE: [SECURITY] SQL injection found in user_input route — always parameterize queries\n"
+        "RULE: [SECURITY] XSS vulnerability in dashboard render — escape all user HTML\n"
+        "RULE: some non-security rule\n"
+    )
+    (ctx2.memory_dir / "knowledge.md").write_text("# Knowledge\n")
+    shared = share_security_findings_across_projects()
+    assert shared >= 2
+    content = (ctx2.memory_dir / "knowledge.md").read_text()
+    assert "sql injection" in content.lower()
+    assert "xss" in content.lower()
+    # Non-security rule should NOT be shared
+    assert "non-security rule" not in content.lower()
+
+
+def test_cross_project_vuln_sharing_no_duplicates(tmp_path):
+    """Does not re-share findings that already exist in the target project."""
+    from self_improve_analyzers import share_security_findings_across_projects
+    ctx1 = _make_ctx(tmp_path, "src_proj")
+    ctx2 = _make_ctx(tmp_path, "dst_proj")
+    registry.register(ctx1.name, str(ctx1.project_root))
+    registry.register(ctx2.name, str(ctx2.project_root))
+    finding = "RULE: [SECURITY] SQL injection in user_input — parameterize queries\n"
+    (ctx1.memory_dir / "knowledge.md").write_text(finding)
+    (ctx2.memory_dir / "knowledge.md").write_text(finding)  # Already has it
+    shared = share_security_findings_across_projects()
+    assert shared == 0
+
+
+def test_cross_project_vuln_sharing_reexport():
+    """share_security_findings_across_projects is importable from self_improve."""
+    from self_improve import share_security_findings_across_projects
+    assert callable(share_security_findings_across_projects)
+
+
 # ── quality_gate edge cases ───────────────────────────────────
 
 def test_quality_gate_single_session(tmp_path):
