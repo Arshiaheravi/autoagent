@@ -31,15 +31,14 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
         "sys.exit(1) if r and r.returncode == 0 else sys.exit(0)"
         "\""
     )
-    dangerous_cmd_check = (
+    # Full inspector pipeline — checks paths, commands, secrets, egress
+    inspector_check = (
         "python3 -c \""
-        "import sys, json, re; "
-        "d = json.load(sys.stdin); "
-        "c = d.get('tool_input', {}).get('command', ''); "
-        "patterns = [r'rm\\s+-rf\\s+/', r'git\\s+push\\s+.*--force', "
-        "r'git\\s+reset\\s+--hard', r'DROP\\s+TABLE', r'DROP\\s+DATABASE']; "
-        "blocked = any(re.search(p, c, re.IGNORECASE) for p in patterns); "
-        "sys.exit(2) if blocked else sys.exit(0)"
+        "import sys,json,os; sys.path.insert(0,os.environ.get('PYTHONPATH','engine'));"
+        "from tool_inspector import inspect_tool_call;"
+        "d=json.load(sys.stdin);"
+        "r=inspect_tool_call(d.get('tool_name',''),d.get('tool_input',{}));"
+        "sys.exit(1) if not r.allowed else None"
         "\""
     )
     syntax_check = (
