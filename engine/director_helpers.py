@@ -5,6 +5,7 @@ Extracted from director.py to keep both files under the 300-line limit.
 These functions handle agency context building, slash commands, Claude CLI
 calls, and database-backed fallback answers.
 """
+import os
 import sys
 import subprocess
 from pathlib import Path
@@ -136,7 +137,8 @@ def handle_command(cmd: str) -> str:
         try:
             from telegram_intake import start_intake
             desc = cmd[4:].strip()
-            return start_intake(6850361597, desc)
+            chat_id = int(os.environ.get("TELEGRAM_CHAT_ID", "0"))
+            return start_intake(chat_id, desc)
         except Exception as e:
             return f"Error starting intake: {e}"
 

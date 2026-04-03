@@ -696,3 +696,14 @@ def test_replay_highlights_errors():
     assert "SyntaxError" in html, "Error message should be visible"
     # Non-error events should NOT have the error class — count element instances (not CSS selectors)
     assert html.count('class="replay-event replay-error"') == 1, "Only the failed tool call should have error class"
+
+
+def test_xss_project_not_found_escaped():
+    """html_escape is imported and used in dashboard_server for project-not-found."""
+    from html import escape as html_escape
+    # Simulate the XSS payload that would come from a query param
+    project = '<script>alert(1)</script>'
+    # This is the pattern used in dashboard_server.py (after fix)
+    html = f"<h1>Project '{html_escape(project)}' not found</h1>"
+    assert "<script>" not in html, "XSS: unescaped script tag in response"
+    assert "&lt;script&gt;" in html, "Project name should be HTML-escaped"

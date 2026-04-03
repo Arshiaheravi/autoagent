@@ -3,6 +3,7 @@
 import json
 import re
 import time
+from html import escape as html_escape
 from pathlib import Path
 from typing import Optional
 
@@ -213,7 +214,7 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
                     if detail:
                         html = render_project_html(detail)
                     else:
-                        html = f"<h1>Project '{project}' not found</h1>"
+                        html = f"<h1>Project '{html_escape(project)}' not found</h1>"
                 else:
                     projects = get_projects_data()
                     comparison = ""
