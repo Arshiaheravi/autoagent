@@ -58,11 +58,11 @@ def _find_claude() -> str:
     return shutil.which("claude") or "claude"
 
 
-def _call_claude(prompt: str, cwd: str, timeout: int = 180) -> str:
+def _call_claude(prompt: str, cwd: str, timeout: int = 180, max_turns: int = 1) -> str:
     """Call Claude CLI for knowledge compilation."""
     try:
         result = subprocess.run(
-            [_find_claude(), "-p", prompt, "--max-turns", "1", "--output-format", "text"],
+            [_find_claude(), "-p", prompt, "--max-turns", str(max_turns), "--output-format", "text"],
             capture_output=True, text=True, timeout=timeout,
             cwd=cwd, encoding="utf-8", errors="replace",
         )
@@ -289,7 +289,7 @@ def query_wiki(ctx: ProjectContext, question: str) -> str:
 
 Answer concisely using the wiki data. Reference specific articles. If the answer isn't in the wiki, say so."""
 
-    return _call_claude(prompt, str(ctx.project_root))
+    return _call_claude(prompt, str(ctx.project_root), max_turns=2)
 
 
 # ── Health Check (Linting) ───────────────────────────────────────────────────
@@ -317,7 +317,7 @@ Wiki contents:
 
 Output a concise health report with specific recommendations."""
 
-    return _call_claude(prompt, str(ctx.project_root))
+    return _call_claude(prompt, str(ctx.project_root), max_turns=2)
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────────
