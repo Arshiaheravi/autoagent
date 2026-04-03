@@ -316,7 +316,28 @@ def handle_command(cmd: str) -> str:
                     new = sync_findings(ctx)
                     total += len(new)
                 return f"🔴 Synced {total} new findings → Build backlogs."
-            return "Usage: /red [status|findings|sync]"
+            elif sub == "triage":
+                finding_id = parts[2] if len(parts) > 2 else None
+                if not finding_id:
+                    return "Usage: /red triage <finding_id>"
+                from red_bridge import council_triage
+                # Build a finding dict from the bridge table
+                finding = {"finding_id": finding_id, "vuln_type": "unknown", "severity": "medium", "endpoint": "unknown", "evidence": ""}
+                unverified = get_unverified_findings()
+                for f in unverified:
+                    if str(f.get("finding_id")) == str(finding_id) or f.get("task_id") == f"RED-{finding_id}":
+                        finding.update({"vuln_type": f.get("vuln_type", "unknown"), "severity": f.get("severity", "medium"), "endpoint": f.get("target_name", "unknown")})
+                        break
+                result = council_triage(finding)
+                verdict = "SUBMIT" if result["submit"] else "NO-SUBMIT"
+                return (
+                    f"🔴 <b>Council Triage — Finding #{finding_id}</b>\n\n"
+                    f"Verdict: <b>{verdict}</b>\n"
+                    f"Recommended severity: <b>{result['recommended_severity']}</b>\n"
+                    f"Confidence: <b>{result['confidence']}</b>\n\n"
+                    f"<b>Reasoning:</b>\n{result['reasoning'][:600]}"
+                )
+            return "Usage: /red [status|findings|sync|triage <id>]"
         except Exception as e:
             return f"Red error: {e}"
 

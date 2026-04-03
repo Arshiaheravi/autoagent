@@ -249,6 +249,160 @@ def get_unverified_findings() -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def council_triage(finding: dict) -> dict:
+    """Run the LLM Council to evaluate a finding before HackerOne submission.
+
+    Bull: argues this is a valid, impactful finding worth submitting
+    Bear: argues it's a false positive, duplicate, or low impact
+    Pragmatist: realistic assessment of acceptance probability + recommended severity
+
+    Returns: {"submit": bool, "recommended_severity": str, "confidence": str, "reasoning": str}
+    """
+    from council import convene_council
+
+    vuln_type = finding.get("vuln_type", "unknown")
+    severity = finding.get("severity", "medium")
+    endpoint = finding.get("endpoint", "unknown")
+    evidence = finding.get("evidence", finding.get("description", "No evidence provided"))
+
+    question = (
+        f"Should we submit this security finding to a bug bounty program?\n\n"
+        f"Vulnerability type: {vuln_type}\n"
+        f"Severity: {severity}\n"
+        f"Endpoint: {endpoint}\n"
+        f"Evidence: {str(evidence)[:500]}\n\n"
+        f"Bull: argue this is a valid, impactful finding worth submitting.\n"
+        f"Bear: argue it's a false positive, duplicate, or low impact.\n"
+        f"Pragmatist: give a realistic assessment of acceptance probability "
+        f"and recommend the appropriate severity (critical/high/medium/low).\n\n"
+        f"The chairman must end with a clear SUBMIT or NO-SUBMIT recommendation."
+    )
+
+    result = convene_council(question)
+
+    if "error" in result:
+        return {
+            "submit": False,
+            "recommended_severity": severity,
+            "confidence": "LOW",
+            "reasoning": f"Council error: {result['error']}",
+        }
+
+    synthesis = result.get("synthesis", "")
+    confidence = result.get("confidence", "MEDIUM")
+
+    # Parse submit/no-submit from synthesis
+    synthesis_upper = synthesis.upper()
+    submit = "NO-SUBMIT" not in synthesis_upper and "NO SUBMIT" not in synthesis_upper and (
+        "SUBMIT" in synthesis_upper
+    )
+
+    # Parse recommended severity from synthesis
+    recommended_severity = severity  # default to original
+    for sev in ("critical", "high", "medium", "low"):
+        if f"severity: {sev}" in synthesis.lower() or f"severity should be {sev}" in synthesis.lower() or f"recommend {sev}" in synthesis.lower():
+            recommended_severity = sev
+            break
+
+    return {
+        "submit": submit,
+        "recommended_severity": recommended_severity,
+        "confidence": confidence,
+        "reasoning": synthesis[:800] if synthesis else "No synthesis produced.",
+    }
+
+
+def share_red_knowledge() -> int:
+    """When a vuln pattern is found on one target, check all other targets.
+
+    Example: CORS misconfig found on target A -> scan targets B, C, D for same pattern.
+
+    Creates new tasks: "[RED-XCHECK] Test {vuln_type} on {target}"
+    Returns count of cross-check tasks created.
+    """
+    _ensure_bridge_table()
+    conn = _get_agency_db()
+
+    # Get all vuln_types with their associated targets
+    rows = conn.execute("""
+        SELECT vuln_type, target_name, project
+        FROM red_to_build_mappings
+        WHERE vuln_type IS NOT NULL AND target_name IS NOT NULL
+        ORDER BY vuln_type
+    """).fetchall()
+
+    if not rows:
+        return 0
+
+    # Group findings by vuln_type
+    vuln_targets: dict[str, set[str]] = {}
+    vuln_projects: dict[str, set[str]] = {}
+    for row in rows:
+        vt = row["vuln_type"] if isinstance(row, sqlite3.Row) else row[0]
+        target = row["target_name"] if isinstance(row, sqlite3.Row) else row[1]
+        project = row["project"] if isinstance(row, sqlite3.Row) else row[2]
+        if not vt or not target:
+            continue
+        vuln_targets.setdefault(vt, set()).add(target)
+        vuln_projects.setdefault(vt, set()).add(project or "")
+
+    # Get all known targets from the bridge table
+    all_targets_rows = conn.execute("""
+        SELECT DISTINCT target_name FROM red_to_build_mappings
+        WHERE target_name IS NOT NULL AND target_name != ''
+    """).fetchall()
+    all_targets = {
+        (r["target_name"] if isinstance(r, sqlite3.Row) else r[0])
+        for r in all_targets_rows
+    }
+
+    # Check for existing cross-check tasks to avoid duplicates
+    existing = conn.execute("""
+        SELECT task_id FROM red_to_build_mappings
+        WHERE task_id LIKE 'RED-XCHECK-%'
+    """).fetchall()
+    existing_ids = {
+        (r["task_id"] if isinstance(r, sqlite3.Row) else r[0])
+        for r in existing
+    }
+
+    created = 0
+    for vt, tested_targets in vuln_targets.items():
+        if len(tested_targets) < 2:
+            continue  # Need 2+ hits across different targets to trigger
+
+        untested = all_targets - tested_targets
+        for target in untested:
+            task_id = f"RED-XCHECK-{vt}-{target}"[:80]
+            if task_id in existing_ids:
+                continue
+
+            # Record the cross-check task in the bridge table
+            try:
+                conn.execute("""
+                    INSERT OR IGNORE INTO red_to_build_mappings
+                        (finding_id, target_name, vuln_type, severity, task_id, project)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                """, (
+                    -1,  # synthetic finding_id for cross-checks
+                    target,
+                    vt,
+                    "medium",  # default severity for cross-checks
+                    task_id,
+                    "",  # project TBD
+                ))
+                created += 1
+                existing_ids.add(task_id)
+                logger.info("[RED-XCHECK] Test %s on %s", vt, target)
+            except Exception as e:
+                logger.warning("Failed to create cross-check task: %s", e)
+
+    if created:
+        conn.commit()
+
+    return created
+
+
 def get_bridge_stats() -> dict:
     """Summary stats for the Red-to-Build bridge."""
     _ensure_bridge_table()
