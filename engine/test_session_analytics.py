@@ -129,3 +129,83 @@ def test_log_session_entry_no_sessions_file(tmp_path):
     sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
     assert len(sessions) == 1
     assert sessions[0]["type"] == "meta"
+
+
+# ── compute_task_impact_score ─────────────────────────────────
+
+def test_log_session_entry_includes_impact_score(tmp_path):
+    """log_session_entry writes impact_score into the session entry."""
+    ctx = _make_ctx(tmp_path)
+
+    with patch.object(sa, "subprocess") as mock_sp:
+        mock_sp.run.side_effect = _mock_subprocess_run(
+            git_log_msg="agent: added tests",
+        )
+        mock_sp.TimeoutExpired = TimeoutError
+        sa.log_session_entry(ctx, session_num=1, session_type="work", success=True)
+
+    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+    assert "impact_score" in sessions[0]
+    assert 0 <= sessions[0]["impact_score"] <= 10
+
+
+# ── compute_task_impact_score ─────────────────────────────────
+
+def test_task_impact_score_perfect():
+    """All positive signals → maximum score 10."""
+    score = sa.compute_task_impact_score(
+        tests_added=5, quality_delta=30, commit_produced=True, regressions=0,
+    )
+    assert score == 10
+
+
+def test_task_impact_score_zero():
+    """No tests, no quality change, no commit, regressions → 0."""
+    score = sa.compute_task_impact_score(
+        tests_added=0, quality_delta=0, commit_produced=False, regressions=3,
+    )
+    assert score == 0
+
+
+def test_task_impact_score_tests_only():
+    """Tests added but no commit, no quality change → tests_added points only."""
+    score = sa.compute_task_impact_score(
+        tests_added=3, quality_delta=0, commit_produced=False, regressions=0,
+    )
+    # tests_added=3 → 2 pts, quality_delta=0 → 0, commit=False → 0, no_regressions → 2
+    assert score == 4
+
+
+def test_task_impact_score_commit_only():
+    """Commit produced but nothing else notable → commit + no_regressions points."""
+    score = sa.compute_task_impact_score(
+        tests_added=0, quality_delta=0, commit_produced=True, regressions=0,
+    )
+    # tests=0 → 0, quality=0 → 0, commit=True → 2, no_regressions → 2
+    assert score == 4
+
+
+def test_task_impact_score_regressions_reduce():
+    """Regressions take away the no_regressions bonus."""
+    score = sa.compute_task_impact_score(
+        tests_added=5, quality_delta=20, commit_produced=True, regressions=1,
+    )
+    # tests=3, quality=2, commit=2, regressions → 0 (not 2)
+    assert score == 7
+
+
+def test_task_impact_score_clamped_at_10():
+    """Even with extreme values, score never exceeds 10."""
+    score = sa.compute_task_impact_score(
+        tests_added=100, quality_delta=100, commit_produced=True, regressions=0,
+    )
+    assert score == 10
+
+
+def test_task_impact_score_negative_quality():
+    """Negative quality_delta → 0 quality points (not negative)."""
+    score = sa.compute_task_impact_score(
+        tests_added=0, quality_delta=-20, commit_produced=True, regressions=0,
+    )
+    # tests=0, quality=0, commit=2, no_regressions=2
+    assert score == 4

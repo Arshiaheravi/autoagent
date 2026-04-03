@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Session analytics, cost tracking, hooks config, and session logging.
-
-Extracted from session_helpers.py to keep each module under 300 lines.
-Pure functions where possible: Path → dict/list/float.
-"""
+"""Session analytics, cost tracking, hooks config, and session logging."""
 import json
 import re
 import subprocess
@@ -249,6 +244,16 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
     if is_ghost:
         entry["notes"] = "GHOST — agent committed but crashed before logging"
 
+    # Task impact score — derive from available infrastructure data
+    prev_tc = next((s.get("tests", {}).get("after", 0) or 0
+                     for s in reversed(sessions)
+                     if (s.get("tests", {}).get("after", 0) or 0) > 0), 0)
+    entry["impact_score"] = compute_task_impact_score(
+        tests_added=max(test_count - prev_tc, 0) if test_count else 0,
+        quality_delta=0, commit_produced=summary != "",
+        regressions=1 if test_status == "fail" else 0,
+    )
+
     sessions.append(entry)
     ctx.sessions_file.write_text(
         json.dumps(sessions, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -260,19 +265,22 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
 def compute_quality_score(
     tasks_completed: int, tests_added: int, tests_broken: int, retries: int
 ) -> int:
-    """Compute a 0-100 quality score for a session.
-
-    Formula:
-      task_pts  = 40 if tasks_completed >= 1 else 0
-      test_pts  = min(tests_added * 12, 60)          # up to 60 for 5+ tests
-      broken_penalty = tests_broken * 20             # -20 per broken test
-      retry_penalty  = retries * 5                   # -5 per retry
-      score = clamp(task_pts + test_pts - broken_penalty - retry_penalty, 0, 100)
-    """
+    """Compute a 0-100 quality score for a session."""
     task_pts = 40 if tasks_completed >= 1 else 0
     test_pts = min(tests_added * 12, 60)
     penalty = tests_broken * 20 + retries * 5
     return max(0, min(100, task_pts + test_pts - penalty))
+
+
+# ── Task impact score ────────────────────────────────────────
+def compute_task_impact_score(
+    tests_added: int, quality_delta: int,
+    commit_produced: bool, regressions: int,
+) -> int:
+    """Score a completed task 0-10: tests(0-3) + quality(0-3) + commit(0-2) + no_regressions(0-2)."""
+    t = 3 if tests_added >= 5 else 2 if tests_added >= 3 else 1 if tests_added >= 1 else 0
+    q = 3 if quality_delta >= 25 else 2 if quality_delta >= 10 else 1 if quality_delta >= 1 else 0
+    return min(t + q + (2 if commit_produced else 0) + (2 if regressions == 0 else 0), 10)
 
 
 # ── Session type ──────────────────────────────────────────────
