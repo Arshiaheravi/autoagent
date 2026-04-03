@@ -69,8 +69,8 @@ def _get_hunter_db(db_path: Path = HUNTER_DB) -> Optional[sqlite3.Connection]:
 
 def _get_agency_db():
     """Connect to the agency database."""
-    from agency_db import get_connection
-    return get_connection()
+    from agency_db import _get_conn
+    return _get_conn()
 
 
 def _ensure_bridge_table():
@@ -418,3 +418,34 @@ def get_bridge_stats() -> dict:
         "pending": total - verified,
         "by_severity": by_severity,
     }
+
+
+def compute_red_metrics() -> dict:
+    """Compute time-to-fix metrics per severity level.
+
+    Returns: {"total", "fixed", "pending", "avg_fix_hours": {severity: float}, "oldest_unfixed": dict|None}
+    """
+    _ensure_bridge_table()
+    conn = _get_agency_db()
+    # Avg fix time per severity (only verified findings)
+    avg_rows = conn.execute("""
+        SELECT severity,
+               AVG((julianday(verified_at) - julianday(created_at)) * 24) as avg_hours
+        FROM red_to_build_mappings
+        WHERE verified_at IS NOT NULL AND created_at IS NOT NULL
+        GROUP BY severity
+    """).fetchall()
+    avg_fix_hours = {r[0]: round(r[1], 2) for r in avg_rows if r[0]}
+    # Oldest unfixed finding
+    oldest = conn.execute("""
+        SELECT finding_id, severity, vuln_type, task_id, created_at
+        FROM red_to_build_mappings
+        WHERE verified_at IS NULL
+        ORDER BY created_at ASC LIMIT 1
+    """).fetchone()
+    oldest_unfixed = dict(oldest) if oldest else None
+    # Totals
+    total = conn.execute("SELECT COUNT(*) FROM red_to_build_mappings").fetchone()[0]
+    fixed = conn.execute("SELECT COUNT(*) FROM red_to_build_mappings WHERE verified_at IS NOT NULL").fetchone()[0]
+    return {"total": total, "fixed": fixed, "pending": total - fixed,
+            "avg_fix_hours": avg_fix_hours, "oldest_unfixed": oldest_unfixed}

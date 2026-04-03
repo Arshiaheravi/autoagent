@@ -183,6 +183,22 @@ def cmd_red(cmd: str) -> str:
                 f"Confidence: <b>{result['confidence']}</b>\n\n"
                 f"<b>Reasoning:</b>\n{result['reasoning'][:600]}"
             )
-        return "Usage: /red [status|findings|sync|triage <id>]"
+        elif sub == "metrics":
+            from red_bridge import compute_red_metrics
+            m = compute_red_metrics()
+            lines = ["\U0001f534 <b>Red Metrics — Time to Fix</b>\n"]
+            lines.append(f"Total: {m['total']} | Fixed: {m['fixed']} | Pending: {m['pending']}")
+            if m["avg_fix_hours"]:
+                lines.append("\n<b>Avg fix time by severity:</b>")
+                for sev in ("critical", "high", "medium", "low"):
+                    if sev in m["avg_fix_hours"]:
+                        lines.append(f"  {sev}: {m['avg_fix_hours'][sev]:.1f}h")
+            if m["oldest_unfixed"]:
+                o = m["oldest_unfixed"]
+                lines.append(f"\n<b>Oldest unfixed:</b> {o.get('task_id', '?')} [{o.get('severity', '?')}] since {o.get('created_at', '?')}")
+            else:
+                lines.append("\nAll findings fixed!")
+            return "\n".join(lines)
+        return "Usage: /red [status|findings|sync|triage <id>|metrics]"
     except Exception as e:
         return f"Red error: {e}"
