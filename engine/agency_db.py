@@ -183,14 +183,18 @@ def upsert_agent(project: str, name: str, display_name: str = "",
 
 def update_agent_stats(project: str, name: str, success: bool, quality: int = 0):
     conn = _get_conn()
+    # Update avg_quality as running average: new_avg = (old_avg * old_count + new_value) / new_count
     conn.execute(
         """UPDATE agents SET
+           avg_quality = CASE WHEN total_sessions > 0
+               THEN ROUND((avg_quality * total_sessions + ?) / (total_sessions + 1), 1)
+               ELSE ? END,
            total_sessions = total_sessions + 1,
            successful = successful + ?,
            failed = failed + ?,
            last_session_at = datetime('now')
            WHERE project=? AND name=?""",
-        (int(success), int(not success), project, name)
+        (quality, float(quality), int(success), int(not success), project, name)
     )
     conn.commit()
 

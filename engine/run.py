@@ -255,9 +255,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         if agent_name:
             try:
                 from agent_memory import update_agent_memory, update_performance
+                from agency_db import update_agent_stats, upsert_agent
                 update_agent_memory(ctx, agent_name, session_num, success,
                                     summary=f"{session_type} session #{session_num}")
                 update_performance(ctx, agent_name, success)
+                upsert_agent(ctx.name, agent_name)
+                update_agent_stats(ctx.name, agent_name, success)
             except Exception:
                 pass  # memory update is non-critical
 

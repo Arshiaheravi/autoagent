@@ -114,24 +114,8 @@ def handle_command(cmd: str) -> str:
             return f"Error: {e}"
 
     elif cmd.startswith("/screenshot") or cmd.startswith("/ss"):
-        parts = cmd.split()
-        project = parts[1] if len(parts) > 1 else "StockCards"
-        try:
-            from visual_check import take_screenshots
-            from registry import get
-            from comms import send_photo
-            ctx = get(project)
-            results = take_screenshots(ctx, pages=["/"])
-            sent = 0
-            for r in results:
-                if r.get("file"):
-                    overflow_warn = " ⚠️ OVERFLOW" if r.get("overflow") else ""
-                    errors_warn = f" ⚠️ {r['console_errors']} JS errors" if r.get("console_errors", 0) > 0 else ""
-                    send_photo(r["file"], f"<b>{project}</b> — {r['viewport']} ({r['width']}px){overflow_warn}{errors_warn}")
-                    sent += 1
-            return f"📸 Sent {sent} screenshots for {project}."
-        except Exception as e:
-            return f"Screenshot failed: {e}"
+        from director_commands import cmd_screenshot
+        return cmd_screenshot(cmd)
 
     elif cmd.startswith("/projects"):
         try:
@@ -197,82 +181,16 @@ def handle_command(cmd: str) -> str:
         return "Usage: /run <project_name>"
 
     elif cmd.startswith("/graph"):
-        parts = cmd.split()
-        project = parts[1] if len(parts) > 1 else None
-        if not project:
-            return "Usage: /graph <project_name>"
-        try:
-            from registry import get
-            from task_graph import TaskGraph
-            ctx = get(project)
-            backlog = ctx.memory_dir / "backlog.md"
-            if not backlog.exists():
-                return f"No backlog for {project}."
-            graph = TaskGraph.from_backlog(backlog.read_text(encoding="utf-8"))
-            s = graph.summary()
-            ready = graph.find_ready()
-            ready_list = "\n".join(f"  - {t.name}" for t in ready[:5])
-            return (
-                f"📊 <b>{project} Task Graph</b>\n\n"
-                f"Total: {s['total']} | Done: {s['done']} | Remaining: {s['remaining']}\n"
-                f"Ready: {s['ready_now']} | Blocked: {s['blocked']}\n"
-                f"Parallel batches: {s['parallel_batches']}\n"
-                f"Critical path: {s['critical_path_length']} steps\n\n"
-                f"<b>Ready now:</b>\n{ready_list}"
-            )
-        except Exception as e:
-            return f"Error: {e}"
+        from director_commands import cmd_graph
+        return cmd_graph(cmd)
 
     elif cmd.startswith("/flags"):
-        parts = cmd.split()
-        if len(parts) < 2:
-            return "Usage: /flags <project> [flag on|off]"
-        try:
-            from registry import get
-            from features import list_flags, set_flag
-            ctx = get(parts[1])
-            if len(parts) == 2:
-                flags = list_flags(ctx)
-                lines = [f"🏴 <b>{ctx.name} Feature Flags</b>\n"]
-                for name, on in flags.items():
-                    lines.append(f"  {'ON' if on else 'OFF'}  {name}")
-                return "\n".join(lines)
-            elif len(parts) >= 4:
-                flag, state = parts[2], parts[3].lower()
-                set_flag(ctx, flag, state in ("on", "true", "1"))
-                return f"{'ON' if state in ('on','true','1') else 'OFF'}  {flag} for {ctx.name}"
-            return "Usage: /flags <project> <flag> <on|off>"
-        except Exception as e:
-            return f"Error: {e}"
+        from director_commands import cmd_flags
+        return cmd_flags(cmd)
 
     elif cmd.startswith("/council"):
-        question = cmd[8:].strip()
-        if not question:
-            return "Usage: /council <question>\n\nExample: /council Should we deploy cultivOS to Railway this week?"
-        try:
-            from council import convene_council
-            result = convene_council(question)
-            if "error" in result:
-                return f"Council error: {result['error']}"
-
-            # Format for Telegram
-            perspectives = "\n".join(
-                f"  <b>{r['name']}</b>: {r['response'][:120]}..."
-                for r in result["stage1"]
-            )
-            rankings = " > ".join(
-                a["name"] for a in result["stage2"]["aggregate"]
-            )
-            return (
-                f"🏛 <b>Council Result</b>\n\n"
-                f"<b>Question:</b> {question[:200]}\n\n"
-                f"<b>Perspectives:</b>\n{perspectives}\n\n"
-                f"<b>Ranking:</b> {rankings}\n\n"
-                f"<b>Synthesis:</b>\n{result['synthesis'][:800]}\n\n"
-                f"Confidence: <b>{result['confidence']}</b>"
-            )
-        except Exception as e:
-            return f"Council failed: {e}"
+        from director_commands import cmd_council
+        return cmd_council(cmd)
 
     elif cmd == "/pause":
         try:
@@ -291,83 +209,12 @@ def handle_command(cmd: str) -> str:
             return "▶️ Resume flag set."
 
     elif cmd.startswith("/wiki"):
-        parts = cmd.split(maxsplit=2)
-        sub = parts[1] if len(parts) > 1 else "stats"
-        try:
-            from registry import get, list_projects
-            from knowledge_compiler import compile_wiki, query_wiki, lint_wiki, _wiki_path, _count_articles, CATEGORIES
-            project = parts[2] if len(parts) > 2 and sub in ("compile", "lint", "stats") else (parts[2].split(maxsplit=1)[0] if len(parts) > 2 else list_projects()[0]["name"])
-            ctx = get(project)
-            if sub == "compile":
-                result = compile_wiki(ctx)
-                return f"📚 Compiled {result['articles_created']} articles for {ctx.name} ({result.get('total_articles', 0)} total)"
-            elif sub == "stats":
-                wiki = _wiki_path(ctx)
-                total = _count_articles(wiki)
-                lines = [f"📚 <b>{ctx.name} Wiki</b> — {total} articles\n"]
-                for cat in CATEGORIES:
-                    count = len(list((wiki / cat).glob("*.md")))
-                    if count: lines.append(f"  {cat}: {count}")
-                return "\n".join(lines) if total > 0 else f"📚 {ctx.name} wiki is empty. Run /wiki compile {ctx.name}"
-            elif sub == "lint":
-                return f"📚 <b>Wiki Health Check</b>\n\n{lint_wiki(ctx)[:1500]}"
-            elif sub == "query":
-                question = " ".join(parts[2:]) if len(parts) > 2 else "What are the key patterns?"
-                return f"📚 {query_wiki(ctx, question)[:1500]}"
-            return "Usage: /wiki [compile|stats|lint|query] [project] [question]"
-        except Exception as e:
-            return f"Wiki error: {e}"
+        from director_commands import cmd_wiki
+        return cmd_wiki(cmd)
 
     elif cmd.startswith("/red"):
-        parts = cmd.split()
-        sub = parts[1] if len(parts) > 1 else "status"
-        try:
-            from red_bridge import get_bridge_stats, get_unverified_findings, sync_findings
-            if sub == "status":
-                s = get_bridge_stats()
-                return (f"🔴 <b>Red Team Status</b>\n\n"
-                    f"Findings: {s['total_findings']} total, {s['verified']} fixed, {s['pending']} pending\n"
-                    f"By severity: {', '.join(f'{k}: {v}' for k, v in s['by_severity'].items())}")
-            elif sub == "findings":
-                findings = get_unverified_findings()
-                if not findings:
-                    return "🔴 No pending findings — all clear."
-                lines = ["🔴 <b>Pending Red Findings</b>\n"]
-                for f in findings[:10]:
-                    lines.append(f"  [{f['severity'].upper()}] {f['task_id']} — {f['vuln_type']} ({f['project']})")
-                return "\n".join(lines)
-            elif sub == "sync":
-                from registry import list_projects, get
-                total = 0
-                for p in list_projects():
-                    ctx = get(p["name"])
-                    new = sync_findings(ctx)
-                    total += len(new)
-                return f"🔴 Synced {total} new findings → Build backlogs."
-            elif sub == "triage":
-                finding_id = parts[2] if len(parts) > 2 else None
-                if not finding_id:
-                    return "Usage: /red triage <finding_id>"
-                from red_bridge import council_triage
-                # Build a finding dict from the bridge table
-                finding = {"finding_id": finding_id, "vuln_type": "unknown", "severity": "medium", "endpoint": "unknown", "evidence": ""}
-                unverified = get_unverified_findings()
-                for f in unverified:
-                    if str(f.get("finding_id")) == str(finding_id) or f.get("task_id") == f"RED-{finding_id}":
-                        finding.update({"vuln_type": f.get("vuln_type", "unknown"), "severity": f.get("severity", "medium"), "endpoint": f.get("target_name", "unknown")})
-                        break
-                result = council_triage(finding)
-                verdict = "SUBMIT" if result["submit"] else "NO-SUBMIT"
-                return (
-                    f"🔴 <b>Council Triage — Finding #{finding_id}</b>\n\n"
-                    f"Verdict: <b>{verdict}</b>\n"
-                    f"Recommended severity: <b>{result['recommended_severity']}</b>\n"
-                    f"Confidence: <b>{result['confidence']}</b>\n\n"
-                    f"<b>Reasoning:</b>\n{result['reasoning'][:600]}"
-                )
-            return "Usage: /red [status|findings|sync|triage <id>]"
-        except Exception as e:
-            return f"Red error: {e}"
+        from director_commands import cmd_red
+        return cmd_red(cmd)
 
     return f"Unknown command: {cmd}\nSend /help for options."
 

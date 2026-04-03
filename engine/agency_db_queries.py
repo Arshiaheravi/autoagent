@@ -67,7 +67,7 @@ def get_agents(project: str) -> list[dict]:
 def get_top_agents(limit: int = 10) -> list[dict]:
     conn = _get_conn()
     rows = conn.execute(
-        """SELECT project, name, total_sessions, successful, failed,
+        """SELECT project, name, total_sessions, successful, failed, avg_quality,
            CASE WHEN total_sessions > 0 THEN ROUND(1.0 * successful / total_sessions, 2) ELSE 0 END as success_rate
            FROM agents WHERE total_sessions > 0
            ORDER BY success_rate DESC, total_sessions DESC LIMIT ?""",

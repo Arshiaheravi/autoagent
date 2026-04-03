@@ -308,3 +308,54 @@ def test_agency_db_split_preserves_imports():
                  "update_agent_stats", "add_knowledge", "add_task",
                  "update_task", "log_message", "record_metric"):
         assert hasattr(agency_db, name), f"agency_db missing {name}"
+
+
+# ── Agent Metrics: avg_quality tracking ──────────────────────────
+
+def test_agent_metrics_updated_after_session():
+    """update_agent_stats properly tracks avg_quality as a running average."""
+    agency_db.upsert_project("p", "/p")
+    agency_db.upsert_agent("p", "coder")
+    # Session 1: quality 80
+    agency_db.update_agent_stats("p", "coder", success=True, quality=80)
+    agent = agency_db.get_agents("p")[0]
+    assert agent["avg_quality"] == 80.0
+    assert agent["total_sessions"] == 1
+    # Session 2: quality 60 → avg should be (80+60)/2 = 70
+    agency_db.update_agent_stats("p", "coder", success=True, quality=60)
+    agent = agency_db.get_agents("p")[0]
+    assert agent["avg_quality"] == 70.0
+    assert agent["total_sessions"] == 2
+    # Session 3: quality 90 → avg should be (70*2 + 90)/3 = 76.7
+    agency_db.update_agent_stats("p", "coder", success=False, quality=90)
+    agent = agency_db.get_agents("p")[0]
+    assert abs(agent["avg_quality"] - 76.7) < 0.1
+    assert agent["total_sessions"] == 3
+    assert agent["successful"] == 2
+    assert agent["failed"] == 1
+
+
+def test_agent_metrics_zero_quality():
+    """Quality of 0 is a valid score and should pull average down."""
+    agency_db.upsert_project("p", "/p")
+    agency_db.upsert_agent("p", "tester")
+    agency_db.update_agent_stats("p", "tester", success=True, quality=100)
+    agency_db.update_agent_stats("p", "tester", success=False, quality=0)
+    agent = agency_db.get_agents("p")[0]
+    assert agent["avg_quality"] == 50.0
+
+
+def test_agents_stats_cli_output(capsys):
+    """autoagent agents stats subcommand renders ranked table."""
+    agency_db.upsert_project("p1", "/p1")
+    agency_db.upsert_agent("p1", "coder")
+    agency_db.upsert_agent("p1", "tester")
+    agency_db.update_agent_stats("p1", "coder", success=True, quality=85)
+    agency_db.update_agent_stats("p1", "coder", success=True, quality=75)
+    agency_db.update_agent_stats("p1", "tester", success=False, quality=40)
+    from cli_commands import cmd_agent
+    cmd_agent(["stats"])
+    out = capsys.readouterr().out
+    assert "coder" in out
+    assert "tester" in out
+    assert "100%" in out or "100" in out  # coder has 100% success rate

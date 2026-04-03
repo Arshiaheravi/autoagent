@@ -132,8 +132,23 @@ def cmd_agent(args):
             print(f"  Edit the file to refine the agent's expertise and protocols.")
         except KeyError as e:
             print(f"  Error: {e}")
+
+    elif args[0] == "stats":
+        from agency_db import get_top_agents
+        agents = get_top_agents(limit=20)
+        if not agents:
+            print("\n  No agent performance data yet.")
+            return
+        print(f"\n  {'Agent':<30} {'Sessions':>8} {'Success':>8} {'Failed':>8} {'Rate':>7} {'Avg Q':>6}")
+        print(f"  {'─' * 30} {'─' * 8} {'─' * 8} {'─' * 8} {'─' * 7} {'─' * 6}")
+        for a in agents:
+            name = f"{a['project']}/{a['name']}"
+            rate = f"{a['success_rate']*100:.0f}%"
+            avg_q = f"{a.get('avg_quality', 0):.0f}" if a.get('avg_quality') else "—"
+            print(f"  {name:<30} {a['total_sessions']:>8} {a['successful']:>8} {a['failed']:>8} {rate:>7} {avg_q:>6}")
+        print()
     else:
-        print("  Usage: autoagent agent <list|create> ...")
+        print("  Usage: autoagent agent <list|create|stats> ...")
 
 
 def cmd_skill(args):
