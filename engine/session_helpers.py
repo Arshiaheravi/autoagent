@@ -71,15 +71,16 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
     if session_type == "meta":
         meta_prompt = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
         return meta_prompt + memory
-
     if session_type in ("brain", "deep"):
         brain = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
         meta = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
         return (brain + "\n\n" + meta + memory) if session_type == "deep" else (brain + memory)
 
     if session_type == "audit":
-        af = ctx.meta_dir / "AUDIT_PROMPT.md"
-        return (af.read_text(encoding="utf-8") if af.exists() else "") + memory
+        return ((ctx.meta_dir / "AUDIT_PROMPT.md").read_text(encoding="utf-8") if (ctx.meta_dir / "AUDIT_PROMPT.md").exists() else "") + memory
+    if session_type == "knowledge":
+        try: __import__("knowledge_compiler").compile_wiki(ctx)
+        except Exception: pass
     return base + memory
 
 # ── Agent detection ───────────────────────────────────────────

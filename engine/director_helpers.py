@@ -290,6 +290,34 @@ def handle_command(cmd: str) -> str:
         except Exception:
             return "▶️ Resume flag set."
 
+    elif cmd.startswith("/wiki"):
+        parts = cmd.split(maxsplit=2)
+        sub = parts[1] if len(parts) > 1 else "stats"
+        try:
+            from registry import get, list_projects
+            from knowledge_compiler import compile_wiki, query_wiki, lint_wiki, _wiki_path, _count_articles, CATEGORIES
+            project = parts[2] if len(parts) > 2 and sub in ("compile", "lint", "stats") else (parts[2].split(maxsplit=1)[0] if len(parts) > 2 else list_projects()[0]["name"])
+            ctx = get(project)
+            if sub == "compile":
+                result = compile_wiki(ctx)
+                return f"📚 Compiled {result['articles_created']} articles for {ctx.name} ({result.get('total_articles', 0)} total)"
+            elif sub == "stats":
+                wiki = _wiki_path(ctx)
+                total = _count_articles(wiki)
+                lines = [f"📚 <b>{ctx.name} Wiki</b> — {total} articles\n"]
+                for cat in CATEGORIES:
+                    count = len(list((wiki / cat).glob("*.md")))
+                    if count: lines.append(f"  {cat}: {count}")
+                return "\n".join(lines) if total > 0 else f"📚 {ctx.name} wiki is empty. Run /wiki compile {ctx.name}"
+            elif sub == "lint":
+                return f"📚 <b>Wiki Health Check</b>\n\n{lint_wiki(ctx)[:1500]}"
+            elif sub == "query":
+                question = " ".join(parts[2:]) if len(parts) > 2 else "What are the key patterns?"
+                return f"📚 {query_wiki(ctx, question)[:1500]}"
+            return "Usage: /wiki [compile|stats|lint|query] [project] [question]"
+        except Exception as e:
+            return f"Wiki error: {e}"
+
     elif cmd.startswith("/red"):
         parts = cmd.split()
         sub = parts[1] if len(parts) > 1 else "status"

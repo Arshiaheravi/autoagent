@@ -84,9 +84,15 @@ def test_session_type_brain():
 
 
 def test_session_type_audit():
-    """Every 25th session is audit."""
+    """Every 25th session (not 50th) is audit."""
     assert get_session_type(25) == "audit"
-    assert get_session_type(50) == "audit"
+    assert get_session_type(75) == "audit"
+
+
+def test_session_type_knowledge():
+    """Every 50th session is knowledge compilation."""
+    assert get_session_type(50) == "knowledge"
+    assert get_session_type(100) == "knowledge"
 
 
 def test_session_type_deep():
