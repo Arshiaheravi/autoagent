@@ -187,13 +187,32 @@ def handle_sse(handler, _shutdown_event=None, events_file=None):
         pass
 
 
-def serve(host: str = "127.0.0.1", port: int = 8080):
-    """Start the dashboard HTTP server."""
-    from http.server import HTTPServer, BaseHTTPRequestHandler
+def _add_security_headers(handler):
+    """Add standard security headers to an HTTP response."""
+    handler.send_header("X-Content-Type-Options", "nosniff")
+    handler.send_header("X-Frame-Options", "DENY")
+    handler.send_header("Content-Security-Policy",
+                        "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                        "script-src 'self' 'unsafe-inline'")
+
+
+def make_handler():
+    """Create and return the dashboard HTTP request handler class."""
+    from http.server import BaseHTTPRequestHandler
     from urllib.parse import urlparse, parse_qs
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
+            try:
+                self._route()
+            except Exception:
+                self.send_response(500)
+                _add_security_headers(self)
+                self.send_header("Content-Type", "text/plain")
+                self.end_headers()
+                self.wfile.write(b"Internal Server Error")
+
+        def _route(self):
             parsed = urlparse(self.path)
             params = parse_qs(parsed.query)
 
@@ -223,6 +242,7 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
                     html = render_dashboard_html(projects, comparison_html=comparison)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                _add_security_headers(self)
                 self.end_headers()
                 self.wfile.write(html.encode("utf-8"))
 
@@ -231,6 +251,7 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
                 html = render_agents_html(agents)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                _add_security_headers(self)
                 self.end_headers()
                 self.wfile.write(html.encode("utf-8"))
 
@@ -245,22 +266,31 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
                     self._json_response(detail)
                 else:
                     self.send_response(404)
+                    _add_security_headers(self)
                     self.end_headers()
             else:
                 self.send_response(404)
+                _add_security_headers(self)
                 self.end_headers()
 
         def _json_response(self, data):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Access-Control-Allow-Origin", "http://localhost:8080")
+            _add_security_headers(self)
             self.end_headers()
             self.wfile.write(json.dumps(data).encode("utf-8"))
 
         def log_message(self, format, *args):
             pass  # quiet
 
-    server = HTTPServer((host, port), Handler)
+    return Handler
+
+
+def serve(host: str = "127.0.0.1", port: int = 8080):
+    """Start the dashboard HTTP server."""
+    from http.server import HTTPServer
+    server = HTTPServer((host, port), make_handler())
     print(f"\n  [AutoAgent] Dashboard → http://{host}:{port}")
     print(f"  Press Ctrl+C to stop.\n")
     try:

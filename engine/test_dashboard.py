@@ -707,3 +707,70 @@ def test_xss_project_not_found_escaped():
     html = f"<h1>Project '{html_escape(project)}' not found</h1>"
     assert "<script>" not in html, "XSS: unescaped script tag in response"
     assert "&lt;script&gt;" in html, "Project name should be HTML-escaped"
+
+
+# ── Security headers ──
+
+def test_dashboard_security_headers():
+    """_add_security_headers sets all required security headers."""
+    headers = {}
+
+    class FakeHandler:
+        def send_header(self, name, value):
+            headers[name] = value
+
+    handler = FakeHandler()
+    dashboard_server._add_security_headers(handler)
+
+    assert headers.get("X-Content-Type-Options") == "nosniff", \
+        "Missing X-Content-Type-Options header"
+    assert headers.get("X-Frame-Options") == "DENY", \
+        "Missing X-Frame-Options header"
+    csp = headers.get("Content-Security-Policy", "")
+    assert "default-src" in csp, "Missing Content-Security-Policy header"
+
+
+def test_dashboard_security_headers_on_html_response(project_with_sessions):
+    """HTML dashboard responses include security headers via serve() handler."""
+    from http.server import HTTPServer
+    server = HTTPServer(("127.0.0.1", 0), dashboard_server.make_handler())
+    port = server.server_address[1]
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/")
+        resp = conn.getresponse()
+        resp.read()
+        assert resp.getheader("X-Content-Type-Options") == "nosniff"
+        assert resp.getheader("X-Frame-Options") == "DENY"
+        conn.close()
+
+        # JSON endpoint too
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/api/projects")
+        resp = conn.getresponse()
+        resp.read()
+        assert resp.getheader("X-Content-Type-Options") == "nosniff"
+        conn.close()
+    finally:
+        server.shutdown()
+
+
+def test_dashboard_error_no_stack_trace(project_with_sessions):
+    """Internal errors don't leak stack traces to the client."""
+    from http.server import HTTPServer
+    server = HTTPServer(("127.0.0.1", 0), dashboard_server.make_handler())
+    port = server.server_address[1]
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/api/projects/nonexistent")
+        resp = conn.getresponse()
+        body = resp.read().decode("utf-8", errors="replace")
+        assert "Traceback" not in body, "Stack trace leaked in error response"
+        assert resp.status in (404, 500)
+        conn.close()
+    finally:
+        server.shutdown()
