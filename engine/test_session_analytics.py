@@ -289,3 +289,58 @@ def test_log_session_entry_reads_current_task(tmp_path):
     assert entry["agent"] == "frontend"
     assert entry["task"] == "Fix mobile overflow"
     assert entry["session"] == 99
+
+
+# ── _parse_test_command (shell=True removal) ────────────────
+
+def test_parse_test_command_splits_cd_and_cmd():
+    """'cd /some/dir && python3 -m pytest ...' → ('/some/dir', ['python3', '-m', 'pytest', ...])."""
+    raw = 'cd /Users/me/repo/engine && python3 -m pytest test_foo.py test_bar.py -q'
+    cwd, cmd_list = sa._parse_test_command(raw)
+    assert cwd == "/Users/me/repo/engine"
+    assert cmd_list == ["python3", "-m", "pytest", "test_foo.py", "test_bar.py", "-q"]
+
+
+def test_parse_test_command_no_cd():
+    """Plain command without cd → cwd=None, command split into list."""
+    raw = "python3 -m pytest tests/ -q"
+    cwd, cmd_list = sa._parse_test_command(raw)
+    assert cwd is None
+    assert cmd_list == ["python3", "-m", "pytest", "tests/", "-q"]
+
+
+def test_parse_test_command_multiline_cd():
+    """Multiline command with cd on first line."""
+    raw = "cd /some/dir && python3 -m pytest test_a.py \\\ntest_b.py -q"
+    cwd, cmd_list = sa._parse_test_command(raw)
+    assert cwd == "/some/dir"
+    assert "python3" in cmd_list
+
+
+def test_log_session_entry_no_shell_true(tmp_path):
+    """log_session_entry must NOT use shell=True for running tests."""
+    ctx = _make_ctx(tmp_path)
+    # Write PROJECT.md with a test command
+    ctx.project_file.write_text(
+        "### Test Command\n```\ncd /tmp && python3 -m pytest test_foo.py -q\n```\n",
+        encoding="utf-8",
+    )
+
+    calls = []
+    original_run = sa.subprocess.run
+
+    def spy_run(cmd, **kwargs):
+        calls.append((cmd, kwargs))
+        mock = MagicMock()
+        mock.returncode = 0
+        mock.stdout = "1 passed"
+        return mock
+
+    with patch.object(sa.subprocess, "run", side_effect=spy_run):
+        sa.log_session_entry(ctx, session_num=200, session_type="work", success=True)
+
+    # Find the test command call (not git log/diff which are already list-based)
+    test_calls = [(c, kw) for c, kw in calls if isinstance(c, list) and "pytest" in str(c)]
+    shell_calls = [(c, kw) for c, kw in calls if kw.get("shell") is True]
+    assert len(shell_calls) == 0, f"shell=True used in: {shell_calls}"
+    assert len(test_calls) >= 1, "Test command should be called as a list"

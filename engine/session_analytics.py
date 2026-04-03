@@ -3,6 +3,7 @@
 """Session analytics, cost tracking, hooks config, and session logging."""
 import json
 import re
+import shlex
 import subprocess
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -121,6 +122,17 @@ def _extract_test_command(ctx: ProjectContext) -> str | None:
     return m.group(1).strip()
 
 
+def _parse_test_command(raw: str) -> tuple[str | None, list[str]]:
+    """Parse 'cd /dir && cmd args' → (cwd, [cmd, args]) without shell=True."""
+    # Normalize continuation lines
+    text = raw.replace("\\\n", " ")
+    # Match 'cd <path> &&' prefix
+    m = re.match(r'^cd\s+(\S+)\s*&&\s*(.+)$', text, re.DOTALL)
+    if m:
+        return m.group(1), shlex.split(m.group(2).strip())
+    return None, shlex.split(text.strip())
+
+
 def log_session_entry(ctx: ProjectContext, session_num: int,
                       session_type: str, success: bool, agent: str = ""):
     """Append session entry to sessions.json (infrastructure fallback if agent didn't log)."""
@@ -171,15 +183,15 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
     # Count tests via test command
     test_count = 0
     test_status = "skip"
-    test_cmd = _extract_test_command(ctx)
-    if test_cmd and session_type == "work":
+    raw_cmd = _extract_test_command(ctx)
+    if raw_cmd and session_type == "work":
         try:
+            cwd, cmd_list = _parse_test_command(raw_cmd)
             result = subprocess.run(
-                test_cmd, shell=True, cwd=str(ctx.project_root),
+                cmd_list, cwd=cwd or str(ctx.project_root),
                 capture_output=True, text=True, timeout=300,
             )
             test_status = "pass" if result.returncode == 0 else "fail"
-            # Try to extract test count from pytest output
             m = re.search(r'(\d+) passed', result.stdout)
             if m:
                 test_count = int(m.group(1))
