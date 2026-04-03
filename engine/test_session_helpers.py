@@ -280,7 +280,7 @@ def test_posttooluse_runs_lint(tmp_path):
 
 
 def test_pretooluse_blocks_dangerous_bash(tmp_path):
-    """PreToolUse hook blocks dangerous bash commands like rm -rf / and force push."""
+    """PreToolUse hook routes Bash commands through the tool inspector."""
     ctx = _make_ctx(tmp_path)
     config = sh.generate_hooks_config(ctx)
     pre_hooks = config["hooks"]["PreToolUse"]
@@ -290,8 +290,8 @@ def test_pretooluse_blocks_dangerous_bash(tmp_path):
         if group["matcher"] == "Bash":
             commands = [h["command"] for h in group["hooks"]]
             cmd = commands[0]
-            assert "rm" in cmd and "force" in cmd.lower() or "DROP" in cmd, \
-                f"Expected dangerous command patterns, got {cmd}"
+            assert "inspect_tool_call" in cmd, \
+                f"Expected tool inspector hook, got {cmd}"
 
 
 def test_posttooluse_runs_autotest(tmp_path):
