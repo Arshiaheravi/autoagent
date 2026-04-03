@@ -135,6 +135,9 @@ def cmd_remove(args):
     print(f"  Removed '{args[0]}' from registry (files preserved)")
 
 
+from cli_red import cmd_red  # noqa: F401, E402
+
+
 def cmd_flags(args):
     """List or toggle feature flags."""
     if not args: print("  Usage: autoagent flags <project> [flag on|off]"); return
@@ -260,12 +263,9 @@ def main():
     args = sys.argv[1:]
 
     if not args or args[0] in ("-h", "--help", "help"):
-        print_usage()
-        return
-
+        print_usage(); return
     cmd = args[0]
     rest = args[1:]
-
     commands = {
         "list": lambda: cmd_list(),
         "run": lambda: cmd_run(rest),
@@ -284,6 +284,7 @@ def main():
         "improve": lambda: cmd_improve(rest),
         "parallel": lambda: cmd_parallel(rest),
         "graph": lambda: cmd_graph(rest),
+        "red": lambda: cmd_red(rest),
         "flags": lambda: cmd_flags(rest),
     }
 
@@ -292,7 +293,6 @@ def main():
     else:
         print(f"  Unknown command: {cmd}")
         print_usage()
-
 
 if __name__ == "__main__":
     main()

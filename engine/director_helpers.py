@@ -290,6 +290,36 @@ def handle_command(cmd: str) -> str:
         except Exception:
             return "▶️ Resume flag set."
 
+    elif cmd.startswith("/red"):
+        parts = cmd.split()
+        sub = parts[1] if len(parts) > 1 else "status"
+        try:
+            from red_bridge import get_bridge_stats, get_unverified_findings, sync_findings
+            if sub == "status":
+                s = get_bridge_stats()
+                return (f"🔴 <b>Red Team Status</b>\n\n"
+                    f"Findings: {s['total_findings']} total, {s['verified']} fixed, {s['pending']} pending\n"
+                    f"By severity: {', '.join(f'{k}: {v}' for k, v in s['by_severity'].items())}")
+            elif sub == "findings":
+                findings = get_unverified_findings()
+                if not findings:
+                    return "🔴 No pending findings — all clear."
+                lines = ["🔴 <b>Pending Red Findings</b>\n"]
+                for f in findings[:10]:
+                    lines.append(f"  [{f['severity'].upper()}] {f['task_id']} — {f['vuln_type']} ({f['project']})")
+                return "\n".join(lines)
+            elif sub == "sync":
+                from registry import list_projects, get
+                total = 0
+                for p in list_projects():
+                    ctx = get(p["name"])
+                    new = sync_findings(ctx)
+                    total += len(new)
+                return f"🔴 Synced {total} new findings → Build backlogs."
+            return "Usage: /red [status|findings|sync]"
+        except Exception as e:
+            return f"Red error: {e}"
+
     return f"Unknown command: {cmd}\nSend /help for options."
 
 
