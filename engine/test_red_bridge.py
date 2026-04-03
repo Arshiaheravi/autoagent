@@ -109,3 +109,124 @@ def test_severity_to_priority():
     assert red_bridge.severity_to_priority("critical") == "critical"
     assert red_bridge.severity_to_priority("info") == "low"
     assert red_bridge.severity_to_priority("") == "medium"
+
+
+# ── End-to-end Red loop ────────────────────────────────────────────
+
+
+def _create_hunter_db(db_path, findings):
+    """Create a mock Hunter DB with a findings table and insert rows."""
+    import sqlite3 as _sql
+    conn = _sql.connect(str(db_path))
+    conn.execute("""
+        CREATE TABLE findings (
+            id INTEGER PRIMARY KEY,
+            title TEXT,
+            vuln_type TEXT,
+            severity TEXT,
+            confidence REAL,
+            endpoint TEXT,
+            evidence_request TEXT,
+            evidence_response TEXT,
+            description TEXT,
+            target_id INTEGER,
+            false_positive INTEGER DEFAULT 0,
+            report_status TEXT
+        )
+    """)
+    for f in findings:
+        conn.execute("""
+            INSERT INTO findings (id, title, vuln_type, severity, confidence,
+                                  endpoint, description, false_positive, report_status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL)
+        """, (f["id"], f["title"], f["vuln_type"], f["severity"],
+              f["confidence"], f["endpoint"], f["description"]))
+    conn.commit()
+    conn.close()
+
+
+class _MockCtx:
+    """Minimal project context for sync_findings."""
+    def __init__(self, memory_dir, name="test-project"):
+        self.memory_dir = memory_dir
+        self.name = name
+
+
+def test_red_to_build_full_cycle(tmp_path):
+    """End-to-end: Hunter finding → sync → backlog task → mark_verified → closed."""
+    # 1. Create mock Hunter DB with a synthetic SQLi finding
+    hunter_db = tmp_path / "hunter.db"
+    _create_hunter_db(hunter_db, [{
+        "id": 42,
+        "title": "SQL injection on /api/login",
+        "vuln_type": "sqli",
+        "severity": "critical",
+        "confidence": 0.95,
+        "endpoint": "/api/login",
+        "description": "Parameter 'username' vulnerable to blind SQLi",
+    }])
+
+    # 2. Set up mock context with a memory dir containing an empty backlog
+    memory_dir = tmp_path / "memory"
+    memory_dir.mkdir()
+    backlog_file = memory_dir / "backlog.md"
+    backlog_file.write_text("# Backlog\n", encoding="utf-8")
+    ctx = _MockCtx(memory_dir)
+
+    # 3. Run sync_findings — should create one task from the finding
+    new_tasks = red_bridge.sync_findings(ctx, hunter_db_path=hunter_db)
+
+    assert len(new_tasks) == 1
+    task = new_tasks[0]
+    assert task["task_id"] == "RED-42"
+    assert task["finding_id"] == 42
+    assert task["severity"] == "critical"
+    assert task["agent"] == "security-auditor"
+
+    # 4. Verify the backlog file was updated with the task
+    backlog_content = backlog_file.read_text(encoding="utf-8")
+    assert "RED-42" in backlog_content
+    assert "sqli" in backlog_content
+    assert "SQL injection on /api/login" in backlog_content
+
+    # 5. Verify the bridge table recorded the mapping
+    assert red_bridge._already_synced(42)
+
+    # 6. Verify re-running sync_findings doesn't create duplicates
+    new_tasks_2 = red_bridge.sync_findings(ctx, hunter_db_path=hunter_db)
+    assert len(new_tasks_2) == 0
+
+    # 7. Verify finding shows up as unverified
+    unverified = red_bridge.get_unverified_findings()
+    assert any(f["finding_id"] == 42 for f in unverified)
+
+    # 8. Mark the finding as verified (simulating Build agent fixing it)
+    red_bridge.mark_verified(42, "abc123def", hunter_db_path=hunter_db)
+
+    # 9. Verify the bridge table is updated
+    conn = red_bridge._get_agency_db()
+    row = conn.execute(
+        "SELECT verified_at, fix_commit_hash FROM red_to_build_mappings WHERE finding_id = ?",
+        (42,)
+    ).fetchone()
+    assert row is not None
+    assert row["verified_at"] is not None
+    assert row["fix_commit_hash"] == "abc123def"
+
+    # 10. Verify finding no longer appears as unverified
+    unverified_after = red_bridge.get_unverified_findings()
+    assert not any(f["finding_id"] == 42 for f in unverified_after)
+
+    # 11. Verify Hunter DB was updated to 'verified' status
+    import sqlite3 as _sql
+    hconn = _sql.connect(str(hunter_db))
+    hconn.row_factory = _sql.Row
+    hrow = hconn.execute("SELECT report_status FROM findings WHERE id = 42").fetchone()
+    hconn.close()
+    assert hrow["report_status"] == "verified"
+
+    # 12. Verify bridge stats reflect the closed loop
+    stats = red_bridge.get_bridge_stats()
+    assert stats["total_findings"] == 1
+    assert stats["verified"] == 1
+    assert stats["pending"] == 0
