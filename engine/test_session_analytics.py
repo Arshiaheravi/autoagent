@@ -209,3 +209,83 @@ def test_task_impact_score_negative_quality():
     )
     # tests=0, quality=0, commit=2, no_regressions=2
     assert score == 4
+
+
+# ── format_session_label ────────────────────────────────────
+
+def test_format_session_label_full():
+    """All fields present → rich label."""
+    label = sa.format_session_label(
+        session_num=192, agent="frontend", task="Fix mobile overflow",
+        files_count=3, test_count=12, success=True,
+    )
+    assert "#192" in label
+    assert "[frontend]" in label
+    assert "Fix mobile overflow" in label
+    assert "3 files" in label
+    assert "12 tests" in label
+    assert "OK" in label
+
+
+def test_format_session_label_no_agent():
+    """Missing agent → no bracket section."""
+    label = sa.format_session_label(
+        session_num=10, agent="", task="Add tests",
+        files_count=1, test_count=5, success=True,
+    )
+    assert "#10" in label
+    assert "[]" not in label
+    assert "Add tests" in label
+
+
+def test_format_session_label_failure():
+    """success=False → FAIL in label."""
+    label = sa.format_session_label(
+        session_num=5, agent="coder", task="Break things",
+        files_count=0, test_count=0, success=False,
+    )
+    assert "FAIL" in label
+    assert "OK" not in label
+
+
+def test_format_session_label_no_task():
+    """No task name → generic fallback."""
+    label = sa.format_session_label(
+        session_num=7, agent="", task="",
+        files_count=0, test_count=0, success=True,
+    )
+    assert "#7" in label
+
+
+def test_format_session_label_truncates_long_task():
+    """Very long task name gets truncated."""
+    long_task = "A" * 200
+    label = sa.format_session_label(
+        session_num=1, agent="", task=long_task,
+        files_count=0, test_count=0, success=True,
+    )
+    assert len(label) < 250
+
+
+def test_log_session_entry_reads_current_task(tmp_path):
+    """log_session_entry extracts task name from current_task.md for richer summary."""
+    ctx = _make_ctx(tmp_path)
+    # Write a current_task.md with a task name
+    (ctx.memory_dir / "current_task.md").write_text(
+        "# Current Task: Fix mobile overflow\n- [x] Step 1\n", encoding="utf-8"
+    )
+
+    with patch.object(sa, "subprocess") as mock_sp:
+        mock_sp.run.side_effect = _mock_subprocess_run(
+            git_log_msg="agent: fix mobile overflow",
+            git_diff_files="app.py\nstyle.css\n",
+        )
+        mock_sp.TimeoutExpired = TimeoutError
+        sa.log_session_entry(ctx, session_num=99, session_type="work", success=True,
+                             agent="frontend")
+
+    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+    entry = sessions[0]
+    assert entry["agent"] == "frontend"
+    assert entry["task"] == "Fix mobile overflow"
+    assert entry["session"] == 99

@@ -12,46 +12,31 @@ from registry import ProjectContext
 
 # ── Cost summaries ───────────────────────────────────────────
 def lifetime_cost_summary(budget_file: Path) -> float:
-    """Sum all date entries in daily_budget.json. Returns 0.0 if file missing."""
-    if not budget_file.exists():
-        return 0.0
-    try:
-        data = json.loads(budget_file.read_text(encoding="utf-8"))
-    except Exception:
-        return 0.0
+    """Sum all date entries in daily_budget.json."""
+    if not budget_file.exists(): return 0.0
+    try: data = json.loads(budget_file.read_text(encoding="utf-8"))
+    except Exception: return 0.0
     return sum(v for v in data.values() if isinstance(v, (int, float)))
 
 
 def weekly_cost_summary(budget_file: Path) -> float:
-    """Sum entries from the last 7 days in daily_budget.json. Returns 0.0 if file missing."""
-    if not budget_file.exists():
-        return 0.0
-    try:
-        data = json.loads(budget_file.read_text(encoding="utf-8"))
-    except Exception:
-        return 0.0
+    """Sum last 7 days in daily_budget.json."""
+    if not budget_file.exists(): return 0.0
+    try: data = json.loads(budget_file.read_text(encoding="utf-8"))
+    except Exception: return 0.0
     cutoff = date.today() - timedelta(days=7)
     total = 0.0
     for k, v in data.items():
-        if not isinstance(v, (int, float)):
-            continue
-        try:
-            d = date.fromisoformat(k)
-        except ValueError:
-            continue
-        if d > cutoff:
-            total += v
+        if not isinstance(v, (int, float)): continue
+        try: d = date.fromisoformat(k)
+        except ValueError: continue
+        if d > cutoff: total += v
     return total
 
 
 # ── Session analytics ────────────────────────────────────────
 def parse_session_analytics(sessions_file: Path) -> dict:
-    """Parse sessions.json and return structured analytics.
-
-    Returns dict with:
-      total_sessions, tests_added, test_count_latest,
-      type_counts, avg_quality, recent (last 5 newest-first)
-    """
+    """Parse sessions.json → {total_sessions, tests_added, test_count_latest, type_counts, avg_quality, recent}."""
     empty = {
         "total_sessions": 0, "tests_added": 0, "test_count_latest": 0,
         "type_counts": {}, "avg_quality": 0, "recent": [],
@@ -108,38 +93,19 @@ def parse_session_analytics(sessions_file: Path) -> dict:
 
 
 # ── Session filtering ────────────────────────────────────────
-def filter_sessions(
-    sessions_file: Path,
-    session_type: str | None = None,
-    last_n: int | None = None,
-    search: str | None = None,
-) -> list[dict]:
-    """Filter sessions from sessions.json by type, recency, and/or search term.
-
-    Filters are applied in order: type → search → last_n.
-    Returns list of matching session dicts (oldest-first within the result).
-    """
-    if not sessions_file.exists():
-        return []
-    try:
-        sessions = json.loads(sessions_file.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    if not sessions:
-        return []
-
+def filter_sessions(sessions_file: Path, session_type: str | None = None,
+                    last_n: int | None = None, search: str | None = None) -> list[dict]:
+    """Filter sessions by type, recency, and/or search term (order: type → search → last_n)."""
+    if not sessions_file.exists(): return []
+    try: sessions = json.loads(sessions_file.read_text(encoding="utf-8"))
+    except Exception: return []
+    if not sessions: return []
     result = list(sessions)
-
-    if session_type:
-        result = [s for s in result if s.get("type") == session_type]
-
+    if session_type: result = [s for s in result if s.get("type") == session_type]
     if search:
         term = search.lower()
         result = [s for s in result if term in s.get("summary", "").lower()]
-
-    if last_n is not None and last_n > 0:
-        result = result[-last_n:]
-
+    if last_n is not None and last_n > 0: result = result[-last_n:]
     return result
 
 
@@ -156,13 +122,8 @@ def _extract_test_command(ctx: ProjectContext) -> str | None:
 
 
 def log_session_entry(ctx: ProjectContext, session_num: int,
-                      session_type: str, success: bool):
-    """Append a session entry to sessions.json from infrastructure data.
-
-    Runs AFTER the Claude process finishes. Checks if the agent already
-    logged this session (by session number). If not, builds a minimal
-    entry from git log and test results so no session is ever lost.
-    """
+                      session_type: str, success: bool, agent: str = ""):
+    """Append session entry to sessions.json (infrastructure fallback if agent didn't log)."""
     sessions = []
     if ctx.sessions_file.exists():
         try:
@@ -174,6 +135,14 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
     if any(s.get("session") == session_num for s in sessions):
         return
 
+    # Extract task name from current_task.md (if present)
+    task_name = ""
+    ct = ctx.memory_dir / "current_task.md"
+    if ct.exists():
+        first = ct.read_text(encoding="utf-8").split("\n", 1)[0]
+        if first.startswith("# Current Task:"):
+            task_name = first.replace("# Current Task:", "").strip()
+
     # Extract summary from latest git commit (if agent committed)
     summary = ""
     files_changed = []
@@ -184,7 +153,6 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
         )
         if result.returncode == 0:
             summary = result.stdout.strip()
-            # Strip "agent: " prefix for cleaner summary
             if summary.lower().startswith("agent: "):
                 summary = summary[7:]
     except Exception:
@@ -226,8 +194,11 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
         "date": date.today().isoformat(),
         "time": datetime.now().strftime("%H:%M"),
         "type": session_type,
-        "summary": summary or f"Session #{session_num} ({session_type})"
-                              + (" — crashed before logging" if not success else ""),
+        "agent": agent,
+        "task": task_name,
+        "summary": summary or format_session_label(
+            session_num, agent=agent, task=task_name or session_type,
+            files_count=len(files_changed), test_count=test_count, success=success),
         "files": files_changed,
         "tests": {
             "before": 0,
@@ -258,7 +229,25 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
     ctx.sessions_file.write_text(
         json.dumps(sessions, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print(f"  [AutoAgent] Session #{session_num} logged to sessions.json (infrastructure fallback)")
+    label = format_session_label(session_num, agent=agent, task=task_name or session_type,
+                                  files_count=len(files_changed), test_count=test_count, success=success)
+    print(f"  [AutoAgent] {label} logged to sessions.json")
+
+
+# ── Session label ────────────────────────────────────────────
+def format_session_label(session_num: int, agent: str = "", task: str = "",
+                         files_count: int = 0, test_count: int = 0, success: bool = True) -> str:
+    """Build a rich one-liner: #192 [frontend] "Fix mobile overflow" — 3 files, 12 tests, OK"""
+    parts = [f"#{session_num}"]
+    if agent: parts.append(f"[{agent}]")
+    t = (task[:60] + "…") if len(task) > 60 else task
+    if t: parts.append(f'"{t}"')
+    meta = []
+    if files_count: meta.append(f"{files_count} files")
+    if test_count: meta.append(f"{test_count} tests")
+    meta.append("OK" if success else "FAIL")
+    parts.append("— " + ", ".join(meta))
+    return " ".join(parts)
 
 
 # ── Quality score ─────────────────────────────────────────────

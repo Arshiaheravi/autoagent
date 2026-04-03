@@ -249,7 +249,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
 
         # Infrastructure-level session logging — safety net for when agent
         # crashes before reaching STEP 4 (its own sessions.json append)
-        log_session_entry(ctx, session_num, session_type, success)
+        log_session_entry(ctx, session_num, session_type, success, agent=agent_name or "")
 
         # Update per-agent memory and cross-agent performance
         if agent_name:
@@ -271,11 +271,14 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         except Exception:
             pass
 
-        # Notify Seb via Telegram
+        # Notify Seb via Telegram — include task name for richer notification
         try:
             from comms import session_complete, is_paused
+            ct = ctx.memory_dir / "current_task.md"
+            _tl = ct.read_text(encoding="utf-8").split("\n", 1)[0] if ct.exists() else ""
+            _task = _tl.replace("# Current Task:", "").strip() if _tl.startswith("# Current Task:") else ""
             session_complete(ctx.name, session_num, session_type, success,
-                             agent=agent_name or "", summary="")
+                             agent=agent_name or "", summary=_task)
         except Exception:
             pass
 
