@@ -68,13 +68,14 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
                 {
                     "matcher": "Write|Edit",
                     "hooks": [
-                        {"type": "command", "command": gitignore_check}
+                        {"type": "command", "command": gitignore_check},
+                        {"type": "command", "command": inspector_check},
                     ],
                 },
                 {
                     "matcher": "Bash",
                     "hooks": [
-                        {"type": "command", "command": dangerous_cmd_check}
+                        {"type": "command", "command": inspector_check},
                     ],
                 },
             ],
