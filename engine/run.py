@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-AutoAgent Agency — Multi-Project Autonomous Agent Engine
-
-Usage (via CLI):
-    autoagent run cultivOS --once
-    autoagent run cultivOS --tasks 5
-    autoagent run cultivOS --once --type meta
-    autoagent status cultivOS
-"""
+"""AutoAgent Agency — Multi-Project Autonomous Agent Engine."""
 import io, json, os, shutil, subprocess, sys
 from datetime import date, datetime
 from pathlib import Path
@@ -210,13 +202,16 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         if success and session_type == "work" and session_num % 5 == 0:
             try:
                 from council import convene_council
-                diff = subprocess.run(["git", "diff", "--stat", "HEAD~1"],
-                    cwd=str(ctx.project_root), capture_output=True, text=True, timeout=10).stdout[:1000]
+                diff = subprocess.run(["git", "diff", "--stat", "HEAD~1"], cwd=str(ctx.project_root),
+                                      capture_output=True, text=True, timeout=10).stdout[:1000]
                 if diff.strip():
                     cr = convene_council(f"Ship this change to {ctx.name}?", context=f"Diff:\n{diff}")
                     print(f"  [Council] {cr.get('confidence','?')} — {cr.get('winner','?')}")
                     if cr.get("confidence") == "LOW":
-                        _log_knowledge(ctx, f"\nRULE: [COUNCIL] #{session_num} LOW confidence. Review before deploy.\n")
+                        _log_knowledge(ctx, f"\nRULE: [COUNCIL] #{session_num} LOW confidence.\n")
+                    if cr.get("decision_id"):
+                        from agency_db import update_council_outcome as _upd
+                        _upd(cr["decision_id"], session_success=success)
             except Exception:
                 pass
 

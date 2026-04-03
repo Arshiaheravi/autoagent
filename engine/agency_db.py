@@ -116,6 +116,17 @@ def _init_schema(conn: sqlite3.Connection):
             value REAL NOT NULL,
             recorded_at TEXT DEFAULT (datetime('now'))
         );
+        CREATE TABLE IF NOT EXISTS council_decisions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project TEXT NOT NULL REFERENCES projects(name),
+            session_num INTEGER NOT NULL,
+            question TEXT NOT NULL,
+            winner TEXT DEFAULT '',
+            confidence TEXT DEFAULT 'MEDIUM',
+            synthesis TEXT DEFAULT '',
+            session_outcome INTEGER,
+            created_at TEXT DEFAULT (datetime('now'))
+        );
         CREATE INDEX IF NOT EXISTS idx_sessions_project ON sessions(project, started_at);
         CREATE INDEX IF NOT EXISTS idx_sessions_agent ON sessions(agent);
         CREATE INDEX IF NOT EXISTS idx_knowledge_project ON knowledge(project, score);
@@ -277,6 +288,30 @@ def record_metric(project: str, metric_name: str, value: float):
 
 
 # ══════════════════════════════════════════════════════════════════
+# COUNCIL DECISIONS
+# ══════════════════════════════════════════════════════════════════
+
+def log_council_decision(project: str, session_num: int, question: str,
+                         winner: str = "", confidence: str = "MEDIUM",
+                         synthesis: str = "") -> int:
+    conn = _get_conn()
+    cur = conn.execute(
+        """INSERT INTO council_decisions (project, session_num, question, winner, confidence, synthesis)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (project, session_num, question, winner, confidence, synthesis)
+    )
+    conn.commit()
+    return cur.lastrowid
+
+
+def update_council_outcome(decision_id: int, session_success: bool):
+    conn = _get_conn()
+    conn.execute("UPDATE council_decisions SET session_outcome=? WHERE id=?",
+                 (int(session_success), decision_id))
+    conn.commit()
+
+
+# ══════════════════════════════════════════════════════════════════
 # BACKWARD-COMPATIBLE RE-EXPORTS from agency_db_queries
 # ══════════════════════════════════════════════════════════════════
 
@@ -285,5 +320,6 @@ from agency_db_queries import (  # noqa: E402
     get_agents, get_top_agents,
     get_knowledge, prune_knowledge,
     get_tasks, get_messages, get_metrics,
+    get_council_decisions, get_council_stats,
     agency_summary, migrate_from_files,
 )

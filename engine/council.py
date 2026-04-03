@@ -272,6 +272,18 @@ def convene_council(question: str, context: str = "") -> dict:
 
     winner = stage2["aggregate"][0]["name"] if stage2["aggregate"] else "Unknown"
 
+    # Log decision to agency DB if project context available
+    decision_id = None
+    try:
+        from agency_db import log_council_decision
+        decision_id = log_council_decision(
+            project=context.split("\n")[0][:100] if context else "unknown",
+            session_num=0, question=question[:500],
+            winner=winner, confidence=confidence, synthesis=synthesis[:1000],
+        )
+    except Exception:
+        pass
+
     return {
         "question": question,
         "stage1": stage1,
@@ -279,6 +291,7 @@ def convene_council(question: str, context: str = "") -> dict:
         "synthesis": synthesis,
         "winner": winner,
         "confidence": confidence,
+        "decision_id": decision_id,
     }
 
 

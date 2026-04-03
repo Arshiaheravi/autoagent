@@ -258,6 +258,87 @@ def test_get_metrics_respects_limit():
     assert len(agency_db.get_metrics("p", "cost", limit=3)) == 3
 
 
+# ── Council Decisions ────────────────────────────────────────────
+
+def test_log_council_decision_returns_id():
+    agency_db.upsert_project("p", "/p")
+    did = agency_db.log_council_decision(
+        project="p", session_num=5, question="Ship this?",
+        winner="The Pragmatist", confidence="HIGH",
+    )
+    assert isinstance(did, int) and did > 0
+
+
+def test_log_council_decision_stores_fields():
+    agency_db.upsert_project("p", "/p")
+    agency_db.log_council_decision(
+        project="p", session_num=10, question="Deploy on Friday?",
+        winner="The Bear", confidence="LOW", synthesis="Don't do it.",
+    )
+    decisions = agency_db.get_council_decisions("p")
+    assert len(decisions) == 1
+    d = decisions[0]
+    assert d["question"] == "Deploy on Friday?"
+    assert d["winner"] == "The Bear"
+    assert d["confidence"] == "LOW"
+    assert d["synthesis"] == "Don't do it."
+    assert d["session_outcome"] is None  # not yet known
+
+
+def test_update_council_outcome():
+    agency_db.upsert_project("p", "/p")
+    did = agency_db.log_council_decision(
+        project="p", session_num=5, question="Ship?",
+        winner="The Bull", confidence="HIGH",
+    )
+    agency_db.update_council_outcome(did, session_success=True)
+    decisions = agency_db.get_council_decisions("p")
+    assert decisions[0]["session_outcome"] == 1
+
+
+def test_get_council_stats_correlation():
+    """HIGH confidence decisions should correlate with session outcomes."""
+    agency_db.upsert_project("p", "/p")
+    # 3 HIGH confidence decisions: 2 success, 1 fail
+    for i, success in enumerate([True, True, False]):
+        did = agency_db.log_council_decision(
+            project="p", session_num=i, question=f"Q{i}",
+            winner="Bull", confidence="HIGH",
+        )
+        agency_db.update_council_outcome(did, session_success=success)
+    # 2 LOW confidence decisions: 0 success, 2 fail
+    for i, success in enumerate([False, False]):
+        did = agency_db.log_council_decision(
+            project="p", session_num=10 + i, question=f"Q{10+i}",
+            winner="Bear", confidence="LOW",
+        )
+        agency_db.update_council_outcome(did, session_success=success)
+
+    stats = agency_db.get_council_stats("p")
+    assert stats["HIGH"]["total"] == 3
+    assert stats["HIGH"]["successful"] == 2
+    assert abs(stats["HIGH"]["success_rate"] - 0.67) < 0.01
+    assert stats["LOW"]["total"] == 2
+    assert stats["LOW"]["successful"] == 0
+    assert stats["LOW"]["success_rate"] == 0.0
+
+
+def test_get_council_stats_empty():
+    agency_db.upsert_project("p", "/p")
+    stats = agency_db.get_council_stats("p")
+    assert stats == {}
+
+
+def test_get_council_decisions_respects_limit():
+    agency_db.upsert_project("p", "/p")
+    for i in range(10):
+        agency_db.log_council_decision(
+            project="p", session_num=i, question=f"Q{i}",
+            winner="Bull", confidence="HIGH",
+        )
+    assert len(agency_db.get_council_decisions("p", limit=3)) == 3
+
+
 # ── Agency Summary ────────────────────────────────────────────────
 
 def test_agency_summary_empty():

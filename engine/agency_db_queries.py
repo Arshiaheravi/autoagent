@@ -154,6 +154,46 @@ def get_metrics(project: str, metric_name: str, limit: int = 30) -> list[dict]:
 
 
 # ══════════════════════════════════════════════════════════════════
+# COUNCIL DECISION QUERIES
+# ══════════════════════════════════════════════════════════════════
+
+def get_council_decisions(project: str, limit: int = 20) -> list[dict]:
+    conn = _get_conn()
+    rows = conn.execute(
+        "SELECT * FROM council_decisions WHERE project=? ORDER BY id DESC LIMIT ?",
+        (project, limit)
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_council_stats(project: str) -> dict:
+    """Correlation between confidence levels and session outcomes.
+
+    Returns dict keyed by confidence level (HIGH/MEDIUM/LOW), each with
+    total, successful, and success_rate.
+    """
+    conn = _get_conn()
+    rows = conn.execute(
+        """SELECT confidence, COUNT(*) as total,
+           SUM(CASE WHEN session_outcome=1 THEN 1 ELSE 0 END) as successful
+           FROM council_decisions
+           WHERE project=? AND session_outcome IS NOT NULL
+           GROUP BY confidence""",
+        (project,)
+    ).fetchall()
+    if not rows:
+        return {}
+    return {
+        r["confidence"]: {
+            "total": r["total"],
+            "successful": r["successful"],
+            "success_rate": round(r["successful"] / r["total"], 2) if r["total"] else 0.0,
+        }
+        for r in rows
+    }
+
+
+# ══════════════════════════════════════════════════════════════════
 # AGENCY-WIDE QUERIES
 # ══════════════════════════════════════════════════════════════════
 
