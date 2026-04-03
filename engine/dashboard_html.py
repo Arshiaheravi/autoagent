@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dashboard HTML renderers — extracted from dashboard_server.py to keep files under 300 lines."""
-from dashboard_components import render_replay_html, render_comparison_html, _sparkline_svg  # noqa: F401
+from dashboard_components import render_replay_html, render_comparison_html, _sparkline_svg, render_agents_html  # noqa: F401
 
 
 def render_dashboard_html(projects: list[dict], comparison_html: str = "") -> str:

@@ -170,3 +170,65 @@ def test_sparkline_svg_correct_point_count():
     assert m
     points = m.group(1).strip().split()
     assert len(points) == 5
+
+
+# ── render_agents_html ──────────────────────────────────────────────
+
+def test_render_agents_html_produces_valid_html():
+    """render_agents_html returns full HTML page with agent table and bar chart."""
+    from dashboard_components import render_agents_html
+
+    agents = [
+        {"name": "coder", "project": "proj1", "total_sessions": 10,
+         "successful": 8, "failed": 2, "success_rate": 0.80, "avg_quality": 85.0},
+        {"name": "tester", "project": "proj1", "total_sessions": 5,
+         "successful": 5, "failed": 0, "success_rate": 1.0, "avg_quality": 92.0},
+    ]
+    html = render_agents_html(agents)
+
+    assert "<!DOCTYPE html>" in html
+    assert "Agent Performance" in html
+    assert "coder" in html
+    assert "tester" in html
+    assert "80%" in html
+    assert "100%" in html
+    assert "<table" in html
+
+
+def test_render_agents_html_bar_chart():
+    """render_agents_html includes visual bar elements proportional to session count."""
+    from dashboard_components import render_agents_html
+
+    agents = [
+        {"name": "builder", "project": "p", "total_sessions": 20,
+         "successful": 15, "failed": 5, "success_rate": 0.75, "avg_quality": 70.0},
+    ]
+    html = render_agents_html(agents)
+
+    # Bar chart uses inline width style for visual representation
+    assert "width:" in html
+    assert "builder" in html
+
+
+def test_render_agents_html_empty_agents():
+    """render_agents_html with no agents shows empty state message."""
+    from dashboard_components import render_agents_html
+
+    html = render_agents_html([])
+
+    assert "<!DOCTYPE html>" in html
+    assert "No agent data" in html
+
+
+def test_render_agents_html_handles_missing_quality():
+    """render_agents_html handles agents with None avg_quality gracefully."""
+    from dashboard_components import render_agents_html
+
+    agents = [
+        {"name": "newbie", "project": "p", "total_sessions": 1,
+         "successful": 1, "failed": 0, "success_rate": 1.0, "avg_quality": None},
+    ]
+    html = render_agents_html(agents)
+
+    assert "newbie" in html
+    assert "100%" in html

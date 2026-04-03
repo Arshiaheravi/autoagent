@@ -144,3 +144,61 @@ def _sparkline_svg(values: list, width: int = 120, height: int = 30) -> str:
         f'<polyline points="{polyline}" fill="none" stroke="#7c5cfc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
         f'</svg>'
     )
+
+
+def render_agents_html(agents: list[dict]) -> str:
+    """Render /agents page — bar chart of success rates, session counts, quality scores."""
+    if not agents:
+        return """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Agent Performance</title>
+<style>body{background:#0a0a0f;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:2rem;}
+h1{color:#7c5cfc;margin-bottom:1rem;}</style></head>
+<body><p><a href="/" style="color:#7c5cfc;">← Back</a></p><h1>Agent Performance</h1>
+<p style="color:#555;font-style:italic;">No agent data yet. Run some sessions first.</p></body></html>"""
+
+    max_sessions = max(a.get("total_sessions", 1) for a in agents) or 1
+    rows = ""
+    for a in agents:
+        name = a.get("name", "?")
+        project = a.get("project", "")
+        total = a.get("total_sessions", 0)
+        ok = a.get("successful", 0)
+        fail = a.get("failed", 0)
+        rate = a.get("success_rate", 0)
+        quality = a.get("avg_quality")
+        q_str = f"{quality:.0f}" if quality is not None else "—"
+        pct = int(rate * 100)
+        bar_w = int((total / max_sessions) * 100)
+        bar_color = "#22c55e" if pct >= 80 else "#f59e0b" if pct >= 50 else "#ef4444"
+
+        rows += f"""<tr>
+<td><strong>{name}</strong><br><span style="color:#555;font-size:0.75rem;">{project}</span></td>
+<td>{total}</td><td>{ok}</td><td>{fail}</td>
+<td><span style="color:{bar_color};font-weight:600;">{pct}%</span></td>
+<td>{q_str}</td>
+<td><div style="background:#2a2a3a;border-radius:4px;height:18px;width:120px;">
+<div style="background:{bar_color};border-radius:4px;height:18px;width:{bar_w}%;"></div></div></td>
+</tr>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Performance — AutoAgent</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box;}}
+body{{background:#0a0a0f;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:2rem;}}
+a{{color:#7c5cfc;text-decoration:none;}} a:hover{{text-decoration:underline;}}
+h1{{color:#7c5cfc;margin-bottom:0.5rem;font-size:1.8rem;}}
+.subtitle{{color:#888;margin-bottom:2rem;font-size:0.9rem;}}
+table{{width:100%;border-collapse:collapse;background:#14141f;border:1px solid #2a2a3a;border-radius:12px;}}
+th{{text-align:left;color:#888;font-size:0.8rem;padding:0.7rem;border-bottom:1px solid #222;}}
+td{{padding:0.7rem;border-bottom:1px solid #1a1a2a;font-size:0.9rem;}}
+</style></head>
+<body>
+<p><a href="/">← Back to Dashboard</a></p>
+<h1>Agent Performance</h1>
+<p class="subtitle">{len(agents)} agents across all projects</p>
+<table>
+<tr><th>Agent</th><th>Sessions</th><th>OK</th><th>Fail</th><th>Success</th><th>Quality</th><th>Activity</th></tr>
+{rows}
+</table>
+</body></html>"""

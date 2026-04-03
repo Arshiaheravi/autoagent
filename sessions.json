@@ -4379,7 +4379,7 @@
     "date": "2026-04-02",
     "time": "18:00",
     "type": "brain",
-    "summary": "DEEP brain research + META cleanup — pruned knowledge.md cross-project noise (45 lines removed), replenished backlog from 2 to 8 tasks (interactive map, WhatsApp demo, executive summary, drone fleet, alert history, data export center), evaluated 9 new sources",
+    "summary": "DEEP brain research + META cleanup \u2014 pruned knowledge.md cross-project noise (45 lines removed), replenished backlog from 2 to 8 tasks (interactive map, WhatsApp demo, executive summary, drone fleet, alert history, data export center), evaluated 9 new sources",
     "files": [
       "autoagent/memory/knowledge.md",
       "autoagent/memory/backlog.md",
@@ -4395,7 +4395,34 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "brain session — no code changes"
+      "notes": "brain session \u2014 no code changes"
+    }
+  },
+  {
+    "session": 82,
+    "date": "2026-04-03",
+    "time": "14:00",
+    "type": "work",
+    "agent": "reliability-engineer",
+    "task": "Council effectiveness tracking",
+    "summary": "Added council decision tracking so we can measure whether HIGH confidence council verdicts actually lead to successful sessions",
+    "files": [
+      "engine/agency_db.py",
+      "engine/agency_db_queries.py",
+      "engine/council.py",
+      "engine/run.py",
+      "engine/test_agency_db.py"
+    ],
+    "tests": {
+      "before": 521,
+      "after": 527,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No UI changes"
     }
   }
 ]

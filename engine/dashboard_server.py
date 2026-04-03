@@ -9,6 +9,7 @@ from typing import Optional
 from registry import list_projects, get, AGENCY_HOME
 from orchestrator import list_agents
 from dashboard_html import render_dashboard_html, render_project_html, render_replay_html, render_comparison_html, _sparkline_svg
+from dashboard_components import render_agents_html
 from event_emitter import read_events
 
 def resolve_sse_events_file(project_name: Optional[str]) -> Optional[Path]:
@@ -122,6 +123,15 @@ def get_project_detail(name: str) -> Optional[dict]:
     }
 
 
+def get_agents_page_data() -> list[dict]:
+    """Get all agents across all projects with success rates for the /agents page."""
+    try:
+        from agency_db_queries import get_top_agents
+        return get_top_agents(limit=50)
+    except Exception:
+        return []
+
+
 def get_comparison_data() -> list[dict]:
     """Get per-project metrics for the comparison table (3+ projects)."""
     projects = get_projects_data()
@@ -210,6 +220,14 @@ def serve(host: str = "127.0.0.1", port: int = 8080):
                     if len(projects) >= 3:
                         comparison = render_comparison_html(get_comparison_data())
                     html = render_dashboard_html(projects, comparison_html=comparison)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(html.encode("utf-8"))
+
+            elif parsed.path == "/agents":
+                agents = get_agents_page_data()
+                html = render_agents_html(agents)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
