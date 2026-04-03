@@ -19,6 +19,7 @@ _PERFORMANCE_FILE = "_performance.json"
 _MAX_RECENT_SESSIONS = 20
 _MAX_PATTERNS = 15
 _MAX_FAILURES = 10
+_MAX_TECHNIQUES = 15
 
 
 def _memory_dir(ctx: ProjectContext) -> Path:
@@ -48,6 +49,7 @@ def _default_memory(agent_name: str) -> dict:
         "common_failures": [],
         "preferred_files": [],
         "recent_sessions": [],
+        "techniques": [],
     }
 
 
@@ -115,6 +117,27 @@ def update_agent_memory(ctx: ProjectContext, agent_name: str,
     save_agent_memory(ctx, agent_name, mem)
 
 
+def record_technique(ctx: ProjectContext, agent_name: str, *,
+                     technique: str, files_affected: list[str],
+                     success: bool, session_num: int) -> None:
+    """Store a structured technique entry in agent memory. Deduplicates by text."""
+    mem = load_agent_memory(ctx, agent_name)
+    techniques = mem.setdefault("techniques", [])
+    # Deduplicate — skip if same technique text already exists
+    if any(t["technique"] == technique for t in techniques):
+        save_agent_memory(ctx, agent_name, mem)
+        return
+    techniques.append({
+        "technique": technique,
+        "files_affected": files_affected,
+        "success": success,
+        "session_num": session_num,
+    })
+    # Cap at max
+    mem["techniques"] = techniques[-_MAX_TECHNIQUES:]
+    save_agent_memory(ctx, agent_name, mem)
+
+
 def inject_agent_memory_context(ctx: ProjectContext, agent_name: str,
                                  max_chars: int = 500) -> str:
     """Generate a memory context string for boot prompt injection.
@@ -141,6 +164,13 @@ def inject_agent_memory_context(ctx: ProjectContext, agent_name: str,
         parts.append("Learned:")
         for p in patterns:
             parts.append(f"  - {p[:80]}")
+
+    # Successful techniques
+    techniques = [t for t in mem.get("techniques", []) if t.get("success")]
+    if techniques:
+        parts.append("Techniques that worked for you before:")
+        for t in techniques[-5:]:
+            parts.append(f"  - {t['technique'][:80]}")
 
     # Common failures (as warnings)
     failures = mem.get("common_failures", [])[:2]
