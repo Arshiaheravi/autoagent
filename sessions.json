@@ -4424,5 +4424,17 @@
       "failures": 0,
       "notes": "No UI changes"
     }
+  },
+  {
+    "session": 83,
+    "date": "2026-04-03",
+    "time": "16:00",
+    "type": "work",
+    "agent": "dashboard-designer",
+    "task": "Agent performance dashboard page (/agents)",
+    "summary": "Added /agents page so users can see which AI agents perform best — bar chart with success rates, session counts, and quality scores",
+    "files": ["engine/dashboard_components.py", "engine/dashboard_html.py", "engine/dashboard_server.py", "engine/test_dashboard_components.py"],
+    "tests": {"before": 527, "after": 531, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No running server, HTML-only dashboard"}
   }
 ]
