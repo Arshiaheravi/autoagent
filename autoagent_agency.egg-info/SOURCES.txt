@@ -69,6 +69,7 @@ engine/test_launcher.py
 engine/test_memory.py
 engine/test_orchestrator.py
 engine/test_packaging.py
+engine/test_red_bridge.py
 engine/test_registry.py
 engine/test_run.py
 engine/test_runner.py
