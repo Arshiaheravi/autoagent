@@ -56,11 +56,34 @@ def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
         return ""
 
 
+def _call_codex(prompt: str, timeout: int = 60) -> str:
+    """Call OpenAI GPT-4o via API. Returns text response."""
+    api_key = os.environ.get("OPENAI_API_KEY", "")
+    if not api_key:
+        logger.debug("OPENAI_API_KEY not set — skipping Codex council member")
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={"model": "gpt-4o", "messages": [{"role": "user", "content": prompt}],
+                  "max_tokens": 600, "temperature": 0.7},
+            timeout=timeout,
+        )
+        data = resp.json()
+        return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    except Exception as e:
+        logger.warning("Codex council call failed: %s", e)
+        return ""
+
+
 # ── Personas ────────────────────────────────────────────────────────
 
 PERSONAS = {
     "bull": {
         "name": "The Bull",
+        "backend": "claude",
         "prompt": (
             "You are an optimistic analyst. Your job is to find the STRONGEST case "
             "in favor of the proposal. Be specific, cite evidence, quantify upside. "
@@ -69,14 +92,26 @@ PERSONAS = {
     },
     "bear": {
         "name": "The Bear",
+        "backend": "claude",
         "prompt": (
             "You are a skeptical risk analyst. Your job is to find EVERY reason this could fail. "
             "Look for hidden risks, edge cases, second-order effects, historical precedents of failure. "
             "Be specific and adversarial. Your goal is to protect the organization from bad decisions."
         ),
     },
+    "codex": {
+        "name": "Codex",
+        "backend": "openai",
+        "prompt": (
+            "You are an independent technical reviewer from a different AI system. "
+            "Give your honest, unbiased assessment. Focus on implementation feasibility, "
+            "technical debt implications, and what the other perspectives might miss. "
+            "You bring a different training and viewpoint — use it."
+        ),
+    },
     "pragmatist": {
         "name": "The Pragmatist",
+        "backend": "claude",
         "prompt": (
             "You are a practical decision-maker. Weigh both sides honestly. "
             "Focus on: what's the expected outcome? What's the cost of being wrong? "
@@ -97,20 +132,25 @@ CHAIRMAN_PROMPT = (
 # ── Stage 1: Collect perspectives ────────────────────────────────────
 
 def _stage1_collect(question: str, context: str = "") -> list[dict]:
-    """Ask each persona the same question. Returns list of {persona, name, response}."""
+    """Ask each persona the same question. Routes to Claude CLI or OpenAI API."""
     results = []
     ctx = f"\n\nContext:\n{context}" if context else ""
 
     for key, persona in PERSONAS.items():
         prompt = f"{persona['prompt']}\n\nQuestion: {question}{ctx}\n\nRespond concisely (under 200 words)."
-        response = _call_claude(prompt)
+        backend = persona.get("backend", "claude")
+        if backend == "openai":
+            response = _call_codex(prompt)
+        else:
+            response = _call_claude(prompt)
         if response:
             results.append({
                 "persona": key,
                 "name": persona["name"],
                 "response": response,
+                "backend": backend,
             })
-            logger.info("Council Stage 1: %s responded (%d chars)", persona["name"], len(response))
+            logger.info("Council Stage 1: %s [%s] responded (%d chars)", persona["name"], backend, len(response))
 
     return results
 
