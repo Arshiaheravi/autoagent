@@ -67,8 +67,8 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
         resp = requests.post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": "gpt-4o", "messages": [{"role": "user", "content": prompt}],
-                  "max_tokens": 600, "temperature": 0.7},
+            json={"model": "gpt-5.4", "messages": [{"role": "user", "content": prompt}],
+                  "max_completion_tokens": 600, "temperature": 0.7},
             timeout=timeout,
         )
         data = resp.json()
