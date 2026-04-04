@@ -20,6 +20,7 @@ engine/comms_handlers.py
 engine/conftest.py
 engine/constraint_checker.py
 engine/council.py
+engine/creative_brief.py
 engine/dashboard_components.py
 engine/dashboard_html.py
 engine/dashboard_server.py
@@ -28,6 +29,7 @@ engine/director_ai.py
 engine/director_commands.py
 engine/director_helpers.py
 engine/dream.py
+engine/empathy_sim.py
 engine/event_emitter.py
 engine/features.py
 engine/init_agency.py
@@ -36,6 +38,7 @@ engine/integrity.py
 engine/knowledge_compiler.py
 engine/launcher.py
 engine/memory.py
+engine/opportunity_scanner.py
 engine/orchestrator.py
 engine/red_bridge.py
 engine/red_intel.py
@@ -69,6 +72,7 @@ engine/test_integration.py
 engine/test_integrity.py
 engine/test_launcher.py
 engine/test_memory.py
+engine/test_opportunity_scanner.py
 engine/test_orchestrator.py
 engine/test_packaging.py
 engine/test_red_bridge.py
@@ -82,5 +86,6 @@ engine/test_subagent.py
 engine/test_task_graph.py
 engine/test_worktree.py
 engine/tool_inspector.py
+engine/trace_capture.py
 engine/visual_check.py
 engine/worktree.py

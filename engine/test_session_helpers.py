@@ -456,3 +456,96 @@ def test_session_analytics_under_300_lines():
     sa_path = Path(__file__).parent / "session_analytics.py"
     line_count = len(sa_path.read_text().splitlines())
     assert line_count <= 300, f"session_analytics.py is {line_count} lines (limit: 300)"
+
+
+# ── PreCompact hook tests ─────────────────────────────────────
+
+
+def test_build_precompact_summary_with_active_task(tmp_path):
+    """build_precompact_summary extracts task name, checked/unchecked steps."""
+    ct = tmp_path / "current_task.md"
+    ct.write_text(
+        "# Current Task: Add widget\n"
+        "Steps: 4 total | 2 remaining\n"
+        "- [x] Write tests\n"
+        "- [x] Implement widget\n"
+        "- [ ] Wire to dashboard\n"
+        "- [ ] Commit\n"
+    )
+    from session_hooks import build_precompact_summary
+
+    summary = build_precompact_summary(ct)
+    assert "CONTEXT_SUMMARY:" in summary
+    assert "Add widget" in summary
+    assert "2" in summary  # completed count or remaining
+    assert "Wire to dashboard" in summary  # next step
+
+
+def test_build_precompact_summary_no_task(tmp_path):
+    """build_precompact_summary returns empty string when no active task."""
+    ct = tmp_path / "current_task.md"
+    ct.write_text("# No current task\n")
+    from session_hooks import build_precompact_summary
+
+    summary = build_precompact_summary(ct)
+    assert summary == ""
+
+
+def test_build_precompact_summary_missing_file(tmp_path):
+    """build_precompact_summary returns empty string when file doesn't exist."""
+    ct = tmp_path / "current_task.md"
+    from session_hooks import build_precompact_summary
+
+    summary = build_precompact_summary(ct)
+    assert summary == ""
+
+
+def test_precompact_hook_writes_summary(tmp_path):
+    """write_precompact_summary appends CONTEXT_SUMMARY to current_task.md."""
+    ct = tmp_path / "current_task.md"
+    original = (
+        "# Current Task: Fix bug\n"
+        "Steps: 3 total | 1 remaining\n"
+        "- [x] Reproduce\n"
+        "- [x] Fix root cause\n"
+        "- [ ] Run tests\n"
+    )
+    ct.write_text(original)
+    from session_hooks import write_precompact_summary
+
+    result = write_precompact_summary(ct)
+    assert result is True
+    content = ct.read_text()
+    assert "CONTEXT_SUMMARY:" in content
+    assert original.strip() in content  # original preserved
+    assert "Fix bug" in content
+
+
+def test_precompact_hook_skips_no_task(tmp_path):
+    """write_precompact_summary returns False when no active task."""
+    ct = tmp_path / "current_task.md"
+    ct.write_text("# No current task\n")
+    from session_hooks import write_precompact_summary
+
+    result = write_precompact_summary(ct)
+    assert result is False
+
+
+def test_precompact_hook_in_generate_config(tmp_path):
+    """generate_hooks_config includes a PreCompact hook entry."""
+    from session_hooks import generate_hooks_config
+    from registry import ProjectContext
+
+    ctx = ProjectContext(
+        name="test",
+        project_root=tmp_path,
+        agency_home=tmp_path,
+    )
+    config = generate_hooks_config(ctx)
+    hooks = config["hooks"]
+    assert "PreCompact" in hooks, "PreCompact hook missing from config"
+    pre_compact = hooks["PreCompact"]
+    assert len(pre_compact) >= 1
+    # Should reference precompact_summary
+    cmd = pre_compact[0]["hooks"][0]["command"]
+    assert "precompact" in cmd.lower() or "context_summary" in cmd.lower()

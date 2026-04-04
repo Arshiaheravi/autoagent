@@ -6,9 +6,56 @@ Session hooks — Claude Code hooks config generation and writing.
 Extracted from session_analytics.py to keep each module under 300 lines.
 """
 import json
+import re
 from pathlib import Path
 
 from registry import ProjectContext
+
+
+# ── PreCompact context preservation ──────────────────────────
+
+
+def build_precompact_summary(current_task_path: Path) -> str:
+    """Build a CONTEXT_SUMMARY block from current_task.md.
+
+    Returns empty string if no active task or file missing.
+    Pure function: Path → str, no side effects.
+    """
+    if not current_task_path.exists():
+        return ""
+    text = current_task_path.read_text(encoding="utf-8")
+    if "no current task" in text.lower():
+        return ""
+    # Extract task name from "# Current Task: <name>"
+    m = re.search(r"#\s*Current Task:\s*(.+)", text)
+    task_name = m.group(1).strip() if m else "unknown"
+    # Parse checked/unchecked steps
+    done = re.findall(r"- \[x\]\s*(.+)", text)
+    pending = re.findall(r"- \[ \]\s*(.+)", text)
+    next_step = pending[0].strip() if pending else "none"
+    lines = [
+        "CONTEXT_SUMMARY:",
+        f"- Task: {task_name}",
+        f"- Completed: {len(done)} steps done",
+        f"- Remaining: {len(pending)} steps",
+        f"- Next step: {next_step}",
+    ]
+    return "\n".join(lines)
+
+
+def write_precompact_summary(current_task_path: Path) -> bool:
+    """Append CONTEXT_SUMMARY to current_task.md before compaction.
+
+    Returns True if summary was written, False if skipped.
+    """
+    summary = build_precompact_summary(current_task_path)
+    if not summary:
+        return False
+    existing = current_task_path.read_text(encoding="utf-8")
+    current_task_path.write_text(
+        existing.rstrip() + "\n\n" + summary + "\n", encoding="utf-8"
+    )
+    return True
 
 
 def generate_hooks_config(ctx: ProjectContext) -> dict:
@@ -62,8 +109,28 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
         "\""
     )
 
+    # PreCompact: preserve context summary in current_task.md
+    memory_dir = ctx.project_root / ".autoagent" / "memory"
+    precompact_cmd = (
+        "python3 -c \""
+        "import sys,os; sys.path.insert(0,os.path.join("
+        f"'{ctx.project_root}','engine'));"
+        "from session_hooks import write_precompact_summary;"
+        "from pathlib import Path;"
+        f"write_precompact_summary(Path('{memory_dir}/current_task.md'))"
+        "\""
+    )
+
     return {
         "hooks": {
+            "PreCompact": [
+                {
+                    "matcher": "",
+                    "hooks": [
+                        {"type": "command", "command": precompact_cmd},
+                    ],
+                }
+            ],
             "PreToolUse": [
                 {
                     "matcher": "Write|Edit",
