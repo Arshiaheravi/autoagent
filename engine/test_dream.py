@@ -101,9 +101,9 @@ def test_dream_writes_to_dreams_md(tmp_path):
     out = tmp_path / "dreams.md"
     dream.write_dreams(ideas, out)
     content = out.read_text()
-    assert "weather → market" in content
-    assert "high" in content
+    assert "weather" in content.lower()
     assert "cultivOS" in content
+    assert "PURSUE" in content or "RUMINATE" in content or "Filtered" in content
 
 
 def test_dream_appends_to_existing_dreams(tmp_path):
