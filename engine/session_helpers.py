@@ -70,6 +70,11 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
 
     if session_type == "meta":
         meta_prompt = meta_file.read_text(encoding="utf-8") if meta_file.exists() else ""
+        try:
+            from trace_capture import load_last_failed_trace as _lft, format_trace_for_meta as _fmt
+            _t = _lft(ctx)
+            if _t: memory = f"\n\n## LAST FAILED TRACE\n{_fmt(_t, 1500)}" + memory
+        except Exception: pass
         return meta_prompt + memory
     if session_type in ("brain", "deep"):
         brain = brain_file.read_text(encoding="utf-8") if brain_file.exists() else ""
@@ -77,27 +82,22 @@ def build_prompt(ctx: ProjectContext, session_type: str) -> str:
         return (brain + "\n\n" + meta + memory) if session_type == "deep" else (brain + memory)
 
     if session_type == "audit":
-        return ((ctx.meta_dir / "AUDIT_PROMPT.md").read_text(encoding="utf-8") if (ctx.meta_dir / "AUDIT_PROMPT.md").exists() else "") + memory
+        af = ctx.meta_dir / "AUDIT_PROMPT.md"
+        return (af.read_text(encoding="utf-8") if af.exists() else "") + memory
     if session_type == "knowledge":
         try: __import__("knowledge_compiler").compile_wiki(ctx)
         except Exception: pass
     return base + memory
 
-# ── Agent detection ───────────────────────────────────────────
+# ── Agent detection ─────────────────────────────────────────
 def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
-    """Detect which agent should run this session from backlog hints or current_task."""
     if session_type == "audit":
         return "security-auditor" if (ctx.agents_dir / "security-auditor.md").exists() else None
-    if session_type not in ("work",):
-        return None
-    # Check current_task first — if it has AGENT: X, use that
+    if session_type not in ("work",): return None
     ct = ctx.memory_dir / "current_task.md"
     if ct.exists():
-        content = ct.read_text(encoding="utf-8")
-        m = re.search(r'AGENT:\s*(\S+)', content)
-        if m and m.group(1).lower() not in ("(none)", "none"):
-            return m.group(1)
-
+        m = re.search(r'AGENT:\s*(\S+)', ct.read_text(encoding="utf-8"))
+        if m and m.group(1).lower() not in ("(none)", "none"): return m.group(1)
     # Check top backlog task for [agent: X] hint
     bl = ctx.memory_dir / "backlog.md"
     task_text = ""

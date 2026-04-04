@@ -111,20 +111,19 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     emit_event(ef, project=ctx.name, session=session_num, type="session_start",
                session_type=session_type, agent=agent_name)
 
-    # Frustration detection — monitors for stuck loops
+    # Frustration detection + trace capture
     try:
         from features import FrustrationDetector, get_flag
         frustration = FrustrationDetector() if get_flag(ctx, "frustration") else None
-    except Exception:
-        frustration = None
-    # Lock instruction files during work sessions to prevent agent tampering
+    except Exception: frustration = None
+    try:
+        from trace_capture import SessionTracer
+        tracer = SessionTracer(ctx, session_num, agent=agent_name or "")
+    except Exception: tracer = None
     locked = False
     if session_type == "work":
-        try:
-            lock_ctx_instruction_files(ctx)
-            locked = True
-        except Exception:
-            pass
+        try: lock_ctx_instruction_files(ctx); locked = True
+        except Exception: pass
 
     proc = None
     mode = ctx.config.get("mode", "cli")
@@ -153,6 +152,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                             text_out = block["text"].strip()
                             print(text_out, flush=True)
                             if frustration: frustration.observe_text(text_out)
+                            if tracer: tracer.record_text(text_out)
                         elif block.get("type") == "tool_use":
                             inp = block.get("input", {})
                             name = block.get("name", "")
@@ -174,6 +174,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                             emit_event(ef, project=ctx.name, session=session_num,
                                        type="tool_use", tool=name, action=action, target=target)
                             if frustration: frustration.observe_tool(name, target)
+                            if tracer: tracer.record_tool_call(name, inp)
                 elif t == "result":
                     if mode == "api":
                         cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
@@ -242,8 +243,10 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                     print(f"    ✗ {v}")
                 _log_knowledge(ctx, f"\nRULE: [INTEGRITY] Session #{session_num} — ALERT: {', '.join(violations)}. Investigate.\n")
 
-        # Infrastructure-level session logging — safety net for when agent
-        # crashes before reaching STEP 4 (its own sessions.json append)
+        # Save reasoning trace for meta-agent analysis
+        if tracer: tracer.save(success=success)
+
+        # Infrastructure-level session logging
         log_session_entry(ctx, session_num, session_type, success, agent=agent_name or "")
 
         # Update per-agent memory and cross-agent performance
