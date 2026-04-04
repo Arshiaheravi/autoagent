@@ -306,6 +306,19 @@ def test_posttooluse_runs_autotest(tmp_path):
                 f"Expected pytest auto-test command, got {commands}"
 
 
+def test_autotest_hook_is_async(tmp_path):
+    """Auto-test PostToolUse hook is async since it doesn't influence agent flow."""
+    ctx = _make_ctx(tmp_path)
+    config = sh.generate_hooks_config(ctx)
+    post_hooks = config["hooks"]["PostToolUse"]
+    for group in post_hooks:
+        if "Write" in group["matcher"] and "Edit" in group["matcher"]:
+            for hook in group["hooks"]:
+                if "pytest" in hook["command"]:
+                    assert hook.get("async") is True, \
+                        "Auto-test hook should be async (non-blocking)"
+
+
 # ── filter_sessions ──────────────────────────────────────────
 
 _SAMPLE_SESSIONS = [

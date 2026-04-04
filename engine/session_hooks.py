@@ -84,7 +84,8 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
                     "matcher": "Write|Edit",
                     "hooks": [
                         {"type": "command", "command": syntax_check},
-                        {"type": "command", "command": auto_test},
+                        {"type": "command", "command": auto_test,
+                         "async": True},
                     ],
                 }
             ],
