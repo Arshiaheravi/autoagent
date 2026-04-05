@@ -44,3 +44,38 @@ def test_read_events_last_n_limit(tmp_path):
     assert events[0]["seq"] == 7
     assert events[1]["seq"] == 8
     assert events[2]["seq"] == 9
+
+
+# ── Tests moved from test_dashboard.py ──
+
+def test_emit_event_writes_jsonl_with_fields(tmp_path):
+    """emit() writes all keyword fields plus timestamp."""
+    events_file = tmp_path / "events.jsonl"
+    emit(events_file, project="test", session=1, type="tool_use",
+         action="reading", target="src/app.py")
+    lines = events_file.read_text().strip().split("\n")
+    assert len(lines) == 1
+    ev = json.loads(lines[0])
+    assert ev["project"] == "test"
+    assert ev["session"] == 1
+    assert ev["type"] == "tool_use"
+    assert ev["action"] == "reading"
+    assert "timestamp" in ev
+
+
+def test_emit_multiple_events_appends(tmp_path):
+    """Multiple emit() calls append lines."""
+    events_file = tmp_path / "events.jsonl"
+    emit(events_file, project="test", session=1, type="session_start")
+    emit(events_file, project="test", session=1, type="tool_use", action="writing", target="x.py")
+    emit(events_file, project="test", session=1, type="session_end")
+    lines = events_file.read_text().strip().split("\n")
+    assert len(lines) == 3
+
+
+def test_emit_creates_file_if_missing(tmp_path):
+    """emit() creates the file when it doesn't exist yet."""
+    events_file = tmp_path / "subdir" / "events.jsonl"
+    events_file.parent.mkdir(parents=True)
+    emit(events_file, project="test", session=1, type="test")
+    assert events_file.exists()
