@@ -58,6 +58,112 @@ def write_precompact_summary(current_task_path: Path) -> bool:
     return True
 
 
+# ── Interactive Planning — pure functions ─────────────────────
+
+
+def format_plan_message(plan_text: str) -> str:
+    """Format current_task.md content into a Telegram-friendly numbered plan.
+
+    Returns empty string if no active task.
+    Pure function: str → str.
+    """
+    if not plan_text.strip() or "no current task" in plan_text.lower():
+        return ""
+    m = re.search(r"#\s*Current Task:\s*(.+)", plan_text)
+    task_name = m.group(1).strip() if m else "Unknown task"
+    done = re.findall(r"- \[x\]\s*(.+)", plan_text)
+    pending = re.findall(r"- \[ \]\s*(.+)", plan_text)
+    lines = [f"📋 <b>{task_name}</b>\n"]
+    step_num = 1
+    for s in done:
+        lines.append(f"  ✅ {step_num}. {s.strip()}")
+        step_num += 1
+    for s in pending:
+        lines.append(f"  ⬜ {step_num}. {s.strip()}")
+        step_num += 1
+    lines.append(f"\n<i>{len(done)} done, {len(pending)} remaining</i>")
+    lines.append("<i>Reply: 'ok' to approve, 'remove N', 'add: text', 'move N to M', or send a full replacement list.</i>")
+    return "\n".join(lines)
+
+
+def parse_plan_edit(plan_text: str, edit_reply: str) -> str:
+    """Apply an edit command to a plan and return updated plan text.
+
+    Supported edits:
+      - 'ok' / 'approve' / 'lgtm' → no change
+      - 'remove N' → remove step N
+      - 'add: description' → append new step
+      - 'move N to M' → reorder step N to position M
+      - Lines starting with '- [ ]' → full replacement of all steps
+    Pure function: (str, str) → str.
+    """
+    reply = edit_reply.strip()
+    # Approval — no change
+    if reply.lower() in ("ok", "approve", "lgtm", "looks good", "yes", "y"):
+        return plan_text
+
+    # Extract header (everything before first step) and steps
+    all_steps = re.findall(r"- \[[ x]\]\s*(.+)", plan_text)
+    checked = [bool(m) for m in re.finditer(r"- \[x\]", plan_text)]
+    # Pad checked if mismatch
+    while len(checked) < len(all_steps):
+        checked.append(False)
+
+    # Full replacement — reply contains markdown checklist items
+    if "- [ ]" in reply:
+        new_steps = re.findall(r"- \[ \]\s*(.+)", reply)
+        if new_steps:
+            return _rebuild_plan(plan_text, new_steps, [False] * len(new_steps))
+
+    # Remove step N
+    m_remove = re.match(r"remove\s+(\d+)", reply, re.IGNORECASE)
+    if m_remove:
+        idx = int(m_remove.group(1)) - 1  # 1-indexed to 0-indexed
+        if 0 <= idx < len(all_steps):
+            all_steps.pop(idx)
+            checked.pop(idx)
+            return _rebuild_plan(plan_text, all_steps, checked)
+        return plan_text
+
+    # Add step
+    m_add = re.match(r"add:\s*(.+)", reply, re.IGNORECASE)
+    if m_add:
+        all_steps.append(m_add.group(1).strip())
+        checked.append(False)
+        return _rebuild_plan(plan_text, all_steps, checked)
+
+    # Move N to M
+    m_move = re.match(r"move\s+(\d+)\s+to\s+(\d+)", reply, re.IGNORECASE)
+    if m_move:
+        src = int(m_move.group(1)) - 1
+        dst = int(m_move.group(2)) - 1
+        if 0 <= src < len(all_steps) and 0 <= dst < len(all_steps):
+            step = all_steps.pop(src)
+            chk = checked.pop(src)
+            all_steps.insert(dst, step)
+            checked.insert(dst, chk)
+            return _rebuild_plan(plan_text, all_steps, checked)
+        return plan_text
+
+    return plan_text
+
+
+def _rebuild_plan(original: str, steps: list, checked: list) -> str:
+    """Rebuild plan text with updated steps, preserving header."""
+    m = re.search(r"#\s*Current Task:\s*(.+)", original)
+    task_name = m.group(1).strip() if m else "Unknown task"
+    pending = sum(1 for c in checked if not c)
+    total = len(steps)
+    lines = [
+        f"# Current Task: {task_name}",
+        f"Steps: {total} total | {pending} remaining",
+    ]
+    for step, done in zip(steps, checked):
+        mark = "x" if done else " "
+        lines.append(f"- [{mark}] {step}")
+    return "\n".join(lines) + "\n"
+
+
 def generate_hooks_config(ctx: ProjectContext) -> dict:
     """Generate Claude Code hooks configuration for automated quality enforcement.
 

@@ -92,12 +92,8 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     wt_label = f" [worktree]" if worktree_dir else ""
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()}{agent_label}{wt_label} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
 
-    # ULTRAPLAN: deep planning for complex tasks (when flag enabled)
-    try:
-        from features import maybe_ultraplan
-        maybe_ultraplan(ctx, session_type)
-    except Exception:
-        pass
+    try: from features import maybe_ultraplan; maybe_ultraplan(ctx, session_type)
+    except Exception: pass
 
     # Build agent-scoped boot prompt
     boot_prompt = build_agent_boot_prompt(ctx, agent_name, session_type)
@@ -107,6 +103,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
 
     # Generate Claude Code hooks for quality enforcement
     write_hooks_config(ctx)
+
+    # Interactive planning: propose plan for review before session starts
+    try:
+        from comms_handlers import propose_plan
+        propose_plan(ctx.memory_dir / "current_task.md", project=ctx.name)
+    except Exception: pass
 
     # Emit session_start event for live dashboard
     ef = ctx.events_file
@@ -279,16 +281,13 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         except Exception:
             pass
 
-        # Notify Seb via Telegram — include task name for richer notification
+        # Notify Seb via Telegram
         try:
-            from comms import session_complete, is_paused
+            from comms import session_complete
             ct = ctx.memory_dir / "current_task.md"
-            _tl = ct.read_text(encoding="utf-8").split("\n", 1)[0] if ct.exists() else ""
-            _task = _tl.replace("# Current Task:", "").strip() if _tl.startswith("# Current Task:") else ""
-            session_complete(ctx.name, session_num, session_type, success,
-                             agent=agent_name or "", summary=_task)
-        except Exception:
-            pass
+            _t = ct.read_text(encoding="utf-8").split("\n", 1)[0].replace("# Current Task:", "").strip() if ct.exists() else ""
+            session_complete(ctx.name, session_num, session_type, success, agent=agent_name or "", summary=_t)
+        except Exception: pass
 
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
                    success=success, agent=agent_name)

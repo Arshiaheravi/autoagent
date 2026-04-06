@@ -6,6 +6,8 @@ import json
 import logging
 import threading
 import time
+from pathlib import Path
+from typing import Optional
 
 import requests
 
@@ -71,14 +73,71 @@ def _handle_command(text: str):
             "🤖 <b>AutoAgent Commands</b>\n\n"
             "/status — Agency status across all projects\n"
             "/backlog — Current task backlogs\n"
+            "/plan — View and edit the current agent plan\n"
             "/pause — Pause autonomous sessions\n"
             "/resume — Resume autonomous sessions\n"
             "/help — This message\n\n"
             "<i>Reply to any agent message to respond directly.</i>"
         )
 
+    elif cmd == "/plan":
+        try:
+            plan_path = _get_current_task_path()
+            if plan_path.exists():
+                from session_hooks import format_plan_message
+                msg = format_plan_message(plan_path.read_text(encoding="utf-8"))
+                c._send(msg if msg else "No active plan.")
+            else:
+                c._send("No active plan.")
+        except Exception as e:
+            c._send(f"Error: {e}")
+
     else:
         c._send(f"Unknown command: {cmd}\nSend /help for options.")
+
+
+# ── Background Listener ──────────────────────────────────────────
+
+def _get_current_task_path() -> Path:
+    """Return path to the first project's current_task.md (for /plan command)."""
+    try:
+        from registry import list_projects, get
+        projects = list_projects()
+        if projects:
+            ctx = get(projects[0]["name"])
+            return ctx.memory_dir / "current_task.md"
+    except Exception:
+        pass
+    return Path("memory/current_task.md")
+
+
+def propose_plan(plan_path: Path, project: str = "",
+                 timeout: int = 120) -> Optional[str]:
+    """Send plan to Telegram for review. If user replies with edit, apply it.
+
+    Returns the user's reply text if they edited, None if timeout/approval.
+    """
+    if not plan_path.exists():
+        return None
+    plan_text = plan_path.read_text(encoding="utf-8")
+    from session_hooks import format_plan_message, parse_plan_edit
+    msg = format_plan_message(plan_text)
+    if not msg:
+        return None
+    c = _get_comms()
+    reply = c.ask(
+        f"{msg}\n\n<i>Reply to edit, or 'ok' to approve ({timeout}s timeout).</i>",
+        project=project, timeout_seconds=timeout,
+    )
+    if not reply:
+        return None
+    updated = parse_plan_edit(plan_text, reply)
+    if updated != plan_text:
+        plan_path.write_text(updated, encoding="utf-8")
+        c._send("✅ Plan updated.")
+        return reply
+    c._send("👍 Plan approved.")
+    return None
 
 
 # ── Background Listener ──────────────────────────────────────────
