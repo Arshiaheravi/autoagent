@@ -63,6 +63,7 @@ engine/test_constraint_checker.py
 engine/test_dashboard.py
 engine/test_dashboard_components.py
 engine/test_dashboard_html.py
+engine/test_dashboard_server.py
 engine/test_director.py
 engine/test_dream.py
 engine/test_event_emitter.py
@@ -78,6 +79,7 @@ engine/test_packaging.py
 engine/test_red_bridge.py
 engine/test_registry.py
 engine/test_run.py
+engine/test_run_sessions.py
 engine/test_runner.py
 engine/test_self_improve.py
 engine/test_session_analytics.py

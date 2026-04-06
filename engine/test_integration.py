@@ -336,3 +336,99 @@ def test_multi_project_events_isolation(tmp_path):
         sessions = {e.get("session") for e in events if e.get("session") is not None}
         assert 100 + i in sessions, \
             f"Project {ctx.name} missing expected session {100 + i}, got {sessions}"
+
+
+# ── Codex Review ──────────────────────────────────────────────
+
+def test_codex_review_lgtm(tmp_path, isolated_agency_home):
+    """codex_review returns lgtm when Codex approves the diff."""
+    from council import codex_review
+
+    ctx = registry.ProjectContext(
+        name="testproj",
+        project_root=tmp_path / "testproj",
+        agency_home=isolated_agency_home,
+        config={},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.ensure_dirs()
+
+    with patch("council._call_codex", return_value="LGTM — code looks clean."), \
+         patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = "+def foo():\n+    return 42\n"
+        mock_run.return_value.returncode = 0
+
+        result = codex_review(ctx, session_num=1)
+        assert result["status"] == "lgtm"
+
+
+def test_codex_review_issues_found(tmp_path, isolated_agency_home):
+    """codex_review returns issues when Codex flags problems."""
+    from council import codex_review
+
+    ctx = registry.ProjectContext(
+        name="testproj",
+        project_root=tmp_path / "testproj",
+        agency_home=isolated_agency_home,
+        config={},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.ensure_dirs()
+
+    logged = []
+
+    def mock_log(ctx, entry):
+        logged.append(entry)
+
+    with patch("council._call_codex", return_value="ISSUES FOUND\n- Missing error handling in foo()"), \
+         patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = "+def foo():\n+    return 42\n"
+        mock_run.return_value.returncode = 0
+
+        result = codex_review(ctx, session_num=5, log_fn=mock_log)
+        assert result["status"] == "issues"
+        assert len(logged) == 1
+        assert "CODEX REVIEW" in logged[0]
+
+
+def test_codex_review_no_diff(tmp_path, isolated_agency_home):
+    """codex_review skips when there is no diff."""
+    from council import codex_review
+
+    ctx = registry.ProjectContext(
+        name="testproj",
+        project_root=tmp_path / "testproj",
+        agency_home=isolated_agency_home,
+        config={},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.ensure_dirs()
+
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = ""
+        mock_run.return_value.returncode = 0
+
+        result = codex_review(ctx, session_num=1)
+        assert result["status"] == "skipped"
+
+
+def test_codex_review_api_unavailable(tmp_path, isolated_agency_home):
+    """codex_review skips gracefully when OpenAI API is unavailable."""
+    from council import codex_review
+
+    ctx = registry.ProjectContext(
+        name="testproj",
+        project_root=tmp_path / "testproj",
+        agency_home=isolated_agency_home,
+        config={},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.ensure_dirs()
+
+    with patch("council._call_codex", return_value=""), \
+         patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = "+def foo():\n+    return 42\n"
+        mock_run.return_value.returncode = 0
+
+        result = codex_review(ctx, session_num=1)
+        assert result["status"] == "skipped"

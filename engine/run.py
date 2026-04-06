@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """AutoAgent Agency — Multi-Project Autonomous Agent Engine."""
-import io, json, os, shutil, subprocess, sys
+import io, json, logging, os, shutil, subprocess, sys
 from datetime import date, datetime
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -233,6 +235,14 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                         print(f"    ✗ {v['file']} violates: {v['rule']['rule']}")
                     _log_knowledge(ctx, f"\nRULE: [CONSTRAINT GATE] Session #{session_num} — BLOCKED: {len(violations)} constraint violation(s).\n")
                     success = False
+
+        # Codex code review — independent second opinion before ship
+        if success and session_type == "work":
+            try:
+                from council import codex_review
+                codex_review(ctx, session_num, _log_knowledge)
+            except Exception as e:
+                logger.debug("Codex review skipped: %s", e)
 
         # Integrity check — verify critical files were not tampered with
         if success and integrity_baseline and session_type == "work":

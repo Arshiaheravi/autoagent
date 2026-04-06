@@ -57,7 +57,7 @@ def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
 
 
 def _call_codex(prompt: str, timeout: int = 60) -> str:
-    """Call OpenAI GPT-4o via API. Returns text response."""
+    """Call OpenAI via API. Returns text response."""
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
         logger.debug("OPENAI_API_KEY not set — skipping Codex council member")
@@ -67,8 +67,8 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
         resp = requests.post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": "gpt-5.4", "messages": [{"role": "user", "content": prompt}],
-                  "max_completion_tokens": 600, "temperature": 0.7},
+            json={"model": "gpt-4o", "messages": [{"role": "user", "content": prompt}],
+                  "max_tokens": 600, "temperature": 0.7},
             timeout=timeout,
         )
         data = resp.json()
@@ -360,6 +360,63 @@ def council_pick_task(project_name: str, ready_tasks: list[dict],
         if t["id"] in synthesis or t["name"][:30] in synthesis:
             return t["id"]
     return None
+
+
+# ── Codex Code Review ────────────────────────────────────────────────
+
+def codex_review(ctx, session_num: int, log_fn=None) -> dict:
+    """Run a Codex code review on the latest commit's diff.
+
+    Called from run.py after the pre-push gate passes. Sends the diff
+    to GPT-5.4 for an independent review. Logs issues to knowledge.md.
+
+    Returns:
+        {"status": "lgtm"|"issues"|"skipped", "review": str}
+    """
+    import subprocess
+
+    diff_result = subprocess.run(
+        ["git", "diff", "HEAD~1"],
+        cwd=str(ctx.project_root),
+        capture_output=True, text=True, timeout=15,
+    )
+    diff_text = diff_result.stdout[:3000]
+
+    if not diff_text.strip():
+        return {"status": "skipped", "review": ""}
+
+    review_prompt = (
+        "You are a senior code reviewer. Review this git diff for:\n"
+        "1. Bugs or logic errors\n"
+        "2. Security vulnerabilities\n"
+        "3. Missing edge cases\n"
+        "4. Code style issues (one-liners, silent exceptions, unclear names)\n\n"
+        "If the code is solid, respond with: LGTM\n"
+        "If there are issues, respond with: ISSUES FOUND\n"
+        "Then list each issue on its own line with the file and concern.\n"
+        "Be concise — under 200 words.\n\n"
+        f"```diff\n{diff_text}\n```"
+    )
+
+    review = _call_codex(review_prompt, timeout=60)
+    if not review:
+        return {"status": "skipped", "review": ""}
+
+    if "ISSUES FOUND" in review.upper():
+        print(f"  [Codex Review] Issues flagged:")
+        for line in review.splitlines():
+            if line.strip():
+                print(f"    {line.strip()}")
+        if log_fn:
+            log_fn(
+                ctx,
+                f"\nRULE: [CODEX REVIEW] Session #{session_num} — "
+                f"issues flagged: {review[:300]}\n",
+            )
+        return {"status": "issues", "review": review}
+
+    print(f"  [Codex Review] LGTM")
+    return {"status": "lgtm", "review": review}
 
 
 # ── Quick test ───────────────────────────────────────────────────────
