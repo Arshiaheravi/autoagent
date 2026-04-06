@@ -40,6 +40,7 @@ engine/launcher.py
 engine/memory.py
 engine/opportunity_scanner.py
 engine/orchestrator.py
+engine/post_session.py
 engine/red_bridge.py
 engine/red_intel.py
 engine/registry.py
@@ -76,6 +77,7 @@ engine/test_memory.py
 engine/test_opportunity_scanner.py
 engine/test_orchestrator.py
 engine/test_packaging.py
+engine/test_post_session.py
 engine/test_red_bridge.py
 engine/test_registry.py
 engine/test_run.py
