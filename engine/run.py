@@ -27,13 +27,10 @@ from integrity import lock_ctx_instruction_files, unlock_ctx_instruction_files, 
 
 def _find_claude() -> str:
     found = shutil.which("claude")
-    if found:
-        return found
+    if found: return found
     if sys.platform == "win32":
-        npm_bin = os.path.join(os.environ.get("APPDATA", ""), "npm")
-        win_path = os.path.join(npm_bin, "claude.cmd")
-        if os.path.exists(win_path):
-            return win_path
+        p = os.path.join(os.environ.get("APPDATA", ""), "npm", "claude.cmd")
+        if os.path.exists(p): return p
     return "claude"
 
 CLAUDE = _find_claude()
@@ -61,9 +58,7 @@ def log_cost(ctx: ProjectContext, usd: float):
     ctx.budget_file.write_text(json.dumps(data, indent=2))
 
 
-# ── Helpers ────────────────────────────────────────────────────
 def _log_knowledge(ctx: ProjectContext, entry: str):
-    """Append a rule entry to knowledge.md."""
     kf = ctx.memory_dir / "knowledge.md"
     existing = kf.read_text(encoding="utf-8") if kf.exists() else ""
     kf.write_text(existing + entry, encoding="utf-8")
@@ -97,6 +92,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
 
     # Detect agent: use override if provided, otherwise auto-detect
     agent_name = agent_override if agent_override is not _SENTINEL else _detect_agent(ctx, session_type)
+    # Success-rate routing: swap underperforming agents
+    try:
+        if agent_name and agent_override is _SENTINEL:
+            from agent_router import maybe_swap_agent
+            agent_name = maybe_swap_agent(ctx.name, agent_name, session_type, ctx.agents_dir)
+    except Exception: pass
     agent_label = f" [{agent_name}]" if agent_name else ""
     wt_label = f" [worktree]" if worktree_dir else ""
     print(f"\n  [AutoAgent] Session #{session_num} — {session_type.upper()}{agent_label}{wt_label} — {ctx.name} — {datetime.now().strftime('%H:%M')}")
