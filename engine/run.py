@@ -80,6 +80,15 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         print("  [AutoAgent] Claude CLI not found. Install: npm install -g @anthropic-ai/claude-code")
         return False
 
+    # Pre-session cost prediction — warn if likely to exceed budget
+    try:
+        from cost_predictor import predict_session_cost
+        forecast = predict_session_cost(ctx, session_type)
+        if forecast["recommend"] == "skip":
+            print(f"  [AutoAgent] BUDGET WARNING: {forecast['reason']}")
+    except Exception:
+        pass
+
     # Integrity baseline — snapshot critical files before session
     try: integrity_baseline = snapshot_critical(ctx)
     except Exception: integrity_baseline = {}
@@ -250,22 +259,6 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                     _log_knowledge(ctx, f"\nRULE: [CONSTRAINT GATE] Session #{session_num} — BLOCKED: {len(violations)} constraint violation(s).\n")
                     success = False
 
-        # Codex code review — independent second opinion before ship
-        if success and session_type == "work":
-            try:
-                from council import codex_review
-                codex_review(ctx, session_num, _log_knowledge)
-            except Exception as e:
-                logger.debug("Codex review skipped: %s", e)
-
-        # UX review — council evaluates frontend changes
-        if success and session_type == "work":
-            try:
-                from council import ux_review
-                ux_review(ctx, session_num, _log_knowledge)
-            except Exception as e:
-                logger.debug("UX review skipped: %s", e)
-
         # Integrity check — verify critical files were not tampered with
         if success and integrity_baseline and session_type == "work":
             violations = check_integrity(integrity_baseline)
@@ -281,33 +274,9 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         # Infrastructure-level session logging
         log_session_entry(ctx, session_num, session_type, success, agent=agent_name or "")
 
-        # Update per-agent memory and cross-agent performance
-        if agent_name:
-            try:
-                from agent_memory import update_agent_memory, update_performance
-                from agency_db import update_agent_stats, upsert_agent
-                update_agent_memory(ctx, agent_name, session_num, success,
-                                    summary=f"{session_type} session #{session_num}")
-                update_performance(ctx, agent_name, success)
-                upsert_agent(ctx.name, agent_name)
-                update_agent_stats(ctx.name, agent_name, success)
-            except Exception:
-                pass  # memory update is non-critical
-
-        # Self-improvement: quality gate, metrics, skill generation
-        try:
-            from self_improve import post_session_improve
-            post_session_improve(ctx)
-        except Exception:
-            pass
-
-        # Notify Seb via Telegram
-        try:
-            from comms import session_complete
-            ct = ctx.memory_dir / "current_task.md"
-            _t = ct.read_text(encoding="utf-8").split("\n", 1)[0].replace("# Current Task:", "").strip() if ct.exists() else ""
-            session_complete(ctx.name, session_num, session_type, success, agent=agent_name or "", summary=_t)
-        except Exception: pass
+        # Post-session hooks: reviews, agent memory, self-improve, notify
+        from post_session import run_post_session_hooks
+        run_post_session_hooks(ctx, session_num, session_type, success, agent_name=agent_name or "")
 
         emit_event(ef, project=ctx.name, session=session_num, type="session_end",
                    success=success, agent=agent_name)
