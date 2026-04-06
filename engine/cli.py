@@ -50,6 +50,7 @@ def print_usage():
     autoagent validate <project>                  Check project health
     autoagent graph <project>                     Show task dependency graph analysis
     autoagent parallel <project> [--max N]        Run parallel sessions via worktrees
+    autoagent usage [project] [today|week|all]     Token usage per project
     autoagent remove <project>                    Unregister a project
 
   Run options:
@@ -259,6 +260,26 @@ def cmd_improve(args):
         print("  Usage: autoagent improve [share|metrics|gate|skills] [project]")
 
 
+def cmd_usage(args):
+    """Show per-project token usage."""
+    from usage import show_usage, show_usage_all
+    period = "today"
+    project_name = None
+    for a in args:
+        if a in ("today", "week", "all"):
+            period = a
+        else:
+            project_name = a
+    if project_name:
+        try:
+            ctx = get(project_name)
+            show_usage(ctx, period)
+        except KeyError as e:
+            print(f"  Error: {e}")
+    else:
+        show_usage_all(period)
+
+
 def main():
     args = sys.argv[1:]
 
@@ -286,6 +307,7 @@ def main():
         "graph": lambda: cmd_graph(rest),
         "red": lambda: cmd_red(rest),
         "flags": lambda: cmd_flags(rest),
+        "usage": lambda: cmd_usage(rest),
     }
 
     if cmd in commands:

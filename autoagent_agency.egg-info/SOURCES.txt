@@ -86,8 +86,10 @@ engine/test_session_analytics.py
 engine/test_session_helpers.py
 engine/test_subagent.py
 engine/test_task_graph.py
+engine/test_usage.py
 engine/test_worktree.py
 engine/tool_inspector.py
 engine/trace_capture.py
+engine/usage.py
 engine/visual_check.py
 engine/worktree.py

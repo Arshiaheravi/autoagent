@@ -180,15 +180,27 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                             if frustration: frustration.observe_tool(name, target)
                             if tracer: tracer.record_tool_call(name, inp)
                 elif t == "result":
+                    # Track token usage for all modes
+                    try:
+                        from usage import record_session_usage, format_tokens
+                        record_session_usage(ctx, ev)
+                        total = ev.get("usage", {}).get("output_tokens", 0)
+                        total += ev.get("usage", {}).get("input_tokens", 0)
+                        cost = ev.get("total_cost_usd", 0.0)
+                        dur = ev.get("duration_ms", 0)
+                        print(
+                            f"\n  [Session complete] "
+                            f"{format_tokens(total)} tokens | "
+                            f"${cost:.4f} | "
+                            f"{dur // 1000}s",
+                            flush=True,
+                        )
+                    except Exception:
+                        print(f"\n  [Session complete]", flush=True)
                     if mode == "api":
                         cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
                         if isinstance(cost, (int, float)) and cost > 0:
                             log_cost(ctx, cost)
-                            print(f"\n  [Session complete] API cost: ${cost:.4f}", flush=True)
-                        else:
-                            print(f"\n  [Session complete]", flush=True)
-                    else:
-                        print(f"\n  [Session complete]", flush=True)
             except Exception:
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)
@@ -245,6 +257,14 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                 codex_review(ctx, session_num, _log_knowledge)
             except Exception as e:
                 logger.debug("Codex review skipped: %s", e)
+
+        # UX review — council evaluates frontend changes
+        if success and session_type == "work":
+            try:
+                from council import ux_review
+                ux_review(ctx, session_num, _log_knowledge)
+            except Exception as e:
+                logger.debug("UX review skipped: %s", e)
 
         # Integrity check — verify critical files were not tampered with
         if success and integrity_baseline and session_type == "work":

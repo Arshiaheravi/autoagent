@@ -432,3 +432,80 @@ def test_codex_review_api_unavailable(tmp_path, isolated_agency_home):
 
         result = codex_review(ctx, session_num=1)
         assert result["status"] == "skipped"
+
+
+# ── UX Review ─────────────────────────────────────────────────
+
+def test_ux_review_pass(tmp_path, isolated_agency_home):
+    """ux_review returns pass when UX is solid."""
+    from council import ux_review
+
+    ctx = registry.ProjectContext(
+        name="testproj",
+        project_root=tmp_path / "testproj",
+        agency_home=isolated_agency_home,
+        config={},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.ensure_dirs()
+
+    diff = "diff --git a/src/app/page.tsx b/src/app/page.tsx\n+<h1>Hello</h1>"
+    with patch("council._call_claude", return_value="UX PASS — clean layout."), \
+         patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = diff
+        mock_run.return_value.returncode = 0
+
+        result = ux_review(ctx, session_num=1)
+        assert result["status"] == "pass"
+
+
+def test_ux_review_issues(tmp_path, isolated_agency_home):
+    """ux_review returns issues when UX problems found."""
+    from council import ux_review
+
+    ctx = registry.ProjectContext(
+        name="testproj",
+        project_root=tmp_path / "testproj",
+        agency_home=isolated_agency_home,
+        config={},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.ensure_dirs()
+
+    logged = []
+
+    def mock_log(ctx, entry):
+        logged.append(entry)
+
+    diff = "diff --git a/src/app/page.tsx b/src/app/page.tsx\n+<div style='font-size:8px'>"
+    with patch("council._call_claude", return_value="UX ISSUES\n- Text too small for mobile"), \
+         patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = diff
+        mock_run.return_value.returncode = 0
+
+        result = ux_review(ctx, session_num=3, log_fn=mock_log)
+        assert result["status"] == "issues"
+        assert len(logged) == 1
+        assert "UX REVIEW" in logged[0]
+
+
+def test_ux_review_skips_non_frontend(tmp_path, isolated_agency_home):
+    """ux_review skips when diff has no frontend files."""
+    from council import ux_review
+
+    ctx = registry.ProjectContext(
+        name="testproj",
+        project_root=tmp_path / "testproj",
+        agency_home=isolated_agency_home,
+        config={},
+    )
+    ctx.project_root.mkdir(parents=True, exist_ok=True)
+    ctx.ensure_dirs()
+
+    diff = "diff --git a/engine/run.py b/engine/run.py\n+# python only"
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value.stdout = diff
+        mock_run.return_value.returncode = 0
+
+        result = ux_review(ctx, session_num=1)
+        assert result["status"] == "skipped"

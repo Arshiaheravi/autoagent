@@ -118,6 +118,22 @@ PERSONAS = {
             "What's the minimum viable version? Give a concrete recommendation with conditions."
         ),
     },
+    "ux": {
+        "name": "UX Reviewer",
+        "backend": "claude",
+        "prompt": (
+            "You are a senior UX designer and frontend reviewer. Your job is to evaluate "
+            "changes from the user's perspective. Focus on:\n"
+            "1. Visual hierarchy — is the most important content prominent?\n"
+            "2. Interaction quality — do animations feel premium or gimmicky?\n"
+            "3. Accessibility — can this be used with keyboard/screen reader?\n"
+            "4. Mobile experience — does this work on small screens?\n"
+            "5. Performance — will animations cause jank or layout shift?\n"
+            "6. Consistency — does this match the existing design language?\n"
+            "7. First impression — would a potential client trust this site?\n"
+            "Be specific about what works and what doesn't. Suggest concrete fixes."
+        ),
+    },
 }
 
 CHAIRMAN_PROMPT = (
@@ -417,6 +433,75 @@ def codex_review(ctx, session_num: int, log_fn=None) -> dict:
 
     print(f"  [Codex Review] LGTM")
     return {"status": "lgtm", "review": review}
+
+
+# ── UX Review ────────────────────────────────────────────────────────
+
+_FRONTEND_EXTENSIONS = {".html", ".css", ".js", ".jsx", ".ts", ".tsx", ".svelte", ".vue"}
+
+
+def _has_frontend_changes(diff_text: str) -> bool:
+    """Check if a git diff contains frontend file changes."""
+    for line in diff_text.splitlines():
+        if line.startswith("diff --git"):
+            for ext in _FRONTEND_EXTENSIONS:
+                if ext in line:
+                    return True
+    return False
+
+
+def ux_review(ctx, session_num: int, log_fn=None) -> dict:
+    """Run a UX-focused council review on frontend changes.
+
+    Called from run.py after every work session that touches frontend files.
+    Uses the UX Reviewer persona for a focused evaluation.
+
+    Returns:
+        {"status": "pass"|"issues"|"skipped", "review": str}
+    """
+    import subprocess
+
+    diff_result = subprocess.run(
+        ["git", "diff", "HEAD~1"],
+        cwd=str(ctx.project_root),
+        capture_output=True, text=True, timeout=15,
+    )
+    diff_text = diff_result.stdout[:4000]
+
+    if not diff_text.strip() or not _has_frontend_changes(diff_text):
+        return {"status": "skipped", "review": ""}
+
+    ux_persona = PERSONAS.get("ux", {})
+    prompt = (
+        f"{ux_persona.get('prompt', '')}\n\n"
+        f"Review this frontend change for project '{ctx.name}'.\n"
+        f"Focus on UX quality, not just code correctness.\n\n"
+        f"If the UX is solid, respond with: UX PASS\n"
+        f"If there are UX concerns, respond with: UX ISSUES\n"
+        f"Then list each concern with a specific fix.\n"
+        f"Be concise — under 200 words.\n\n"
+        f"```diff\n{diff_text}\n```"
+    )
+
+    review = _call_claude(prompt, timeout=120)
+    if not review:
+        return {"status": "skipped", "review": ""}
+
+    if "UX ISSUES" in review.upper():
+        print(f"  [UX Review] Issues flagged:")
+        for line in review.splitlines():
+            if line.strip():
+                print(f"    {line.strip()}")
+        if log_fn:
+            log_fn(
+                ctx,
+                f"\nRULE: [UX REVIEW] Session #{session_num} — "
+                f"issues: {review[:300]}\n",
+            )
+        return {"status": "issues", "review": review}
+
+    print(f"  [UX Review] PASS")
+    return {"status": "pass", "review": review}
 
 
 # ── Quick test ───────────────────────────────────────────────────────
