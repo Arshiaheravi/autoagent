@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Dashboard component renderers — comparison table, replay timeline, sparkline SVG."""
+"""Dashboard component renderers — comparison table, replay timeline, sparkline SVG, health endpoint."""
+import json
+import time
+from datetime import date
+from pathlib import Path
 
 
 def render_replay_html(project_name: str, session_id: int, events: list[dict]) -> str:
@@ -202,3 +206,59 @@ td{{padding:0.7rem;border-bottom:1px solid #1a1a2a;font-size:0.9rem;}}
 {rows}
 </table>
 </body></html>"""
+
+
+# Module-level start time for uptime calculation
+_START_TIME = time.monotonic()
+
+
+def get_health_data() -> dict:
+    """Return system health vitals as a dict — pure function over registry state.
+
+    Keys: uptime_seconds, sessions_today, tests_passing, daily_cost, active_projects.
+    """
+    from registry import list_projects, get
+
+    projects = list_projects()
+    today_str = date.today().isoformat()
+    sessions_today = 0
+    tests_passing = 0
+    daily_cost = 0.0
+
+    for p in projects:
+        try:
+            ctx = get(p["name"])
+        except KeyError:
+            continue
+
+        # Count today's sessions
+        if ctx.sessions_file.exists():
+            try:
+                sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
+                for s in sessions:
+                    if s.get("date") == today_str:
+                        sessions_today += 1
+                # Latest test count from most recent session with test data
+                for s in reversed(sessions):
+                    after = s.get("tests", {}).get("after")
+                    if after is not None:
+                        tests_passing += after
+                        break
+            except Exception:
+                pass
+
+        # Daily cost from budget file
+        if ctx.budget_file.exists():
+            try:
+                budget = json.loads(ctx.budget_file.read_text(encoding="utf-8"))
+                daily_cost += budget.get(today_str, 0.0)
+            except Exception:
+                pass
+
+    return {
+        "uptime_seconds": round(time.monotonic() - _START_TIME, 1),
+        "sessions_today": sessions_today,
+        "tests_passing": tests_passing,
+        "daily_cost": round(daily_cost, 2),
+        "active_projects": len(projects),
+    }

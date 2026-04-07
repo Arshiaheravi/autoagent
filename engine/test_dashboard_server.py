@@ -508,3 +508,47 @@ def test_dashboard_error_no_stack_trace(project_with_sessions):
         conn.close()
     finally:
         server.shutdown()
+
+
+# ── Health endpoint ──
+
+def test_health_endpoint_returns_json(project_with_sessions):
+    """GET /health returns JSON with uptime, sessions_today, tests_passing, daily_cost, active_projects."""
+    from dashboard_components import get_health_data
+    data = get_health_data()
+    assert isinstance(data, dict)
+    for key in ("uptime_seconds", "sessions_today", "tests_passing", "daily_cost", "active_projects"):
+        assert key in data, f"Missing key: {key}"
+    assert isinstance(data["active_projects"], int)
+    assert data["active_projects"] >= 1  # project_with_sessions registered one
+    assert isinstance(data["uptime_seconds"], (int, float))
+    assert isinstance(data["daily_cost"], (int, float))
+    assert isinstance(data["sessions_today"], int)
+    assert isinstance(data["tests_passing"], int)
+
+
+def test_health_endpoint_includes_cost(tmp_path):
+    """Health data reflects daily cost from budget file."""
+    from dashboard_components import get_health_data
+    proj = tmp_path / "costproj"
+    proj.mkdir()
+    ctx = registry.register("costproj", proj)
+    ctx.ensure_dirs()
+    (ctx.project_home / "PROJECT.md").write_text("# Test")
+    today = __import__("datetime").date.today().isoformat()
+    ctx.budget_file.write_text(json.dumps({today: 1.50}), encoding="utf-8")
+    data = get_health_data()
+    assert data["daily_cost"] >= 1.50
+
+
+def test_health_endpoint_no_projects(tmp_path):
+    """Health data works with zero registered projects."""
+    # Clear registry
+    import registry as reg
+    agency_file = reg.AGENCY_HOME / "agency.json"
+    agency_file.write_text(json.dumps({"projects": {}}), encoding="utf-8")
+    from dashboard_components import get_health_data
+    data = get_health_data()
+    assert data["active_projects"] == 0
+    assert data["sessions_today"] == 0
+    assert data["daily_cost"] == 0.0
