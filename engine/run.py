@@ -222,6 +222,22 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             try: __import__("retry").save_last_error(ctx.memory_dir, _err_lines)
             except Exception: pass
 
+        # Model fallback: if Claude hit rate limits, route to best model for this task
+        if not success:
+            error_text = "\n".join(_err_lines[-10:])
+            try:
+                from model_fallback import is_rate_limit_error, run_fallback
+                if is_rate_limit_error(error_text):
+                    fb_ok, fb_model, fb_response = run_fallback(
+                        boot_prompt, task_type=session_type, timeout=300,
+                    )
+                    if fb_ok:
+                        print(fb_response, flush=True)
+                        success = True
+                        logger.info("Fallback to %s succeeded for %s task", fb_model, session_type)
+            except Exception as fb_err:
+                logger.warning("Model fallback failed: %s", fb_err)
+
         # Check if agent was stuck in a loop
         if frustration and frustration.is_stuck():
             fs = frustration.summary()

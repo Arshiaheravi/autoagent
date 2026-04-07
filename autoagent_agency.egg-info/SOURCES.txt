@@ -26,6 +26,7 @@ engine/creative_brief.py
 engine/dashboard_components.py
 engine/dashboard_html.py
 engine/dashboard_server.py
+engine/diff_summary.py
 engine/director.py
 engine/director_ai.py
 engine/director_commands.py
@@ -47,6 +48,7 @@ engine/red_bridge.py
 engine/red_intel.py
 engine/registry.py
 engine/registry_utils.py
+engine/retry.py
 engine/run.py
 engine/runner.py
 engine/self_improve.py
@@ -56,6 +58,7 @@ engine/session_helpers.py
 engine/session_hooks.py
 engine/subagent.py
 engine/task_graph.py
+engine/task_splitter.py
 engine/telegram_intake.py
 engine/test_agency_db.py
 engine/test_agent_memory.py
@@ -69,6 +72,7 @@ engine/test_dashboard.py
 engine/test_dashboard_components.py
 engine/test_dashboard_html.py
 engine/test_dashboard_server.py
+engine/test_diff_summary.py
 engine/test_director.py
 engine/test_dream.py
 engine/test_event_emitter.py
@@ -85,6 +89,7 @@ engine/test_packaging.py
 engine/test_post_session.py
 engine/test_red_bridge.py
 engine/test_registry.py
+engine/test_retry.py
 engine/test_run.py
 engine/test_run_sessions.py
 engine/test_runner.py
@@ -93,6 +98,7 @@ engine/test_session_analytics.py
 engine/test_session_helpers.py
 engine/test_subagent.py
 engine/test_task_graph.py
+engine/test_task_splitter.py
 engine/test_test_gap_detector.py
 engine/test_usage.py
 engine/test_worktree.py

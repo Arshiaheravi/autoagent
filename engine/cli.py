@@ -280,6 +280,27 @@ def cmd_usage(args):
         show_usage_all(period)
 
 
+def cmd_fallback(args):
+    """Show fallback model status and task routing."""
+    from model_fallback import get_fallback_status, TASK_ROUTING
+    status = get_fallback_status()
+    print("\n  Model Fallback — Task-Aware Routing")
+    print("  ────────────────────────────────────")
+    print("  Primary: Claude Opus (Max plan)")
+    print()
+    for label, info in status.items():
+        icon = "●" if info["state"] == "ready" else "○"
+        print(f"  {icon} {label:<18} — {info['strengths']}")
+    print()
+    print("  Task routing (when Claude is unavailable):")
+    for task, chain in TASK_ROUTING.items():
+        labels = [f"{m.split('-')[0].upper()}" for m in chain]
+        print(f"    {task:<12} → {' → '.join(labels)}")
+    print()
+    print("  Set keys: GEMINI_API_KEY, OPENAI_API_KEY, DEEPSEEK_API_KEY")
+    print()
+
+
 def main():
     args = sys.argv[1:]
 
@@ -308,6 +329,7 @@ def main():
         "red": lambda: cmd_red(rest),
         "flags": lambda: cmd_flags(rest),
         "usage": lambda: cmd_usage(rest),
+        "fallback": lambda: cmd_fallback(rest),
     }
 
     if cmd in commands:
