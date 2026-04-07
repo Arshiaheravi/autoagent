@@ -78,6 +78,61 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
         return ""
 
 
+def _call_gemini(prompt: str, timeout: int = 60) -> str:
+    """Call Google Gemini 2.5 Pro via API. Returns text response."""
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        logger.debug("GEMINI_API_KEY not set — skipping Gemini council member")
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}",
+            headers={"Content-Type": "application/json"},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"maxOutputTokens": 600, "temperature": 0.7},
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        candidates = data.get("candidates", [])
+        if candidates:
+            parts = candidates[0].get("content", {}).get("parts", [])
+            if parts:
+                return parts[0].get("text", "").strip()
+        return ""
+    except Exception as e:
+        logger.warning("Gemini council call failed: %s", e)
+        return ""
+
+
+def _call_deepseek(prompt: str, timeout: int = 60) -> str:
+    """Call DeepSeek V3 via API. Returns text response."""
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if not api_key:
+        logger.debug("DEEPSEEK_API_KEY not set — skipping DeepSeek council member")
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.deepseek.com/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "deepseek-chat",
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 600,
+                "temperature": 0.7,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    except Exception as e:
+        logger.warning("DeepSeek council call failed: %s", e)
+        return ""
+
+
 # ── Personas ────────────────────────────────────────────────────────
 
 PERSONAS = {
@@ -118,6 +173,27 @@ PERSONAS = {
             "What's the minimum viable version? Give a concrete recommendation with conditions."
         ),
     },
+    "gemini": {
+        "name": "Gemini",
+        "backend": "gemini",
+        "prompt": (
+            "You are a senior architect reviewing from a different AI system (Google Gemini). "
+            "Focus on architectural soundness, scalability concerns, and logic errors that "
+            "other reviewers might miss due to shared training biases. "
+            "You bring a fundamentally different perspective — use it. "
+            "Be specific and constructive."
+        ),
+    },
+    "deepseek": {
+        "name": "DeepSeek",
+        "backend": "deepseek",
+        "prompt": (
+            "You are a code-focused reviewer from a different AI system (DeepSeek). "
+            "Focus on: algorithmic correctness, performance implications, edge cases "
+            "in data handling, and potential runtime errors. You excel at finding "
+            "subtle bugs in logic and data flow. Be precise and cite line numbers."
+        ),
+    },
     "ux": {
         "name": "UX Reviewer",
         "backend": "claude",
@@ -148,17 +224,22 @@ CHAIRMAN_PROMPT = (
 # ── Stage 1: Collect perspectives ────────────────────────────────────
 
 def _stage1_collect(question: str, context: str = "") -> list[dict]:
-    """Ask each persona the same question. Routes to Claude CLI or OpenAI API."""
+    """Ask each persona the same question. Routes to the appropriate backend."""
     results = []
     ctx = f"\n\nContext:\n{context}" if context else ""
+
+    backend_dispatch = {
+        "claude": _call_claude,
+        "openai": _call_codex,
+        "gemini": _call_gemini,
+        "deepseek": _call_deepseek,
+    }
 
     for key, persona in PERSONAS.items():
         prompt = f"{persona['prompt']}\n\nQuestion: {question}{ctx}\n\nRespond concisely (under 200 words)."
         backend = persona.get("backend", "claude")
-        if backend == "openai":
-            response = _call_codex(prompt)
-        else:
-            response = _call_claude(prompt)
+        call_fn = backend_dispatch.get(backend, _call_claude)
+        response = call_fn(prompt)
         if response:
             results.append({
                 "persona": key,

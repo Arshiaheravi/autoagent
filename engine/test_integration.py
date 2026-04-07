@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Integration tests — full intake -> run cycle."""
 import json
+import os
 import shutil
 import pytest
 from pathlib import Path
@@ -509,3 +510,60 @@ def test_ux_review_skips_non_frontend(tmp_path, isolated_agency_home):
 
         result = ux_review(ctx, session_num=1)
         assert result["status"] == "skipped"
+
+
+# ── Multi-model backend dispatch ──────────────────────────────
+
+def test_stage1_routes_to_correct_backends(isolated_agency_home):
+    """_stage1_collect dispatches to the right backend for each persona."""
+    from council import _stage1_collect
+
+    calls = {"claude": [], "codex": [], "gemini": [], "deepseek": []}
+
+    def mock_claude(prompt, **kw):
+        calls["claude"].append(True)
+        return "Claude response"
+
+    def mock_codex(prompt, **kw):
+        calls["codex"].append(True)
+        return "Codex response"
+
+    def mock_gemini(prompt, **kw):
+        calls["gemini"].append(True)
+        return "Gemini response"
+
+    def mock_deepseek(prompt, **kw):
+        calls["deepseek"].append(True)
+        return "DeepSeek response"
+
+    with patch("council._call_claude", mock_claude), \
+         patch("council._call_codex", mock_codex), \
+         patch("council._call_gemini", mock_gemini), \
+         patch("council._call_deepseek", mock_deepseek):
+        results = _stage1_collect("Test question")
+
+    backends_used = {r["backend"] for r in results}
+    assert "claude" in backends_used
+    assert "openai" in backends_used
+    assert "gemini" in backends_used
+    assert "deepseek" in backends_used
+    assert len(calls["claude"]) >= 1
+    assert len(calls["codex"]) >= 1
+    assert len(calls["gemini"]) >= 1
+    assert len(calls["deepseek"]) >= 1
+
+
+def test_gemini_graceful_skip_no_key(isolated_agency_home):
+    """_call_gemini returns empty string when no API key set."""
+    from council import _call_gemini
+    with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+        result = _call_gemini("test")
+        assert result == ""
+
+
+def test_deepseek_graceful_skip_no_key(isolated_agency_home):
+    """_call_deepseek returns empty string when no API key set."""
+    from council import _call_deepseek
+    with patch.dict(os.environ, {"DEEPSEEK_API_KEY": ""}, clear=False):
+        result = _call_deepseek("test")
+        assert result == ""
