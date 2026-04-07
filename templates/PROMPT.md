@@ -136,6 +136,8 @@ If no criterion exists, stop looping after 2 retries and log the blocker to curr
 
 **Doom-loop fingerprinting** (Source: production agent loop patterns + opencode PR #12623): Track the last tool call name + error class. If the same (tool, error) pair repeats 3 times, you are in a doom loop — stop retrying the same approach. Instead: (1) write `BLOCKED: [tool] × [error] × 3` to current_task.md, (2) try a fundamentally different approach or (3) skip the step and move on. No-progress detection: if 3 consecutive tool calls produce no new information (same output hash), treat it as a loop.
 
+**Error count escalation** (Source: arxiv 2503.12374 — resolution rate drops from 58.6% at 1-2 errors to 22.6% at 20+): Track distinct execution errors (test failures, import errors, runtime exceptions) during a task. At 5+ distinct errors: stop implementation, write remaining errors to current_task.md, and split the task into 2-3 smaller subtasks in backlog. Progressive error accumulation signals the task is too complex for a single session — splitting early recovers more value than grinding through.
+
 ## IF NO RELEVANT SKILL EXISTS
 Create `.autoagent/skills/[tasktype].md` with rules you discover while working.
 Example: if you hit a tricky database migration pattern, write `skills/database.md`.
