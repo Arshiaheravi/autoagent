@@ -15,10 +15,12 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
 from registry import ProjectContext
+from retry import should_retry, read_last_error
 
 logger = logging.getLogger(__name__)
 
@@ -147,7 +149,20 @@ def launch_with_retry(ctx: ProjectContext, session_type: str,
     if success:
         return True
 
-    # Only retry work sessions
+    # Rate-limit backoff: retry with exponential wait before escalating
+    last_err = read_last_error(ctx.memory_dir)
+    for attempt in range(3):
+        do_retry, wait = should_retry(1, attempt, last_err)
+        if not do_retry:
+            break
+        print(f"  [Launcher] Rate limit detected — waiting {wait}s (attempt {attempt + 1}/3)...")
+        time.sleep(wait)
+        success = run_fn(ctx, session_type, session_num)
+        if success:
+            return True
+        last_err = read_last_error(ctx.memory_dir)
+
+    # Only retry work sessions with repair
     if session_type != "work":
         return False
 

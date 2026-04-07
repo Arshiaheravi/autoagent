@@ -140,6 +140,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         except Exception: pass
 
     proc = None
+    _err_lines: list[str] = []
     mode = ctx.config.get("mode", "cli")
     run_cwd = str(worktree_dir) if worktree_dir else str(ctx.project_root)
     try:
@@ -214,8 +215,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             except Exception:
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)
+                    _err_lines.append(raw)
         proc.wait()
         success = proc.returncode == 0
+        if not success and _err_lines:
+            try: __import__("retry").save_last_error(ctx.memory_dir, _err_lines)
+            except Exception: pass
 
         # Check if agent was stuck in a loop
         if frustration and frustration.is_stuck():
@@ -279,11 +284,10 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         from post_session import run_post_session_hooks
         run_post_session_hooks(ctx, session_num, session_type, success, agent_name=agent_name or "")
 
-        emit_event(ef, project=ctx.name, session=session_num, type="session_end",
-                   success=success, agent=agent_name)
+        emit_event(ef, project=ctx.name, session=session_num, type="session_end", success=success, agent=agent_name)
         return success
     except KeyboardInterrupt:
-        print("\n  [AutoAgent] Stopping session... (task steps saved in current_task.md — will resume next run)")
+        print("\n  [AutoAgent] Stopping... (current_task.md preserved)")
         if proc:
             proc.terminate()
             try: proc.wait(timeout=5)
@@ -291,7 +295,5 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         raise
     finally:
         if locked:
-            try:
-                unlock_ctx_instruction_files(ctx)
-            except Exception:
-                pass
+            try: unlock_ctx_instruction_files(ctx)
+            except Exception: pass
