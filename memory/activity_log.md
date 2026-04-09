@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 04:00 — SESSION #251 — FEATURE
+DONE: Added soil amendment calculator at /calculadora-suelo — pure calculation engine for organic amendments (lime, sulfur, compost, blood meal, bone meal, wood ash) with kg/ha quantities and MXN costs. POST /api/intel/soil-amendment endpoint. Frontend with dual-column form + results cards.
+IMPACT: Precision agriculture tool farmers can use TODAY — input soil lab results, get organic amendment prescriptions with quantities and costs. Concrete value delivery beyond monitoring.
+FILES: src/cultivos/services/intelligence/soil_amendment.py, src/cultivos/models/soil_amendment.py, src/cultivos/api/intel.py, src/cultivos/app.py, frontend/calculadora-suelo.html, frontend/calculadora-suelo.js, tests/test_soil_amendment.py
+
 ## 2026-04-09 03:00 — SESSION #250 — FEATURE
 DONE: Added cooperative management at /cooperativa — Cooperative ORM, CRUD API, dashboard with aggregate health/hectares/fields across member farms, frontend page with stats cards and farm detail grid.
 IMPACT: FODECIJAL and Impulsora reviewers see the platform serves organized farmer groups, not just individuals. Cooperatives aggregate farms for regional-scale impact metrics.

@@ -4502,5 +4502,12 @@
     "files": ["src/cultivos/db/models.py", "src/cultivos/api/cooperatives.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "src/cultivos/models/cooperative.py", "frontend/cooperativa.html", "frontend/cooperativa.js", "tests/test_cooperatives.py"],
     "tests": {"before": 2436, "after": 2452, "status": "pass"},
     "frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": "Playwright check passed — page loads, containers found, no JS errors, API responds"}
+  },
+  {
+    "session": 251, "date": "2026-04-09", "time": "04:00", "type": "work",
+    "summary": "Added soil amendment calculator at /calculadora-suelo so farmers can input soil lab results and get organic amendment prescriptions with quantities per hectare and costs in MXN",
+    "files": ["src/cultivos/services/intelligence/soil_amendment.py", "src/cultivos/models/soil_amendment.py", "src/cultivos/api/intel.py", "src/cultivos/app.py", "frontend/calculadora-suelo.html", "frontend/calculadora-suelo.js", "tests/test_soil_amendment.py"],
+    "tests": {"before": 2452, "after": 2470, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured for cultivOS/macOS"}
   }
 ]

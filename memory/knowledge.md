@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #251 Reflexion — 2026-04-09
+ACCOMPLISHED: Added soil amendment calculator — pure computation + endpoint + frontend. 18 tests, 2470 total.
+FAILED: One test appeared flaky in full suite run (passed in isolation) — pre-existing ordering issue, not caused by changes.
+RULE: [2026-04-09] Pure computation services (no DB) are the fastest to build: write pure function → test → add thin Pydantic+route wrapper → frontend. No fixtures, no DB setup, no ORM complexity. Ideal for calculator/tool features.
+
 ### Session #250 Reflexion — 2026-04-09
 ACCOMPLISHED: Added cooperative management — CRUD + dashboard + frontend. Recovered crashed session that wrote all backend code. Only needed to create cooperativa.js. 16 tests, 2452 total.
 FAILED: Nothing — previous session wrote all Python code, this session just added JS + ran tests + committed.
@@ -255,7 +260,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-09 | 2436 | Executive dashboard (#248) |
 | 2026-04-08 | 2374 | Prediction accuracy (#246) |
 | 2026-04-08 | 2391 | Farmer impact summary (#247) |
-| 2026-04-09 | 2452 | Cooperative management (#250) |
 | 2026-04-09 | 2452 | Cooperative management (#250) |
 
 

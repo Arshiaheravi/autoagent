@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-09
+- **[SESSION #251] Soil amendment calculator at /calculadora-suelo** — Pure calculation engine for organic amendments (lime, sulfur, compost, blood meal, bone meal, wood ash) with quantities per hectare and cost in MXN. 18 tests.
 - **[SESSION #250] Cooperative management at /cooperativa** — CRUD endpoints, dashboard aggregation (health/hectares/fields across member farms), frontend page with stats cards and farm detail cards. 16 tests.
 - **[SESSION #249] Ontario Canada expansion** — 3 demo farms, 3 organic fertilizers, 4 ancestral methods, full Ontario phenology calendar with frost warnings. Ghost session recovery.
 

@@ -14,12 +14,6 @@
 - Tests: upload works, metadata stored, analysis returns, invalid image rejected
 - WHY: Shows FODECIJAL the platform is ready for computer vision — even without full ML, the infrastructure and data pipeline are built.
 
-### 112. Soil amendment calculator at /calculadora-suelo
-- NEW endpoint: POST /api/intel/soil-amendment — given current soil pH/NPK/OM and target values, calculate required organic amendments (compost, lime, bone meal) with quantities per hectare
-- Frontend page with input form + results display showing amendment prescriptions
-- Tests: calculation accuracy with known inputs, endpoint returns prescriptions, page renders
-- WHY: Precision agriculture tool that farmers can use TODAY — concrete value delivery beyond monitoring.
-
 ### 113. Weather alert integration — severe weather warnings
 - NEW endpoint: GET /api/farms/{id}/weather-alerts — check forecast for frost, hail, extreme heat, heavy rain thresholds → generate warnings with protective action recommendations
 - Frontend section on existing /clima page showing active warnings
