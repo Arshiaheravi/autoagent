@@ -1,5 +1,72 @@
 # Activity Log
 
+## 2026-04-08 20:50 — SESSION #242 — FEATURE
+DONE: Added health trajectory page at /trayectoria — Chart.js health timeline with treatment markers, stats strip (current score, trend, projection, range), treatment correlation cards with before/after health deltas. Fixed HealthScoreOut.trend to accept None.
+IMPACT: Farmers and FODECIJAL reviewers see longitudinal field health with treatment impact — "Composta improved health by +8 points" visual proof that recommendations work.
+FILES: frontend/trayectoria.html, frontend/trayectoria.js, tests/test_trayectoria_page.py, src/cultivos/app.py, src/cultivos/models/health.py
+
+## 2026-04-08 — SESSION #241 — META
+DONE: Backfilled 22 ghost sessions (#219-#240), updated test count (1770→2305), cleared completed backlog, replenished with new tasks.
+IMPACT: Restored session continuity. All backlog tasks #97-#105 confirmed complete. Platform: 50+ frontend pages, 2305 tests.
+
+## 2026-04-07 — SESSIONS #235-#240 — FEATURES (GHOST — backfilled batch)
+DONE: Page tests for /clima /comparar /resumen (60 tests), WhatsApp demo simulator at /whatsapp-demo, drone fleet status at /flota, security headers middleware (HSTS/CSP/XSS), alert history timeline at /historial-alertas, data export center at /exportar.
+IMPACT: Test debt closed, security hardened, demo features for FODECIJAL, data export capability.
+
+## 2026-04-07 07:52 — SESSION #234 — FEATURE (GHOST — backfilled)
+DONE: Added extended metrics to farm comparison page /comparar — soil organic matter, carbon CO2e, alerts count, data completeness per farm.
+IMPACT: Side-by-side farm comparison now includes regenerative and data quality metrics — richer FODECIJAL demo.
+FILES: frontend/comparar.js, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_compare_extended_metrics.py
+
+## 2026-04-07 04:00 — SESSION #233 — FEATURE (GHOST — backfilled)
+DONE: Added API health dashboard at /api-status with GET /api/system/health-detailed — system status, endpoint counts, DB connectivity.
+IMPACT: FODECIJAL grant reviewers can verify platform is operational with a single page showing all system health indicators.
+FILES: frontend/api-status.html, frontend/api-status.js, src/cultivos/api/system_health.py, src/cultivos/app.py, tests/test_api_status_page.py, tests/test_system_health.py
+
+## 2026-04-06 23:12 — SESSION #232 — FEATURE (GHOST — backfilled)
+DONE: Added guided FODECIJAL demo flow at /demo-fodecijal — 8-step walkthrough with progress tracker and completion checkmarks.
+IMPACT: Grant reviewers get a structured tour of the platform's capabilities instead of navigating blindly.
+FILES: frontend/demo-fodecijal.html, frontend/demo-fodecijal.js, src/cultivos/app.py, tests/test_demo_fodecijal_page.py
+
+## 2026-04-06 20:10 — SESSION #231 — FEATURE (GHOST — backfilled)
+DONE: Added FODECIJAL grant narrative PDF at /api/reports/fodecijal with frontend page at /reporte-fodecijal — auto-generated technical report.
+IMPACT: Automated grant-ready report generation — saves hours of manual writing for FODECIJAL application.
+FILES: frontend/reporte-fodecijal.html, src/cultivos/api/fodecijal_report.py, src/cultivos/services/reports.py, tests/test_fodecijal_report.py
+
+## 2026-04-06 12:20 — SESSION #230 — FEATURE (GHOST — backfilled)
+DONE: Expanded demo seed data to 5 Jalisco farms with full data pipeline — flight logs, microbiome, alerts, feedback, map boundaries.
+IMPACT: FODECIJAL demo has realistic multi-farm data showing the full platform capability.
+FILES: scripts/seed_demo.py, tests/test_demo_seed_endpoint.py, tests/test_seed_demo.py
+
+## 2026-04-05 21:54 — SESSION #229 — FEATURE (GHOST — backfilled)
+DONE: Added 3-year rotation planner with soil OM projections and milpa system at /api/farms/{id}/fields/{id}/rotation/multi-year with timeline on /rotacion.
+IMPACT: Multi-year regenerative planning with milpa system — shows cultivOS does long-term strategy, not just reactive monitoring.
+FILES: frontend/rotation.html, frontend/rotation.js, src/cultivos/api/rotation.py, src/cultivos/models/rotation.py, src/cultivos/services/intelligence/rotation.py, tests/test_multi_year_rotation.py, tests/test_rotation_page.py
+
+## 2026-04-05 14:51 — SESSION #228 — FEATURE (GHOST — backfilled)
+DONE: Added treatment trust scores at /api/intel/treatment-trust with frontend page at /confianza-tratamientos — farmer feedback aggregation.
+IMPACT: Trust-scored treatments from actual farmer feedback — proves platform learns from real-world usage for FODECIJAL.
+FILES: frontend/confianza-tratamientos.html, frontend/confianza-tratamientos.js, src/cultivos/api/intel.py, src/cultivos/models/feedback.py, src/cultivos/services/intelligence/feedback_aggregation.py, tests/test_confianza_page.py, tests/test_treatment_trust.py
+
+## 2026-04-03 22:35 — SESSION #227 — FEATURE (GHOST — backfilled)
+DONE: Added alert analytics endpoint at /api/alerts/analytics with delivery metrics, engagement KPIs, and farm reach on /historial-alertas.
+IMPACT: Alert effectiveness tracking — proves the platform's notification system drives farmer action.
+FILES: frontend/historial-alertas.html, frontend/historial-alertas.js, src/cultivos/api/alert_history.py, src/cultivos/models/alert.py, tests/test_alert_analytics.py
+
+## 2026-04-03 17:22 — SESSION #226 — FEATURE (GHOST — backfilled)
+DONE: Added ROI and payback analysis to intervention scoring — economic cost-benefit per treatment in MXN/ha.
+IMPACT: Economic justification for regenerative treatments — shows farmers and FODECIJAL the ROI of organic methods.
+FILES: frontend/intervenciones.js, src/cultivos/models/intervention_score.py, src/cultivos/services/intelligence/intervention_score.py, tests/test_intervention_score.py
+
+## 2026-04-03 14:13 — SESSION #225 — FEATURE (GHOST — backfilled)
+DONE: Added platform overview page at /plataforma — categorized grid of all 50 cultivOS pages with search and category filter.
+IMPACT: Single entry point for navigating the entire platform — useful for FODECIJAL demo and new users.
+FILES: frontend/plataforma.html, frontend/plataforma.js, src/cultivos/app.py, tests/test_plataforma_page.py
+
+## 2026-04-01 — SESSIONS #219-#224 — FEATURES (GHOST — backfilled batch)
+DONE: Portfolio report generation at /reportes, global treatment effectiveness at /efectividad-global, knowledge discovery enhancement at /conocimiento, global data completeness at /completitud-global, crop phenology calendar at /calendario, interactive field map at /mapa.
+IMPACT: Cross-farm reporting, global dashboards, and interactive map — platform-level views beyond single-farm analysis.
+
 ## 2026-03-31 — SESSION #218 — META SESSION
 IMPROVED: Pruned knowledge.md 30KB→15KB (removed cross-project rules, condensed competitor intel, compressed Maya milpa data, archived reflexion entries, trimmed test suite history). Trimmed activity_log.md 18.7KB→13.8KB (archived sessions #170-#178). Consolidated 3 new rules from reflexions into main sections. Removed stale METRIC line.
 PATTERNS FOUND: No systemic failures in last 10 sessions — frontend page pattern and API endpoint pattern are fully optimized. Main maintenance need is knowledge.md/activity_log context bloat from accumulated sessions.

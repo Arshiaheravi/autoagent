@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #242 Reflexion — 2026-04-08
+ACCOMPLISHED: Added /trayectoria page — health trajectory with treatment correlation, 25 tests, 2330 total.
+FAILED: Previous session crashed before staging. HealthScoreOut.trend was non-optional but ORM records created without trend have None. Fixed by making it `str | None`.
+RULE: [2026-04-08] HealthScoreOut.trend must be `str | None` — ORM records created manually (not via compute endpoint) may have None trend. Always check Pydantic schema optionality vs ORM column nullability when model_validate fails.
+
 ### Archived Reflexions (#191-#217)
 All sessions completed successfully. Key rules already consolidated above. Notable:
 - #213: TreatmentRecord/FarmerFeedback fixture gotcha → consolidated rule above
@@ -203,5 +208,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-03-29 | 1250 | Onboarding wizard (#172) |
 | 2026-03-29 | 1605 | Seasonal comparison (#193) |
 | 2026-03-31 | 1770 | Regional intelligence (#217) |
+| 2026-04-07 | 2305 | Ghost backfill #225-#234 |
+| 2026-04-08 | 2330 | Health trajectory page (#242) |
 
 

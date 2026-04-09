@@ -1,5 +1,39 @@
 # Done
 
+## 2026-04-08
+- **[SESSION #242] Health trajectory page at /trayectoria** — Chart with health timeline + treatment markers, stats strip, treatment correlation cards with before/after deltas. 25 tests.
+- **[SESSION #241] META — Ghost commit backfill + backlog replenish** — Backfilled 22 ghost sessions (#219-#240), updated test count (2305), replenished backlog
+
+## 2026-04-07
+- **[SESSION #240] Data export center** — CSV/PDF downloads at /exportar with category/format selectors
+- **[SESSION #239] Alert history timeline** — Chronological alert view at /historial-alertas with filters
+- **[SESSION #238] Security headers middleware** — X-Content-Type-Options, X-Frame-Options, HSTS, CSP on all responses
+- **[SESSION #237] Drone fleet status page** — 3 drone cards at /flota with battery, flight hours, maintenance
+- **[SESSION #236] WhatsApp demo simulator** — Mock farmer-AI chat at /whatsapp-demo for FODECIJAL demo
+- **[SESSION #235] Page tests for /clima, /comparar, /resumen** — 60 new tests closing ghost commit test debt
+- **[SESSION #234] Extended farm comparison metrics** — Added soil OM, carbon CO2e, alerts, completeness to /comparar page
+- **[SESSION #233] API health dashboard** — System status page at /api-status with GET /api/system/health-detailed
+
+## 2026-04-06
+- **[SESSION #232] Guided FODECIJAL demo flow** — 8-step walkthrough at /demo-fodecijal with progress tracker
+- **[SESSION #231] FODECIJAL grant narrative PDF** — Auto-generated technical report at /reporte-fodecijal
+- **[SESSION #230] Demo seed data expansion** — 5 Jalisco farms with full data pipeline for FODECIJAL demo
+
+## 2026-04-05
+- **[SESSION #229] 3-year rotation planner** — Multi-year crop rotation with soil OM projections and milpa system
+- **[SESSION #228] Treatment trust scores** — Farmer feedback aggregation at /confianza-tratamientos
+
+## 2026-04-03
+- **[SESSION #227] Alert analytics endpoint** — Delivery metrics and engagement KPIs at /api/alerts/analytics
+- **[SESSION #226] ROI and payback analysis** — Economic cost-benefit per treatment in MXN/ha on intervention scoring
+- **[SESSION #225] Platform overview page** — Categorized grid of all 50 pages at /plataforma with search
+- **[SESSION #224] Interactive field map** — Leaflet.js map at /mapa with farm markers, health-coded field polygons, farm filter
+- **[SESSION #223] Crop phenology calendar** — Gantt-like growth stage timelines per crop at /calendario
+- **[SESSION #222] Global data completeness dashboard** — Cross-farm data gap table at /completitud-global with state filter
+- **[SESSION #221] Knowledge discovery enhancement** — Category filter, stats strip, unified search on /conocimiento
+- **[SESSION #220] Global treatment effectiveness dashboard** — Chart.js bar chart at /efectividad-global with crop/region filters
+- **[SESSION #219] Portfolio report generation page** — Farm multi-select PDF download at /reportes
+
 ## 2026-03-29
 - **[SESSION #167] Meta session** — Fixed meta push branch (master→V2), fixed test history ordering, pruned knowledge.md, added 4 backlog tasks (#90-93)
 - **[SESSION #166] Treatment effectiveness cards** — Before/after health comparison per applied treatment on field page, with delta display and status badges (10 new tests, 1178 total)

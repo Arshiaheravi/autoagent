@@ -4436,5 +4436,15 @@
     "files": ["engine/dashboard_components.py", "engine/dashboard_html.py", "engine/dashboard_server.py", "engine/test_dashboard_components.py"],
     "tests": {"before": 527, "after": 531, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No running server, HTML-only dashboard"}
+  },
+  {
+    "session": 242,
+    "date": "2026-04-08",
+    "time": "20:50",
+    "type": "work",
+    "summary": "Added health trajectory page at /trayectoria so farmers see how field health changes over time and which treatments helped most",
+    "files": ["frontend/trayectoria.html", "frontend/trayectoria.js", "tests/test_trayectoria_page.py", "src/cultivos/app.py", "src/cultivos/models/health.py"],
+    "tests": {"before": 2305, "after": 2330, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
   }
 ]
