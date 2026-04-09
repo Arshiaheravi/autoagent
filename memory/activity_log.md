@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 03:00 — SESSION #250 — FEATURE
+DONE: Added cooperative management at /cooperativa — Cooperative ORM, CRUD API, dashboard with aggregate health/hectares/fields across member farms, frontend page with stats cards and farm detail grid.
+IMPACT: FODECIJAL and Impulsora reviewers see the platform serves organized farmer groups, not just individuals. Cooperatives aggregate farms for regional-scale impact metrics.
+FILES: src/cultivos/db/models.py, src/cultivos/api/cooperatives.py, src/cultivos/api/__init__.py, src/cultivos/app.py, src/cultivos/models/cooperative.py, frontend/cooperativa.html, frontend/cooperativa.js, tests/test_cooperatives.py
+
 ## 2026-04-09 02:00 — SESSION #249 — FEATURE
 DONE: Recovered ghost session — Ontario Canada expansion. 3 demo farms (Chatham-Kent corn/soy, Niagara orchard/vineyard, Elgin mixed), 3 organic fertilizers (cattle compost, wood ash, cover crop mix), 4 ancestral methods (cover cropping, corn-soy-wheat rotation, companion planting, windbreaks), full Ontario phenology calendar with frost warnings for corn, soy, wheat, apple, grape.
 IMPACT: cultivOS now covers both target markets (Jalisco + Ontario). Strengthens Impulsora application by showing cross-border scalability.

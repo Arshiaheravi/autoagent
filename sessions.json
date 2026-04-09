@@ -4495,5 +4495,12 @@
     "files": ["scripts/seed_demo.py", "src/cultivos/db/seeds.py", "src/cultivos/services/intelligence/seasonal_calendar.py"],
     "tests": {"before": 2436, "after": 2436, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}
+  },
+  {
+    "session": 250, "date": "2026-04-09", "time": "03:00", "type": "work",
+    "summary": "Added cooperative management at /cooperativa so FODECIJAL reviewers see the platform serves organized farmer groups with aggregate health, hectares, and field counts across member farms",
+    "files": ["src/cultivos/db/models.py", "src/cultivos/api/cooperatives.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "src/cultivos/models/cooperative.py", "frontend/cooperativa.html", "frontend/cooperativa.js", "tests/test_cooperatives.py"],
+    "tests": {"before": 2436, "after": 2452, "status": "pass"},
+    "frontend": {"status": "pass", "checks": 6, "failures": 0, "notes": "Playwright check passed — page loads, containers found, no JS errors, API responds"}
   }
 ]

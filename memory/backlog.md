@@ -8,13 +8,6 @@
 
 ---
 
-### 110. Cooperative management — farmer groups at /cooperativa
-- NEW ORM: Cooperative (name, state, contact), farm belongs_to cooperative
-- Endpoints: CRUD /api/cooperatives, GET /api/cooperatives/{id}/dashboard (aggregate stats across member farms)
-- Frontend page showing cooperative list with health/carbon/economic rollups
-- Tests: CRUD, dashboard aggregation, page renders
-- WHY: FODECIJAL and Impulsora both evaluate scalability — cooperatives show the platform serves organized farmer groups, not just individuals.
-
 ### 111. Crop photo analysis endpoint (infrastructure)
 - NEW endpoint: POST /api/farms/{id}/fields/{id}/photos — accept crop photo upload, store metadata, return placeholder analysis (color histogram, basic classification)
 - ORM: FieldPhoto (field_id, filename, uploaded_at, analysis_json)

@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #250 Reflexion — 2026-04-09
+ACCOMPLISHED: Added cooperative management — CRUD + dashboard + frontend. Recovered crashed session that wrote all backend code. Only needed to create cooperativa.js. 16 tests, 2452 total.
+FAILED: Nothing — previous session wrote all Python code, this session just added JS + ran tests + committed.
+RULE: [2026-04-09] When recovering a crashed session, check ALL generated files with git status before re-implementing anything. The previous session often wrote complete backend code but crashed before the JS file or final wiring — just fill the gap and run tests.
+
 ### Session #249 Reflexion — 2026-04-09
 ACCOMPLISHED: Recovered ghost session — Ontario Canada expansion. 3 demo farms, 3 fertilizers, 4 ancestral methods, full Ontario phenology calendar. 2436 tests pass.
 FAILED: Nothing — previous session wrote complete code, this session ran tests and committed.
@@ -250,5 +255,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-09 | 2436 | Executive dashboard (#248) |
 | 2026-04-08 | 2374 | Prediction accuracy (#246) |
 | 2026-04-08 | 2391 | Farmer impact summary (#247) |
+| 2026-04-09 | 2452 | Cooperative management (#250) |
+| 2026-04-09 | 2452 | Cooperative management (#250) |
 
 
