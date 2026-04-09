@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 09:30 — SESSION #258 — FEATURE
+DONE: Added per-field prediction accuracy endpoint at GET /api/farms/{farm_id}/fields/{field_id}/predictions/accuracy — returns MAPE, resolved/pending counts, per-type breakdown, and 10 most recent snapshots scoped to one field. New compute_field_prediction_accuracy service mirrors the global shape plus field_id/field_name. 7 new tests, 2539 total.
+IMPACT: FODECIJAL scientific rigor — reviewers can audit AI prediction accuracy per individual field, not just platform-wide. Farmers see which of THEIR predictions were right. Also removed three already-implemented duplicate backlog tasks (114 soil CRUD, 116 drone flights /vuelos, 119 onboarding-status) and replenished with 5 new FODECIJAL-aligned tasks.
+FILES: src/cultivos/api/field_predictions.py, src/cultivos/api/__init__.py, src/cultivos/app.py, src/cultivos/services/intelligence/analytics.py, src/cultivos/models/intel.py, tests/test_field_prediction_accuracy.py
+
 ## 2026-04-09 09:00 — SESSION #257 — FEATURE
 DONE: Added GET /api/intel/treatment-effectiveness-by-crop?crop=maiz — Cerebro aggregates treatments applied to fields of a given crop, groups by treatment name, ranks by mean post-treatment health delta. Flags low_confidence when sample_count<2. Reuses the existing "next HealthScore after created_at" delta lookup. 6 tests, 2532 total.
 IMPACT: Directly answers Cerebro's core question for FODECIJAL: "which treatment actually worked for MY crop in MY region". Turns the analytics into a per-crop ranking that the frontend (or grant reviewers) can query with one param. Strengthens the Cerebro AI narrative for FODECIJAL application.

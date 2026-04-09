@@ -8,35 +8,11 @@
 
 ---
 
-### 114. Soil analysis CRUD at /suelo — dedicated soil lab endpoints
-- NEW endpoints: GET/POST /api/farms/{id}/fields/{id}/soil — dedicated soil analysis CRUD (SoilAnalysis ORM already exists but only used internally)
-- Frontend page at /suelo with field selector, soil history table, Chart.js pH/OM trends
-- Tests: CRUD works, history ordered by date, chart data shape
-- WHY: Soil is the foundation of regenerative agriculture — FODECIJAL reviewers need to see soil data tracked longitudinally.
-
-### 116. Drone flight log history at /vuelos — compliance and maintenance
-- NEW page at /vuelos with farm/field selector, flight log table (date, duration, battery, coverage), stats strip (total flights, total hours, total hectares)
-- Uses existing FlightLog ORM model
-- Tests: page loads, table renders, stats calculated
-- WHY: Drone compliance is a regulatory requirement — FODECIJAL reviewers see operational maturity.
-
-### 117. Alert audit trail at /historial-alertas-detalle
-- NEW endpoint: GET /api/farms/{id}/alerts/audit — query AlertLog records with filters (type, severity, date range)
-- Frontend enhancement on existing /historial-alertas with detailed timeline and severity filter
-- Tests: filter by type works, date range works, empty farm returns []
-- WHY: Shows FODECIJAL the alert system has an audit trail — accountability and transparency.
-
-### 118. Prediction vs actual comparison — AI accuracy validation
-- NEW endpoint: GET /api/farms/{id}/fields/{id}/predictions/accuracy — compare PredictionSnapshot predictions against actual outcomes
-- Frontend section on existing /precision-ia page with comparison chart
-- Tests: accuracy calc correct, handles missing actuals, chart data shape
-- WHY: FODECIJAL scientific rigor — AI that proves its predictions were right.
-
-### 119. Farm onboarding checklist endpoint
-- NEW endpoint: GET /api/farms/{id}/onboarding-status — returns checklist of what data has been collected (weather, soil, NDVI, thermal, treatments) with completion %
-- Frontend page at /onboarding-granja with progress bar and action items
-- Tests: empty farm shows 0%, farm with all data shows 100%, partial data shows correct %
-- WHY: Farmer retention — show new farms exactly what data to collect next for maximum AI value.
+### 117. Alert audit trail date-range filter
+- Extend existing GET /api/alerts/history with `start_date` and `end_date` query params (farm_id filter already exists)
+- Add date-range pickers to existing /historial-alertas frontend page
+- Tests: date range filter works, invalid dates rejected, empty range returns []
+- WHY: FODECIJAL reviewers want time-scoped audit trails — current endpoint lacks date bounds.
 
 ### 120. Regenerative scorecard export endpoint
 - NEW endpoint: GET /api/farms/{id}/regen-scorecard/export.csv — CSV of per-field regen metrics (SOC, cover crop days, synthetic inputs avoided, biodiversity score) for a given date range
@@ -55,8 +31,24 @@
 - Tests: filter combinations work, unknown problem returns [], maiz-compatible methods only returned for maiz
 - WHY: Regenerative-first ethos requires ancestral methods to be SEARCHABLE, not just listed. FODECIJAL narrative: "TEK is queryable intelligence, not a PDF".
 
+### 124. Per-farm executive summary
+- NEW endpoint: GET /api/farms/{id}/executive-summary — mirrors /api/intel/executive-summary but scoped to one farm (hectares, avg health, treatments, alerts, CO2e, 30-day activity)
+- Tests: unknown farm 404, empty farm returns zeros, populated farm aggregates correctly
+- WHY: Farmer-level dashboard for single-farm reviewers.
+
+### 125. Per-field treatment cost effectiveness
+- NEW endpoint: GET /api/farms/{id}/fields/{id}/treatment-cost-effectiveness — per treatment, show cost_mxn and health delta (closest score before/after applied_at)
+- Tests: no treatments returns empty, mixed costs return cost-delta pairs, unknown field 404
+- WHY: Farmers see which treatments gave the best value — FODECIJAL "AI with measurable ROI" angle.
+
 ---
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### 21. Voice-to-insight pipeline (blocked on WhatsApp)
+
+---
+
+## Notes (session #256)
+- #114 (soil CRUD /suelo), #116 (drone flights /vuelos), #119 (onboarding-status) removed — all three already implemented under existing names: api/soil.py, frontend/flights.html with stats strip, api/completeness.py at /api/farms/{id}/data-completeness.
+- #118 completed this session as per-field endpoint at /api/farms/{farm_id}/fields/{field_id}/predictions/accuracy.

@@ -4537,5 +4537,12 @@
     "files": ["src/cultivos/api/intel.py", "src/cultivos/models/intel.py", "src/cultivos/services/intelligence/analytics.py", "tests/test_treatment_effectiveness_by_crop.py"],
     "tests": {"before": 2526, "after": 2532, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend endpoint only — no UI changes"}
+  },
+  {
+    "session": 258, "date": "2026-04-09", "time": "09:30", "type": "work",
+    "summary": "Added per-field prediction accuracy endpoint so FODECIJAL reviewers and farmers can audit AI prediction performance (MAPE, resolved vs pending, per-type breakdown) for one specific field instead of only platform-wide",
+    "files": ["src/cultivos/api/field_predictions.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "src/cultivos/services/intelligence/analytics.py", "src/cultivos/models/intel.py", "tests/test_field_prediction_accuracy.py"],
+    "tests": {"before": 2532, "after": 2539, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend endpoint only — no UI changes"}
   }
 ]
