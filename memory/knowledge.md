@@ -150,6 +150,11 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #257 Reflexion — 2026-04-09
+ACCOMPLISHED: Added per-crop treatment effectiveness endpoint. 6 tests, 2532 total. Clean TDD: wrote tests first, caught cross-contamination bug before commit.
+FAILED: First test draft put multiple treatments on the SAME field — the "next HealthScore after treatment.created_at" lookup then cross-contaminated (treatment N picked up the health score scheduled for treatment M<N). Also the no-after-score test was polluted by a sibling treatment's post-score. Fixed by isolating each sample to its own Field.
+RULE: [2026-04-09] When testing "next HealthScore after treatment" delta logic, put each treatment sample on its OWN Field — otherwise later treatments on the same field pick up the earlier treatment's post-score and cross-contaminate deltas. Same trap applies to any temporal-next-event query over a shared parent entity. (Source: session #257)
+
 ### Session #255 Reflexion — 2026-04-09
 ACCOMPLISHED: Added region profile endpoint — thin Pydantic+route wrapper over existing services/intelligence/regions.py pure resolver. 5 tests, 2526 total. TDD flow clean, no retries.
 FAILED: Running pytest from the wrong cwd ($PWD was Documents not cultivOS) truncated tailed output. Worked anyway because background-task output files are persisted — just read the file directly.
@@ -265,5 +270,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-09 | 2500 | Weather alerts (#252) |
 | 2026-04-09 | 2521 | Crop photo analysis (#253) |
 | 2026-04-09 | 2526 | Region profile endpoint (#255) |
+| 2026-04-09 | 2532 | Per-crop treatment effectiveness (#257) |
 
 

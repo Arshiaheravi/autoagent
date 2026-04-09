@@ -44,12 +44,6 @@
 - Tests: CSV headers correct, rows match service output, date filter honored, empty farm returns header-only CSV
 - WHY: FODECIJAL reviewers and certification bodies need downloadable evidence — screenshots are not audit-grade.
 
-### 121. Per-crop treatment effectiveness comparison
-- NEW endpoint: GET /api/intel/treatment-effectiveness-by-crop?crop=maiz — aggregate health delta (after - before) for each treatment type applied to that crop, rank by mean delta + n samples
-- Reuses effectiveness before/after logic from analytics service
-- Tests: filter by crop works, unknown crop returns empty list, treatments with <2 samples flagged low-confidence
-- WHY: Cerebro's core value is "which treatment actually worked for MY crop in MY region" — this is the answer, endpoint form.
-
 ### 122. Field risk heatmap endpoint
 - NEW endpoint: GET /api/farms/{id}/fields/risk-map — returns list of {field_id, name, lat, lon, risk_score, dominant_factor} for every field in farm, where risk_score combines latest health + weather alert severity + disease risk
 - Frontend enhancement on existing /mapa page — colour markers red/amber/green by risk_score

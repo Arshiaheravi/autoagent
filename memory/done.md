@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-09
+- **[SESSION #257] Per-crop treatment effectiveness at /api/intel/treatment-effectiveness-by-crop** — Cerebro ranks treatments by mean post-treatment health delta for a given crop, flags low-confidence entries with <2 samples. Reuses the existing "next HealthScore after created_at" delta lookup pattern. 6 tests, 2532 total.
 - **[SESSION #255] Region profile endpoint at /api/regions** — Location-aware GET /api/regions/{region} surfaces Jalisco and Ontario agricultural profiles (climate, soil, season, crops, currency, seasonal notes). Listing endpoint + case-insensitive lookup + 404 on unknown. 5 tests.
 - **[SESSION #253] Crop photo analysis at /fotos** — Upload field photos for instant visual classification (healthy vegetation, stressed, bare soil, mixed). Pure PIL service with color histogram + green ratio + dominant colors. CRUD endpoints + frontend gallery. 21 tests. Recovered crashed session that wrote all backend+frontend code but no tests.
 - **[SESSION #252] Weather alert integration on /clima** — Severe weather detection (frost, heat, rain, wind, hail) with protective action recommendations in Spanish. 30 tests.

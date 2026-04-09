@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 09:00 — SESSION #257 — FEATURE
+DONE: Added GET /api/intel/treatment-effectiveness-by-crop?crop=maiz — Cerebro aggregates treatments applied to fields of a given crop, groups by treatment name, ranks by mean post-treatment health delta. Flags low_confidence when sample_count<2. Reuses the existing "next HealthScore after created_at" delta lookup. 6 tests, 2532 total.
+IMPACT: Directly answers Cerebro's core question for FODECIJAL: "which treatment actually worked for MY crop in MY region". Turns the analytics into a per-crop ranking that the frontend (or grant reviewers) can query with one param. Strengthens the Cerebro AI narrative for FODECIJAL application.
+FILES: src/cultivos/api/intel.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_treatment_effectiveness_by_crop.py
+
 ## 2026-04-09 08:00 — SESSION #256 — META
 IMPROVED: Added mandatory "verify ORM columns BEFORE writing fixtures" section to skills/testing.md with explicit Farm/Field column gotchas and grep command. Replenished backlog with 4 new FODECIJAL-aligned tasks (#120-123: regen scorecard CSV export, per-crop treatment effectiveness, field risk heatmap, ancestral method search) — backlog went from 5 to 9 autonomous tasks.
 PATTERNS FOUND: Fixture column errors keep recurring (#44, #114, #161, #252) despite rule existing in knowledge.md — the rule was buried, never surfaced when picking up a WORK task. WORK sessions read testing.md but not the full knowledge.md. Backlog was trending toward the 2-task replenish threshold without new tasks being added proactively.
