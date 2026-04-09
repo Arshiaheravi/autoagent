@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #252 Reflexion — 2026-04-09
+ACCOMPLISHED: Recovered ghost session #251 — fixed duplicate route (intel.py + soil_amendment.py), extracted to dedicated file, fixed test assertion for model defaults. 2470 tests pass.
+FAILED: Nothing — all code was written by previous session, this was cleanup only.
+RULE: [2026-04-09] When a previous session adds a route in BOTH an existing router file AND a new dedicated file, the new file wins — remove the route from the shared file (intel.py) and register the dedicated file in __init__.py. Check for duplicates with `python3 -c "from app import create_app; print([r.path for r in create_app().routes if 'target' in r.path])"`.
+
 ### Session #251 Reflexion — 2026-04-09
 ACCOMPLISHED: Added soil amendment calculator — pure computation + endpoint + frontend. 18 tests, 2470 total.
 FAILED: One test appeared flaky in full suite run (passed in isolation) — pre-existing ordering issue, not caused by changes.

@@ -4509,5 +4509,12 @@
     "files": ["src/cultivos/services/intelligence/soil_amendment.py", "src/cultivos/models/soil_amendment.py", "src/cultivos/api/intel.py", "src/cultivos/app.py", "frontend/calculadora-suelo.html", "frontend/calculadora-suelo.js", "tests/test_soil_amendment.py"],
     "tests": {"before": 2452, "after": 2470, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured for cultivOS/macOS"}
+  },
+  {
+    "session": 252, "date": "2026-04-09", "time": "04:30", "type": "work",
+    "summary": "Fixed duplicate soil-amendment route (was registered in both intel.py and soil_amendment.py) and extracted to dedicated route file",
+    "files": ["src/cultivos/api/intel.py", "src/cultivos/api/soil_amendment.py", "src/cultivos/api/__init__.py"],
+    "tests": {"before": 2470, "after": 2470, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}
   }
 ]

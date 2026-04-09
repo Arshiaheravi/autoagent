@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 04:30 — SESSION #252 — FIX
+DONE: Recovered ghost session #251 (soil amendment calculator). Fixed duplicate route (intel.py + soil_amendment.py), extracted to dedicated route file, fixed test assertion for model defaults. 2470 tests pass.
+IMPACT: Clean route dedup — /api/intel/soil-amendment served from one file, not two. All 18 soil amendment tests green.
+FILES: src/cultivos/api/intel.py, src/cultivos/api/soil_amendment.py, src/cultivos/api/__init__.py
+
 ## 2026-04-09 04:00 — SESSION #251 — FEATURE
 DONE: Added soil amendment calculator at /calculadora-suelo — pure calculation engine for organic amendments (lime, sulfur, compost, blood meal, bone meal, wood ash) with kg/ha quantities and MXN costs. POST /api/intel/soil-amendment endpoint. Frontend with dual-column form + results cards.
 IMPACT: Precision agriculture tool farmers can use TODAY — input soil lab results, get organic amendment prescriptions with quantities and costs. Concrete value delivery beyond monitoring.
