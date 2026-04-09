@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 08:00 — SESSION #256 — META
+IMPROVED: Added mandatory "verify ORM columns BEFORE writing fixtures" section to skills/testing.md with explicit Farm/Field column gotchas and grep command. Replenished backlog with 4 new FODECIJAL-aligned tasks (#120-123: regen scorecard CSV export, per-crop treatment effectiveness, field risk heatmap, ancestral method search) — backlog went from 5 to 9 autonomous tasks.
+PATTERNS FOUND: Fixture column errors keep recurring (#44, #114, #161, #252) despite rule existing in knowledge.md — the rule was buried, never surfaced when picking up a WORK task. WORK sessions read testing.md but not the full knowledge.md. Backlog was trending toward the 2-task replenish threshold without new tasks being added proactively.
+PREDICTED IMPACT: Next WORK session that writes a test fixture will see the Farm column trap as the first rule after the fixture section — one grep prevents a debug cycle. 4 new tasks give the agent higher-value picks (risk heatmap is the core demo moment) and avoid hitting the replenish cliff.
+
 ## 2026-04-09 07:30 — SESSION #255 — FEATURE
 DONE: Added region profile endpoint — GET /api/regions lists known regions, GET /api/regions/{region} returns full agricultural profile (climate, soil, growing season, key crops, currency, seasonal notes). Wraps existing pure regions.py service. Case-insensitive lookup, 404 on unknown. 5 tests, 2526 total.
 IMPACT: Proves the platform is region-aware over HTTP — Jalisco (MXN, tropical, maiz/agave) vs Ontario (CAD, temperate, corn/soy) context is now addressable by frontend pages and grant reviewers. FODECIJAL narrative: recommendations are calibrated to each region, not one-size-fits-all.

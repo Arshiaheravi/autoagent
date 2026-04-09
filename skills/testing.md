@@ -41,6 +41,13 @@ When ANY function uses `from module import func` INSIDE the function body:
 - For nested resources (soil under field under farm), create parent entities first in test setup
 - Follow the existing test pattern: create farm → create field → test the nested resource
 
+### MANDATORY: verify ORM columns BEFORE writing fixtures
+Before writing ANY `Farm(...)`, `Field(...)`, `SoilAnalysis(...)` etc. constructor call in a test, grep `src/cultivos/db/models.py` for the actual column names. Do not trust memory — guessed column names have burned sessions #44, #114, #161, #252. Common traps:
+- Farm uses `state` + `total_hectares` (NOT `location` / `size_hectares`)
+- Field uses `farm_id` + `hectares` + `crop_type` — verify before adding others
+- nullable=False columns must be populated in the fixture
+Fast check: `grep -n "^    [a-z_]* = Column" src/cultivos/db/models.py | grep -A0 "<TableName>"` or read the class directly. One grep saves a full debug cycle.
+
 ## TEST STRUCTURE — FROM ECC TDD SKILL
 - **One assert per test**: Each test verifies exactly one behavior. Multiple asserts hide which one failed.
 - **Arrange-Act-Assert (AAA)**: Set up → call the function → assert output. One blank line between sections.
