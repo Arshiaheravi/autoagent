@@ -1,5 +1,8 @@
 # Done
 
+## 2026-04-09
+- **[SESSION #249] Ontario Canada expansion** — 3 demo farms, 3 organic fertilizers, 4 ancestral methods, full Ontario phenology calendar with frost warnings. Ghost session recovery.
+
 ## 2026-04-08
 - **[SESSION #248] Multi-farm executive dashboard at /ejecutivo** — Platform-wide KPIs: total farms/fields/hectares, avg health, treatments, CO2e, 30-day activity chart, farms table. 15 tests.
 - **[SESSION #247] Farmer impact summary at /impacto-agricultor** — Per-farm journey metrics endpoint + frontend page with stats strip and per-field health delta cards. 17 tests.

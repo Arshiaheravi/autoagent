@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #249 Reflexion — 2026-04-09
+ACCOMPLISHED: Recovered ghost session — Ontario Canada expansion. 3 demo farms, 3 fertilizers, 4 ancestral methods, full Ontario phenology calendar. 2436 tests pass.
+FAILED: Nothing — previous session wrote complete code, this session ran tests and committed.
+RULE: [2026-04-09] When adding region-specific data (seed records, phenology calendars), always add a `region` parameter with a default to existing functions rather than creating separate functions. This preserves backward compatibility while enabling expansion.
+
 ### Session #248 Reflexion — 2026-04-09
 ACCOMPLISHED: Added executive dashboard at /ejecutivo — platform KPIs endpoint + Chart.js activity chart + farms table. 15 tests, 2436 total.
 FAILED: Nothing — clean session. Also confirmed farmer impact task (#108) was already done by ghost session.
