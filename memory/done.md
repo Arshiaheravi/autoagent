@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-08
+- **[SESSION #248] Multi-farm executive dashboard at /ejecutivo** — Platform-wide KPIs: total farms/fields/hectares, avg health, treatments, CO2e, 30-day activity chart, farms table. 15 tests.
 - **[SESSION #247] Farmer impact summary at /impacto-agricultor** — Per-farm journey metrics endpoint + frontend page with stats strip and per-field health delta cards. 17 tests.
 - **[SESSION #246] Prediction accuracy tracker at /precision-ia** — PredictionSnapshot ORM, MAPE computation, per-type breakdowns, accuracy status, frontend with chart + table. 24 tests.
 - **[SESSION #243] Cerebro AI analytics page at /cerebro-analytics** — AI decision log with daily chart, accuracy tracking, decision type breakdown, farm coverage stats. 20 tests.

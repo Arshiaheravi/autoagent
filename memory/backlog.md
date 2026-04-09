@@ -8,12 +8,6 @@
 
 ---
 
-### 109. Multi-farm executive dashboard at /ejecutivo
-- NEW endpoint: GET /api/intel/executive-summary — platform-wide KPIs (total farms, fields, hectares, avg health, total CO2e sequestered, total treatments applied, active alerts)
-- Frontend page with big number cards, trend sparklines, and 30-day activity chart
-- Tests: summary aggregation, page loads, sparkline containers render
-- WHY: Grant reviewers and investors see platform scale at a glance — one-page proof of deployment readiness.
-
 ### 110. Cooperative management — farmer groups at /cooperativa
 - NEW ORM: Cooperative (name, state, contact), farm belongs_to cooperative
 - Endpoints: CRUD /api/cooperatives, GET /api/cooperatives/{id}/dashboard (aggregate stats across member farms)

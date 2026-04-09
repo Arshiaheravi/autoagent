@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-09 02:00 — SESSION #249 — FEATURE
+DONE: Recovered ghost session — Ontario Canada expansion. 3 demo farms (Chatham-Kent corn/soy, Niagara orchard/vineyard, Elgin mixed), 3 organic fertilizers (cattle compost, wood ash, cover crop mix), 4 ancestral methods (cover cropping, corn-soy-wheat rotation, companion planting, windbreaks), full Ontario phenology calendar with frost warnings for corn, soy, wheat, apple, grape.
+IMPACT: cultivOS now covers both target markets (Jalisco + Ontario). Strengthens Impulsora application by showing cross-border scalability.
+FILES: scripts/seed_demo.py, src/cultivos/db/seeds.py, src/cultivos/services/intelligence/seasonal_calendar.py
+
+## 2026-04-09 01:30 — SESSION #248 — FEATURE
+DONE: Added multi-farm executive dashboard at /ejecutivo — GET /api/intel/executive-summary with platform-wide KPIs (farms, fields, hectares, avg health, treatments, alerts, CO2e). Frontend page with Chart.js 30-day activity bar chart and farms table. 15 tests.
+IMPACT: Grant reviewers and investors see platform scale at a glance — one-page proof of deployment readiness. Big number cards show 100+ hectares, CO2e sequestered, treatment count.
+FILES: src/cultivos/api/intel.py, src/cultivos/app.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, frontend/ejecutivo.html, frontend/ejecutivo.js, tests/test_executive_dashboard.py
+
 ## 2026-04-08 25:00 — SESSION #247 — FEATURE
 DONE: Added farmer impact summary at /impacto-agricultor — GET /api/farms/{id}/farmer-impact endpoint with days since onboard, recommendations received, treatments applied, per-field health delta, feedback count, estimated savings MXN. Frontend page with farm selector, stats strip, and field impact cards.
 IMPACT: FODECIJAL farmer-level evidence — "Farmer X improved field health by 23 points and saved $3,000 MXN after following 8 AI recommendations."

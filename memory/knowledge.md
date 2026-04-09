@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #248 Reflexion — 2026-04-09
+ACCOMPLISHED: Added executive dashboard at /ejecutivo — platform KPIs endpoint + Chart.js activity chart + farms table. 15 tests, 2436 total.
+FAILED: Nothing — clean session. Also confirmed farmer impact task (#108) was already done by ghost session.
+RULE: [2026-04-09] When the previous ghost session committed multiple tasks, check ALL backlog tasks against git log — not just the latest commit. Multiple tasks can be ghost-completed in rapid succession.
+
 ### Session #247 Reflexion — 2026-04-08
 ACCOMPLISHED: Added farmer impact summary — endpoint + frontend + 17 tests. Clean session, 2391 total tests.
 FAILED: Nothing — all steps completed without retries.
@@ -237,6 +242,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-07 | 2305 | Ghost backfill #225-#234 |
 | 2026-04-08 | 2330 | Health trajectory page (#242) |
 | 2026-04-08 | 2350 | Cerebro AI analytics (#243) |
+| 2026-04-09 | 2436 | Executive dashboard (#248) |
 | 2026-04-08 | 2374 | Prediction accuracy (#246) |
 | 2026-04-08 | 2391 | Farmer impact summary (#247) |
 
