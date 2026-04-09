@@ -161,30 +161,12 @@ ACCOMPLISHED: Added soil amendment calculator — pure computation + endpoint + 
 FAILED: One test appeared flaky in full suite run (passed in isolation) — pre-existing ordering issue, not caused by changes.
 RULE: [2026-04-09] Pure computation services (no DB) are the fastest to build: write pure function → test → add thin Pydantic+route wrapper → frontend. No fixtures, no DB setup, no ORM complexity. Ideal for calculator/tool features.
 
-### Session #250 Reflexion — 2026-04-09
-ACCOMPLISHED: Added cooperative management — CRUD + dashboard + frontend. Recovered crashed session that wrote all backend code. Only needed to create cooperativa.js. 16 tests, 2452 total.
-FAILED: Nothing — previous session wrote all Python code, this session just added JS + ran tests + committed.
-RULE: [2026-04-09] When recovering a crashed session, check ALL generated files with git status before re-implementing anything. The previous session often wrote complete backend code but crashed before the JS file or final wiring — just fill the gap and run tests.
-
-### Session #249 Reflexion — 2026-04-09
-ACCOMPLISHED: Recovered ghost session — Ontario Canada expansion. 3 demo farms, 3 fertilizers, 4 ancestral methods, full Ontario phenology calendar. 2436 tests pass.
-FAILED: Nothing — previous session wrote complete code, this session ran tests and committed.
-RULE: [2026-04-09] When adding region-specific data (seed records, phenology calendars), always add a `region` parameter with a default to existing functions rather than creating separate functions. This preserves backward compatibility while enabling expansion.
-
-### Session #248 Reflexion — 2026-04-09
-ACCOMPLISHED: Added executive dashboard at /ejecutivo — platform KPIs endpoint + Chart.js activity chart + farms table. 15 tests, 2436 total.
-FAILED: Nothing — clean session. Also confirmed farmer impact task (#108) was already done by ghost session.
-RULE: [2026-04-09] When the previous ghost session committed multiple tasks, check ALL backlog tasks against git log — not just the latest commit. Multiple tasks can be ghost-completed in rapid succession.
-
-### Session #247 Reflexion — 2026-04-08
-ACCOMPLISHED: Added farmer impact summary — endpoint + frontend + 17 tests. Clean session, 2391 total tests.
-FAILED: Nothing — all steps completed without retries.
-RULE: [2026-04-08] For per-farm aggregate endpoints combining fields/treatments/scores, batch-fetch with field_ids.in_() first, then loop fields for per-field detail. Avoids N+1 at the aggregate level while keeping per-field queries simple.
-
-### Session #246 Reflexion — 2026-04-08
-ACCOMPLISHED: Recovered crashed session — prediction accuracy tracker at /precision-ia. PredictionSnapshot ORM + MAPE service + frontend + 24 tests. 2374 total.
-FAILED: Nothing — previous session wrote all code, this session ran tests and committed.
-RULE: [2026-04-08] Crash recovery is fast when previous session wrote complete code — just run tests, audit, commit. Never re-implement.
+### Sessions #246-#250 Reflexions — 2026-04-08/09 (consolidated)
+Ghost-recovery pattern dominated: #246 precision-ia, #249 Ontario expansion, #250 cooperative — all sessions recovering code from crashed predecessors. Consolidated rules:
+- RULE: [2026-04-09] Ghost recovery is FAST when prior session wrote complete code — git status → identify untracked files → run tests → audit → commit. Never re-implement.
+- RULE: [2026-04-09] When adding region-specific data (seeds, calendars), add a `region` parameter with default to existing functions rather than creating parallel functions.
+- RULE: [2026-04-08] For per-farm aggregate endpoints combining fields/treatments/scores, batch-fetch with `field_ids.in_()` first, then loop fields. Avoids N+1.
+Clean wins: #247 farmer impact, #248 executive dashboard — no retries.
 
 ### Session #245 Reflexion — 2026-04-08
 ACCOMPLISHED: Brain session — implemented emergency commit rule, failure trajectory detection (#14), collapse prevention thresholds, and test-gating-per-step rule from 3 sources (COLLAPSE.md, arxiv 2604.03515 scaffold taxonomy, Claude Code April changelog).
