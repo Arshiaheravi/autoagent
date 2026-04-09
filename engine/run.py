@@ -20,7 +20,7 @@ from session_helpers import (
     _detect_agent, _extract_test_command, _pre_push_gate,
     _constraint_gate, _sync_templates, parse_session_analytics,
     write_hooks_config, lifetime_cost_summary, weekly_cost_summary,
-    log_session_entry,
+    log_session_entry, SessionTimer,
 )
 from integrity import lock_ctx_instruction_files, unlock_ctx_instruction_files, snapshot_critical, check_integrity
 
@@ -155,6 +155,9 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", errors="replace"
         )
+        max_dur = ctx.config.get("session_max_duration", 1800)
+        stimer = SessionTimer(proc, max_dur)
+        stimer.start()
         for raw in proc.stdout:
             raw = raw.strip()
             if not raw: continue
@@ -217,6 +220,10 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                     print(raw, flush=True)
                     _err_lines.append(raw)
         proc.wait()
+        stimer.cancel()
+        if stimer.timed_out:
+            print(f"  [AutoAgent] TIMEOUT — session #{session_num} killed after {max_dur}s")
+            _log_knowledge(ctx, f"\nRULE: [TIMEOUT] Session #{session_num} killed after {max_dur}s. Break task smaller.\n")
         success = proc.returncode == 0
         if not success and _err_lines:
             try: __import__("retry").save_last_error(ctx.memory_dir, _err_lines)

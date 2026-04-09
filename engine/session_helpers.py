@@ -4,6 +4,7 @@
 import json
 import re
 import subprocess
+import threading
 from pathlib import Path
 
 from registry import ProjectContext
@@ -25,6 +26,27 @@ from session_analytics import (  # noqa: F401
     generate_hooks_config,
     write_hooks_config,
 )
+
+
+# ── Session timeout guard ────────────────────────────────────
+class SessionTimer:
+    """Kill a subprocess if it exceeds max_duration seconds."""
+    def __init__(self, proc, max_duration, on_timeout=None):
+        self.proc = proc
+        self.timed_out = False
+        def _kill():
+            self.timed_out = True
+            proc.kill()
+            if on_timeout:
+                on_timeout()
+        self._timer = threading.Timer(max_duration, _kill)
+        self._timer.daemon = True
+
+    def start(self):
+        self._timer.start()
+
+    def cancel(self):
+        self._timer.cancel()
 
 
 # ── Prompt sanitization ──────────────────────────────────────
