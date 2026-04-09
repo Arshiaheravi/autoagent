@@ -12,9 +12,11 @@ engine/agent_index.py
 engine/agent_memory.py
 engine/agent_router.py
 engine/agent_utils.py
+engine/backlog_scorer.py
 engine/bounty_portfolio.py
 engine/cli.py
 engine/cli_commands.py
+engine/cli_extras.py
 engine/cli_red.py
 engine/comms.py
 engine/comms_handlers.py
@@ -41,6 +43,7 @@ engine/integrity.py
 engine/knowledge_compiler.py
 engine/launcher.py
 engine/memory.py
+engine/model_fallback.py
 engine/opportunity_scanner.py
 engine/orchestrator.py
 engine/post_session.py
@@ -63,6 +66,7 @@ engine/telegram_intake.py
 engine/test_agency_db.py
 engine/test_agent_memory.py
 engine/test_agent_router.py
+engine/test_backlog_scorer.py
 engine/test_cli.py
 engine/test_comms.py
 engine/test_comms_handlers.py

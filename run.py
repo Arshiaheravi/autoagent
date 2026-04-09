@@ -270,10 +270,17 @@ def run():
         return
 
     # Always ask mode at startup (default to cli if non-interactive)
-    try:
-        cfg["mode"] = ask_mode()
-    except (EOFError, KeyboardInterrupt):
+    if "--cli" in args:
         cfg["mode"] = "cli"
+        args = [a for a in args if a != "--cli"]
+    elif "--api" in args:
+        cfg["mode"] = "api"
+        args = [a for a in args if a != "--api"]
+    else:
+        try:
+            cfg["mode"] = ask_mode()
+        except (EOFError, KeyboardInterrupt):
+            cfg["mode"] = "cli"
     print(f"\n  [AutoAgent] Mode: {cfg['mode'].upper()}")
 
     tasks_limit = None

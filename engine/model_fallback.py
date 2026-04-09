@@ -19,20 +19,24 @@ logger = logging.getLogger(__name__)
 
 # ── Task-to-model routing ─────────────────────────────────────────
 # Each task type has a preferred model order based on strengths.
-# "work" = code generation, debugging, tests → GPT-4o first (strongest coder)
-# "meta" = prompt improvement, failure analysis → Gemini first (long context reasoning)
+# "work" = code generation, debugging, tests → GPT-5.4 first (strongest coder)
+# "meta" = prompt improvement, failure analysis → Sonnet first (good writing, free bucket)
 # "brain" = web research, architecture → Gemini first (synthesis, planning)
 # "deep" = combined meta+brain → Gemini first
-# "review" = code review, security audit → GPT-4o first (spotting issues)
+# "review" = code review, security audit → GPT-5.4 first (spotting issues)
 # "algorithm" = data processing, bulk changes → DeepSeek first (precise, code-focused)
+# "copy" = copywriting, content, marketing → Sonnet first (best copywriter, free bucket)
+# "docs" = documentation, README, guides → Sonnet first (clear writing, free bucket)
 
 TASK_ROUTING = {
     "work": ["gpt-5.4", "deepseek-v3", "gemini-2.5-pro"],
-    "meta": ["gemini-2.5-pro", "gpt-5.4", "deepseek-v3"],
+    "meta": ["claude-sonnet", "gemini-2.5-pro", "gpt-5.4"],
     "brain": ["gemini-2.5-pro", "gpt-5.4", "deepseek-v3"],
-    "deep": ["gemini-2.5-pro", "gpt-5.4", "deepseek-v3"],
+    "deep": ["gemini-2.5-pro", "claude-sonnet", "gpt-5.4"],
     "review": ["gpt-5.4", "gemini-2.5-pro", "deepseek-v3"],
     "algorithm": ["deepseek-v3", "gpt-5.4", "gemini-2.5-pro"],
+    "copy": ["claude-sonnet", "gpt-5.4", "gemini-2.5-pro"],
+    "docs": ["claude-sonnet", "gemini-2.5-pro", "gpt-5.4"],
 }
 
 # Default chain if task type isn't recognized
@@ -42,6 +46,11 @@ DEFAULT_CHAIN = ["gpt-5.4", "gemini-2.5-pro", "deepseek-v3"]
 # ── Model registry ────────────────────────────────────────────────
 
 MODELS = {
+    "claude-sonnet": {
+        "env_key": "_CLAUDE_CLI",
+        "label": "Claude Sonnet",
+        "strengths": "copywriting, content, documentation, meta-analysis",
+    },
     "gpt-5.4": {
         "env_key": "OPENAI_API_KEY",
         "label": "GPT-5.4",
@@ -76,6 +85,29 @@ def is_rate_limit_error(error_text: str) -> bool:
 
 
 # ── API callers ───────────────────────────────────────────────────
+
+def _call_sonnet(prompt: str, timeout: int = 300) -> str:
+    """Call Claude Sonnet via CLI. Uses the separate Sonnet usage bucket (free on Max plan)."""
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    claude = shutil.which("claude") or "claude"
+    try:
+        result = subprocess.run(
+            [claude, "-p", prompt, "--model", "sonnet",
+             "--max-turns", "1", "--output-format", "text"],
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+            timeout=timeout,
+            cwd=str(Path.home()),
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+        raise RuntimeError(f"Sonnet CLI error: exit {result.returncode}")
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Sonnet CLI timed out")
+
 
 def _call_gemini(prompt: str, timeout: int = 300) -> str:
     """Call Gemini 2.5 Pro and return the full response text."""
@@ -145,7 +177,7 @@ def _call_openai(prompt: str, timeout: int = 300) -> str:
         json={
             "model": "gpt-5.4",
             "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 8192,
+            "max_completion_tokens": 8192,
             "temperature": 0.3,
         },
         timeout=timeout,
@@ -159,6 +191,7 @@ def _call_openai(prompt: str, timeout: int = 300) -> str:
 
 
 _DISPATCH = {
+    "claude-sonnet": _call_sonnet,
     "gemini-2.5-pro": _call_gemini,
     "deepseek-v3": _call_deepseek,
     "gpt-5.4": _call_openai,
@@ -195,9 +228,11 @@ def run_fallback(
         if not model:
             continue
 
-        api_key = os.environ.get(model["env_key"], "")
-        if not api_key:
-            continue
+        # Sonnet uses CLI (always available), others need API keys
+        if model["env_key"] != "_CLAUDE_CLI":
+            api_key = os.environ.get(model["env_key"], "")
+            if not api_key:
+                continue
 
         call_fn = _DISPATCH.get(model_name)
         if not call_fn:
@@ -233,8 +268,12 @@ def get_fallback_status() -> dict:
     """Return which fallback models are available and their strengths."""
     status = {}
     for name, model in MODELS.items():
-        key = os.environ.get(model["env_key"], "")
-        state = "ready" if key else "no key"
+        if model["env_key"] == "_CLAUDE_CLI":
+            import shutil
+            state = "ready (CLI)" if shutil.which("claude") else "no CLI"
+        else:
+            key = os.environ.get(model["env_key"], "")
+            state = "ready" if key else "no key"
         status[model["label"]] = {
             "state": state,
             "strengths": model["strengths"],

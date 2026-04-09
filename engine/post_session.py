@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Post-session hooks: code review, agent memory, self-improvement, notifications."""
 import logging
+import subprocess
 
 from registry import ProjectContext
 
@@ -34,6 +35,24 @@ def run_post_session_hooks(ctx: ProjectContext, session_num: int,
             ux_review(ctx, session_num, _log_knowledge)
         except Exception as e:
             logger.debug("UX review skipped: %s", e)
+
+    # Design council: visual review on frontend changes
+    if success and session_type == "work":
+        try:
+            diff_check = subprocess.run(
+                ["git", "diff", "--stat", "HEAD~1"], cwd=str(ctx.project_root),
+                capture_output=True, text=True, timeout=10,
+            ).stdout
+            has_frontend = any(ext in diff_check for ext in [".tsx", ".jsx", ".css", ".html", ".vue", ".svelte"])
+            if has_frontend:
+                from council import design_council
+                dr = design_council(ctx, session_num, log_fn=_log_knowledge)
+                if dr["status"] == "issues":
+                    print(f"  [Design Council] Score: {dr['score']:.1f}/10 — improvements needed")
+                elif dr["status"] == "pass":
+                    print(f"  [Design Council] Score: {dr['score']:.1f}/10 — looks good")
+        except Exception:
+            pass
 
     # Update per-agent memory and cross-agent performance
     if agent_name:

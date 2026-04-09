@@ -585,6 +585,203 @@ def ux_review(ctx, session_num: int, log_fn=None) -> dict:
     return {"status": "pass", "review": review}
 
 
+# ── Design Council — multi-model visual review ─────────────────────
+
+def _call_gemini_vision(prompt: str, image_path: str, timeout: int = 120) -> str:
+    """Call Gemini with an image for visual analysis."""
+    import base64
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        with open(image_path, "rb") as f:
+            image_data = base64.b64encode(f.read()).decode("utf-8")
+        resp = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}",
+            headers={"Content-Type": "application/json"},
+            json={
+                "contents": [{
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": "image/png", "data": image_data}},
+                    ]
+                }],
+                "generationConfig": {"maxOutputTokens": 1000, "temperature": 0.3},
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        candidates = data.get("candidates", [])
+        if candidates:
+            parts = candidates[0].get("content", {}).get("parts", [])
+            if parts:
+                return parts[0].get("text", "").strip()
+        return ""
+    except Exception as e:
+        logger.warning("Gemini vision call failed: %s", e)
+        return ""
+
+
+def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str:
+    """Call GPT-5.4 with an image for visual analysis."""
+    import base64
+    api_key = os.environ.get("OPENAI_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        with open(image_path, "rb") as f:
+            image_data = base64.b64encode(f.read()).decode("utf-8")
+        resp = requests.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "gpt-5.4",
+                "messages": [{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_data}"}},
+                    ],
+                }],
+                "max_completion_tokens": 1000,
+                "temperature": 0.3,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    except Exception as e:
+        logger.warning("OpenAI vision call failed: %s", e)
+        return ""
+
+
+DESIGN_REVIEW_PROMPT = (
+    "You are a senior design director reviewing a screenshot of a web application. "
+    "Evaluate the design on these criteria:\n"
+    "1. Visual hierarchy — is the most important content prominent?\n"
+    "2. Spacing and alignment — is it consistent and intentional?\n"
+    "3. Typography — is it readable, well-sized, properly weighted?\n"
+    "4. Color usage — does the palette feel cohesive and appropriate?\n"
+    "5. First impression — does this look professional and trustworthy?\n"
+    "6. Mobile readiness — does the layout suggest it works on small screens?\n\n"
+    "Give a score from 1-10, then list your top 3 specific improvements.\n"
+    "Be concrete — say exactly what to change and where.\n"
+    "Under 200 words."
+)
+
+
+def design_council(ctx, session_num: int, screenshot_path: str = None, log_fn=None) -> dict:
+    """Convene a multi-model design review on a screenshot.
+
+    Takes a screenshot, sends it to GPT-5.4 and Gemini for visual critique,
+    synthesizes with Claude Sonnet, then returns actionable improvements.
+
+    Returns:
+        {"status": "pass"|"issues"|"skipped", "score": float, "reviews": list, "synthesis": str}
+    """
+    import subprocess
+    from pathlib import Path
+
+    # Capture screenshot if not provided
+    if not screenshot_path:
+        try:
+            from session_helpers import capture_screenshot
+            screenshot_path = capture_screenshot(ctx, session_num)
+        except Exception:
+            pass
+
+    if not screenshot_path:
+        return {"status": "skipped", "score": 0, "reviews": [], "synthesis": "No screenshot available"}
+
+    # Resolve full path
+    full_path = str(Path(ctx.project_home) / screenshot_path) if not os.path.isabs(screenshot_path) else screenshot_path
+    if not os.path.exists(full_path):
+        return {"status": "skipped", "score": 0, "reviews": [], "synthesis": f"Screenshot not found: {full_path}"}
+
+    print(f"  [Design Council] Reviewing screenshot: {screenshot_path}", flush=True)
+
+    # Fan out to vision models in parallel
+    import concurrent.futures
+    reviews = []
+
+    def review_with_model(name, call_fn):
+        try:
+            result = call_fn(DESIGN_REVIEW_PROMPT, full_path, timeout=120)
+            return {"model": name, "review": result} if result else None
+        except Exception as e:
+            logger.warning("Design review %s failed: %s", name, e)
+            return None
+
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        futures = []
+        futures.append(pool.submit(review_with_model, "GPT-5.4", _call_openai_vision))
+        futures.append(pool.submit(review_with_model, "Gemini", _call_gemini_vision))
+
+        for f in concurrent.futures.as_completed(futures):
+            result = f.result()
+            if result:
+                reviews.append(result)
+                print(f"  [Design Council] {result['model']}:", flush=True)
+                for line in result["review"].splitlines()[:5]:
+                    if line.strip():
+                        print(f"    {line.strip()}", flush=True)
+
+    if not reviews:
+        return {"status": "skipped", "score": 0, "reviews": [], "synthesis": "No vision models available"}
+
+    # Extract scores
+    import re
+    scores = []
+    for r in reviews:
+        score_match = re.search(r'(\d+(?:\.\d+)?)\s*/?\s*10', r["review"])
+        if score_match:
+            scores.append(float(score_match.group(1)))
+
+    avg_score = sum(scores) / len(scores) if scores else 0
+
+    # Synthesize with Sonnet (uses the separate free bucket)
+    synthesis_prompt = (
+        f"You are synthesizing design feedback from multiple AI reviewers.\n\n"
+        f"Reviews:\n"
+    )
+    for r in reviews:
+        synthesis_prompt += f"\n--- {r['model']} ---\n{r['review']}\n"
+    synthesis_prompt += (
+        f"\nCombine the reviews into a prioritized list of the top 3 actionable improvements. "
+        f"Be specific — say exactly what CSS/layout/content changes to make. Under 150 words."
+    )
+
+    try:
+        synthesis = _call_claude(synthesis_prompt, timeout=90)
+    except Exception:
+        synthesis = "Could not synthesize reviews."
+
+    print(f"  [Design Council] Average score: {avg_score:.1f}/10", flush=True)
+    if synthesis:
+        print(f"  [Design Council] Synthesis:", flush=True)
+        for line in synthesis.splitlines()[:5]:
+            if line.strip():
+                print(f"    {line.strip()}", flush=True)
+
+    status = "pass" if avg_score >= 7.5 else "issues"
+
+    if status == "issues" and log_fn:
+        log_fn(
+            ctx,
+            f"\nRULE: [DESIGN COUNCIL] Session #{session_num} — "
+            f"score {avg_score:.1f}/10. Top fix: {synthesis[:200]}\n",
+        )
+
+    return {
+        "status": status,
+        "score": avg_score,
+        "reviews": reviews,
+        "synthesis": synthesis,
+    }
+
+
 # ── Quick test ───────────────────────────────────────────────────────
 
 if __name__ == "__main__":
