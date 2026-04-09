@@ -4523,5 +4523,12 @@
     "files": ["src/cultivos/db/models.py", "src/cultivos/models/photo.py", "src/cultivos/services/crop/photo_analysis.py", "src/cultivos/api/photos.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "frontend/fotos.html", "frontend/fotos.js", "tests/test_photos.py"],
     "tests": {"before": 2500, "after": 2521, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not run — recovered ghost session, focus was wiring tests to existing code"}
+  },
+  {
+    "session": 255, "date": "2026-04-09", "time": "08:00", "type": "work",
+    "summary": "Added region profile endpoint at GET /api/regions/{region} so frontend and grant reviewers can fetch region-aware agricultural context (climate zone, soil type, key crops, currency) for Jalisco and Ontario",
+    "files": ["src/cultivos/api/regions.py", "src/cultivos/models/region.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "tests/test_region_profile.py"],
+    "tests": {"before": 2521, "after": 2526, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend endpoint only — no new frontend page this session"}
   }
 ]

@@ -146,6 +146,15 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic), api/X.py (router + 404 on missing key), api/__init__.py (import + all_routers), app.py (openapi_tags entry), tests/test_X.py.
+  WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
+  DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
+
+### Session #255 Reflexion — 2026-04-09
+ACCOMPLISHED: Added region profile endpoint — thin Pydantic+route wrapper over existing services/intelligence/regions.py pure resolver. 5 tests, 2526 total. TDD flow clean, no retries.
+FAILED: Running pytest from the wrong cwd ($PWD was Documents not cultivOS) truncated tailed output. Worked anyway because background-task output files are persisted — just read the file directly.
+RULE: [2026-04-09] Exposing an existing pure service over HTTP is the fastest endpoint pattern — no DB fixtures, no ORM. Just wrap the return type in a Pydantic schema, add a 404 branch for unknown keys, and list/detail routes. Template captured as SKILL wrap-pure-service-as-endpoint.
+
 ### Session #253 Reflexion — 2026-04-09
 ACCOMPLISHED: Added crop photo analysis at /fotos — recovered ghost session that wrote ALL backend+frontend code (ORM, Pydantic, pure PIL service, API routes, app.py registration, frontend HTML/JS) but no tests. Wrote 21 tests, all passed first run. 2521 total.
 FAILED: Initial git status showed two phantom test files (test_field_photos.py, test_fotos_page.py) with content visible to wc/grep, but they vanished before commit — likely an external hook cleaned untracked tests. Wasted ~3 tool calls verifying. Not a code issue.
@@ -255,5 +264,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-09 | 2452 | Cooperative management (#250) |
 | 2026-04-09 | 2500 | Weather alerts (#252) |
 | 2026-04-09 | 2521 | Crop photo analysis (#253) |
+| 2026-04-09 | 2526 | Region profile endpoint (#255) |
 
 

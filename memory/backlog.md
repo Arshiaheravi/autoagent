@@ -14,12 +14,6 @@
 - Tests: CRUD works, history ordered by date, chart data shape
 - WHY: Soil is the foundation of regenerative agriculture — FODECIJAL reviewers need to see soil data tracked longitudinally.
 
-### 115. Region profile endpoint — location-aware context
-- NEW endpoint: GET /api/regions/{region} — surface region-specific data (climate zone, typical crops, soil types, currency, ancestral methods count)
-- Uses existing regions.py service that resolves location → agricultural context
-- Tests: valid region returns profile, unknown region returns 404, crops list non-empty
-- WHY: Proves the platform is context-aware — Jalisco vs Ontario recommendations differ because the system knows each region.
-
 ### 116. Drone flight log history at /vuelos — compliance and maintenance
 - NEW page at /vuelos with farm/field selector, flight log table (date, duration, battery, coverage), stats strip (total flights, total hours, total hectares)
 - Uses existing FlightLog ORM model

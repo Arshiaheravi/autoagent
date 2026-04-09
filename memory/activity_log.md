@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 07:30 — SESSION #255 — FEATURE
+DONE: Added region profile endpoint — GET /api/regions lists known regions, GET /api/regions/{region} returns full agricultural profile (climate, soil, growing season, key crops, currency, seasonal notes). Wraps existing pure regions.py service. Case-insensitive lookup, 404 on unknown. 5 tests, 2526 total.
+IMPACT: Proves the platform is region-aware over HTTP — Jalisco (MXN, tropical, maiz/agave) vs Ontario (CAD, temperate, corn/soy) context is now addressable by frontend pages and grant reviewers. FODECIJAL narrative: recommendations are calibrated to each region, not one-size-fits-all.
+FILES: src/cultivos/api/regions.py, src/cultivos/models/region.py, src/cultivos/api/__init__.py, src/cultivos/app.py, tests/test_region_profile.py
+
 ## 2026-04-09 07:00 — SESSION #254 — META
 IMPROVED: Added ghost-recovery rule to PROMPT.md step 2 — when untracked tests exist, run tests as the very first action before reading/editing anything. Trimmed activity_log.md (archived sessions #179-#241, 251→63 lines). Consolidated 5 redundant ghost-recovery reflexions in knowledge.md into one block. Fixed duplicate row in test suite history. Updated current_task.md with partial-work note for region profile endpoint (all code written, tests not yet run — next session just needs test → commit).
 PATTERNS FOUND: Ghost sessions persist despite emergency-commit rule from #245 — crashes now happen BEFORE tests run, not after, so the commit trigger never fires. Sessions #249, #250, #253 and current partial work all show the same profile: complete code + unrun tests. Fixture column errors (#252) still recurring despite existing rule.

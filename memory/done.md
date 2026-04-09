@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-09
+- **[SESSION #255] Region profile endpoint at /api/regions** — Location-aware GET /api/regions/{region} surfaces Jalisco and Ontario agricultural profiles (climate, soil, season, crops, currency, seasonal notes). Listing endpoint + case-insensitive lookup + 404 on unknown. 5 tests.
 - **[SESSION #253] Crop photo analysis at /fotos** — Upload field photos for instant visual classification (healthy vegetation, stressed, bare soil, mixed). Pure PIL service with color histogram + green ratio + dominant colors. CRUD endpoints + frontend gallery. 21 tests. Recovered crashed session that wrote all backend+frontend code but no tests.
 - **[SESSION #252] Weather alert integration on /clima** — Severe weather detection (frost, heat, rain, wind, hail) with protective action recommendations in Spanish. 30 tests.
 - **[SESSION #251] Soil amendment calculator at /calculadora-suelo** — Pure calculation engine for organic amendments (lime, sulfur, compost, blood meal, bone meal, wood ash) with quantities per hectare and cost in MXN. 18 tests.
