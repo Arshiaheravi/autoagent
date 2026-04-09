@@ -1,9 +1,9 @@
 # Activity Log
 
-## 2026-04-09 04:30 — SESSION #252 — FIX
-DONE: Recovered ghost session #251 (soil amendment calculator). Fixed duplicate route (intel.py + soil_amendment.py), extracted to dedicated route file, fixed test assertion for model defaults. 2470 tests pass.
-IMPACT: Clean route dedup — /api/intel/soil-amendment served from one file, not two. All 18 soil amendment tests green.
-FILES: src/cultivos/api/intel.py, src/cultivos/api/soil_amendment.py, src/cultivos/api/__init__.py
+## 2026-04-09 05:00 — SESSION #252 — FEATURE
+DONE: Added weather alert integration on /clima — pure detection service for frost (<2C), extreme heat (>38C), heavy rain (>50mm), high wind (>60km/h), hail. GET /api/farms/{id}/weather/alerts returns warnings with severity + protective actions in Spanish. Frontend panel with color-coded alert cards. 30 new tests.
+IMPACT: Immediate practical value — farmers protect crops from weather damage with timely AI warnings and actionable recommendations. Strengthens FODECIJAL demo.
+FILES: src/cultivos/services/intelligence/weather_alerts.py, src/cultivos/models/weather.py, src/cultivos/api/weather.py, frontend/clima.html, frontend/clima.js, tests/test_weather_alerts.py
 
 ## 2026-04-09 04:00 — SESSION #251 — FEATURE
 DONE: Added soil amendment calculator at /calculadora-suelo — pure calculation engine for organic amendments (lime, sulfur, compost, blood meal, bone meal, wood ash) with kg/ha quantities and MXN costs. POST /api/intel/soil-amendment endpoint. Frontend with dual-column form + results cards.

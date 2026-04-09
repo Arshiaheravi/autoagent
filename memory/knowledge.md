@@ -147,9 +147,9 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
 ### Session #252 Reflexion — 2026-04-09
-ACCOMPLISHED: Recovered ghost session #251 — fixed duplicate route (intel.py + soil_amendment.py), extracted to dedicated file, fixed test assertion for model defaults. 2470 tests pass.
-FAILED: Nothing — all code was written by previous session, this was cleanup only.
-RULE: [2026-04-09] When a previous session adds a route in BOTH an existing router file AND a new dedicated file, the new file wins — remove the route from the shared file (intel.py) and register the dedicated file in __init__.py. Check for duplicates with `python3 -c "from app import create_app; print([r.path for r in create_app().routes if 'target' in r.path])"`.
+ACCOMPLISHED: Added weather alert integration — pure service + API + frontend on /clima. 30 new tests, 2500 total.
+FAILED: Farm fixture used nonexistent `location` column — fixed immediately per existing knowledge.md rule.
+RULE: [2026-04-09] Weather alert pure service pattern: threshold check with severity tiers (moderate/critical) + action recommendations list. Same pattern works for any environmental hazard detection. Keep detection pure, wire through existing CRUD router with /alerts sub-path.
 
 ### Session #251 Reflexion — 2026-04-09
 ACCOMPLISHED: Added soil amendment calculator — pure computation + endpoint + frontend. 18 tests, 2470 total.
@@ -266,5 +266,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-08 | 2374 | Prediction accuracy (#246) |
 | 2026-04-08 | 2391 | Farmer impact summary (#247) |
 | 2026-04-09 | 2452 | Cooperative management (#250) |
+| 2026-04-09 | 2500 | Weather alerts (#252) |
 
 

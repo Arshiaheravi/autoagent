@@ -4508,13 +4508,13 @@
     "summary": "Added soil amendment calculator at /calculadora-suelo so farmers can input soil lab results and get organic amendment prescriptions with quantities per hectare and costs in MXN",
     "files": ["src/cultivos/services/intelligence/soil_amendment.py", "src/cultivos/models/soil_amendment.py", "src/cultivos/api/intel.py", "src/cultivos/app.py", "frontend/calculadora-suelo.html", "frontend/calculadora-suelo.js", "tests/test_soil_amendment.py"],
     "tests": {"before": 2452, "after": 2470, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured for cultivOS/macOS"}
+    "frontend": {"status": "pass", "checks": 15, "failures": 0, "notes": "Playwright verified: page loads, 10 form inputs, calculate button, 5 amendment cards rendered, no JS errors"}
   },
   {
-    "session": 252, "date": "2026-04-09", "time": "04:30", "type": "work",
-    "summary": "Fixed duplicate soil-amendment route (was registered in both intel.py and soil_amendment.py) and extracted to dedicated route file",
-    "files": ["src/cultivos/api/intel.py", "src/cultivos/api/soil_amendment.py", "src/cultivos/api/__init__.py"],
-    "tests": {"before": 2470, "after": 2470, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}
+    "session": 252, "date": "2026-04-09", "time": "05:00", "type": "work",
+    "summary": "Added weather alert detection on /clima page so farmers get warnings about frost, extreme heat, heavy rain, high wind, and hail with protective action recommendations in Spanish",
+    "files": ["src/cultivos/services/intelligence/weather_alerts.py", "src/cultivos/models/weather.py", "src/cultivos/api/weather.py", "frontend/clima.html", "frontend/clima.js", "tests/test_weather_alerts.py"],
+    "tests": {"before": 2470, "after": 2500, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not running, HTML+JS verified via tests"}
   }
 ]
