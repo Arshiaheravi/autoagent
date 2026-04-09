@@ -8,12 +8,6 @@
 
 ---
 
-### 111. Crop photo analysis endpoint (infrastructure)
-- NEW endpoint: POST /api/farms/{id}/fields/{id}/photos — accept crop photo upload, store metadata, return placeholder analysis (color histogram, basic classification)
-- ORM: FieldPhoto (field_id, filename, uploaded_at, analysis_json)
-- Tests: upload works, metadata stored, analysis returns, invalid image rejected
-- WHY: Shows FODECIJAL the platform is ready for computer vision — even without full ML, the infrastructure and data pipeline are built.
-
 ### 114. Soil analysis CRUD at /suelo — dedicated soil lab endpoints
 - NEW endpoints: GET/POST /api/farms/{id}/fields/{id}/soil — dedicated soil analysis CRUD (SoilAnalysis ORM already exists but only used internally)
 - Frontend page at /suelo with field selector, soil history table, Chart.js pH/OM trends

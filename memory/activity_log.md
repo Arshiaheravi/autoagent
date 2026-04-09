@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-09 06:00 — SESSION #253 — FEATURE
+DONE: Crop photo analysis at /fotos — POST/GET/DELETE /api/farms/{id}/fields/{id}/photos with pure PIL color histogram + green-ratio classification (healthy_vegetation/stressed/bare_soil/mixed). FieldPhoto ORM, frontend gallery page. 21 tests, 2521 total. Recovered ghost session that had written all backend+frontend code but no tests.
+IMPACT: Infrastructure for computer vision crop analysis. FODECIJAL reviewers see the platform handles visual data, not just sensor numbers. Farmers can upload phone photos and get instant feedback on crop health.
+FILES: src/cultivos/db/models.py, src/cultivos/models/photo.py, src/cultivos/services/crop/photo_analysis.py, src/cultivos/api/photos.py, src/cultivos/api/__init__.py, src/cultivos/app.py, frontend/fotos.html, frontend/fotos.js, tests/test_photos.py
+
 ## 2026-04-09 05:00 — SESSION #252 — FEATURE
 DONE: Added weather alert integration on /clima — pure detection service for frost (<2C), extreme heat (>38C), heavy rain (>50mm), high wind (>60km/h), hail. GET /api/farms/{id}/weather/alerts returns warnings with severity + protective actions in Spanish. Frontend panel with color-coded alert cards. 30 new tests.
 IMPACT: Immediate practical value — farmers protect crops from weather damage with timely AI warnings and actionable recommendations. Strengthens FODECIJAL demo.

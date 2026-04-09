@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #253 Reflexion — 2026-04-09
+ACCOMPLISHED: Added crop photo analysis at /fotos — recovered ghost session that wrote ALL backend+frontend code (ORM, Pydantic, pure PIL service, API routes, app.py registration, frontend HTML/JS) but no tests. Wrote 21 tests, all passed first run. 2521 total.
+FAILED: Initial git status showed two phantom test files (test_field_photos.py, test_fotos_page.py) with content visible to wc/grep, but they vanished before commit — likely an external hook cleaned untracked tests. Wasted ~3 tool calls verifying. Not a code issue.
+RULE: [2026-04-09] When recovering a ghost session that wrote all production code, the recovery work is usually JUST writing tests + commit. Check git status FIRST, then count gaps: if tests/ has nothing for the feature, that's the work. Don't reimplement what already exists.
+
 ### Session #252 Reflexion — 2026-04-09
 ACCOMPLISHED: Added weather alert integration — pure service + API + frontend on /clima. 30 new tests, 2500 total.
 FAILED: Farm fixture used nonexistent `location` column — fixed immediately per existing knowledge.md rule.
@@ -267,5 +272,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-08 | 2391 | Farmer impact summary (#247) |
 | 2026-04-09 | 2452 | Cooperative management (#250) |
 | 2026-04-09 | 2500 | Weather alerts (#252) |
+| 2026-04-09 | 2521 | Crop photo analysis (#253) |
 
 

@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-09
+- **[SESSION #253] Crop photo analysis at /fotos** — Upload field photos for instant visual classification (healthy vegetation, stressed, bare soil, mixed). Pure PIL service with color histogram + green ratio + dominant colors. CRUD endpoints + frontend gallery. 21 tests. Recovered crashed session that wrote all backend+frontend code but no tests.
 - **[SESSION #252] Weather alert integration on /clima** — Severe weather detection (frost, heat, rain, wind, hail) with protective action recommendations in Spanish. 30 tests.
 - **[SESSION #251] Soil amendment calculator at /calculadora-suelo** — Pure calculation engine for organic amendments (lime, sulfur, compost, blood meal, bone meal, wood ash) with quantities per hectare and cost in MXN. 18 tests.
 - **[SESSION #250] Cooperative management at /cooperativa** — CRUD endpoints, dashboard aggregation (health/hectares/fields across member farms), frontend page with stats cards and farm detail cards. 16 tests.

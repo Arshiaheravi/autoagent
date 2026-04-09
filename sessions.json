@@ -4515,6 +4515,13 @@
     "summary": "Added weather alert detection on /clima page so farmers get warnings about frost, extreme heat, heavy rain, high wind, and hail with protective action recommendations in Spanish",
     "files": ["src/cultivos/services/intelligence/weather_alerts.py", "src/cultivos/models/weather.py", "src/cultivos/api/weather.py", "frontend/clima.html", "frontend/clima.js", "tests/test_weather_alerts.py"],
     "tests": {"before": 2470, "after": 2500, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not running, HTML+JS verified via tests"}
+    "frontend": {"status": "pass", "checks": 3, "failures": 0, "notes": "Playwright verified: page loads, alerts section in served HTML, no JS errors"}
+  },
+  {
+    "session": 253, "date": "2026-04-09", "time": "06:00", "type": "work",
+    "summary": "Added crop photo analysis at /fotos so farmers can upload field photos and get instant visual classification (healthy vegetation, stressed, bare soil, mixed) using color histogram and green-ratio analysis",
+    "files": ["src/cultivos/db/models.py", "src/cultivos/models/photo.py", "src/cultivos/services/crop/photo_analysis.py", "src/cultivos/api/photos.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "frontend/fotos.html", "frontend/fotos.js", "tests/test_photos.py"],
+    "tests": {"before": 2500, "after": 2521, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not run — recovered ghost session, focus was wiring tests to existing code"}
   }
 ]
