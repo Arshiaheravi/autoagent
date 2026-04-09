@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-08 25:00 — SESSION #247 — FEATURE
+DONE: Added farmer impact summary at /impacto-agricultor — GET /api/farms/{id}/farmer-impact endpoint with days since onboard, recommendations received, treatments applied, per-field health delta, feedback count, estimated savings MXN. Frontend page with farm selector, stats strip, and field impact cards.
+IMPACT: FODECIJAL farmer-level evidence — "Farmer X improved field health by 23 points and saved $3,000 MXN after following 8 AI recommendations."
+FILES: src/cultivos/api/farmer_impact.py, src/cultivos/api/__init__.py, src/cultivos/app.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, frontend/impacto-agricultor.html, frontend/impacto-agricultor.js, tests/test_farmer_impact.py
+
 ## 2026-04-08 24:30 — SESSION #246 — FEATURE
 DONE: Added prediction accuracy tracker at /precision-ia — PredictionSnapshot ORM, compute_prediction_accuracy service with MAPE, per-type breakdowns (yield/health), accuracy status (green/yellow/red), frontend with Chart.js error bar chart and predictions table. Also fixed Dockerfile and added pip deps.
 IMPACT: FODECIJAL scientific rigor — AI that measures and reports its own prediction accuracy. No competitor shows prediction validation metrics.

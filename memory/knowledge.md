@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #247 Reflexion — 2026-04-08
+ACCOMPLISHED: Added farmer impact summary — endpoint + frontend + 17 tests. Clean session, 2391 total tests.
+FAILED: Nothing — all steps completed without retries.
+RULE: [2026-04-08] For per-farm aggregate endpoints combining fields/treatments/scores, batch-fetch with field_ids.in_() first, then loop fields for per-field detail. Avoids N+1 at the aggregate level while keeping per-field queries simple.
+
 ### Session #246 Reflexion — 2026-04-08
 ACCOMPLISHED: Recovered crashed session — prediction accuracy tracker at /precision-ia. PredictionSnapshot ORM + MAPE service + frontend + 24 tests. 2374 total.
 FAILED: Nothing — previous session wrote all code, this session ran tests and committed.
@@ -233,5 +238,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-08 | 2330 | Health trajectory page (#242) |
 | 2026-04-08 | 2350 | Cerebro AI analytics (#243) |
 | 2026-04-08 | 2374 | Prediction accuracy (#246) |
+| 2026-04-08 | 2391 | Farmer impact summary (#247) |
 
 

@@ -8,12 +8,6 @@
 
 ---
 
-### 108. Farmer impact summary at /impacto-agricultor
-- NEW endpoint: GET /api/farms/{id}/farmer-impact — aggregate farmer journey metrics (days since onboard, recommendations received, treatments applied, health improvement %, estimated savings MXN)
-- Frontend page showing per-farmer impact cards with before/after health scores
-- Tests: impact computation, page renders, multiple farms
-- WHY: FODECIJAL wants evidence of farmer-level impact. "Farmer X improved field health by 23% and saved $15K MXN after following 8 AI recommendations."
-
 ### 109. Multi-farm executive dashboard at /ejecutivo
 - NEW endpoint: GET /api/intel/executive-summary — platform-wide KPIs (total farms, fields, hectares, avg health, total CO2e sequestered, total treatments applied, active alerts)
 - Frontend page with big number cards, trend sparklines, and 30-day activity chart

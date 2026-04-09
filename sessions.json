@@ -4474,5 +4474,12 @@
     "files": ["src/cultivos/db/models.py", "src/cultivos/api/intel.py", "src/cultivos/models/intel.py", "src/cultivos/services/intelligence/analytics.py", "src/cultivos/app.py", "frontend/precision-ia.html", "frontend/precision-ia.js", "tests/test_prediction_accuracy.py", "Dockerfile", "railway.toml", "requirements.txt"],
     "tests": {"before": 2350, "after": 2374, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured for cultivOS/macOS"}
+  },
+  {
+    "session": 247, "date": "2026-04-08", "time": "25:00", "type": "work",
+    "summary": "Added farmer impact summary at /impacto-agricultor so FODECIJAL reviewers see per-farm evidence — days since onboard, treatments applied, health improvement per field, estimated savings in MXN",
+    "files": ["src/cultivos/api/farmer_impact.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "src/cultivos/models/intel.py", "src/cultivos/services/intelligence/analytics.py", "frontend/impacto-agricultor.html", "frontend/impacto-agricultor.js", "tests/test_farmer_impact.py"],
+    "tests": {"before": 2374, "after": 2391, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured for cultivOS/macOS"}
   }
 ]
