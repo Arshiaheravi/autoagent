@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-08 23:55 — SESSION #245 — BRAIN
+DONE: Brain research — implemented emergency commit rule (anti-ghost-session), failure trajectory detection (#14 in agent-patterns), collapse prevention thresholds (85%/70%), and test-gating-per-step from COLLAPSE.md spec + arxiv 2604.03515 scaffold taxonomy.
+IMPACT: Directly addresses the #1 reliability problem: 22+ ghost sessions (#219-#243) from context exhaustion before commit. Emergency commit rule ensures code is never lost even if logging fails. Also noted Claude Code v2.1.90-97 has major long-session fixes (autocompact circuit breaker, CLAUDE.md dedup, 429 backoff).
+SOURCES: 10 sources evaluated, 6 search terms, 4 techniques implemented
+
 ## 2026-04-08 23:30 — SESSION #244 — BRAIN
 DONE: Implemented 3 harness improvements from April 2026 research — reasoning-execution gap invariant (#4), tool necessity gate, checkpoint density target (5-11 per 100 calls). Updated competitor intel with Puna Bio, FJDynamics/RH TECH, Heifer Milpa for Life.
 IMPACT: Addresses the #1 long-horizon failure mode (agents ignore their own plans). Tool necessity gate reduces wasted calls. New competitor data strengthens FODECIJAL narrative.

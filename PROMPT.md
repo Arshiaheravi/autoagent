@@ -75,6 +75,7 @@ When splitting a module into two files, keep backward-compatible re-exports in t
 - Read only the files you need — don't explore the whole codebase
 - Start coding immediately if the task is already defined — don't re-research
 - Write tests alongside the feature — one test per branch minimum
+- **Test after each function, not after all code**: Run tests after completing each service function or route handler, not after writing everything. Scaffold-level test gating (lint-test after each step) is the primary reliability lever — prompt-level instructions alone change outcomes by at most 2.6pp (arxiv 2604.03515)
 - Run the test command from `.autoagent/PROJECT.md`
 - Fix ALL failures before committing — never commit red tests
 - If a skill file exists for your task type, read it first
@@ -175,6 +176,15 @@ If no criterion exists, stop looping after 2 retries and log the blocker to curr
 - **Budget >70%**: Explore freely
 - **Budget 30-70%**: Focus — stop exploring, build the current step
 - **Budget <30%**: Exploit only — finish current step, checkpoint, do not start new exploration
+
+**EMERGENCY COMMIT — anti-ghost-session rule**:
+When budget drops below 30% AND you have completed code that passes tests:
+1. COMMIT AND PUSH IMMEDIATELY — do not wait for full verification gate, frontend check, or logging
+2. Then write activity_log + sessions.json + clear current_task.md with whatever context remains
+3. If context runs out before logging, the next session's ghost detection (step 1.5) will backfill — but committed code is never lost
+Why: Sessions #219-#243 showed a persistent pattern of sessions completing work but crashing before the commit+log sequence. Code committed late > code never committed. The verification gate is important, but a green test suite is sufficient confidence for an emergency commit.
+
+**Trajectory length warning**: If total tool calls exceed 60, you are likely in a failure trajectory (failing attempts use 4× the resources of successful ones — arxiv 2604.03515). Emit CONTEXT_SUMMARY, reassess, and consider whether to simplify scope or emergency-commit what you have.
 
 ## IF NO RELEVANT SKILL EXISTS
 Create `.autoagent/skills/[tasktype].md` with rules you discover while working.

@@ -303,3 +303,27 @@ What: Added quantified checkpoint density target (5-11 entries per 100 tool call
 Where: autoagent/PROMPT.md (checkpoint at milestones section)
 Source: YC-Bench (arxiv 2604.01212) — scratchpad dominance correlates with task success
 Expected impact: Provides a concrete measurable target for checkpointing frequency. Previous rule ("every ~15 tool calls") was approximate; this gives a validated density range.
+
+## Emergency commit rule — implemented 2026-04-08
+What: Added "EMERGENCY COMMIT" rule to PROMPT.md: when budget <30% and tests pass, commit immediately without waiting for full verification gate, frontend check, or logging. Ghost detection (step 1.5) backfills missing logs next session.
+Where: autoagent/PROMPT.md (budget-aware exploration section)
+Source: Internal analysis of sessions #219-#243 (persistent ghost session pattern) + COLLAPSE.md specification (85% threshold)
+Expected impact: Directly prevents the #1 reliability problem: sessions completing work but crashing before commit+log. Code committed late > code never committed.
+
+## Failure trajectory elongation detection — implemented 2026-04-08
+What: Added failure mode #14 to agent-patterns.md: at 60 tool calls, assess forward progress; failing attempts use 4× resources and produce 12-82% longer trajectories. Emergency-commit if last 10 calls produced no green tests.
+Where: autoagent/skills/agent-patterns.md (FAILURE MODES section, new #14)
+Source: Inside the Scaffold (arxiv 2604.03515) — source-code taxonomy of 13 coding agent architectures
+Expected impact: Earlier detection of failure trajectories. Combined with emergency commit rule, agents exit bad trajectories by committing what works rather than continuing to struggle.
+
+## Test-gating per step — implemented 2026-04-08
+What: Added rule to test after each function/route handler, not after all code. Scaffold-level test gating is the primary reliability lever — prompt interventions alone change outcomes by at most 2.6pp.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE section)
+Source: Inside the Scaffold (arxiv 2604.03515) — scaffold architecture determines behavior more than prompt engineering
+Expected impact: Earlier test feedback catches bugs before they compound. Moves testing from "gate at the end" to "feedback after each step."
+
+## Collapse prevention thresholds — implemented 2026-04-08
+What: Added concrete collapse thresholds to agent-patterns.md context management: 85% = imminent collapse (stop, checkpoint, emergency commit), 70% = build-only mode, >20% output repetition = early collapse signal.
+Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)
+Source: COLLAPSE.md specification — AI Agent Context Collapse Prevention
+Expected impact: Converts vague "context is getting low" to measurable triggers with prescribed actions. Prevents the slow degradation that precedes ghost sessions.

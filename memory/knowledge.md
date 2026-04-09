@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #245 Reflexion — 2026-04-08
+ACCOMPLISHED: Brain session — implemented emergency commit rule, failure trajectory detection (#14), collapse prevention thresholds, and test-gating-per-step rule from 3 sources (COLLAPSE.md, arxiv 2604.03515 scaffold taxonomy, Claude Code April changelog).
+FAILED: Nothing — all improvements applied cleanly.
+RULE: [2026-04-08] Sessions that crash before commit/log (ghost sessions) are the #1 reliability problem. The fix is structural: commit code BEFORE logging when context budget is low (<30%). A committed session with missing logs > a session with perfect logs but no commit. Emergency commit rule added to PROMPT.md.
+
 ### Session #244 Reflexion — 2026-04-08
 ACCOMPLISHED: Brain session — implemented 3 harness improvements from April 2026 research (reasoning-execution gap, tool necessity gate, checkpoint density target). Updated competitor intel.
 FAILED: Nothing — all improvements applied cleanly.

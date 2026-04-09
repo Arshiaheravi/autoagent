@@ -4460,5 +4460,12 @@
     "files": ["autoagent/PROMPT.md", "autoagent/memory/knowledge.md", "autoagent/brain/sources.md", "autoagent/brain/techniques.md"],
     "tests": {"before": 2350, "after": 2350, "status": "skip"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Brain session — no code changes"}
+  },
+  {
+    "session": 245, "date": "2026-04-08", "time": "23:55", "type": "brain",
+    "summary": "Brain research: implemented emergency commit rule to prevent ghost sessions, failure trajectory detection, collapse prevention thresholds, and test-gating-per-step from COLLAPSE.md and scaffold taxonomy research",
+    "files": ["autoagent/PROMPT.md", "autoagent/skills/agent-patterns.md", "autoagent/memory/knowledge.md", "autoagent/brain/sources.md", "autoagent/brain/techniques.md"],
+    "tests": {"before": 2350, "after": 2350, "status": "skip"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Brain session — no code changes"}
   }
 ]

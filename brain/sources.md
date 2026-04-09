@@ -400,6 +400,28 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "site:github.com anthropics/skills commits 2026 april new" — searched 2026-04-08
 - "regenerative agriculture AI indigenous knowledge TEK Mexico LATAM 2026 new research" — searched 2026-04-08
 
+## Session #245 Sources — 2026-04-08
+
+- https://collapse.md/ — COLLAPSE.md: AI Agent Context Collapse Prevention specification — read 2026-04-08 — implemented (85% collapse threshold + 20% repetition signal added to agent-patterns.md context management)
+- https://arxiv.org/html/2604.03515v1 — Inside the Scaffold: Source-Code Taxonomy of Coding Agent Architectures — read 2026-04-08 — implemented (failure trajectory elongation pattern #14 in agent-patterns.md, test-gating-per-step rule in PROMPT.md; key findings: failing attempts 4× resources, 12-82% longer trajectories, prompt interventions max 2.6pp impact vs scaffold control)
+- https://arxiv.org/html/2604.03253 — Self-Execution Simulation Improves Coding Models — read 2026-04-08 — skipped (training-time technique, 43% output prediction improvement, not actionable at inference time)
+- https://arxiv.org/html/2604.00835 — Agentic Tool Use in Large Language Models survey — read 2026-04-08 — noted (skills as practical abstraction over end-to-end autonomy, validates our skill library approach)
+- https://arxiv.org/html/2604.01212 — YCBench: Long-Term Planning and Consistent Execution — noted 2026-04-08 — already implemented in session #244 (reasoning-execution gap)
+- https://arxiv.org/html/2604.00594 — Agent Psychometrics: Task-Level Performance Prediction — noted 2026-04-08 — benchmark for predicting agent success, not directly actionable
+- https://arxiv.org/abs/2604.02688 — MatClaw: Autonomous Code-First Agent with four-layer memory — noted 2026-04-08 — interesting HPC workflow agent, validates retrieval-augmented generation for API accuracy
+- https://code.claude.com/docs/en/changelog — Claude Code v2.1.90-2.1.97 April 2026 — read 2026-04-08 — noted (autocompact circuit breaker, nested CLAUDE.md dedup, Edit tool shorter anchors, 429 exponential backoff, MCP 500K results, defer hook permission, session stability fixes)
+- https://releasebot.io/updates/anthropic/claude-code — Claude Code April 2026 release notes — read 2026-04-08 — noted (same as changelog above)
+- https://github.com/VoltAgent/awesome-ai-agent-papers — re-checked 2026-04-08 — no April 2026 papers visible in truncated view
+
+## Search Terms — Session #245
+
+- "arxiv LLM autonomous coding agent new papers 2026 april reliability self-correction" — searched 2026-04-08
+- "Claude Code new features changelog april 2026" — searched 2026-04-08
+- "regenerative agriculture AI platform Mexico small farms 2026 new" — searched 2026-04-08
+- "arxiv agent context exhaustion crash recovery checkpoint 2026 new papers" — searched 2026-04-08
+- "arxiv 2604 LLM coding agent tool use planning verification 2026 april new" — searched 2026-04-08
+- "FODECIJAL COECYTJAL 2026 convocatoria resultados innovacion tecnologica abril mayo" — searched 2026-04-08
+
 ## Search Terms — Session #43
 
 - "autonomous AI coding agent best practices reliability 2026 arxiv new papers march april" — searched 2026-03-27
