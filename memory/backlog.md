@@ -8,64 +8,51 @@
 
 ---
 
-### 97. TEK ancestral knowledge validation page at /tek
-- API exists: GET /api/intel/tek-validation
-- Method cards with trust scores from farmer feedback, usage counts, effectiveness ratings, regional context
-- Tests: page loads, method cards render with trust scores, filter by method type works
-- WHY: VALIDATES traditional knowledge with data — core FODECIJAL differentiator. No competitor does this.
+### 107. Prediction accuracy tracker — compare forecasts vs actuals
+- NEW endpoint: GET /api/intel/prediction-accuracy — compare past yield predictions, health score projections, and treatment effectiveness estimates against actual outcomes
+- Store prediction snapshots, compare when new data arrives, compute MAPE/R2
+- Tests: accuracy computation with known data, endpoint returns metrics, empty state graceful
+- WHY: Scientific rigor for FODECIJAL — AI that measures its own accuracy and improves. No competitor shows prediction validation.
 
-### 98. Comprehensive field intelligence page at /inteligencia
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/intelligence
-- Farm/field selector → unified view showing ALL Cerebro data: health, NDVI, thermal, soil, microbiome, weather, growth stage, disease risk, yield prediction, carbon, treatments, sensor fusion
-- Tests: page loads, all data sections render, empty sections show placeholder, farm/field selector works
-- WHY: The "one page to rule them all" — shows the complete AI intelligence pipeline in a single view for FODECIJAL demo
+### 108. Farmer impact summary at /impacto-agricultor
+- NEW endpoint: GET /api/farms/{id}/farmer-impact — aggregate farmer journey metrics (days since onboard, recommendations received, treatments applied, health improvement %, estimated savings MXN)
+- Frontend page showing per-farmer impact cards with before/after health scores
+- Tests: impact computation, page renders, multiple farms
+- WHY: FODECIJAL wants evidence of farmer-level impact. "Farmer X improved field health by 23% and saved $15K MXN after following 8 AI recommendations."
 
-### 99. Seasonal comparison page at /estaciones
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/seasonal-comparison
-- Farm/field selector → side-by-side temporal (rainy) vs secas (dry) season comparison: health scores, treatments applied, NDVI averages
-- Tests: page loads, season cards render with metrics, comparison table shows deltas
-- WHY: Shows how management practices translate across Jalisco's agricultural seasons — proves platform understands local agronomic cycles
+### 109. Multi-farm executive dashboard at /ejecutivo
+- NEW endpoint: GET /api/intel/executive-summary — platform-wide KPIs (total farms, fields, hectares, avg health, total CO2e sequestered, total treatments applied, active alerts)
+- Frontend page with big number cards, trend sparklines, and 30-day activity chart
+- Tests: summary aggregation, page loads, sparkline containers render
+- WHY: Grant reviewers and investors see platform scale at a glance — one-page proof of deployment readiness.
 
-### 100. Yield prediction page at /rendimiento
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/yield
-- Farm/field selector → yield estimate card (predicted kg/ha, ±uncertainty band), contributing factors breakdown (health score, NDVI, soil, weather), confidence level
-- Tests: page loads, yield card renders with estimate range, farm/field selector works, empty state shows placeholder
-- WHY: AI predicting crop outcomes = strongest FODECIJAL value prop. Yield → revenue → ROI. Every farm wants to know "how much will I harvest?"
+### 110. Cooperative management — farmer groups at /cooperativa
+- NEW ORM: Cooperative (name, state, contact), farm belongs_to cooperative
+- Endpoints: CRUD /api/cooperatives, GET /api/cooperatives/{id}/dashboard (aggregate stats across member farms)
+- Frontend page showing cooperative list with health/carbon/economic rollups
+- Tests: CRUD, dashboard aggregation, page renders
+- WHY: FODECIJAL and Impulsora both evaluate scalability — cooperatives show the platform serves organized farmer groups, not just individuals.
 
-### 101. Unified action timeline page at /acciones
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/action-timeline
-- Farm/field selector → 7-day calendar of recommended actions (irrigation, treatments, monitoring), priority badges, action type icons
-- Tests: page loads, action cards render with dates and priorities, farm/field selector works
-- WHY: Actionable intelligence in one view — FODECIJAL reviewers see the AI telling farmers exactly what to do each day
+### 111. Crop photo analysis endpoint (infrastructure)
+- NEW endpoint: POST /api/farms/{id}/fields/{id}/photos — accept crop photo upload, store metadata, return placeholder analysis (color histogram, basic classification)
+- ORM: FieldPhoto (field_id, filename, uploaded_at, analysis_json)
+- Tests: upload works, metadata stored, analysis returns, invalid image rejected
+- WHY: Shows FODECIJAL the platform is ready for computer vision — even without full ML, the infrastructure and data pipeline are built.
 
-### 102. Data completeness dashboard at /completitud
-- API exists: GET /api/farms/{farm_id}/data-completeness
-- Farm selector → completeness score (0-100%), breakdown by data source (NDVI, thermal, soil, weather, treatments), missing data recommendations
-- Tests: page loads, completeness score renders, breakdown cards show per-source status
-- WHY: Shows platform self-awareness — AI knows what data it has and what it needs. Trust signal for FODECIJAL reviewers evaluating TRL maturity
+### 112. Soil amendment calculator at /calculadora-suelo
+- NEW endpoint: POST /api/intel/soil-amendment — given current soil pH/NPK/OM and target values, calculate required organic amendments (compost, lime, bone meal) with quantities per hectare
+- Frontend page with input form + results display showing amendment prescriptions
+- Tests: calculation accuracy with known inputs, endpoint returns prescriptions, page renders
+- WHY: Precision agriculture tool that farmers can use TODAY — concrete value delivery beyond monitoring.
 
-### 103. Seasonal alerts page at /alertas-estacionales
-- API exists: GET /api/farms/{farm_id}/seasonal-alerts
-- Farm selector → TEK calendar-based alerts for current season, crop-specific preparacion/siembra/cosecha/mantenimiento alerts with timing
-- Tests: page loads, alert cards render with type badges, farm selector works
-- WHY: Ancestral knowledge (TEK) driving real-time alerts — core FODECIJAL differentiator. No competitor connects indigenous calendars to actionable field alerts
-
-### 104. Intervention ranking page at /intervenciones
-- API exists: GET /api/farms/{farm_id}/fields/{field_id}/intervention-scores
-- Farm/field selector → ranked treatment cards sorted by predicted impact, cost-effectiveness ratio, organic/ancestral badges
-- Tests: page loads, intervention cards render sorted by score, farm/field selector works
-- WHY: AI-prioritized treatment recommendations with cost analysis — shows Cerebro making economically optimal regenerative decisions
-
-### 105. Treatment effectiveness report page at /efectividad
-- API exists: GET /api/intel/treatment-effectiveness-report
-- Cross-farm treatment effectiveness analysis — which treatments work best, before/after health deltas, usage frequency
-- Tests: page loads, effectiveness cards render with delta values, stats strip shows aggregate metrics
-- WHY: Evidence-based treatment validation — proves the platform learns what works over time. Critical for FODECIJAL's "scientific rigor" criterion
+### 113. Weather alert integration — severe weather warnings
+- NEW endpoint: GET /api/farms/{id}/weather-alerts — check forecast for frost, hail, extreme heat, heavy rain thresholds → generate warnings with protective action recommendations
+- Frontend section on existing /clima page showing active warnings
+- Tests: threshold detection, alert generation, page renders warnings
+- WHY: Immediate practical value — farmers protect crops from weather damage with timely AI warnings.
 
 ---
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
-- Reference architecture: Farmer.Chat (1M+ users, $0.35/farmer) — see knowledge.md "WhatsApp Reference Architecture"
-- Pattern: Whisper ASR → translate to English → Claude API RAG → translate to Spanish → TTS
 ### 21. Voice-to-insight pipeline (blocked on WhatsApp)

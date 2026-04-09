@@ -4446,5 +4446,12 @@
     "files": ["frontend/trayectoria.html", "frontend/trayectoria.js", "tests/test_trayectoria_page.py", "src/cultivos/app.py", "src/cultivos/models/health.py"],
     "tests": {"before": 2305, "after": 2330, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
+  },
+  {
+    "session": 243, "date": "2026-04-08", "time": "22:15", "type": "work",
+    "summary": "Added Cerebro AI analytics page at /cerebro-analytics so FODECIJAL reviewers see how many AI decisions the platform makes per day, what types, and accuracy metrics",
+    "files": ["src/cultivos/api/intel.py", "src/cultivos/models/intel.py", "src/cultivos/services/intelligence/analytics.py", "src/cultivos/app.py", "frontend/cerebro-analytics.html", "frontend/cerebro-analytics.js", "tests/test_cerebro_analytics.py"],
+    "tests": {"before": 2330, "after": 2350, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not installed"}
   }
 ]

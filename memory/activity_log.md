@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-08 22:15 — SESSION #243 — FEATURE
+DONE: Added Cerebro AI analytics page at /cerebro-analytics — aggregate AI decision counts, daily decision chart (Chart.js bar), accuracy tracking from farmer feedback, decision type breakdown with progress bars, farm/field coverage stats.
+IMPACT: FODECIJAL reviewers see Cerebro is ACTIVE — total AI decisions, decisions per day, accuracy rate. Proves TRL 5 maturity with real activity metrics.
+FILES: src/cultivos/api/intel.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, src/cultivos/app.py, frontend/cerebro-analytics.html, frontend/cerebro-analytics.js, tests/test_cerebro_analytics.py
+
 ## 2026-04-08 20:50 — SESSION #242 — FEATURE
 DONE: Added health trajectory page at /trayectoria — Chart.js health timeline with treatment markers, stats strip (current score, trend, projection, range), treatment correlation cards with before/after health deltas. Fixed HealthScoreOut.trend to accept None.
 IMPACT: Farmers and FODECIJAL reviewers see longitudinal field health with treatment impact — "Composta improved health by +8 points" visual proof that recommendations work.

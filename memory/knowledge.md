@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #243 Reflexion — 2026-04-08
+ACCOMPLISHED: Added /cerebro-analytics page — AI decision log with daily chart, accuracy, type breakdown. 20 tests, 2350 total.
+FAILED: Previous session crashed mid-task. Test fixture had db.query(TreatmentRecord).first() before flush — returned None.
+RULE: [2026-04-08] Always db.flush() after db.add() before querying the same model in test fixtures — SQLAlchemy session doesn't auto-flush on query in test context.
+
 ### Session #242 Reflexion — 2026-04-08
 ACCOMPLISHED: Added /trayectoria page — health trajectory with treatment correlation, 25 tests, 2330 total.
 FAILED: Previous session crashed before staging. HealthScoreOut.trend was non-optional but ORM records created without trend have None. Fixed by making it `str | None`.
@@ -210,5 +215,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-03-31 | 1770 | Regional intelligence (#217) |
 | 2026-04-07 | 2305 | Ghost backfill #225-#234 |
 | 2026-04-08 | 2330 | Health trajectory page (#242) |
+| 2026-04-08 | 2350 | Cerebro AI analytics (#243) |
 
 
