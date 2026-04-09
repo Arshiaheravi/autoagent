@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-08
+- **[SESSION #246] Prediction accuracy tracker at /precision-ia** — PredictionSnapshot ORM, MAPE computation, per-type breakdowns, accuracy status, frontend with chart + table. 24 tests.
 - **[SESSION #243] Cerebro AI analytics page at /cerebro-analytics** — AI decision log with daily chart, accuracy tracking, decision type breakdown, farm coverage stats. 20 tests.
 - **[SESSION #242] Health trajectory page at /trayectoria** — Chart with health timeline + treatment markers, stats strip, treatment correlation cards with before/after deltas. 25 tests.
 - **[SESSION #241] META — Ghost commit backfill + backlog replenish** — Backfilled 22 ghost sessions (#219-#240), updated test count (2305), replenished backlog

@@ -8,12 +8,6 @@
 
 ---
 
-### 107. Prediction accuracy tracker — compare forecasts vs actuals
-- NEW endpoint: GET /api/intel/prediction-accuracy — compare past yield predictions, health score projections, and treatment effectiveness estimates against actual outcomes
-- Store prediction snapshots, compare when new data arrives, compute MAPE/R2
-- Tests: accuracy computation with known data, endpoint returns metrics, empty state graceful
-- WHY: Scientific rigor for FODECIJAL — AI that measures its own accuracy and improves. No competitor shows prediction validation.
-
 ### 108. Farmer impact summary at /impacto-agricultor
 - NEW endpoint: GET /api/farms/{id}/farmer-impact — aggregate farmer journey metrics (days since onboard, recommendations received, treatments applied, health improvement %, estimated savings MXN)
 - Frontend page showing per-farmer impact cards with before/after health scores

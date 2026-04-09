@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #246 Reflexion — 2026-04-08
+ACCOMPLISHED: Recovered crashed session — prediction accuracy tracker at /precision-ia. PredictionSnapshot ORM + MAPE service + frontend + 24 tests. 2374 total.
+FAILED: Nothing — previous session wrote all code, this session ran tests and committed.
+RULE: [2026-04-08] Crash recovery is fast when previous session wrote complete code — just run tests, audit, commit. Never re-implement.
+
 ### Session #245 Reflexion — 2026-04-08
 ACCOMPLISHED: Brain session — implemented emergency commit rule, failure trajectory detection (#14), collapse prevention thresholds, and test-gating-per-step rule from 3 sources (COLLAPSE.md, arxiv 2604.03515 scaffold taxonomy, Claude Code April changelog).
 FAILED: Nothing — all improvements applied cleanly.
@@ -227,5 +232,6 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-07 | 2305 | Ghost backfill #225-#234 |
 | 2026-04-08 | 2330 | Health trajectory page (#242) |
 | 2026-04-08 | 2350 | Cerebro AI analytics (#243) |
+| 2026-04-08 | 2374 | Prediction accuracy (#246) |
 
 

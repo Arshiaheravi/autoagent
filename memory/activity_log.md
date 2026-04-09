@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-08 24:30 — SESSION #246 — FEATURE
+DONE: Added prediction accuracy tracker at /precision-ia — PredictionSnapshot ORM, compute_prediction_accuracy service with MAPE, per-type breakdowns (yield/health), accuracy status (green/yellow/red), frontend with Chart.js error bar chart and predictions table. Also fixed Dockerfile and added pip deps.
+IMPACT: FODECIJAL scientific rigor — AI that measures and reports its own prediction accuracy. No competitor shows prediction validation metrics.
+FILES: src/cultivos/db/models.py, src/cultivos/api/intel.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, src/cultivos/app.py, frontend/precision-ia.html, frontend/precision-ia.js, tests/test_prediction_accuracy.py, Dockerfile, railway.toml, requirements.txt
+
 ## 2026-04-08 23:55 — SESSION #245 — BRAIN
 DONE: Brain research — implemented emergency commit rule (anti-ghost-session), failure trajectory detection (#14 in agent-patterns), collapse prevention thresholds (85%/70%), and test-gating-per-step from COLLAPSE.md spec + arxiv 2604.03515 scaffold taxonomy.
 IMPACT: Directly addresses the #1 reliability problem: 22+ ghost sessions (#219-#243) from context exhaustion before commit. Emergency commit rule ensures code is never lost even if logging fails. Also noted Claude Code v2.1.90-97 has major long-session fixes (autocompact circuit breaker, CLAUDE.md dedup, 429 backoff).
