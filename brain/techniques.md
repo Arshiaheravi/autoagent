@@ -285,3 +285,21 @@ What: Added failure mode #13 to agent-patterns.md: "Logical Context Poisoning" �
 Where: autoagent/skills/agent-patterns.md (FAILURE MODES section, new #13)
 Source: Conversation Tree Architecture (arxiv 2603.21278) — context accumulation degrades response quality progressively
 Expected impact: Prevents the subtle bug where debugging context from Step 3 contaminates implementation of Step 4. Agents reset context explicitly when switching subtask types.
+
+## Reasoning-execution gap prevention — implemented 2026-04-08
+What: Added session invariant #4 to PROMPT.md: verify current action matches current_task.md plan before executing. Agents that write correct plans but ignore them during execution fail 47% more often.
+Where: autoagent/PROMPT.md (SESSION INVARIANTS section, new invariant #4)
+Source: YC-Bench (arxiv 2604.01212) — benchmarking AI agents for long-term planning and consistent execution
+Expected impact: Catches plan-execution divergence before it compounds. Top performers in YC-Bench maintained strict plan-action alignment.
+
+## Tool necessity gate — implemented 2026-04-08
+What: Added "Is this call necessary to advance the current step?" micro-check before every tool call. "More tool use is always beneficial" is empirically false — unnecessary calls waste context.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS section, before redundancy check)
+Source: Agentic Tool Use in Large Language Models (arxiv 2604.00835) — comprehensive survey of tool use patterns
+Expected impact: Reduces wasted tool calls by prompting necessity assessment before invocation. Complements existing redundancy check (which catches duplicates but not unnecessary-but-novel calls).
+
+## Checkpoint density target — implemented 2026-04-08
+What: Added quantified checkpoint density target (5-11 entries per 100 tool calls) to PROMPT.md milestone checkpointing rule. Agents at this density significantly outperform minimal-note agents.
+Where: autoagent/PROMPT.md (checkpoint at milestones section)
+Source: YC-Bench (arxiv 2604.01212) — scratchpad dominance correlates with task success
+Expected impact: Provides a concrete measurable target for checkpointing frequency. Previous rule ("every ~15 tool calls") was approximate; this gives a validated density range.

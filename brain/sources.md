@@ -375,6 +375,31 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "arxiv 2604 LLM agent structured output tool use guardrails constraint enforcement 2026" — searched 2026-03-28
 - "arxiv 2603 2604 LLM agent context window efficiency token reduction coding 2026 new" — searched 2026-03-28
 
+## Session #244 Sources — 2026-04-08
+
+- https://arxiv.org/abs/2604.01212 — YC-Bench: Benchmarking AI Agents for Long-Term Planning and Consistent Execution — read 2026-04-08 — implemented (reasoning-execution gap invariant #4 added to PROMPT.md; checkpoint density target 5-11 per 100 calls; 47% bankruptcy rate from plan-action misalignment)
+- https://arxiv.org/abs/2604.00835 — Agentic Tool Use in Large Language Models (survey) — read 2026-04-08 — implemented (tool necessity gate added to PROMPT.md; "more tool use is always beneficial" is empirically false; hierarchical retrieval pattern noted)
+- https://arxiv.org/abs/2604.02688 — MatClaw: Autonomous Code-First LLM Agent for Materials Exploration — read 2026-04-08 — noted (four-layer memory architecture, ~99% per-step API accuracy; abstract only — full paper needed for implementation details)
+- https://arxiv.org/html/2603.09716 — AutoAgent: Evolving Cognition and Elastic Memory Orchestration — read 2026-04-08 — noted (dual representation raw+compressed, episode clustering, composite action synthesis; validates our sawtooth compression approach)
+- https://arxiv.org/abs/2604.00824 — SWE-Lego: Yet Even Less Is Even Better for Agentic Coding LLMs — read 2026-04-08 — noted (step-level error masking excludes erroneous tokens from loss; curriculum learning; training-time technique not actionable for file-based harness)
+- https://arxiv.org/abs/2604.05289 — FLARE: Coverage-Guided Fuzzing for LLM-Based Multi-Agent Systems — noted 2026-04-08 — (multi-agent infinite loop detection; not actionable for single-agent harness)
+- https://code.claude.com/docs/en/changelog — Claude Code v2.1.89-97 (April 1-8, 2026) — read 2026-04-08 — noted (default effort now "high", MCP 500K limit, subagent worktree isolation fixes, 60% faster diffs, compaction fixes for duplicate transcripts, Focus view toggle Ctrl+O)
+- https://github.com/anthropics/skills/commits/main/ — re-checked 2026-04-08 — one commit: updated claude-api skill with Managed Agents guidance (#891). No new agriculture-specific skills.
+- https://agriculture.fjdynamics.com/blog/dealer-voice-26/ — FJDynamics/RH TECH Mexico smart farming partnership — noted 2026-04-08 — competitor reference (hardware-focused, corporate-scale)
+- https://online.ucpress.edu/elementa/article/13/1/00121/209710/ — Yucatec Maya Indigenous knowledge approach to agroecology — noted 2026-04-08 — validates cultivOS ancestral knowledge approach (intercultural knowledge co-creation)
+- https://foodtank.com/news/2026/01/indigenous-wisdom-offers-path-forward-for-global-food-systems-reform/ — Food Tank: Indigenous Wisdom for Food Systems Reform — noted 2026-04-08 — Heifer International "Milpa for Life" supporting Yucatán smallholders
+- https://www.cimmyt.org/news/from-the-amazon-to-mesoamerica-women-science-and-policy-are-shaping-resilient-agri-food-systems-in-latin-america/ — CIMMYT: Women shaping resilient agri-food systems in LATAM — noted 2026-04-08 — reference for FODECIJAL gender equity narrative
+
+## Search Terms — Session #244
+
+- "arxiv LLM autonomous coding agent new techniques papers April 2026" — searched 2026-04-08
+- "Claude Code new features changelog april 2026" — searched 2026-04-08
+- "precision agriculture AI regenerative farming Mexico FODECIJAL 2026 new" — searched 2026-04-08
+- "arxiv agent self-improvement memory context management 2026 april new papers" — searched 2026-04-08
+- "arxiv 2604 LLM coding agent error recovery planning tool use April 2026 new papers" — searched 2026-04-08
+- "site:github.com anthropics/skills commits 2026 april new" — searched 2026-04-08
+- "regenerative agriculture AI indigenous knowledge TEK Mexico LATAM 2026 new research" — searched 2026-04-08
+
 ## Search Terms — Session #43
 
 - "autonomous AI coding agent best practices reliability 2026 arxiv new papers march april" — searched 2026-03-27

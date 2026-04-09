@@ -146,6 +146,11 @@ SKILL: add-error-envelope — exception handlers on app for HTTPException + gene
 
 SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
 
+### Session #244 Reflexion — 2026-04-08
+ACCOMPLISHED: Brain session — implemented 3 harness improvements from April 2026 research (reasoning-execution gap, tool necessity gate, checkpoint density target). Updated competitor intel.
+FAILED: Nothing — all improvements applied cleanly.
+RULE: [2026-04-08] Reasoning-execution gap is the #1 long-horizon failure mode: agents write correct plans then ignore them during execution. Invariant #4 (verify action matches plan) prevents this. Source: YC-Bench 2604.01212.
+
 ### Session #243 Reflexion — 2026-04-08
 ACCOMPLISHED: Added /cerebro-analytics page — AI decision log with daily chart, accuracy, type breakdown. 20 tests, 2350 total.
 FAILED: Previous session crashed mid-task. Test fixture had db.query(TreatmentRecord).first() before flush — returned None.
@@ -189,6 +194,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 **cultivOS differentiation**: Ancestral knowledge (unique), drone-first (vs satellite), organic-only, Jalisco-specific, smallholder-accessible, carbon MRV at zero marginal cost.
 **Market validation**: Regen ag 15.97% CAGR → $5.77B by 2034. Mexico VC surpassed Brazil ($437M, +85% YoY). Regen4Gen confirms "locally-relevant content is the constraining gap." 
 **Funding targets**: Yield Lab LATAM Ignition Fund, Regenera Ventures (Mexico-focused).
+**New competitors (2026-04)**: Puna Bio (Argentina, extremophile microorganisms from Andes, +15% yield boost), FJDynamics/RH TECH (Mexico, smart farming hardware partnership). Heifer International "Milpa for Life" in Yucatán supports Indigenous smallholder farmers — potential partnership reference for FODECIJAL narrative on ancestral knowledge preservation.
 
 ## Ancestral Knowledge — Maya Milpa System
 

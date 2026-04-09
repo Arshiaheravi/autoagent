@@ -54,7 +54,7 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Context budget: [high/medium/low] remaining
    ```
    This lets the session continue cleanly from a /compact or new window.
-   **Checkpoint at milestones**: Every ~15 tool calls OR when a milestone is reached (passing test, completed function, working endpoint), write key findings to current_task.md: what was built, what changed, what the next step needs. Rely on checkpoint notes instead of re-reading raw exploration.
+   **Checkpoint at milestones**: Every ~15 tool calls OR when a milestone is reached (passing test, completed function, working endpoint), write key findings to current_task.md: what was built, what changed, what the next step needs. Rely on checkpoint notes instead of re-reading raw exploration. Target: 5-11 checkpoint entries per 100 tool calls — agents at this density significantly outperform minimal-note agents (YC-Bench 2604.01212).
    **Context budget**: When context is running low: (1) current_task.md = always keep full, (2) last 2-3 tool outputs = keep verbatim, (3) older outputs = first compaction candidates. Compact AFTER completing a milestone, never during active debugging. Trigger compaction when context exceeds ~70%.
    **Sub-task isolation**: After checking off a step, write a 2-3 line checkpoint, then treat the next step as fresh — only carry forward the checkpoint note and current_task.md, not intermediate reasoning or file contents.
    **Structural waste**: Tool results older than 15 turns are the first eviction candidates. If re-requesting removed content, pin the key facts to current_task.md. Prefer graduated degradation over hard failure when context is tight.
@@ -145,6 +145,7 @@ Re-check these before EVERY tool call that modifies files (Edit, Write, Bash wit
 1. Am I still working on the ONE task from current_task.md? (If not → stop, log the distraction to backlog)
 2. Am I about to modify a file outside my task scope? (If yes → pause, verify it's necessary)
 3. Have I introduced any `import` that violates the dependency direction? (api → services → utils, never backwards)
+4. **Reasoning-execution alignment**: Does what I'm about to do match the current step in current_task.md? If my action deviates from the stated plan, STOP — either update the plan first or correct the action. Agents that write good plans but ignore them during execution fail 47% more often (YC-Bench 2604.01212).
 
 ## LOOP EXIT CONDITIONS
 Before entering any refinement loop (e.g. fix-test-retry cycle), define the acceptance criterion:
@@ -157,6 +158,8 @@ If no criterion exists, stop looping after 2 retries and log the blocker to curr
 - Never retry an identical failure — change the approach first
 - Never assume context carries forward between compactions — current_task.md is the shared state
 - If a loop produces the same error twice, classify it as BLOCKED immediately
+
+**Tool necessity gate**: Before making a tool call, ask: "Is this call necessary to advance the current step?" If the answer is uncertain, skip it — more tool calls ≠ better outcomes (Agentic Tool Use survey 2604.00835). Assess necessity, not just non-redundancy.
 
 **Redundancy check**: Before making a tool call, check if it's semantically similar to a call in the last 3 turns. Don't re-read files you just read, re-run passing tests, or re-grep for found content.
 
