@@ -54,6 +54,18 @@ def _stub_modules(monkeypatch):
     reg_mod.get = lambda name: _mock_ctx
     monkeypatch.setitem(sys.modules, "registry", reg_mod)
 
+    # orchestrator stub
+    orch_mod = types.ModuleType("orchestrator")
+    orch_mod.get_ready_tasks = lambda ctx: [
+        {"id": "T1", "name": "Build API", "agent_hint": "coder", "depends_on": [], "priority": "high"},
+    ]
+    monkeypatch.setitem(sys.modules, "orchestrator", orch_mod)
+
+    # agent_index stub
+    agent_index_mod = types.ModuleType("agent_index")
+    agent_index_mod.auto_route = lambda ctx, task_text: "coder"
+    monkeypatch.setitem(sys.modules, "agent_index", agent_index_mod)
+
     # comms stub
     comms_mod = types.ModuleType("comms")
     comms_mod.set_paused = lambda val: None
@@ -254,6 +266,14 @@ def test_handle_command_projects():
     import director_helpers
     result = director_helpers.handle_command("/projects")
     assert "testproj" in result or "Projects" in result
+
+
+def test_handle_command_orchestrator():
+    """handle_command('/orchestrator testproj') returns next-task routing."""
+    import director_helpers
+    result = director_helpers.handle_command("/orchestrator testproj")
+    assert "Orchestrator" in result
+    assert "Build API" in result
 
 
 def test_handle_command_pause():

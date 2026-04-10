@@ -157,6 +157,7 @@ def handle_command(cmd: str) -> str:
             "/ss [project] — Take screenshots\n\n"
             "<b>Decide</b>\n"
             "/council [question] — Ask the Bull/Bear/Pragmatist council\n"
+            "/orchestrator [project] — See next-task routing\n"
             "/graph [project] — Task dependency analysis\n\n"
             "<b>Control</b>\n"
             "/pause — Pause cron\n"
@@ -170,8 +171,9 @@ def handle_command(cmd: str) -> str:
         project = parts[1] if len(parts) > 1 else None
         if project:
             try:
+                from director_commands import _resolve_project_name
                 result = subprocess.run(
-                    [sys.executable, "engine/self_improve.py", "auto", project],
+                    [sys.executable, "engine/self_improve.py", "auto", _resolve_project_name(project)],
                     cwd=str(Path(__file__).parent.parent),
                     capture_output=True, text=True, timeout=600
                 )
@@ -193,6 +195,10 @@ def handle_command(cmd: str) -> str:
     elif cmd.startswith("/council"):
         from director_commands import cmd_council
         return cmd_council(cmd)
+
+    elif cmd.startswith("/orchestrator") or cmd.startswith("/orch"):
+        from director_orchestrator import cmd_orchestrator
+        return cmd_orchestrator(cmd)
 
     elif cmd == "/pause":
         try:

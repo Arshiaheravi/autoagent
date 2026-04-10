@@ -1,16 +1,25 @@
 #!/usr/bin/env python3
 """Extended director commands — extracted from director_helpers.py.
 
-Handles /screenshot, /graph, /flags, /council, /wiki, /red commands.
+Handles /screenshot, /graph, /flags, /council, /orchestrator, /wiki, /red commands.
 """
 import sys
 import subprocess
 from pathlib import Path
 
 
+def _resolve_project_name(name: str) -> str:
+    """Resolve case-insensitive project names to their canonical registry entry."""
+    from registry import list_projects
+    for project in list_projects():
+        if project["name"].lower() == name.lower():
+            return project["name"]
+    return name
+
 def cmd_screenshot(cmd: str) -> str:
     parts = cmd.split()
     project = parts[1] if len(parts) > 1 else "StockCards"
+    project = _resolve_project_name(project)
     try:
         from visual_check import take_screenshots
         from registry import get
@@ -34,6 +43,7 @@ def cmd_graph(cmd: str) -> str:
     project = parts[1] if len(parts) > 1 else None
     if not project:
         return "Usage: /graph <project_name>"
+    project = _resolve_project_name(project)
     try:
         from registry import get
         from task_graph import TaskGraph
@@ -64,7 +74,7 @@ def cmd_flags(cmd: str) -> str:
     try:
         from registry import get
         from features import list_flags, set_flag
-        ctx = get(parts[1])
+        ctx = get(_resolve_project_name(parts[1]))
         if len(parts) == 2:
             flags = list_flags(ctx)
             lines = [f"\U0001f3f4 <b>{ctx.name} Feature Flags</b>\n"]
@@ -107,7 +117,6 @@ def cmd_council(cmd: str) -> str:
     except Exception as e:
         return f"Council failed: {e}"
 
-
 def cmd_wiki(cmd: str) -> str:
     parts = cmd.split(maxsplit=2)
     sub = parts[1] if len(parts) > 1 else "stats"
@@ -115,7 +124,7 @@ def cmd_wiki(cmd: str) -> str:
         from registry import get, list_projects
         from knowledge_compiler import compile_wiki, query_wiki, lint_wiki, _wiki_path, _count_articles, CATEGORIES
         project = parts[2] if len(parts) > 2 and sub in ("compile", "lint", "stats") else (parts[2].split(maxsplit=1)[0] if len(parts) > 2 else list_projects()[0]["name"])
-        ctx = get(project)
+        ctx = get(_resolve_project_name(project))
         if sub == "compile":
             result = compile_wiki(ctx)
             return f"\U0001f4da Compiled {result['articles_created']} articles for {ctx.name} ({result.get('total_articles', 0)} total)"

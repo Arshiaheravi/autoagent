@@ -155,6 +155,12 @@ def cmd_auto(args):
     print(json.dumps(result, indent=2))
 
 
+def cmd_director(args):
+    """Launch the terminal director shell."""
+    from director_shell import main
+    main()
+
+
 def cmd_flags(args):
     """List or toggle feature flags."""
     if not args:
