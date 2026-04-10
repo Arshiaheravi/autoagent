@@ -54,7 +54,7 @@ def _naturalize_reply(text: str) -> str:
     return compact[:1600]
 
 
-def ask_brain(question: str) -> str:
+def ask_brain(question: str, active_project: str | None = None) -> str:
     """Answer a free-text question using the multi-model council when possible."""
     from council import convene_council
     from director_helpers import get_agency_context
@@ -64,6 +64,8 @@ def ask_brain(question: str) -> str:
         return _quick_reply(question)
 
     context = get_agency_context()
+    if active_project:
+        context += f"\n\nActive ship: {active_project}"
     result = convene_council(question, context=context, chairman_prompt=CHAT_CHAIRMAN_PROMPT)
     if "error" not in result:
         synthesis = (result.get("synthesis") or "").strip()

@@ -5,16 +5,10 @@ import re
 
 from director_brain import ask_brain
 from director_helpers import handle_command
+from director_router import ShellState, prompt_text, route_shell_input
 
 
 _TAG_RE = re.compile(r"</?[^>]+>")
-
-
-def _normalize_command(text: str) -> str:
-    """Lowercase the slash command token but preserve the rest of the input."""
-    parts = text.strip().split(maxsplit=1)
-    head = parts[0].lower()
-    return head if len(parts) == 1 else f"{head} {parts[1]}"
 
 
 def render_terminal(text: str) -> str:
@@ -28,41 +22,49 @@ def render_terminal(text: str) -> str:
     return clean.strip()
 
 
+def handle_turn(text: str, state: ShellState) -> tuple[str | None, ShellState, str]:
+    """Handle one shell turn and return (response, next_state, transient_status)."""
+    decision = route_shell_input(text, state)
+    if decision.kind == "noop":
+        return "", decision.state, ""
+    if decision.kind == "quit":
+        return None, decision.state, ""
+    if decision.kind == "response":
+        return decision.response, decision.state, ""
+    if decision.kind == "command":
+        response = handle_command(decision.payload)
+        if decision.payload == "/help":
+            response += (
+                "\n\n<b>Shell shortcuts</b>\n"
+                "/ship [project] — focus a ship\n"
+                "/clearship — clear ship focus\n"
+                "Free text like 'what's next?', 'status update', or 'run it' uses the focused ship."
+            )
+        return response, decision.state, decision.status
+    return ask_brain(decision.payload, active_project=decision.state.active_project), decision.state, decision.status
+
+
 def route_input(text: str) -> str | None:
-    """Route one terminal input line to the agency and return a printable reply."""
-    stripped = text.strip()
-    if not stripped:
-        return ""
-    if stripped.lower() in ("quit", "exit", "/quit", "/exit", ":q"):
-        return None
-    if stripped.startswith("/"):
-        return handle_command(_normalize_command(stripped))
-    return ask_brain(stripped)
-
-
-def status_text(text: str) -> str:
-    """Return the transient status label for a user input."""
-    stripped = text.strip()
-    if not stripped or stripped.lower() in ("quit", "exit", "/quit", "/exit", ":q"):
-        return ""
-    return "processing..." if stripped.startswith("/") else "thinking..."
+    """Backward-compatible stateless wrapper for tests."""
+    response, _, _ = handle_turn(text, ShellState())
+    return response
 
 
 def main():
-    print("AutoAgent Director Shell")
-    print("Free text goes to the multi-model brain. Type /help for commands. Type /quit to leave.\n")
+    print("IdeaShips Bridge")
+    print("Free text routes through the shell router. Type /help for commands. Type /quit to leave.\n")
+    state = ShellState()
     while True:
         try:
-            user_input = input("agency> ")
+            user_input = input(prompt_text(state))
         except (EOFError, KeyboardInterrupt):
             print("\nDirector offline.")
             break
 
-        label = status_text(user_input)
+        response, state, label = handle_turn(user_input, state)
         if label:
             print(label, flush=True)
 
-        response = route_input(user_input)
         if response is None:
             print("Director offline.")
             break

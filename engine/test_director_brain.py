@@ -6,7 +6,8 @@ import types
 
 def test_ask_brain_uses_council_when_available(monkeypatch):
     council = types.ModuleType("council")
-    council.convene_council = lambda question, context="", chairman_prompt=None: {
+    seen = {}
+    council.convene_council = lambda question, context="", chairman_prompt=None: seen.update({"question": question, "context": context}) or {
         "winner": "Codex",
         "confidence": "HIGH",
         "synthesis": "Recommendation:\n1. Do the entropy checker first.\nConfidence: HIGH",
@@ -23,10 +24,11 @@ def test_ask_brain_uses_council_when_available(monkeypatch):
     monkeypatch.delitem(sys.modules, "director_brain", raising=False)
 
     import director_brain
-    result = director_brain.ask_brain("What next?")
+    result = director_brain.ask_brain("What next?", active_project="autoagent")
     assert "entropy checker" in result
     assert "Recommendation" not in result
     assert "Confidence" not in result
+    assert "Active ship: autoagent" in seen["context"]
 
 
 def test_ask_brain_falls_back_when_council_errors(monkeypatch):
