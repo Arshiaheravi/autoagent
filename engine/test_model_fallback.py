@@ -7,6 +7,11 @@ def test_is_rate_limit_error_matches_weekly_usage_limit():
     assert is_rate_limit_error("Claude Opus weekly usage limit reached. Try again later.")
 
 
+def test_is_rate_limit_error_matches_extra_usage_banner():
+    """Claude Code's extra-usage banner should trigger fallback routing."""
+    assert is_rate_limit_error("You're out of extra usage. Resets 4pm (America/Toronto).")
+
+
 def test_is_rate_limit_error_matches_credit_exhaustion():
     """Credit depletion should also be treated as a fallback-worthy limit."""
     assert is_rate_limit_error("Insufficient credits. Your credits are depleted.")

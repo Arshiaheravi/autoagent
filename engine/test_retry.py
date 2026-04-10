@@ -54,6 +54,12 @@ class TestShouldRetry:
         assert do_retry is True
         assert wait == 30
 
+    def test_retry_on_extra_usage_banner(self):
+        """Claude Code's extra-usage exhaustion banner should also trigger retry/fallback."""
+        do_retry, wait = should_retry(1, 0, "You're out of extra usage. Resets 4pm.")
+        assert do_retry is True
+        assert wait == 30
+
     def test_empty_error_no_retry(self):
         """Empty error string with non-zero exit → no retry (not a rate limit)."""
         do_retry, wait = should_retry(1, 0, "")

@@ -77,6 +77,7 @@ _RATE_LIMIT_RE = re.compile(
     r"usage.?limit|quota.?exceeded|"
     r"(daily|weekly|monthly)\s+(usage\s+)?limit|"
     r"(opus|sonnet|claude)\s+(weekly\s+)?usage\s+limit|"
+    r"out of (extra\s+)?usage|extra\s+usage|"
     r"limit\s+(has\s+been\s+)?reached|"
     r"credits?\s+(exhausted|depleted)|insufficient\s+credits",
     re.IGNORECASE,

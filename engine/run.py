@@ -163,7 +163,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         except Exception: pass
 
     proc = None
-    _err_lines: list[str] = []
+    _fallback_hints: list[str] = []
     mode = ctx.config.get("mode", "cli")
     run_cwd = str(worktree_dir) if worktree_dir else str(ctx.project_root)
     try:
@@ -192,6 +192,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                         if block.get("type") == "text" and block.get("text", "").strip():
                             text_out = block["text"].strip()
                             print(text_out, flush=True)
+                            _fallback_hints.append(text_out)
                             if frustration: frustration.observe_text(text_out)
                             if tracer: tracer.record_text(text_out)
                         elif block.get("type") == "tool_use":
@@ -242,24 +243,24 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                     error_text = _extract_stream_error_text(ev)
                     if error_text:
                         print(f"  [Claude {t or 'event'}] {error_text}", flush=True)
-                        _err_lines.append(error_text)
+                        _fallback_hints.append(error_text)
             except Exception:
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)
-                    _err_lines.append(raw)
+                    _fallback_hints.append(raw)
         proc.wait()
         stimer.cancel()
         if stimer.timed_out:
             print(f"  [AutoAgent] TIMEOUT — session #{session_num} killed after {max_dur}s")
             _log_knowledge(ctx, f"\nRULE: [TIMEOUT] Session #{session_num} killed after {max_dur}s. Break task smaller.\n")
         success = proc.returncode == 0
-        if not success and _err_lines:
-            try: __import__("retry").save_last_error(ctx.memory_dir, _err_lines)
+        if not success and _fallback_hints:
+            try: __import__("retry").save_last_error(ctx.memory_dir, _fallback_hints)
             except Exception: pass
 
         # Model fallback: if Claude hit rate limits, route to best model for this task
         if not success:
-            error_text = "\n".join(_err_lines[-10:])
+            error_text = "\n".join(_fallback_hints[-10:])
             try:
                 from model_fallback import is_rate_limit_error, run_fallback
                 if is_rate_limit_error(error_text):
