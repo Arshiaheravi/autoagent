@@ -3,7 +3,7 @@
 import json
 import pytest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import registry
 
@@ -207,6 +207,31 @@ def test_run_session_skips_lock_for_meta(tmp_path):
 
     mock_lock.assert_not_called()
     mock_unlock.assert_not_called()
+
+
+def test_run_session_falls_back_on_structured_weekly_limit_error(tmp_path):
+    """Structured Claude limit events should trigger model fallback."""
+    ctx = _make_ctx(tmp_path)
+
+    mock_proc = MagicMock()
+    mock_proc.stdout = iter([
+        json.dumps({
+            "type": "error",
+            "message": "Claude Opus weekly usage limit reached. Resets in 6 days.",
+        }) + "\n",
+    ])
+    mock_proc.wait.return_value = None
+    mock_proc.returncode = 1
+
+    with patch.object(run_module, "_pre_push_gate", return_value=True), \
+         patch("subprocess.Popen", return_value=mock_proc), \
+         patch("model_fallback.run_fallback", return_value=(True, "gpt-5.4", "fallback ok")) as mock_fallback:
+        result = run_session(ctx, "work", 99)
+
+    assert result is True
+    mock_fallback.assert_called_once()
+    last_error = (ctx.memory_dir / "_last_session_error.txt").read_text(encoding="utf-8")
+    assert "weekly usage limit reached" in last_error.lower()
 
 
 # ── run_continuous ──────────────────────────────────────────

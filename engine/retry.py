@@ -6,20 +6,13 @@ returns (should_retry: bool, wait_seconds: int).
 I/O helpers: save_last_error / read_last_error persist error context between
 run_session() and launch_with_retry() via a small temp file.
 """
-import re
 from pathlib import Path
+
+from model_fallback import is_rate_limit_error
 
 # Backoff schedule: attempt 0 → 30s, 1 → 60s, 2 → 120s
 _BACKOFF_SECONDS = [30, 60, 120]
 _MAX_ATTEMPTS = len(_BACKOFF_SECONDS)
-
-# Patterns that indicate a rate-limit or capacity error (case-insensitive)
-_RATE_LIMIT_PATTERNS = re.compile(
-    r"rate.?limit|429|too many requests|overloaded|"
-    r"503|service unavailable|capacity|throttl",
-    re.IGNORECASE,
-)
-
 
 def should_retry(exit_code: int, attempt: int, last_error: str) -> tuple[bool, int]:
     """Decide whether to retry a failed Claude CLI invocation.
@@ -41,7 +34,7 @@ def should_retry(exit_code: int, attempt: int, last_error: str) -> tuple[bool, i
         return False, 0
 
     # Only retry on rate-limit / capacity errors
-    if not last_error or not _RATE_LIMIT_PATTERNS.search(last_error):
+    if not last_error or not is_rate_limit_error(last_error):
         return False, 0
 
     return True, _BACKOFF_SECONDS[attempt]

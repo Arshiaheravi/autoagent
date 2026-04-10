@@ -48,6 +48,12 @@ class TestShouldRetry:
             do_retry, _ = should_retry(1, 0, error_msg)
             assert do_retry is True, f"Should retry on: {error_msg}"
 
+    def test_retry_on_weekly_usage_limit_phrase(self):
+        """Weekly plan exhaustion should be treated like a retryable/fallback-worthy limit."""
+        do_retry, wait = should_retry(1, 0, "Opus weekly usage limit reached. Resets in 6 days.")
+        assert do_retry is True
+        assert wait == 30
+
     def test_empty_error_no_retry(self):
         """Empty error string with non-zero exit → no retry (not a rate limit)."""
         do_retry, wait = should_retry(1, 0, "")

@@ -64,6 +64,29 @@ def _log_knowledge(ctx: ProjectContext, entry: str):
     kf.write_text(existing + entry, encoding="utf-8")
 
 
+def _extract_stream_error_text(event: dict) -> str:
+    """Flatten non-assistant stream-json events into searchable text."""
+    parts: list[str] = []
+
+    def _walk(value):
+        if isinstance(value, str):
+            text = " ".join(value.split())
+            if text and text not in parts:
+                parts.append(text)
+            return
+        if isinstance(value, list):
+            for item in value:
+                _walk(item)
+            return
+        if isinstance(value, dict):
+            for key in ("error", "message", "text", "detail", "details", "reason", "content", "status"):
+                if key in value:
+                    _walk(value[key])
+
+    _walk(event)
+    return " | ".join(parts[:8])
+
+
 # ── Run one session ────────────────────────────────────────────
 _SENTINEL = object()  # distinguishes "no override" from "explicitly generic (None)"
 
@@ -215,6 +238,11 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                         cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
                         if isinstance(cost, (int, float)) and cost > 0:
                             log_cost(ctx, cost)
+                else:
+                    error_text = _extract_stream_error_text(ev)
+                    if error_text:
+                        print(f"  [Claude {t or 'event'}] {error_text}", flush=True)
+                        _err_lines.append(error_text)
             except Exception:
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)

@@ -74,7 +74,11 @@ MODELS = {
 _RATE_LIMIT_RE = re.compile(
     r"rate.?limit|429|too many requests|overloaded|"
     r"503|service unavailable|capacity|throttl|"
-    r"usage.?limit|quota.?exceeded",
+    r"usage.?limit|quota.?exceeded|"
+    r"(daily|weekly|monthly)\s+(usage\s+)?limit|"
+    r"(opus|sonnet|claude)\s+(weekly\s+)?usage\s+limit|"
+    r"limit\s+(has\s+been\s+)?reached|"
+    r"credits?\s+(exhausted|depleted)|insufficient\s+credits",
     re.IGNORECASE,
 )
 
