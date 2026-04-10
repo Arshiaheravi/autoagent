@@ -54,6 +54,17 @@ Fast check: `grep -n "^    [a-z_]* = Column" src/cultivos/db/models.py | grep -A
 - **Independent tests**: No test shares mutable state with another. Each test creates its own fixtures.
 - **Test user-visible behavior, not implementation details**: Assert what a function returns, not which internal method it calls.
 
+## FAIL-BEFORE VERIFICATION (mandatory in TDD)
+After writing tests and BEFORE writing any implementation, run the test file to confirm tests FAIL:
+```bash
+PYTHONPATH="$PWD/src" pytest tests/test_X.py -v
+```
+Expected result: all new tests show FAILED or ERROR. If any new test unexpectedly PASSES before implementation:
+- Either the feature already exists (run `git status` + `grep` to confirm)
+- Or the test has a logic error (assert always-true condition)
+Never assume tests fail — verify it. A test that passes against no implementation is testing nothing.
+(Source: arxiv 2604.05100 — fail-before/pass-after validation is essential for reliable TDD)
+
 ## VERIFICATION CONTRACT — state before coding
 Before writing ANY feature code, state the full verification criteria:
 ```
