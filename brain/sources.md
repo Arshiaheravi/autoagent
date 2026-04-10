@@ -422,6 +422,32 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "arxiv 2604 LLM coding agent tool use planning verification 2026 april new" — searched 2026-04-08
 - "FODECIJAL COECYTJAL 2026 convocatoria resultados innovacion tecnologica abril mayo" — searched 2026-04-08
 
+## Session #260 Sources — 2026-04-10 (DEEP BRAIN)
+
+- https://arxiv.org/abs/2604.07236 — How Much LLM Does a Self-Revising Agent Actually Need? — read 2026-04-10 — noted (sparse LLM revision ~4.3% of steps, explicit world-model planning +24.1pp win rate. Key insight: most agent capability comes from structured planning, not continuous LLM processing. Not directly actionable for file-based harness)
+- https://arxiv.org/html/2604.07487 — CLEAR: Context Augmentation from Contrastive Learning of Experience — read 2026-04-10 — skipped (81% vs 73% task completion by training CAM model on successful/failed trajectory pairs; requires executable reward environment, not applicable to file-based harness)
+- https://arxiv.org/abs/2604.05100 — Edit, But Verify: Empirical Audit of Instructed Code-Editing Benchmarks — read 2026-04-10 — implemented (fail-before/pass-after validation rule added to testing.md; fail-before explicitly verifies tests FAIL before implementation)
+- https://arxiv.org/html/2604.04226 — Agentization of Digital Assets: Hallucinated APIs and Signature Mismatch — read 2026-04-10 — implemented (100% failure rate from type/signature mismatch validates spec formula alignment rule added to PROMPT.md WHEN BUILDING A FEATURE)
+- https://code.claude.com/docs/en/changelog — Claude Code v2.1.98-101 (April 9-10, 2026) — read 2026-04-10 — noted (Monitor tool for streaming background events, Vertex AI setup wizard, subprocess sandboxing, `--exclude-dynamic-system-prompt-sections` for prompt caching, fixed `--resume` losing context on large sessions, fixed stalled streaming responses)
+- https://github.com/anthropics/skills/commits/main/ — re-checked 2026-04-10 — noted (Apr 9: added proper front-matter to claude-api SKILL.md. No new skill files added in April 2026)
+- https://github.com/anthropics/anthropic-cookbook/commits/main/ — re-checked 2026-04-10 — noted (Apr 8: Claude Managed Agents Cookbooks — 9 notebooks: data_analyst_agent, slack_data_bot, sre_incident_responder, CMA_iterate_fix_failing_tests, CMA_orchestrate_issue_to_pr, CMA_explore_unfamiliar_codebase, CMA_gate_human_in_the_loop, CMA_prompt_versioning_and_rollback, CMA_operate_in_production. anthropic>=0.91.0 required)
+- https://raw.githubusercontent.com/anthropics/skills/main/skills/claude-api/SKILL.md — fetched 2026-04-10 — implemented (Managed Agents Beta tier + Compaction section added to autoagent/skills/claude_api.md; adaptive thinking + effort parameter already present; fixed stale StockCards project reference)
+- https://github.com/affaan-m/everything-claude-code/commits — re-checked 2026-04-10 — noted (ECC2 new features: decision log audit trail, agent profiles, conflict resolution protocol, hunk-level git patch actions, webhook notifications, layered TOML config. All ECC2 — not yet released in installable form)
+- https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/mobile-for-development-2/agronomic-advisory-enhanced-by-ai-insights-from-farmerline/ — Farmerline Darli AI UX patterns — noted 2026-04-10 — confirms IVR + local language translate-process-translate-back pattern, 110K farmers, 27 languages. Already captured in knowledge.md Farmer.Chat section.
+
+## Search Terms — Session #260
+
+- "arxiv LLM autonomous coding agent new papers April 9 10 2026 reliability self-correction" — searched 2026-04-10
+- "Claude Code changelog new features April 2026 v2.1.98 v2.1.99" — searched 2026-04-10
+- "arxiv 2604 LLM agent planning verification tool use April 2026 new papers" — searched 2026-04-10
+- "regenerative agriculture AI voice WhatsApp low-literacy farmer interface UX 2026" — searched 2026-04-10
+- "FastAPI production best practices async SQLAlchemy 2026 new patterns" — searched 2026-04-10
+- "arxiv 2604 LLM coding agent spec-following implementation accuracy scoring April 9 10 2026" — searched 2026-04-10
+- "site:github.com anthropics/skills commits April 2026 new skill" — searched 2026-04-10
+- "Darli AI OR Farmerline regenerative agriculture voice chatbot UX low-literacy 2026 implementation" — searched 2026-04-10
+- "site:github.com affaan-m everything-claude-code commits April 2026 new skills" — searched 2026-04-10
+- "arxiv 2604 agentic coding agent spec compliance formula verification implementation mismatch 2026" — searched 2026-04-10
+
 ## Search Terms — Session #43
 
 - "autonomous AI coding agent best practices reliability 2026 arxiv new papers march april" — searched 2026-03-27

@@ -322,6 +322,30 @@ Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE section)
 Source: Inside the Scaffold (arxiv 2604.03515) — scaffold architecture determines behavior more than prompt engineering
 Expected impact: Earlier test feedback catches bugs before they compound. Moves testing from "gate at the end" to "feedback after each step."
 
+## Pre-task backlog duplicate grep gate — implemented 2026-04-10
+What: Added mandatory 30-second grep check to PROMPT.md step 3 before committing to any backlog task — grep endpoint path AND 2-3 keywords; if found mark as duplicate and pick next task
+Where: autoagent/PROMPT.md (step 3, after "never start a session on a task you can't finish")
+Source: Sessions #258 failure pattern (3 duplicate backlog tasks found mid-session) — rule was only in knowledge.md reflexion, not canonical step
+Expected impact: Prevents wasted sessions on already-implemented features. 30-second grep at task selection prevents a full context window of re-implementation.
+
+## Spec formula alignment test — implemented 2026-04-10
+What: Added rule to PROMPT.md WHEN BUILDING A FEATURE: when spec lists explicit numeric values (point thresholds, weights, formulas), write a test assertion using those EXACT literal numbers BEFORE any implementation
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE, after quick existence check)
+Source: Session #259 failure (weighted fraction vs direct-point spec mismatch) + arxiv 2604.04226 (100% failure rate from API/type signature mismatch)
+Expected impact: Catches formula mismatches at TDD stage, before implementation is written. The literal-value test fails immediately if the formula doesn't match the spec.
+
+## Fail-before verification (TDD mandatory step) — implemented 2026-04-10
+What: Added explicit rule to testing.md: after writing tests and BEFORE writing implementation, run pytest to confirm tests FAIL. Unexpected passes before implementation = feature exists or test logic error.
+Where: autoagent/skills/testing.md (new section before VERIFICATION CONTRACT)
+Source: arxiv 2604.05100 (Edit, But Verify — fail-before/pass-after validation essential for reliable TDD)
+Expected impact: Catches tests that pass vacuously (always-true assertions, or feature already implemented). One test run at the right moment prevents submitting useless tests.
+
+## Claude Managed Agents tier + Compaction — implemented 2026-04-10
+What: Added Managed Agents (Beta) surface to claude_api.md with code pattern, tutorial notebook links, anthropic>=0.91.0 requirement. Added Server-Side Compaction section. Fixed stale StockCards project reference.
+Where: autoagent/skills/claude_api.md (SURFACE SELECTION + new sections)
+Source: Anthropic Cookbook managed_agents/ (April 8, 2026) + anthropics/skills claude-api SKILL.md update
+Expected impact: When building WhatsApp chatbot or stateful agents, agent has correct architecture tier guidance and code pattern. Prevents using deprecated `budget_tokens` on new models.
+
 ## Collapse prevention thresholds — implemented 2026-04-08
 What: Added concrete collapse thresholds to agent-patterns.md context management: 85% = imminent collapse (stop, checkpoint, emergency commit), 70% = build-only mode, >20% output repetition = early collapse signal.
 Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)

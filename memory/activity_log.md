@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-10 11:00 — SESSION #260 — DEEP BRAIN
+RESEARCHED: arxiv April 9-10 papers (2604.07236 sparse LLM revision, 2604.07487 CLEAR, 2604.05100 edit-but-verify, 2604.04226 signature mismatch), Claude Code v2.1.98-101, anthropics/skills, anthropic-cookbook managed agents, everything-claude-code ECC2, Darli AI UX, FastAPI 2026
+DOWNLOADED: Fetched updated anthropics/skills claude-api SKILL.md (Managed Agents tier, adaptive thinking, effort param, compaction)
+IMPLEMENTED: 4 techniques — (1) pre-task backlog duplicate grep gate in PROMPT.md step 3, (2) spec formula alignment test in PROMPT.md WHEN BUILDING A FEATURE, (3) fail-before verification in testing.md, (4) Managed Agents + Compaction sections in claude_api.md + fixed StockCards reference
+BACKLOGGED: Nothing new — existing backlog has 5 high-value FODECIJAL tasks
+SOURCES: 10 new sources logged
+
 ## 2026-04-10 10:00 — SESSION #259 — FEATURE
 DONE: Added field risk heatmap endpoint at GET /api/farms/{id}/fields/risk-map — returns per-field risk_score (0-100) and dominant_factor combining health (inverted), weather alert severity, disease risk, and thermal stress. Color markers (red/amber/green) on /mapa frontend. Recovered ghost session: all code was written but one test failed due to weighted vs direct-point scoring mismatch.
 IMPACT: FODECIJAL core demo moment — "where do I walk today" answered in one screen. Risk map with color-coded field markers shows reviewers the AI synthesizes multiple signals into an actionable spatial view.

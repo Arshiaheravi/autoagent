@@ -2,7 +2,7 @@
 
 ## WHEN TO USE THIS SKILL
 Read this before building any feature that calls the Anthropic API or uses the Agent SDK.
-StockCards already has: `src/stockcards/services/chat.py` (chat integration), `src/stockcards/routes/chat.py`.
+cultivOS has: `src/cultivos/services/` (intelligence services) and `src/cultivos/api/` (routes).
 
 ## MODEL SELECTION (2026-03-20)
 
@@ -79,6 +79,38 @@ message = client.messages.create(
 | Single response (chat, commentary) | Claude API direct |
 | Multi-step pipeline you control | Claude API + tool use |
 | Agent with file/web/terminal access | Agent SDK |
+| Stateful long-running agent, server-managed | Managed Agents (Beta) |
+
+## MANAGED AGENTS (Beta) — `anthropic>=0.91.0`
+
+Use Managed Agents when you need persistent stateful agents with Anthropic-hosted execution (bash, file ops, code execution run in a container). **Not available on Bedrock, Vertex, or Foundry.**
+
+Key concepts:
+- **Agents** are persistent objects created once and referenced by ID
+- **Sessions** provision a container workspace for each run
+- **Resources** (files, repos) are mounted into the session
+- Server handles the agent loop; your code streams events and handles `requires_action` hooks
+
+Entry-point pattern (from Anthropic Cookbook CMA_iterate_fix_failing_tests.ipynb):
+```python
+import anthropic
+client = anthropic.Anthropic()  # anthropic>=0.91.0 required
+
+agent = client.beta.agents.create(model="claude-sonnet-4-6", tools=[...])
+session = client.beta.agents.sessions.create(agent_id=agent.id)
+# Stream events until end_turn
+for event in client.beta.agents.sessions.stream(session_id=session.id, input="..."):
+    ...
+```
+
+Tutorial notebooks: `anthropic-cookbook/managed_agents/` — covers test-fix loops, issue-to-PR flows, HITL approval, prompt versioning, production setup.
+
+## SERVER-SIDE COMPACTION (Beta)
+
+Long-running conversations auto-summarize at ~150K tokens. When compaction fires:
+- Anthropic replaces earlier turns with a compressed summary
+- **You must preserve `response.content` blocks** (not just `.text`) to survive compaction
+- This is different from client-side compaction via `--autocompact` in Claude Code
 
 ## SKILL CREATOR PRINCIPLES (from skill-creator SKILL.md)
 When writing new agent skill files:
