@@ -10,7 +10,7 @@ from typing import Optional
 from registry import list_projects, get, AGENCY_HOME
 from orchestrator import list_agents
 from dashboard_html import render_dashboard_html, render_project_html, render_replay_html, render_comparison_html, _sparkline_svg
-from dashboard_components import render_agents_html, get_health_data
+from dashboard_components import render_agents_html, get_health_data, render_spending_html
 from event_emitter import read_events
 
 def resolve_sse_events_file(project_name: Optional[str]) -> Optional[Path]:
@@ -249,6 +249,17 @@ def make_handler():
             elif parsed.path == "/agents":
                 agents = get_agents_page_data()
                 html = render_agents_html(agents)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                _add_security_headers(self)
+                self.end_headers()
+                self.wfile.write(html.encode("utf-8"))
+
+            elif parsed.path == "/spending":
+                period = params.get("period", ["month"])[0]
+                if period not in ("today", "week", "month"):
+                    period = "month"
+                html = render_spending_html(period)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 _add_security_headers(self)

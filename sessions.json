@@ -4544,5 +4544,15 @@
     "files": ["src/cultivos/api/field_predictions.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "src/cultivos/services/intelligence/analytics.py", "src/cultivos/models/intel.py", "tests/test_field_prediction_accuracy.py"],
     "tests": {"before": 2532, "after": 2539, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend endpoint only — no UI changes"}
+  },
+  {
+    "session": 259,
+    "date": "2026-04-10",
+    "time": "10:00",
+    "type": "work",
+    "summary": "Added field risk heatmap at /api/farms/{id}/fields/risk-map — shows each field's risk score (0-100) combining health, weather alerts, disease risk, and thermal stress with color markers on /mapa — the FODECIJAL 'where do I walk today' demo moment",
+    "files": ["src/cultivos/api/risk_map.py", "src/cultivos/models/risk_map.py", "src/cultivos/services/intelligence/risk_map.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "frontend/mapa.html", "frontend/mapa.js", "tests/test_field_risk_heatmap.py", "tests/test_risk_map.py"],
+    "tests": {"before": 2539, "after": 2560, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "mapa.html/mapa.js updated with color markers — no Playwright installed"}
   }
 ]

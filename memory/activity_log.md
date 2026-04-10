@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-10 10:00 — SESSION #259 — FEATURE
+DONE: Added field risk heatmap endpoint at GET /api/farms/{id}/fields/risk-map — returns per-field risk_score (0-100) and dominant_factor combining health (inverted), weather alert severity, disease risk, and thermal stress. Color markers (red/amber/green) on /mapa frontend. Recovered ghost session: all code was written but one test failed due to weighted vs direct-point scoring mismatch.
+IMPACT: FODECIJAL core demo moment — "where do I walk today" answered in one screen. Risk map with color-coded field markers shows reviewers the AI synthesizes multiple signals into an actionable spatial view.
+FILES: src/cultivos/api/risk_map.py, src/cultivos/models/risk_map.py, src/cultivos/services/intelligence/risk_map.py, src/cultivos/api/__init__.py, src/cultivos/app.py, frontend/mapa.html, frontend/mapa.js, tests/test_field_risk_heatmap.py, tests/test_risk_map.py
+
 ## 2026-04-09 09:30 — SESSION #258 — FEATURE
 DONE: Added per-field prediction accuracy endpoint at GET /api/farms/{farm_id}/fields/{field_id}/predictions/accuracy — returns MAPE, resolved/pending counts, per-type breakdown, and 10 most recent snapshots scoped to one field. New compute_field_prediction_accuracy service mirrors the global shape plus field_id/field_name. 7 new tests, 2539 total.
 IMPACT: FODECIJAL scientific rigor — reviewers can audit AI prediction accuracy per individual field, not just platform-wide. Farmers see which of THEIR predictions were right. Also removed three already-implemented duplicate backlog tasks (114 soil CRUD, 116 drone flights /vuelos, 119 onboarding-status) and replenished with 5 new FODECIJAL-aligned tasks.

@@ -44,6 +44,10 @@ h1 {{ color: #7c5cfc; margin-bottom: 2rem; font-size: 1.8rem; }}
 </head>
 <body>
 <h1>AutoAgent Agency</h1>
+<div style="display:flex;gap:1rem;margin-bottom:1.5rem;">
+<a href="/agents" style="color:#7c5cfc;font-size:0.9rem;border:1px solid #2a2a3a;padding:0.35rem 0.9rem;border-radius:6px;">Agents</a>
+<a href="/spending" style="color:#7c5cfc;font-size:0.9rem;border:1px solid #2a2a3a;padding:0.35rem 0.9rem;border-radius:6px;">Spending</a>
+</div>
 <div class="projects">
 {project_cards if project_cards else '<p class="empty">No projects registered. Run: autoagent intake "your idea"</p>'}
 </div>

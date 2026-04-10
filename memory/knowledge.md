@@ -150,6 +150,12 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #259 Reflexion — 2026-04-10
+ACCOMPLISHED: Recovered ghost session — field risk heatmap at /api/farms/{id}/fields/risk-map. All code was pre-written; single failing test (risk_score > 50 but got 44.0). Root cause: ghost session used weighted-average scoring, but the spec called for direct-point addition. Fixed service, added risk-map OpenAPI tag (missed by ghost session). 21 tests, 2560 total.
+FAILED: Ghost session used weighted formula (h*0.40 + w*0.20 + d*0.25 + t*0.15) instead of the direct-point spec (health_pts + weather_pts + disease_pts, capped). Also omitted the OpenAPI tag description causing test_tag_descriptions_exist to fail — caught after full suite run.
+RULE: [2026-04-10] When a scoring formula has a spec with explicit point values (critica=30pts, alto=25pts), implement as direct addition — NOT weighted fractions. Weighted fractions dilute components and make intuitive assertions like "low health + critical weather > 50" unreliable. Map spec language to implementation directly.
+RULE: [2026-04-10] When registering a new router in api/__init__.py, immediately add its tag to app.py openapi_tags in the same edit — test_openapi_docs.py enforces this and will catch the omission in the full suite run.
+
 ### Session #258 Reflexion — 2026-04-09
 ACCOMPLISHED: Added per-field prediction accuracy endpoint — pure service function filtering PredictionSnapshot by field_id + FieldPredictionAccuracyOut Pydantic subclass + nested router at /api/farms/{farm_id}/fields/{field_id}/predictions/accuracy. 7 tests, 2539 total. All passed first run.
 FAILED: Picked backlog #119 (onboarding checklist) first, then discovered an equivalent endpoint at /api/farms/{id}/data-completeness already existed. Same for #114 (already at api/soil.py) and #116 (already at /vuelos via flights.html with stats strip). Wasted ~4 tool calls confirming duplicates. Also current_task.md got reset mid-session by external process — didn't block progress.

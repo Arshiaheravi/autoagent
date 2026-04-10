@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""LLM Council — multi-perspective decision making via Claude CLI.
+"""LLM Council — multi-model decision support.
 
-Inspired by Karpathy's llm-council: fan-out a question to multiple
-"personas," anonymize their answers, have them peer-rank, then a
-chairman synthesizes the best response.
-
-Zero cost on Max plan — all calls go through `claude -p`.
+Default mode asks each available model for one integrated executive
+review, then has the council peer-rank and synthesize the strongest
+answer. Legacy persona fan-out still exists for cases that benefit from
+explicit role separation.
 
 Usage:
     from council import convene_council
@@ -14,9 +13,9 @@ Usage:
     print(result["rankings"])   # Aggregate peer rankings
 
 Architecture:
-    Stage 1: 3 personas answer independently (sequential — CLI limitation)
-    Stage 2: Each persona ranks the other 2 (anonymized as Response A/B/C)
-    Stage 3: Chairman synthesizes with full context
+    Stage 1: multiple model-level reviewers answer independently
+    Stage 2: each reviewer ranks the anonymized responses
+    Stage 3: chairman synthesizes with full context
 """
 import json
 import logging
@@ -25,10 +24,16 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
-from typing import Optional
 
 logger = logging.getLogger(__name__)
+
+try:
+    from council_usage import record_council_call
+except ImportError:
+    def record_council_call(*args, **kwargs):  # type: ignore[misc]
+        pass
 
 
 def _find_claude() -> str:
@@ -39,7 +44,10 @@ def _find_claude() -> str:
 
 
 def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
-    """Call Claude CLI and return text response."""
+    """Call Claude, preferring the API when a key is available."""
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return _call_claude_api(prompt, timeout=timeout)
+
     claude = _find_claude()
     try:
         result = subprocess.run(
@@ -50,9 +58,69 @@ def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
             timeout=timeout,
             cwd=str(Path.home()),
         )
-        return result.stdout.strip() if result.returncode == 0 else ""
+        if result.returncode == 0:
+            return result.stdout.strip()
+
+        stderr = (result.stderr or "").strip()
+        stdout = (result.stdout or "").strip()
+        logger.warning(
+            "Claude council call failed with code %s: %s",
+            result.returncode,
+            stderr or stdout or "no output",
+        )
+        return ""
     except (subprocess.TimeoutExpired, Exception) as e:
         logger.warning("Council call failed: %s", e)
+        return ""
+
+
+def _call_claude_api(prompt: str, timeout: int = 120) -> str:
+    """Call Anthropic Messages API directly and return text response."""
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if not api_key:
+        logger.debug("ANTHROPIC_API_KEY not set — skipping Anthropic API fallback")
+        return ""
+    try:
+        import requests
+
+        resp = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+            json={
+                "model": os.environ.get("ANTHROPIC_COUNCIL_MODEL", "claude-sonnet-4-6"),
+                "max_tokens": 900,
+                "temperature": 0.7,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        if not resp.ok:
+            logger.warning(
+                "Anthropic API council call failed with %s: %s",
+                resp.status_code,
+                data.get("error", {}).get("message", "unknown error"),
+            )
+            return ""
+
+        texts = [
+            block.get("text", "").strip()
+            for block in data.get("content", [])
+            if isinstance(block, dict) and block.get("type") == "text" and block.get("text", "").strip()
+        ]
+        usage = data.get("usage", {})
+        record_council_call(
+            model=os.environ.get("ANTHROPIC_COUNCIL_MODEL", "claude-sonnet-4-6"),
+            input_tokens=usage.get("input_tokens", 0),
+            output_tokens=usage.get("output_tokens", 0),
+        )
+        return "\n".join(texts)
+    except Exception as e:
+        logger.warning("Anthropic API council call failed: %s", e)
         return ""
 
 
@@ -72,6 +140,12 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
             timeout=timeout,
         )
         data = resp.json()
+        usage = data.get("usage", {})
+        record_council_call(
+            model="gpt-4o",
+            input_tokens=usage.get("prompt_tokens", 0),
+            output_tokens=usage.get("completion_tokens", 0),
+        )
         return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
     except Exception as e:
         logger.warning("Codex council call failed: %s", e)
@@ -79,28 +153,93 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
 
 
 def _call_gemini(prompt: str, timeout: int = 60) -> str:
-    """Call Google Gemini 2.5 Pro via API. Returns text response."""
+    """Call Gemini with a reliability-first model order."""
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
         logger.debug("GEMINI_API_KEY not set — skipping Gemini council member")
         return ""
     try:
         import requests
-        resp = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}",
-            headers={"Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": 600, "temperature": 0.7},
-            },
-            timeout=timeout,
+
+        model_specs = (
+            (
+                "gemini-2.5-flash",
+                {
+                    "maxOutputTokens": 1200,
+                    "temperature": 0.7,
+                    "thinkingConfig": {"thinkingBudget": 0},
+                },
+            ),
+            (
+                "gemini-2.5-pro",
+                {
+                    "maxOutputTokens": 1200,
+                    "temperature": 0.7,
+                },
+            ),
+            (
+                "gemini-flash-lite-latest",
+                {
+                    "maxOutputTokens": 800,
+                    "temperature": 0.6,
+                },
+            ),
         )
-        data = resp.json()
-        candidates = data.get("candidates", [])
-        if candidates:
-            parts = candidates[0].get("content", {}).get("parts", [])
-            if parts:
-                return parts[0].get("text", "").strip()
+
+        for model, generation_config in model_specs:
+            attempts = 3 if model == "gemini-2.5-flash" else 1
+            for attempt in range(1, attempts + 1):
+                resp = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}",
+                    headers={"Content-Type": "application/json"},
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": generation_config,
+                    },
+                    timeout=timeout,
+                )
+                data = resp.json()
+
+                if resp.ok:
+                    candidates = data.get("candidates", [])
+                    usage_meta = data.get("usageMetadata", {})
+                    record_council_call(
+                        model=model.replace("-latest", ""),
+                        input_tokens=usage_meta.get("promptTokenCount", 0),
+                        output_tokens=usage_meta.get("candidatesTokenCount", 0),
+                    )
+                    for candidate in candidates:
+                        parts = candidate.get("content", {}).get("parts", [])
+                        texts = [
+                            part.get("text", "").strip()
+                            for part in parts
+                            if isinstance(part, dict) and part.get("text", "").strip()
+                        ]
+                        if texts:
+                            return "\n".join(texts)
+
+                    finish_reason = candidates[0].get("finishReason") if candidates else "none"
+                    logger.warning(
+                        "Gemini council call for %s returned no visible text (finishReason=%s, usage=%s)",
+                        model,
+                        finish_reason,
+                        data.get("usageMetadata", {}),
+                    )
+                    break
+
+                message = data.get("error", {}).get("message", "unknown error")
+                logger.warning(
+                    "Gemini council call failed for %s attempt %s/%s with %s: %s",
+                    model,
+                    attempt,
+                    attempts,
+                    resp.status_code,
+                    message,
+                )
+                if resp.status_code == 503 and attempt < attempts:
+                    time.sleep(attempt)
+                    continue
+                break
         return ""
     except Exception as e:
         logger.warning("Gemini council call failed: %s", e)
@@ -127,6 +266,12 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
             timeout=timeout,
         )
         data = resp.json()
+        usage = data.get("usage", {})
+        record_council_call(
+            model="deepseek-chat",
+            input_tokens=usage.get("prompt_tokens", 0),
+            output_tokens=usage.get("completion_tokens", 0),
+        )
         return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
     except Exception as e:
         logger.warning("DeepSeek council call failed: %s", e)
@@ -230,22 +375,77 @@ PERSONAS = {
     },
 }
 
+EXECUTIVE_REVIEWERS = {
+    "claude": {
+        "name": "Claude",
+        "backend": "claude",
+        "brief": (
+            "a sharp commercial strategist with strong buyer psychology, "
+            "positioning judgment, and premium-brand calibration"
+        ),
+    },
+    "codex": {
+        "name": "Codex",
+        "backend": "openai",
+        "brief": (
+            "a technical operator who prioritizes execution quality, systems thinking, "
+            "and whether the work will actually hold up in production"
+        ),
+    },
+    "gemini": {
+        "name": "Gemini",
+        "backend": "gemini",
+        "brief": (
+            "an architecture-minded operator who sees structural inconsistencies, "
+            "logic gaps, and whether the offer and site narrative scale cleanly"
+        ),
+    },
+    "deepseek": {
+        "name": "DeepSeek",
+        "backend": "deepseek",
+        "brief": (
+            "a skeptical precision reviewer who spots weak claims, proof gaps, "
+            "and operational risks that make serious buyers hesitate"
+        ),
+    },
+}
+
 CHAIRMAN_PROMPT = (
-    "You are the Chairman of an LLM Council. You have received three perspectives "
-    "on a question, plus peer rankings from each council member. Your job is to "
-    "synthesize the BEST possible answer by combining the strongest arguments from "
-    "all perspectives. Be decisive — give a clear recommendation, not a wishy-washy "
-    "compromise. Under 300 words. End with a confidence level: HIGH / MEDIUM / LOW."
+    "You are the Chairman of an LLM Council. You have received multiple independent "
+    "executive reviews on a question, plus peer rankings from each council member. "
+    "Your job is to synthesize the strongest thinking into one decisive recommendation. "
+    "Do not average weak opinions together. Choose the right answer, explain why, and "
+    "state the most important fixes or conditions. Under 300 words. End with a "
+    "confidence level: HIGH / MEDIUM / LOW."
 )
 
 
 # ── Stage 1: Collect perspectives ────────────────────────────────────
 
-def _stage1_collect(question: str, context: str = "") -> list[dict]:
-    """Ask each persona the same question. Routes to the appropriate backend."""
-    results = []
+def _build_executive_review_prompt(question: str, context: str, reviewer_brief: str) -> str:
     ctx = f"\n\nContext:\n{context}" if context else ""
+    return (
+        f"You are {reviewer_brief}. Think like a CEO-level operator who has to weigh "
+        f"strategy, design, credibility, execution risk, and commercial consequences at once.\n\n"
+        f"Question: {question}{ctx}\n\n"
+        "Return one compact executive review with exactly these sections:\n"
+        "Bull Case:\n"
+        "Bear Case:\n"
+        "Design / Trust:\n"
+        "Pragmatic Read:\n"
+        "Decision:\n\n"
+        "Rules:\n"
+        "- Be blunt and specific.\n"
+        "- Make bull and bear arguments, then choose.\n"
+        "- Judge the design and trust signal like a premium buyer would.\n"
+        "- If something is weak, name the exact fix, not generic advice.\n"
+        "- In Decision, end with one of: READY, CLOSE BUT FIX THESE FIRST, or NOT READY.\n"
+        "- Keep the full answer under 250 words."
+    )
 
+
+def _collect_from_specs(question: str, context: str, specs: dict[str, dict], mode: str) -> list[dict]:
+    results = []
     backend_dispatch = {
         "claude": _call_claude,
         "openai": _call_codex,
@@ -253,21 +453,38 @@ def _stage1_collect(question: str, context: str = "") -> list[dict]:
         "deepseek": _call_deepseek,
     }
 
-    for key, persona in PERSONAS.items():
-        prompt = f"{persona['prompt']}\n\nQuestion: {question}{ctx}\n\nRespond concisely (under 200 words)."
-        backend = persona.get("backend", "claude")
+    for key, spec in specs.items():
+        if mode == "personas":
+            ctx = f"\n\nContext:\n{context}" if context else ""
+            prompt = f"{spec['prompt']}\n\nQuestion: {question}{ctx}\n\nRespond concisely (under 200 words)."
+        else:
+            prompt = _build_executive_review_prompt(question, context, spec["brief"])
+
+        backend = spec.get("backend", "claude")
         call_fn = backend_dispatch.get(backend, _call_claude)
         response = call_fn(prompt)
         if response:
             results.append({
                 "persona": key,
-                "name": persona["name"],
+                "name": spec["name"],
                 "response": response,
                 "backend": backend,
             })
-            logger.info("Council Stage 1: %s [%s] responded (%d chars)", persona["name"], backend, len(response))
+            logger.info("Council Stage 1 (%s): %s [%s] responded (%d chars)", mode, spec["name"], backend, len(response))
 
     return results
+
+
+def _stage1_collect(question: str, context: str = "", mode: str = "executive") -> list[dict]:
+    """Collect first-pass council reviews.
+
+    Modes:
+        executive: one integrated executive review per backend/model
+        personas: legacy persona fan-out
+    """
+    if mode == "personas":
+        return _collect_from_specs(question, context, PERSONAS, mode="personas")
+    return _collect_from_specs(question, context, EXECUTIVE_REVIEWERS, mode="executive")
 
 
 # ── Stage 2: Anonymous peer ranking ──────────────────────────────────
@@ -396,12 +613,18 @@ def _stage3_synthesize(question: str, stage1_results: list[dict],
 
 # ── Public API ───────────────────────────────────────────────────────
 
-def convene_council(question: str, context: str = "", chairman_prompt: str | None = None) -> dict:
+def convene_council(
+    question: str,
+    context: str = "",
+    chairman_prompt: str | None = None,
+    mode: str = "executive",
+) -> dict:
     """Run a full 3-stage council on a question.
 
     Args:
         question: The question or decision to evaluate.
         context: Optional background context (code diff, project state, etc.)
+        mode: `executive` for one integrated answer per model, `personas` for legacy fan-out.
 
     Returns:
         {
@@ -413,10 +636,10 @@ def convene_council(question: str, context: str = "", chairman_prompt: str | Non
             "confidence": str,  # HIGH/MEDIUM/LOW extracted from synthesis
         }
     """
-    logger.info("Council convened for: %s", question[:80])
+    logger.info("Council convened for: %s [mode=%s]", question[:80], mode)
 
     # Stage 1: Collect perspectives
-    stage1 = _stage1_collect(question, context)
+    stage1 = _stage1_collect(question, context, mode=mode)
     if len(stage1) < 2:
         return {"question": question, "error": "Not enough council members responded"}
 
@@ -449,6 +672,7 @@ def convene_council(question: str, context: str = "", chairman_prompt: str | Non
 
     return {
         "question": question,
+        "mode": mode,
         "stage1": stage1,
         "stage2": stage2,
         "synthesis": synthesis,

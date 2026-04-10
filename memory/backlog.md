@@ -20,12 +20,6 @@
 - Tests: CSV headers correct, rows match service output, date filter honored, empty farm returns header-only CSV
 - WHY: FODECIJAL reviewers and certification bodies need downloadable evidence — screenshots are not audit-grade.
 
-### 122. Field risk heatmap endpoint
-- NEW endpoint: GET /api/farms/{id}/fields/risk-map — returns list of {field_id, name, lat, lon, risk_score, dominant_factor} for every field in farm, where risk_score combines latest health + weather alert severity + disease risk
-- Frontend enhancement on existing /mapa page — colour markers red/amber/green by risk_score
-- Tests: risk_score bounded 0-100, dominant_factor one of {health, weather, disease, thermal}, fields without data return null risk
-- WHY: One screen answers "where do I walk today" — the core FODECIJAL demo moment.
-
 ### 123. Ancestral method recommendation by problem
 - NEW endpoint: GET /api/knowledge/ancestral?problem=compaction&crop=maiz — filters ancestral_methods knowledge base by problem_type and crop compatibility
 - Tests: filter combinations work, unknown problem returns [], maiz-compatible methods only returned for maiz

@@ -1,5 +1,8 @@
 # Done
 
+## 2026-04-10
+- **[SESSION #259] Field risk heatmap at /api/farms/{id}/fields/risk-map** — per-field risk score (0-100) combining health (inverted), weather alert severity, disease risk, and thermal stress. Color markers (red/amber/green) on /mapa frontend. 21 tests, 2560 total. Recovered ghost session that had all code written but one failing test.
+
 ## 2026-04-09
 - **[SESSION #258] Per-field prediction accuracy at /api/farms/{id}/fields/{id}/predictions/accuracy** — MAPE + resolved/pending counts + per-type breakdown + recent snapshot list scoped to one field. Mirrors global /api/intel/prediction-accuracy but filtered to a single field so reviewers audit per-farm AI validation. 7 tests, 2539 total. Also removed 3 already-implemented backlog duplicates (114/116/119) and replenished with 5 new tasks.
 - **[SESSION #257] Per-crop treatment effectiveness at /api/intel/treatment-effectiveness-by-crop** — Cerebro ranks treatments by mean post-treatment health delta for a given crop, flags low-confidence entries with <2 samples. Reuses the existing "next HealthScore after created_at" delta lookup pattern. 6 tests, 2532 total.
