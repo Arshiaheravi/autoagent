@@ -156,6 +156,7 @@ def handle_command(cmd: str) -> str:
             "/agents — Top performers\n"
             "/ss [project] — Take screenshots\n\n"
             "<b>Decide</b>\n"
+            "/brain [question] — Ask the 4-model brain\n"
             "/council [question] — Ask the Bull/Bear/Pragmatist council\n"
             "/orchestrator [project] — See next-task routing\n"
             "/graph [project] — Task dependency analysis\n\n"
@@ -195,6 +196,10 @@ def handle_command(cmd: str) -> str:
     elif cmd.startswith("/council"):
         from director_commands import cmd_council
         return cmd_council(cmd)
+
+    elif cmd.startswith("/brain"):
+        from director_brain import cmd_brain
+        return cmd_brain(cmd)
 
     elif cmd.startswith("/orchestrator") or cmd.startswith("/orch"):
         from director_orchestrator import cmd_orchestrator

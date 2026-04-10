@@ -276,6 +276,16 @@ def test_handle_command_orchestrator():
     assert "Build API" in result
 
 
+def test_handle_command_brain(monkeypatch):
+    """handle_command('/brain ...') routes to the brain module."""
+    brain_mod = types.ModuleType("director_brain")
+    brain_mod.cmd_brain = lambda cmd: "<b>Brain</b>\nUse the council."
+    monkeypatch.setitem(sys.modules, "director_brain", brain_mod)
+    import director_helpers
+    result = director_helpers.handle_command("/brain what should we do next?")
+    assert "Brain" in result
+
+
 def test_handle_command_pause():
     """handle_command('/pause') returns pause confirmation."""
     import director_helpers

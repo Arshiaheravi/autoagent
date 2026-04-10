@@ -3,7 +3,8 @@
 import html
 import re
 
-from director_helpers import handle_command, _fallback_answer
+from director_brain import ask_brain
+from director_helpers import handle_command
 
 
 _TAG_RE = re.compile(r"</?[^>]+>")
@@ -36,18 +37,30 @@ def route_input(text: str) -> str | None:
         return None
     if stripped.startswith("/"):
         return handle_command(_normalize_command(stripped))
-    return _fallback_answer(stripped)
+    return ask_brain(stripped)
+
+
+def status_text(text: str) -> str:
+    """Return the transient status label for a user input."""
+    stripped = text.strip()
+    if not stripped or stripped.lower() in ("quit", "exit", "/quit", "/exit", ":q"):
+        return ""
+    return "processing..." if stripped.startswith("/") else "thinking..."
 
 
 def main():
     print("AutoAgent Director Shell")
-    print("Type /help for commands. Type /quit to leave.\n")
+    print("Free text goes to the multi-model brain. Type /help for commands. Type /quit to leave.\n")
     while True:
         try:
             user_input = input("agency> ")
         except (EOFError, KeyboardInterrupt):
             print("\nDirector offline.")
             break
+
+        label = status_text(user_input)
+        if label:
+            print(label, flush=True)
 
         response = route_input(user_input)
         if response is None:

@@ -7,8 +7,10 @@ import types
 def _stub_director_helpers(monkeypatch):
     helpers = types.ModuleType("director_helpers")
     helpers.handle_command = lambda cmd: "<b>Agency Status</b>\nReady"
-    helpers._fallback_answer = lambda text: f"<b>Echo</b>: {text}"
+    brain = types.ModuleType("director_brain")
+    brain.ask_brain = lambda text: f"<b>Brain</b>: {text}"
     monkeypatch.setitem(sys.modules, "director_helpers", helpers)
+    monkeypatch.setitem(sys.modules, "director_brain", brain)
     monkeypatch.delitem(sys.modules, "director_shell", raising=False)
 
 
@@ -28,10 +30,28 @@ def test_route_input_command(monkeypatch):
 def test_route_input_freetext(monkeypatch):
     _stub_director_helpers(monkeypatch)
     import director_shell
-    assert "hello" in director_shell.route_input("hello")
+    assert "Brain" in director_shell.route_input("hello")
 
 
 def test_route_input_quit(monkeypatch):
     _stub_director_helpers(monkeypatch)
     import director_shell
     assert director_shell.route_input("/quit") is None
+
+
+def test_status_text_for_command(monkeypatch):
+    _stub_director_helpers(monkeypatch)
+    import director_shell
+    assert director_shell.status_text("/status") == "processing..."
+
+
+def test_status_text_for_freetext(monkeypatch):
+    _stub_director_helpers(monkeypatch)
+    import director_shell
+    assert director_shell.status_text("hello") == "thinking..."
+
+
+def test_status_text_for_quit(monkeypatch):
+    _stub_director_helpers(monkeypatch)
+    import director_shell
+    assert director_shell.status_text("/quit") == ""

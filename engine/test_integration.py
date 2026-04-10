@@ -567,3 +567,38 @@ def test_deepseek_graceful_skip_no_key(isolated_agency_home):
     with patch.dict(os.environ, {"DEEPSEEK_API_KEY": ""}, clear=False):
         result = _call_deepseek("test")
         assert result == ""
+
+
+def test_stage2_ranking_falls_back_when_claude_empty(isolated_agency_home):
+    """Peer ranking should fall back to another backend when Claude is unavailable."""
+    from council import _stage2_rank
+
+    stage1 = [
+        {"name": "The Bull", "response": "Bull answer"},
+        {"name": "Codex", "response": "Codex answer"},
+    ]
+    ranking = "FINAL RANKING:\n1. Response B\n2. Response A"
+
+    with patch("council._call_claude", return_value=""), \
+         patch("council._call_codex", return_value=ranking):
+        result = _stage2_rank("Ship it?", stage1)
+
+    assert result["aggregate"][0]["label"] == "B"
+    assert result["aggregate"][0]["name"] == "Codex"
+
+
+def test_stage3_synthesis_falls_back_when_claude_empty(isolated_agency_home):
+    """Chairman synthesis should fall back to another backend when Claude is unavailable."""
+    from council import _stage3_synthesize
+
+    stage1 = [
+        {"name": "The Bull", "response": "Upside is good."},
+        {"name": "Codex", "response": "Risk is manageable."},
+    ]
+    stage2 = {"aggregate": [{"name": "Codex", "avg_position": 1.0}]}
+
+    with patch("council._call_claude", return_value=""), \
+         patch("council._call_codex", return_value="Ship it carefully. Confidence: HIGH"):
+        result = _stage3_synthesize("Ship it?", stage1, stage2)
+
+    assert "Ship it carefully" in result

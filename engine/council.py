@@ -133,6 +133,24 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
         return ""
 
 
+def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 120) -> str:
+    """Try multiple council backends in order until one returns text."""
+    dispatch = {
+        "claude": _call_claude,
+        "openai": _call_codex,
+        "gemini": _call_gemini,
+        "deepseek": _call_deepseek,
+    }
+    for backend in backends:
+        call_fn = dispatch.get(backend)
+        if not call_fn:
+            continue
+        response = call_fn(prompt, timeout=timeout)
+        if response:
+            return response
+    return ""
+
+
 # ── Personas ────────────────────────────────────────────────────────
 
 PERSONAS = {
@@ -277,7 +295,11 @@ def _stage2_rank(question: str, stage1_results: list[dict]) -> dict:
             f"FINAL RANKING:\n1. Response X\n2. Response Y\n3. Response Z\n\n"
             f"Where X, Y, Z are the letters A through {labels[-1]}. Best first."
         )
-        ranking_text = _call_claude(prompt)
+        ranking_text = _call_with_fallback(
+            prompt,
+            backends=("claude", "openai", "gemini", "deepseek"),
+            timeout=120,
+        )
         parsed = _parse_ranking(ranking_text, labels)
         rankings.append({
             "evaluator": result["name"],
@@ -344,7 +366,7 @@ def _aggregate_rankings(rankings: list[dict], labels: list[str],
 # ── Stage 3: Chairman synthesis ──────────────────────────────────────
 
 def _stage3_synthesize(question: str, stage1_results: list[dict],
-                       stage2: dict) -> str:
+                       stage2: dict, chairman_prompt: str | None = None) -> str:
     """Chairman synthesizes the final answer."""
     responses_block = "\n\n".join(
         f"--- {r['name']} ---\n{r['response']}"
@@ -358,19 +380,23 @@ def _stage3_synthesize(question: str, stage1_results: list[dict],
     )
 
     prompt = (
-        f"{CHAIRMAN_PROMPT}\n\n"
+        f"{chairman_prompt or CHAIRMAN_PROMPT}\n\n"
         f"Question: {question}\n\n"
         f"Council responses:\n{responses_block}\n\n"
         f"Peer ranking (best to worst): {ranking_summary}\n\n"
         f"Synthesize the council's best thinking into a decisive recommendation."
     )
 
-    return _call_claude(prompt, timeout=180)
+    return _call_with_fallback(
+        prompt,
+        backends=("claude", "openai", "gemini", "deepseek"),
+        timeout=180,
+    )
 
 
 # ── Public API ───────────────────────────────────────────────────────
 
-def convene_council(question: str, context: str = "") -> dict:
+def convene_council(question: str, context: str = "", chairman_prompt: str | None = None) -> dict:
     """Run a full 3-stage council on a question.
 
     Args:
@@ -398,7 +424,7 @@ def convene_council(question: str, context: str = "") -> dict:
     stage2 = _stage2_rank(question, stage1)
 
     # Stage 3: Chairman synthesis
-    synthesis = _stage3_synthesize(question, stage1, stage2)
+    synthesis = _stage3_synthesize(question, stage1, stage2, chairman_prompt=chairman_prompt)
 
     # Extract confidence from synthesis
     confidence = "MEDIUM"
