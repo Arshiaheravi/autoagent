@@ -44,9 +44,84 @@
 - Tests: 7 days of records → correct aggregates, frost risk detected when min_temp < 4°C, no weather data → graceful empty, 404 unknown field
 - WHY: FODECIJAL local intelligence — micro-climate insight for each field rather than regional averages. Precision agriculture evidence.
 
+### 164. Yield accuracy summary
+- NEW: GET /api/farms/{farm_id}/yield-accuracy
+- Query all resolved PredictionSnapshots (prediction_type="yield", actual_value not null) for all fields in farm.
+- Per field: count predictions, avg_accuracy_pct = avg(100 - abs(predicted - actual) / actual * 100), grade (green >70%, yellow 60-70%, red <60%)
+- Farm-wide: overall_accuracy_pct = mean of field avg_accuracy_pct values
+- Returns: `{farm_id, overall_accuracy_pct, accuracy_grade, fields: [{field_id, crop_type, predictions_count, avg_accuracy_pct, accuracy_grade}]}`
+- Tests: farm with 2 predictions → correct accuracy calc, zero predictions → graceful empty fields list, 404 unknown farm
+- WHY: FODECIJAL AI proof — "our AI predicted yield within X% accuracy." Uses PredictionSnapshot already populated by harvest recording.
+
+### 165. Cooperative field health leaderboard
+- NEW: GET /api/cooperatives/{coop_id}/field-leaderboard
+- Flatten all fields across all member farms, get latest HealthScore per field, rank DESC by latest_health
+- Returns: `{cooperative_id, total_fields, fields: [{rank, farm_name, field_id, crop_type, latest_health, hectares}]}`
+- Tests: coop with 3 farms, 2 fields each → 6 fields ranked, no health scores → nulls last, 404 unknown coop
+- WHY: FODECIJAL ecosystem scope — "here are the best and worst performing fields across the entire cooperative"
+
+### 166. Crop variety recommendation
+- NEW: GET /api/knowledge/crop-varieties?crop=&region=&altitude_m=
+- Filter CropVariety by crop (exact), optionally region (case-insensitive contains), optionally altitude within ±500m of requested
+- Returns sorted by water_mm ASC (most drought-efficient first)
+- Tests: crop filter → list, altitude filter → narrower subset, both filters → intersection, unknown crop → empty
+- WHY: FODECIJAL ancestral seed knowledge — "which native maiz variety works best at 1800m in Altos de Jalisco?"
+
+### 167. Farmer feedback trend
+- NEW: GET /api/farms/{farm_id}/feedback-trend
+- Groups FarmerFeedback by month for last 6 months, returns avg rating + count per month, overall trend direction
+- Returns: `{farm_id, months: [{month_label, avg_rating, entry_count}], overall_trend}`
+- Tests: 6 months of feedback → correct monthly averages, no feedback → empty months list gracefully, 404
+- WHY: FODECIJAL farmer adoption evidence — demonstrates platform usage and farmer satisfaction over time
+
+### 168. Knowledge search endpoint
+- NEW: GET /api/knowledge/search?q=&type=
+- Unified text search across farmer_vocabulary (phrase + formal_term_es), agronomist_tips (tip_text_es), fertilizers (name_es + description_es), ancestral_methods (name_es + description_es)
+- type filter: vocab | tips | fertilizers | ancestral | (all if omitted)
+- Returns: `{query, results: [{type, id, title, snippet_es, relevance_order}]}`
+- Tests: q="agua" → results from multiple categories, type=tips → only tips, unknown q → empty results
+- WHY: FODECIJAL knowledge engine demo — pre-cursor for WhatsApp query handling pipeline
+
+### 169. Farm treatment impact summary
+- NEW: GET /api/farms/{farm_id}/treatment-impact?days=90
+- All TreatmentRecords in past N days, group by (crop_type, problema), compute avg health_delta using existing treatment_outcomes logic (30-day followup HealthScore diff)
+- Returns: `{farm_id, period_days, treatments: [{crop_type, problema, count, avg_health_delta, interpretation_es}]}`
+- Tests: farm with treatments and followup health → correct deltas, no treatments → empty gracefully, 404
+- WHY: FODECIJAL organic intervention proof — "these specific treatments improved field health by X points on average"
+
+### 170. Field soil health trajectory
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory
+- Group SoilAnalysis by month for last 6 months, avg pH + organic_matter_pct per month, trend direction per metric
+- Returns: `{field_id, months: [{month_label, avg_ph, avg_organic_matter_pct}], ph_trend, organic_matter_trend}`
+- Tests: 3 months of soil data → correct trajectory, single month → stable trend, no data → graceful empty, 404
+- WHY: FODECIJAL longitudinal soil improvement — "soil health is measurably improving under regenerative management"
+
+### 171. Harvest CRUD API (field-level)
+- NEW: POST/GET /api/farms/{farm_id}/fields/{field_id}/harvests already exists (harvests.py)
+- SKIP — already implemented. Check if it's registered in app.py.
+- Note: verify GET /api/farms/{farm_id}/fields/{field_id}/harvests is accessible and add to data-completeness tracking
+
+### 165. Harvest recording endpoint
+- NEW: POST /api/farms/{farm_id}/fields/{field_id}/harvest
+- Store actual yield at harvest time: crop_type, harvested_kg, harvested_at, quality_grade (A/B/C)
+- Auto-resolves open PredictionSnapshots for the field (sets actual_value, resolved_at)
+- Returns: `{field_id, harvested_kg, predictions_resolved: int, yield_accuracy_pct}`
+- Tests: harvest with open prediction → resolves it, harvest with no open predictions → resolves 0, 404 unknown field
+- WHY: Closes the prediction accuracy loop — without harvest data, /yield-accuracy has no resolved predictions to analyze. FODECIJAL proof point: "AI predicted 850kg, farmer harvested 900kg = 94% accuracy"
+
+### 166. Field crop stress composite index
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/stress-index
+- Compose water stress + disease risk + thermal stress into a single stress score (0-100)
+- Weights: water_stress (40%), disease_risk (35%), thermal_stress (25%). Each normalized to 0-100 before weighting.
+- Returns: `{field_id, stress_index, stress_level (none/low/moderate/high/critical), components: {water, disease, thermal}, recommendation_es}`
+- Tests: all high → critical, all zero → none, missing water stress → graceful neutral (50) for that component
+- WHY: Single number for grant demo — "field X is under 72% composite stress, here's why." Simpler than three separate endpoints for reviewers.
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
+### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.
 ### 21. Voice-to-insight pipeline (blocked on WhatsApp)
+### Implementation note: SMS fallback tier — WhatsApp primary, SMS ($0.02/msg) as fallback for poor connectivity zones. 8% yield improvement documented for SMS agricultural reminders (Opportunity International 2026).
 
 ---
 

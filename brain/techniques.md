@@ -489,3 +489,15 @@ What: Added rule to PROMPT.md WHEN BUILDING A FEATURE: before creating any new O
 Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE section, after pre-step dual-grep)
 Source: arxiv 2604.04990 "Architecture Without Architects: How AI Coding Agents Shape Software Architecture" — prompt wording alone produces structurally different systems. Governance recommendation: decision records.
 Expected impact: Future sessions can see WHY an ORM had a particular schema, preventing silent redesigns that break compatibility with existing data.
+
+## LensAgent candidate approach selection — implemented 2026-04-11
+What: Added rule to PROMPT.md WHEN BUILDING A FEATURE: before implementing any new service/endpoint, mentally generate 2 alternative approaches (compose-existing vs write-from-scratch) and pick the one with fewer new functions and simpler data flow. Record in current_task.md.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE, after explicit architecture decisions)
+Source: LensAgent (arxiv 2604.03691) — forced divergence from local optima improves sampling efficiency
+Expected impact: Prevents anchoring to the first idea. Finds simpler composition paths (reusing existing services) instead of rebuilding from scratch, reducing implementation surface and test burden.
+
+## MCE crossover: scale checks together — implemented 2026-04-11
+What: Added rule to PROMPT.md: when a change qualifies for "light" or "skip" self-critique, ALSO skip the redundancy check. Both checks scale to the same change scope — one scope assessment waives both.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS, after Redundancy check)
+Source: MCE crossover — "verification scaling rule (arxiv 2602.03485)" + "redundancy check (arxiv 2603.19896)" → scope assessment already done for verification, applying it to redundancy check is zero additional cost
+Expected impact: Saves 1-2 "is this redundant?" deliberation steps on small changes. Agents don't waste tokens asking both "should I verify?" and "is this redundant?" for a 3-line config edit.

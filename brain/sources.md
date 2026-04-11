@@ -575,3 +575,21 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "FastAPI WebSocket real-time notifications production patterns 2026" — searched 2026-04-11
 - "site:arxiv.org 2604 LLM agent context engineering memory tool use April 2026 new" — searched 2026-04-11
 - "regenerative agriculture precision farming AI agent FODECIJAL Mexico 2026 grant funding" — searched 2026-04-11
+
+## Session #310 (DEEP) Sources — 2026-04-11
+
+- https://arxiv.org/abs/2604.03691 — LensAgent: forced 3-candidate solution generation for self-evolving agents — read 2026-04-11 — implemented (candidate approach selection rule added to PROMPT.md)
+- https://arxiv.org/abs/2504.15228 — Self-Improving Coding Agent: agents edit their own prompts during execution — read 2026-04-11 — noted (already covered by META/BRAIN sessions; inline prompt editing too risky for autonomous harness)
+- https://arxiv.org/abs/2604.06788 — Multi-agent structured output: rich shared context → compact JSON outputs between agents — read 2026-04-11 — noted (relevant when we add multi-agent orchestration)
+- https://farmonaut.com/precision-farming/revolutionize-your-farm-farmonauts-ai-powered-whatsapp-advisory-transforms-precision-agriculture/ — Farmonaut WhatsApp AI advisory now live — read 2026-04-11 — noted (competitor validation; voice notes + satellite imagery via WhatsApp)
+- https://digitalgreen.org/farmer-chat/ — Digital Green FarmerChat: 8M+ queries, 16 languages, 1M+ farmers — read 2026-04-11 — noted (confirmed architecture: FastAPI + vector DB + multilingual; added to knowledge.md)
+- https://davidmuraya.com/blog/fastapi-background-tasks-arq-vs-built-in/ — ARQ vs Celery for FastAPI background tasks (2026) — read 2026-04-11 — backlogged (ARQ implementation note added to WhatsApp backlog task)
+- https://opportunity.org/news/publications/knowledge-exchange/agricultural-information-through-ai — SMS agricultural reminders: 8% yield increase at $0.02/msg — read 2026-04-11 — backlogged (SMS fallback tier added to WhatsApp backlog task)
+
+## Search Terms Used — Session #310
+- "autonomous AI agent best practices 2026 arxiv april" — searched 2026-04-11
+- "LLM agent self-improvement prompt engineering 2026" — searched 2026-04-11
+- "AI coding agent reliability patterns 2026 arxiv new" — searched 2026-04-11
+- "precision agriculture AI WhatsApp small farms 2026" — searched 2026-04-11
+- "FastAPI background tasks ARQ production 2026" — searched 2026-04-11
+- "regenerative agriculture soil health AI Mexico 2026" — searched 2026-04-11

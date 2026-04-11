@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #310 — DEEP
+DONE: Ghost-recovered #164 (yield accuracy). Ghost-confirmed #161 (TEK calendar, commit 71baf76), #162 (microclimate, commit 4b2962f) both already committed. Committed #164 yield accuracy (e14a7c0): GET /api/farms/{farm_id}/yield-accuracy. 12 tests. Full suite: 2905 passing.
+RESEARCHED: autonomous AI agent best practices April 2026, LensAgent candidate approach selection (2604.03691), FastAPI ARQ background tasks, Farmonaut WhatsApp competitor, SMS fallback patterns.
+IMPLEMENTED: (1) LensAgent candidate approach selection rule in PROMPT.md (generate 2 alternatives before implementing, pick simpler). (2) MCE crossover: scale checks together (verification scaling + redundancy check waived together for small changes).
+BACKLOGGED: #165 (harvest recording — closes yield accuracy loop), #166 (stress composite index), ARQ note for WhatsApp pipeline, SMS fallback tier.
+SOURCES: 7 new sources logged in brain/sources.md. 2 new techniques in brain/techniques.md.
+
 ## 2026-04-11 — SESSION #307 — WORK (continued x2)
 DONE: Built field micro-climate summary (#162) — GET /api/farms/{farm_id}/fields/{field_id}/microclimate. Aggregates last 7 days WeatherRecord (farm-level) for the field's farm. avg/max/min temp, total rainfall, avg humidity/wind, frost_risk_days (temp < 4°C). Spanish summary. Graceful empty when no data. 8 tests, 2905→2913 total. FODECIJAL sprint backlog now empty (#158-162 all done).
 IMPACT: FODECIJAL local intelligence — per-field micro-climate insight. Completes all 5 FODECIJAL sprint tasks.
