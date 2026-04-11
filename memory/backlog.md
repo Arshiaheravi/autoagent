@@ -70,6 +70,10 @@
 
 - #168 completed (session #316 WORK): Knowledge search enhancements at GET /api/knowledge/search?q=&type=. Added type filter (vocab|tips|fertilizers|ancestral) + FarmerVocabulary search (phrase + formal_term_es). Invalid type → 422. 8 new tests, 17 total, 2981+8=2989 total.
 
+- #177 completed (session #317 WORK): Health score volatility index (ghost recovery) at GET /api/farms/{farm_id}/fields/{field_id}/health-volatility. Std dev of last 60 HealthScores → stable/moderate/volatile/insufficient_data. 11 tests.
+
+- #173 completed (session #317 WORK): Field weekly action plan at GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7. Composes TEK calendar + upcoming treatments + stress signals (water/disease/thermal) into prioritized to-do list. 12 tests, 2991+11+12=3014 total.
+
 ### 173. Field weekly action plan
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7
 - Compose: TEK calendar (current month) + upcoming treatments + stress composite → prioritized weekly to-do list for farmer
@@ -77,11 +81,7 @@
 - Tests: field with high water stress + upcoming treatment + TEK practice → 3+ actions, no data → empty actions gracefully, 404
 - WHY: Most farmer-actionable endpoint — "what should I do this week?" Bridges all intelligence sources into one list.
 
-### 174. Knowledge search type filter (additive enhancement)
-- ENHANCE: GET /api/knowledge/search — add optional `type` query param (vocab|tips|fertilizers|ancestral) to filter by result category. Also add FarmerVocabulary search (phrase + formal_term_es + recommended_action) to existing loop.
-- Backward-compatible: keep flat list `[{type,id,name,summary}]` shape — no existing tests break.
-- Tests: type=vocab returns only vocab results, q="agua" finds farmer vocab phrase, type=tips returns only tips, invalid type → empty list
-- WHY: Enables WhatsApp query routing by category. Closes gap between spec and existing implementation.
+- #174 duplicate — covered by #168 completion (session #317).
 
 ### 175. Sensor data freshness report
 - NEW: GET /api/farms/{farm_id}/sensor-freshness

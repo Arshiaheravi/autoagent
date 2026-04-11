@@ -1,5 +1,27 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #318 — WORK
+DONE: (1) Ghost recovery #177 health score volatility — GET /api/farms/{farm_id}/fields/{field_id}/health-volatility. Std dev of last 60 HealthScores, tiers stable/moderate/volatile/insufficient_data. 11 tests, commit fb9050d. (2) Field weekly action plan #173 — GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7. Composes TEK calendar + upcoming treatments + stress (water/disease/thermal) into prioritized list; priority∈{high,medium,low}, category∈{stress,treatment,tek}. 12 tests, commit 401f555.
+IMPACT: #177 chronic instability metric for FODECIJAL. #173 the most farmer-actionable endpoint — bridges all intelligence into one weekly to-do.
+FILES: farms.py, health_volatility.py (model+service+test), action_plan.py (model+service+test)
+TESTS: 2991 → 3014
+
+## 2026-04-11 — SESSION #317 — WORK
+DONE: Ghost-recovered + built #168 knowledge search enhancement — GET /api/knowledge/search?q=&type=. Added type filter (vocab|tips|fertilizers|ancestral), FarmerVocabulary search (phrase + formal_term_es). Backward-compatible (flat list shape preserved). 8 new tests, 17 total. Committed b1fe1fc.
+IMPACT: FODECIJAL knowledge engine — WhatsApp query routing by category. Farmer vocabulary lookup by keyword.
+FILES: src/cultivos/api/knowledge.py, tests/test_knowledge_search.py
+TESTS: 2983 → 2991 total (8 new).
+
+## 2026-04-11 — SESSION #316 — WORK
+DONE: Built #172 TEK-sensor alignment score — GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=. Matches AncestralMethod practices for field crop+month against live sensor data (water stress, disease risk, thermal). sensor_support rules by practice_type. alignment_score_pct = (supported/total)*100. 11 tests, committed ae444f6.
+IMPACT: Core FODECIJAL differentiator — "ancestral knowledge validated by real sensor data." Alignment score shows TEK prescriptions agree with field sensor readings.
+FILES: src/cultivos/models/tek_alignment.py, src/cultivos/services/intelligence/tek_alignment.py, src/cultivos/api/farms.py, tests/test_tek_alignment.py
+TESTS: 2972 → 2983 total (11 new).
+
+## 2026-04-11 — SESSION #315 — WORK
+DONE: Ghost-recovered #167b (farmer feedback trend, 10 tests, commit 819c0f6 + 65bcc2d). Backfilled activity log.
+TESTS: 2970 total.
+
 ## 2026-04-11 — SESSION #314 — WORK
 DONE: Ghost-detected prior sessions had committed #169 (treatment_impact, 8107fd0), #166 (crop_variety_search, fa002fc), #168 (knowledge search, older), #165 (harvest records, older). Verified all tests green. Built #167b farmer feedback trend — GET /api/farms/{farm_id}/feedback-trend. TDD: 9/10 tests failing on first run (only 404 passed). Implemented model + service + route. 10/10 tests passing. Committed 819c0f6 + 65bcc2d, pushed to origin.
 IMPACT: FODECIJAL farmer adoption evidence — "platform engagement and satisfaction trend over 6 months."
