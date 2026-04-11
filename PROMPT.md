@@ -37,6 +37,7 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Pre-commit quality check → `audit.md`
    If no skill matches → proceed without one, then create a new skill file if you discover a reusable pattern.
 6. **TDD — TESTS FIRST**: If the backlog task lists specific test cases, write ALL of those tests first (they should fail). Then implement code until every test passes. Do not write implementation before tests exist. This is non-negotiable.
+   **TDD gate (mandatory between steps 2 and 3)**: After writing test files (step 2), IMMEDIATELY: (a) mark step 2 `[x]` in current_task.md, (b) run the test command once to confirm tests FAIL (red). Do NOT proceed to implementation until you see at least one test fail. This proves the tests actually assert something and gives you a checkpoint. A "write tests + write implementation" session that never runs tests in between produces unverifiable coverage. (Source: sessions #267, #268, #272 ghost pattern)
 7. **IMMEDIATELY write your task steps to `.autoagent/memory/current_task.md`** before doing anything else:
    ```
    # Current Task: [task name]

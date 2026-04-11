@@ -5089,5 +5089,30 @@
       "failures": 0,
       "notes": "API-only endpoint — no new frontend page"
     }
+  },
+  {
+    "session": 272,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "meta",
+    "summary": "Added TDD gate to PROMPT.md — after writing tests, must run them to confirm failure before writing implementation. Backfilled current_task.md for ghost harvest records session (#127). Third consecutive ghost session caught and documented.",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/memory/current_task.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md",
+      "autoagent/sessions.json"
+    ],
+    "tests": {
+      "before": 2637,
+      "after": 2637,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "META session — no code changes"
+    }
   }
 ]

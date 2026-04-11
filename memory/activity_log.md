@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #272 — META
+IMPROVED: Added TDD gate rule to PROMPT.md step 6 — after writing tests (step 2), MUST mark [x] and run tests once to confirm failure BEFORE writing implementation. Backfilled current_task.md for harvest records task (#127) — steps 2-5 marked done based on untracked files found, step 6 left for next WORK session (run tests → commit).
+PATTERNS FOUND: Session for harvest records (#127) wrote all code (tests + ORM + models + routes) without marking steps done or running tests between writing tests and implementation — another ghost. This is the 3rd consecutive ghost (sessions #267, #268, current). Root cause: TDD gate not enforced — sessions treat "tests written" and "implementation written" as a single atomic pass, skipping the red-test confirmation checkpoint.
+PREDICTED IMPACT: TDD gate forces a test-run after step 2 before implementation begins — creates a natural context checkpoint, proves tests assert something real, and prevents ghost sessions from skipping the test phase entirely.
+
 ## 2026-04-10 23:59 — SESSION #271 — META
 IMPROVED: Fixed PROJECT.md autoagent branch name (master→V2). Updated NORTH_STAR test count (2632→2637, session #270). Added ghost cross-reference check to PROMPT.md step 1.5 (verify HEAD commit message matches activity_log "done" entry before picking next task). Replenished backlog with 5 new FODECIJAL/Impulsora tasks (#132-#136): yield forecast summary, farm comparison, knowledge unified search, treatment schedule suggestion, regen scorecard PDF.
 PATTERNS FOUND: PROJECT.md had wrong autoagent branch (master instead of V2) — inconsistent with PROMPT.md, meta PROMPT.md, and knowledge.md. Session #269 failed to detect ghost because it verified the session was "done" in activity_log without checking that the HEAD commit described a DIFFERENT task. Backlog at 3 tasks (borderline replenishment threshold).

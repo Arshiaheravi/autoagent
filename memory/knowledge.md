@@ -346,3 +346,8 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 ACCOMPLISHED: Fixed PROJECT.md autoagent branch (master→V2). Updated NORTH_STAR test count 2632→2637. Replenished backlog with 5 new tasks (#132-#136). Added ghost cross-reference check to PROMPT.md step 1.5.
 FAILED: Nothing — diagnosis only.
 RULE: [2026-04-10] PROJECT.md and PROMPT.md must stay in sync on autoagent branch name. When a conflict is found, trust the running `git branch --show-current` output, not the docs. PROJECT.md is updated less frequently and drifts.
+
+### Session #272 Reflexion — 2026-04-11 (META)
+ACCOMPLISHED: Added TDD gate to PROMPT.md step 6 — mandates marking step 2 [x] and running tests (confirming red) before writing any implementation. Backfilled current_task.md for ghost harvest records session.
+FAILED: Harvest records WORK session wrote all code (219-line test file, 132-line route, 26-line models, modified ORM + __init__ + app) without ever marking steps done in current_task.md or running tests between test-writing and implementation. 3rd consecutive ghost pattern.
+RULE: [2026-04-11] TDD means tests-run-red before implementation, not tests-written before implementation. "Write tests + write implementation in one pass without a test run between" is the ghost anti-pattern. The checkpoint MUST be: write tests → mark step 2 [x] → run tests → see red → THEN implement.
