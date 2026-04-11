@@ -150,6 +150,13 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #277 Reflexion — 2026-04-11
+ACCOMPLISHED: Detected ghost session #276 (agronomist tips #130 already committed as d928921). Backfilled activity_log, sessions.json, done.md, cleared current_task.md, updated NORTH_STAR test count 2655→2662. 7 tests pass. Proceeding to task #132 (yield forecast summary).
+FAILED: Nothing failed in this session — pure ghost recovery and backfill.
+RULE: [2026-04-11] When current_task.md has unchecked steps but `git log` shows the commit message matches the task, the task is a ghost-committed session. Run tests to confirm green, then proceed immediately to backfill logging (sessions.json, activity_log, done.md) and pick next task. Do NOT re-implement.
+
+| 2026-04-11 | 2662 | Agronomist tips knowledge base (#130, session #276 ghost) |
+
 ### Session #270 Reflexion — 2026-04-10
 ACCOMPLISHED: Built per-farm executive summary (#124) from scratch — GET /api/farms/{farm_id}/executive-summary. Farm-scoped compute_farm_executive_summary service, FarmExecutiveSummaryOut model, route in farms.py. 5 tests (404 unknown, zeros for empty, aggregates correctly, activity_30d events, farm scoping). 2637 total tests.
 FAILED: HealthScore fixture used `ndvi_avg` but ORM column is `ndvi_mean` — caught immediately by test run (1 iteration to fix). Root cause: copied from memory instead of grepping ORM columns first.
@@ -337,6 +344,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2637 | Per-farm executive summary (#270) |
 | 2026-04-11 | 2646 | Harvest records + duplicate route fix (#273) |
 | 2026-04-11 | 2655 | Water use efficiency report (#274) |
+| 2026-04-11 | 2662 | Agronomist tips knowledge base (#277) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -369,3 +377,8 @@ RULE: [2026-04-11] When creating a new router with a new tag name, IMMEDIATELY a
 ACCOMPLISHED: 3 techniques implemented — (1) key-schema assertion rule (MCE crossover: spec-formula alignment + fail-before → assert dict key names exist before implementing service), (2) budget-aware checkpoint density increase (MCE crossover: budget-aware exploration + checkpoint density → 8-11/100 calls at <30% budget), (3) memory stratification explicit rule (from arxiv 2604.08224 — explicit retention policies for each memory file type). 5 new sources logged.
 FAILED: No failures — clean implementation session.
 RULE: [2026-04-11] When a service function returns a dict, the FIRST test should assert the EXACT key names (not just values) before any implementation. This is the "key-schema assertion" pattern — it catches the route/service key mismatch (e.g. service returns `health_delta`, route reads `delta`) at TDD stage with zero implementation cost. (Source: session #265 incident + MCE crossover)
+
+### Session #277 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Recovered ghost session #276 — completed agronomist tips knowledge base. Wired 16 seeds (maiz/agave/frijol/chile, drought/disease/nutrient/water-stress from INIFAP/CIMMYT/CIATEJ), endpoint GET /api/knowledge/agronomist-tips?crop=&problem=, and seed_agronomist_tips() into app.py startup. 7 tests, 2662 total.
+FAILED: No failures. Ghost recovery was clean — previous session had ORM + test file + Pydantic model written but missing seeds, endpoint, and app.py wiring.
+RULE: [2026-04-11] When recovering a ghost that has ORM + tests + Pydantic model but no endpoint: check seeds.py for the new entity import (it will be there from the import added by the ghost), then add the SEED LIST + seed function + route endpoint + app.py startup call in sequence. These 4 items are always missing together when a ghost writes ORM but crashes before service/route layer.

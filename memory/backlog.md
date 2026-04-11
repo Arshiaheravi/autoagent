@@ -8,15 +8,6 @@
 
 ---
 
-### 130. Agronomist tips knowledge base
-- NEW ORM: AgronomistTip (crop, problem, tip_text_es, source, region, season)
-- Seed 15+ tips for Jalisco (maiz, agave, frijol, chile) covering drought, disease, nutrient deficiency, water stress
-- NEW endpoint: GET /api/knowledge/agronomist-tips?crop=maiz&problem=drought — returns matching tips
-- Tests: filter by crop, filter by problem, filter by both, unknown combo returns empty not 404
-- WHY: Localised agronomist knowledge is the hardest thing to replicate. FODECIJAL differentiator.
-
----
-
 ### 132. Seasonal yield forecast summary
 - NEW endpoint: GET /api/farms/{farm_id}/yield-forecast — per-field projected yield_kg + confidence based on current health score + seasonal calendar + PredictionSnapshot (if any)
 - Pure service, no new ORM. Degrade gracefully if health or season data missing.
@@ -63,4 +54,5 @@
 - #124 completed (session #270): Per-farm executive summary at GET /api/farms/{id}/executive-summary. 5 tests, 2637 total.
 - #125 completed in treatment_cost_effectiveness.py — removed.
 - #129 completed (session #274): Water use efficiency at GET /api/farms/{id}/fields/{id}/water-efficiency. 9 tests, 2655 total.
+- #130 completed (session #275): Agronomist tips knowledge base at GET /api/knowledge/agronomist-tips. 16 tips seeded, 7 tests, 2662 total.
 - #114, #116, #119 removed — already implemented.

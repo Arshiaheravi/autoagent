@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #277 — FEATURE
+DONE: Recovered ghost session #276 — completed agronomist tips knowledge base. Added 16 Jalisco-specific tips in seeds.py, GET /api/knowledge/agronomist-tips endpoint in knowledge.py, and wired seed_agronomist_tips into app.py startup. 2662 tests pass. Committed and pushed.
+IMPACT: FODECIJAL differentiator — localised agronomist knowledge (INIFAP, CIMMYT, CIATEJ sources) is queryable by crop + problem in one API call. Hardest thing for generic AI to replicate.
+FILES: src/cultivos/db/seeds.py, src/cultivos/api/knowledge.py, src/cultivos/app.py
+
+## 2026-04-11 — SESSION #276 — FEATURE (ghost — backfilled by #277)
+DONE: Added agronomist tips knowledge base — AgronomistTip ORM (crop, problem, tip_text_es, source, region, season), 16 Jalisco-specific tips seeded for maiz/agave/frijol/chile covering drought/disease/nutrient/water-stress, GET /api/knowledge/agronomist-tips?crop=&problem= endpoint. 7 tests, 2662 total.
+IMPACT: FODECIJAL differentiator — localised agronomist knowledge is the hardest thing for generic AI to replicate. Queryable by crop + problem type in one API call.
+FILES: src/cultivos/db/models.py, src/cultivos/db/seeds.py, src/cultivos/models/agronomist_tip.py, src/cultivos/api/knowledge.py, tests/test_agronomist_tips.py
+
 ## 2026-04-11 — SESSION #275 — BRAIN
 RESEARCHED: autonomous AI agent reliability (arxiv 2602.16666), LLM agent externalization patterns (arxiv 2604.08224), Claude Code v2.1.101 changelog, agentic memory papers (2604.07269, 2604.04853, 2604.07645), regenerative agriculture AI 2026
 DOWNLOADED: nothing new — no new Anthropic skill files found

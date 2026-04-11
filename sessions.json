@@ -5166,7 +5166,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "brain",
-    "summary": "BRAIN: 3 techniques implemented — key-schema assertion rule (catch dict key mismatches at TDD stage), budget-aware checkpoint density (more checkpoints when context is low), memory stratification rule (explicit guide for which memory file to use). 5 new sources logged.",
+    "summary": "BRAIN: 3 techniques implemented \u2014 key-schema assertion rule (catch dict key mismatches at TDD stage), budget-aware checkpoint density (more checkpoints when context is low), memory stratification rule (explicit guide for which memory file to use). 5 new sources logged.",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/brain/techniques.md",
@@ -5183,7 +5183,55 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "BRAIN session — no code changes"
+      "notes": "BRAIN session \u2014 no code changes"
+    }
+  },
+  {
+    "session": 276,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added agronomist tips knowledge base \u2014 16 Jalisco-specific tips queryable by crop and problem at GET /api/knowledge/agronomist-tips",
+    "files": [
+      "src/cultivos/db/models.py",
+      "src/cultivos/db/seeds.py",
+      "src/cultivos/models/agronomist_tip.py",
+      "src/cultivos/api/knowledge.py",
+      "tests/test_agronomist_tips.py"
+    ],
+    "tests": {
+      "before": 2655,
+      "after": 2662,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only change"
+    }
+  },
+  {
+    "session": 277,
+    "date": "2026-04-11",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Recovered ghost session 276 \u2014 completed and committed the agronomist tips knowledge base so farmers and the AI can look up Jalisco-specific crop advice by crop type and problem",
+    "files": [
+      "src/cultivos/db/seeds.py",
+      "src/cultivos/api/knowledge.py",
+      "src/cultivos/app.py"
+    ],
+    "tests": {
+      "before": 2655,
+      "after": 2662,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only change"
     }
   }
 ]

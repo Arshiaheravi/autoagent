@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #277] Agronomist tips knowledge base (#130)** — GET /api/knowledge/agronomist-tips with crop+problem filters, 16 Jalisco tips (INIFAP/CIMMYT/CIATEJ sources), AgronomistTip ORM. 7 tests, 2662 total.
 - **[SESSION #273] Harvest record tracking fix** — Removed duplicate harvest routes from farms.py (were registered in both farms.py and harvests.py causing OpenAPI operation ID collision). All 2646 tests pass.
 - **[SESSION #271] Harvest record tracking (#127)** — POST/GET /api/farms/{id}/fields/{id}/harvests records actual yield, auto-resolves open yield PredictionSnapshot (actual_value + resolved_at), returns predicted_vs_actual_kg delta. 9 tests, 2646 total.
 - **[SESSION #270] Per-farm executive summary (#124)** — GET /api/farms/{id}/executive-summary returns fields, hectares, avg health, treatments, alerts, CO2e, 30-day activity scoped to one farm. Ghost session recovery: all code was pre-written. 5 tests, 2637 total.
@@ -219,3 +220,4 @@
 - **[SESSION #88] Carbon sequestration dashboard on intel page** — Aggregate carbon card showing total CO2e, SOC avg, per-field breakdown with trend/classification, 8 new tests (575 total)
 
 - **[SESSION #274] Water use efficiency report (#129)** — GET /api/farms/{id}/fields/{id}/water-efficiency computes water_stress_index (0-1), optimal irrigation mm, and liters wasted per day from thermal + weather data. 9 tests, 2655 total.
+- **[SESSION #276] Agronomist tips knowledge base (#130)** — GET /api/knowledge/agronomist-tips?crop=&problem= returns 16 Jalisco-specific tips (maiz/agave/frijol/chile) covering drought/disease/nutrient/water-stress. 7 tests, 2662 total.
