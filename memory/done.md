@@ -1,6 +1,8 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #284] Crop problem diagnosis endpoint (#138)** — POST /api/intel/diagnose-problem maps farmer phrase to FarmerVocabulary (exact > word-overlap > keyword fallback), returns formal_term_es + organic treatments. field_id adds health context. 8 tests, 2720 total.
+- **[SESSION #282] Farmer vocabulary database (#137)** — GET /api/knowledge/farmer-vocabulary?crop=&symptom= maps 40 Jalisco colloquial phrases (se está petateando, le falta agua, tiene plaga, etc.) to formal terms + organic-first actions. FarmerVocabulary ORM + 40 seeds + case-insensitive filters. 8 tests, 2712 total.
 - **[SESSION #279] Farm comparison endpoint (#133)** — GET /api/intel/farms/compare?farm_ids=1,2 side-by-side KPIs (avg health, hectares, treatments, CO2e, organic %, certification readiness). Unknown IDs return null rows. 8 tests.
 - **[SESSION #279] Knowledge unified search (#134)** — GET /api/knowledge/search?q=erosion&limit=20 cross-searches ancestral methods, fertilizers, agronomist tips. Case-insensitive, exact name matches first, empty query returns all. 9 tests. 2692 total.
 - **[SESSION #281] Regen scorecard PDF export (#136)** — GET /api/farms/{id}/regen-scorecard/export.pdf returns reportlab-generated PDF with per-field regenerative metrics and overall readiness %. 5 tests, 2704 total.

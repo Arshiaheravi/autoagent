@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #284 — FEATURE
+DONE: Added crop problem diagnosis endpoint — POST /api/intel/diagnose-problem maps farmer colloquial phrase to FarmerVocabulary knowledge base (exact match > word-overlap > keyword fallback), returns formal_term_es + organic treatment recommendations. Optional field_id adds health score context. 8 tests, 2720 total.
+IMPACT: Completes the voice-first diagnosis loop — farmer speaks a symptom phrase, Cerebro identifies the formal problem and prescribes organic treatment. Direct FODECIJAL demo story: colloquial speech → AI diagnosis → regenerative action.
+FILES: src/cultivos/api/intel.py, src/cultivos/models/diagnosis.py, src/cultivos/services/intelligence/diagnosis.py, tests/test_crop_diagnosis.py
+
 ## 2026-04-11 — SESSION #283 — FEATURE
 DONE: Added farmer vocabulary knowledge base — GET /api/knowledge/farmer-vocabulary maps 40 Jalisco colloquial phrases (se está petateando, le falta agua, tiene plaga) to formal agronomic terms + likely causes + organic-first actions. Recovered ghost session (previous session wrote all code but never ran tests). 8 new tests, 2712 total.
 IMPACT: FarmerChat finding addressed — models fail on colloquial speech. Jalisco farmers now get correct diagnoses even when they describe problems in local dialect.

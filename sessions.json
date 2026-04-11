@@ -5361,5 +5361,29 @@
       "failures": 0,
       "notes": "Backend-only changes"
     }
+  },
+  {
+    "session": 284,
+    "date": "2026-04-11",
+    "time": "23:00",
+    "type": "work",
+    "summary": "Added crop diagnosis endpoint so farmers can describe symptoms in local dialect and get an AI-matched formal diagnosis plus organic treatment plan",
+    "files": [
+      "src/cultivos/api/intel.py",
+      "src/cultivos/models/diagnosis.py",
+      "src/cultivos/services/intelligence/diagnosis.py",
+      "tests/test_crop_diagnosis.py"
+    ],
+    "tests": {
+      "before": 2712,
+      "after": 2720,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only changes"
+    }
   }
 ]

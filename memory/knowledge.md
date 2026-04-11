@@ -391,6 +391,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2699 | Per-field treatment schedule (#135, session #281) |
 | 2026-04-11 | 2704 | Regen scorecard PDF export (#136, session #281) |
 | 2026-04-11 | 2712 | Farmer vocabulary database (#137, session #283) |
+| 2026-04-11 | 2720 | Crop problem diagnosis endpoint (#138, session #284) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -443,6 +444,11 @@ RULE: [2026-04-11] Multiple ghost tasks can queue up in the same session. After 
 ACCOMPLISHED: 4 MCE crossover rules + MAST failure mode implemented. (1) Step-1 fast-fail: step-1 failures go BLOCKED after 2nd failure, skip 3-retry cap. (2) Per-step knowledge scan: scan knowledge.md before each step not just task start. (3) Premature termination guard: count unchecked steps in current_task.md before commit. (4) Stale spec check on task resume: grep key identifiers from current_task.md before resuming. 7 new sources logged. Agent-patterns.md: failure mode #13 added.
 FAILED: No failures — clean BRAIN session.
 RULE: [2026-04-11] The MAST FM-3.1 failure (premature termination) is preventable with one grep: `grep "\- \[ \]" autoagent/memory/current_task.md`. Any output means the task is not done. Run this before EVERY verification gate, not just when it "feels done". (Source: MAST taxonomy arxiv 2503.13657)
+
+### Session #284 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Built crop problem diagnosis endpoint (#138) — POST /api/intel/diagnose-problem. TDD: 8 tests written first (all fail), then service + model + route implemented, all 8 pass, full suite 2712→2720. One bug caught by tests: crop scoping penalty was applied before exact-match override, causing wrong-crop match to win. Fixed by computing exact match score (1000) first, then subtracting crop mismatch penalty.
+FAILED: HealthScore fixture used wrong column name (`recorded_at` instead of `scored_at`) and non-existent `ndvi_score` — caught by test run before implementation started (good).
+RULE: [2026-04-11] Before writing any test that creates a HealthScore fixture, grep db/models.py for the actual column name — it is `scored_at` not `recorded_at`, and there is no `ndvi_score` column. Check before writing, not after seeing the test fail.
 
 ### Session #283 Reflexion — 2026-04-11 (FEATURE)
 ACCOMPLISHED: Recovered ghost task #137 (farmer vocabulary database). Previous session wrote all code (ORM, seeds, Pydantic, route, tests) but never ran the test suite. This session: ran target tests (8 pass), ran full suite (2712 pass), self-critique clear, committed and pushed. Clean recovery.
