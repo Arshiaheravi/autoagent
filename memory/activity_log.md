@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #289 — FEATURE
+DONE: Added farmer daily briefing — GET /api/farms/{id}/daily-briefing composes field priority ranking + Spanish weather summary + upcoming treatment reminders. overall_farm_status: urgent (score>=60), attention (>=30), ok otherwise. Graceful no-weather fallback. 8 tests, 2749 total.
+IMPACT: Voice-first loop closer — farmer gets one daily message with their most urgent field, today's weather, and next treatment. FODECIJAL demo centrepiece: "AI sends farmer a daily briefing in Spanish."
+FILES: src/cultivos/api/farms.py, src/cultivos/models/daily_briefing.py, src/cultivos/services/intelligence/daily_briefing.py, tests/test_daily_briefing.py
+
 ## 2026-04-11 — SESSION #288 — META
 IMPROVED: Updated NORTH_STAR.md test count (2726→2741, last updated to session #287). Added #141 completion note to backlog.md Notes. Replenished backlog with 6 new FODECIJAL tasks (#146-#151): economic impact calculator, field intervention timeline, farm health progress report, water stress early warning, regen score trajectory, predictive 3-day risk alert.
 PATTERNS FOUND: Backlog was at 4 tasks (below replenishment threshold of 5). NORTH_STAR.md stale by 2 sessions. Recent WORK sessions (#283-#287) all clean — TDD gate and ghost detection working correctly.

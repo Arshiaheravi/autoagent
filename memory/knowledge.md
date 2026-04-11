@@ -483,3 +483,9 @@ RULE: [2026-04-11] Before writing any test that creates a HealthScore fixture, g
 ACCOMPLISHED: Recovered ghost task #137 (farmer vocabulary database). Previous session wrote all code (ORM, seeds, Pydantic, route, tests) but never ran the test suite. This session: ran target tests (8 pass), ran full suite (2712 pass), self-critique clear, committed and pushed. Clean recovery.
 FAILED: Nothing — ghost recovery was clean. PostToolUse hook committed + pushed automatically when I staged files, which means current_task.md and backlog.md were already updated by the hook before I wrote them manually. Harmless but redundant.
 RULE: [2026-04-11] The PostToolUse hook (save_session.sh) commits and pushes staged files automatically. This means: (1) staging is effectively committing — do not stage until the commit message is ready, (2) after a hook commit, check git log before attempting a manual commit to avoid "nothing to commit" errors, (3) the hook also updates memory files, so check their state before overwriting.
+
+### Session #289 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Built farmer daily briefing (#142) — GET /api/farms/{id}/daily-briefing. Pure service composes compute_field_priority() + compute_upcoming_treatments() per field + WeatherRecord into a single Spanish briefing. TDD: 8 tests written first (all fail), service + model + route implemented, all 8 pass. Full suite 2741→2749.
+FAILED: Nothing. Clean first-pass TDD. Ghost recovery for #141 (disease risk) was smooth — code already committed, only needed log backfill.
+RULE: [2026-04-11] When the PostToolUse hook auto-commits staged files, git push may return "Everything up-to-date" even for a new commit. Always verify with git log --oneline -3 BEFORE git add to establish baseline, then after commit verify HEAD changed. The hook commits instantly on git add, so check log to confirm commit hash changed.
+| 2026-04-11 | 2749 | Farmer daily briefing (#289) |

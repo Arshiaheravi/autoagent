@@ -231,3 +231,5 @@
 - **[SESSION #274] Water use efficiency report (#129)** — GET /api/farms/{id}/fields/{id}/water-efficiency computes water_stress_index (0-1), optimal irrigation mm, and liters wasted per day from thermal + weather data. 9 tests, 2655 total.
 - **[SESSION #276] Agronomist tips knowledge base (#130)** — GET /api/knowledge/agronomist-tips?crop=&problem= returns 16 Jalisco-specific tips (maiz/agave/frijol/chile) covering drought/disease/nutrient/water-stress. 7 tests, 2662 total.
 - **[SESSION #285] Field stress report (#139)** — GET /api/farms/{id}/fields/{id}/stress-report combines health + NDVI + thermal + soil into composite stress_score (0-100) with stress_level and contributing_factors. 6 tests, 2726 total.
+
+- **[SESSION #289] Farmer daily briefing (#142)** — GET /api/farms/{id}/daily-briefing composes field priority + weather + upcoming treatments into a voice-friendly Spanish daily action summary. 8 tests, 2749 total.

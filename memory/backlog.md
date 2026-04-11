@@ -8,14 +8,6 @@
 
 ---
 
-### 142. Farmer daily briefing — concise action list in Spanish
-- NEW: GET /api/farms/{farm_id}/daily-briefing
-- Returns a concise daily action list: weather alert for today, top urgent field, recommended action, upcoming treatment reminder
-- Returns: `{date, weather_summary_es, urgent_field: {name, issue_es, action_es}, upcoming_treatments: [{field_name, treatment, due_date}], overall_farm_status: ok|attention|urgent}`
-- Spanish-first, voice-friendly sentence format for each item
-- Tests: farm with urgent field → urgent status, farm all healthy → ok status, weather alert integrated, 404 unknown farm
-- WHY: Voice-first loop closer — farmer gets one daily message. FODECIJAL demo centrepiece.
-
 ### 143. Crop growth health report — is the crop on track?
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/growth-report
 - Returns field health progression mapped against expected phenology stage
@@ -104,4 +96,5 @@
 - #139 completed (session #285): Field stress report at GET /api/farms/{id}/fields/{id}/stress-report. 6 tests, 2726 total.
 - #140 completed (session #286): Field prioritization ranking at GET /api/farms/{id}/field-priority. 5 tests, 2731 total.
 - #141 completed (session #287): Disease outbreak risk assessment at GET /api/farms/{id}/fields/{id}/disease-risk-assessment. 10 tests, 2741 total.
+- #142 completed (session #289): Farmer daily briefing at GET /api/farms/{id}/daily-briefing. 8 tests, 2749 total.
 - #114, #116, #119 removed — already implemented.

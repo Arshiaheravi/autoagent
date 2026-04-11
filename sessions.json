@@ -20,7 +20,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Playwright check skipped \u2014 no live server"
+      "notes": "Playwright check skipped — no live server"
     }
   },
   {
@@ -121,7 +121,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
     }
   },
   {
@@ -225,7 +225,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "BRAIN session \u2014 no code changes"
+      "notes": "BRAIN session — no code changes"
     }
   },
   {
@@ -504,7 +504,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Meta session \u2014 no code changes"
+      "notes": "Meta session — no code changes"
     }
   },
   {
@@ -512,7 +512,7 @@
     "date": "2026-03-27",
     "time": "17:30",
     "type": "work",
-    "summary": "Integrated thermal stress into health scoring so fields with heat stress now get lower health scores \u2014 closes the gap where thermal data existed but wasn't used",
+    "summary": "Integrated thermal stress into health scoring so fields with heat stress now get lower health scores — closes the gap where thermal data existed but wasn't used",
     "files": [
       "src/cultivos/services/crop/health.py",
       "src/cultivos/api/health.py",
@@ -535,7 +535,7 @@
     "date": "2026-03-27",
     "time": "18:00",
     "type": "work",
-    "summary": "Added yield prediction so farmers can estimate harvest kg/ha based on crop type and field health \u2014 helps plan sales, storage, and loan applications",
+    "summary": "Added yield prediction so farmers can estimate harvest kg/ha based on crop type and field health — helps plan sales, storage, and loan applications",
     "files": [
       "src/cultivos/services/intelligence/yield_model.py",
       "src/cultivos/models/yield_pred.py",
@@ -560,7 +560,7 @@
     "date": "2026-03-27",
     "time": "19:00",
     "type": "work",
-    "summary": "Added treatment history tracking so farmers can log when they applied a treatment and see if their field health improved \u2014 closes the recommendation-to-result feedback loop",
+    "summary": "Added treatment history tracking so farmers can log when they applied a treatment and see if their field health improved — closes the recommendation-to-result feedback loop",
     "files": [
       "src/cultivos/db/models.py",
       "src/cultivos/models/treatment.py",
@@ -609,7 +609,7 @@
     "date": "2026-03-27",
     "time": "21:00",
     "type": "brain",
-    "summary": "DEEP session \u2014 researched 14 new sources (agent error recovery, memory architectures, disease detection AI, FODECIJAL requirements), added error cascade prevention pattern, 2 new backlog tasks (disease detection + anomaly alerts), curated knowledge.md, all 4 reliability dimensions pass",
+    "summary": "DEEP session — researched 14 new sources (agent error recovery, memory architectures, disease detection AI, FODECIJAL requirements), added error cascade prevention pattern, 2 new backlog tasks (disease detection + anomaly alerts), curated knowledge.md, all 4 reliability dimensions pass",
     "files": [
       "autoagent/skills/agent-patterns.md",
       "autoagent/memory/backlog.md",
@@ -627,7 +627,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -635,7 +635,7 @@
     "date": "2026-03-27",
     "time": "22:30",
     "type": "work",
-    "summary": "Added bulk soil CSV import so ITESO researchers can upload historical soil data for FODECIJAL validation \u2014 validates pH ranges, reports row-level errors, and skips duplicate dates",
+    "summary": "Added bulk soil CSV import so ITESO researchers can upload historical soil data for FODECIJAL validation — validates pH ranges, reports row-level errors, and skips duplicate dates",
     "files": [
       "src/cultivos/services/pipeline/ingest.py",
       "src/cultivos/services/pipeline/__init__.py",
@@ -684,7 +684,7 @@
     "date": "2026-03-27",
     "time": "10:30",
     "type": "work",
-    "summary": "Built field detail page at /campo showing all Cerebro intelligence for a single field \u2014 NDVI zones, thermal stress, soil, disease risk, irrigation, yield prediction, treatments, rotation, and health history chart",
+    "summary": "Built field detail page at /campo showing all Cerebro intelligence for a single field — NDVI zones, thermal stress, soil, disease risk, irrigation, yield prediction, treatments, rotation, and health history chart",
     "files": [
       "frontend/field.html",
       "frontend/field.js",
@@ -710,7 +710,7 @@
     "date": "2026-03-27",
     "time": "11:00",
     "type": "work",
-    "summary": "Added weather widget to the dashboard showing current temp, humidity, wind, and 3-day forecast when a farm is selected \u2014 farmers can now see weather alongside field health",
+    "summary": "Added weather widget to the dashboard showing current temp, humidity, wind, and 3-day forecast when a farm is selected — farmers can now see weather alongside field health",
     "files": [
       "frontend/index.html",
       "frontend/app.js",
@@ -734,7 +734,7 @@
     "date": "2026-03-27",
     "time": "10:43",
     "type": "work",
-    "summary": "Added drone mission planning \u2014 generates boustrophedon flight paths from field boundary polygons with altitude, speed, battery, and photo estimates per drone type",
+    "summary": "Added drone mission planning — generates boustrophedon flight paths from field boundary polygons with altitude, speed, battery, and photo estimates per drone type",
     "files": [
       "src/cultivos/services/drone/mission.py",
       "src/cultivos/models/mission.py",
@@ -759,7 +759,7 @@
     "date": "2026-03-27",
     "time": "11:15",
     "type": "brain",
-    "summary": "Researched 12 sources on agent reliability and agriculture \u2014 implemented 4 techniques (skill design principles, verification scaling, doom-loop detection, stale-read prevention) and added soil carbon MRV backlog task",
+    "summary": "Researched 12 sources on agent reliability and agriculture — implemented 4 techniques (skill design principles, verification scaling, doom-loop detection, stale-read prevention) and added soil carbon MRV backlog task",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/skills/agent-patterns.md",
@@ -776,7 +776,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -784,7 +784,7 @@
     "date": "2026-03-27",
     "time": "18:00",
     "type": "brain",
-    "summary": "Researched 11 sources \u2014 implemented memory admission gate (5-factor criteria to prevent knowledge.md bloat) and added Farmer.Chat WhatsApp architecture reference (830K user proven patterns) for future chatbot build",
+    "summary": "Researched 11 sources — implemented memory admission gate (5-factor criteria to prevent knowledge.md bloat) and added Farmer.Chat WhatsApp architecture reference (830K user proven patterns) for future chatbot build",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/memory/knowledge.md",
@@ -801,7 +801,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -932,7 +932,7 @@
     "date": "2026-03-27",
     "time": "22:00",
     "type": "meta",
-    "summary": "Fixed autoagent branch reference (master\u2192V2), replenished backlog from 3 to 10 autonomous tasks, updated NORTH_STAR metrics (tests 221\u2192299, endpoints 51\u219264), filled missing session #47 logging gap, fixed done.md duplicate headers, logged Query.get() deprecation tech debt",
+    "summary": "Fixed autoagent branch reference (master→V2), replenished backlog from 3 to 10 autonomous tasks, updated NORTH_STAR metrics (tests 221→299, endpoints 51→64), filled missing session #47 logging gap, fixed done.md duplicate headers, logged Query.get() deprecation tech debt",
     "files": [
       "autoagent/PROJECT.md",
       "autoagent/PROMPT.md",
@@ -953,7 +953,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Meta session \u2014 no code changes"
+      "notes": "Meta session — no code changes"
     }
   },
   {
@@ -1087,7 +1087,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1111,7 +1111,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1135,7 +1135,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1159,7 +1159,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1184,7 +1184,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
     }
   },
   {
@@ -1232,7 +1232,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1240,7 +1240,7 @@
     "date": "2026-03-27",
     "time": "23:45",
     "type": "work",
-    "summary": "Added comprehensive field intelligence endpoint so FODECIJAL reviewers can see all Cerebro data for a field in one API call \u2014 health, NDVI, thermal, soil, microbiome, weather, growth stage, disease risk, yield, treatments, carbon, and sensor fusion",
+    "summary": "Added comprehensive field intelligence endpoint so FODECIJAL reviewers can see all Cerebro data for a field in one API call — health, NDVI, thermal, soil, microbiome, weather, growth stage, disease risk, yield, treatments, carbon, and sensor fusion",
     "files": [
       "src/cultivos/api/intelligence.py",
       "src/cultivos/models/intelligence.py",
@@ -1256,7 +1256,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1264,7 +1264,7 @@
     "date": "2026-03-28",
     "time": "00:30",
     "type": "work",
-    "summary": "Added health trend analysis so FODECIJAL reviewers can see whether interventions are working over time \u2014 returns trend direction, rate of change, and projected next health score",
+    "summary": "Added health trend analysis so FODECIJAL reviewers can see whether interventions are working over time — returns trend direction, rate of change, and projected next health score",
     "files": [
       "src/cultivos/services/crop/health.py",
       "src/cultivos/models/health.py",
@@ -1280,7 +1280,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1304,7 +1304,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -1328,7 +1328,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1354,7 +1354,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1378,7 +1378,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend only"
+      "notes": "No frontend changes — backend only"
     }
   },
   {
@@ -1386,7 +1386,7 @@
     "date": "2026-03-28",
     "time": "05:00",
     "type": "work",
-    "summary": "Added action timeline so farmers see a unified prioritized list of what to do this week \u2014 seasonal alerts, growth stage care, pending treatments with rain warnings",
+    "summary": "Added action timeline so farmers see a unified prioritized list of what to do this week — seasonal alerts, growth stage care, pending treatments with rain warnings",
     "files": [
       "src/cultivos/services/intelligence/action_timeline.py",
       "src/cultivos/models/action_timeline.py",
@@ -1426,7 +1426,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Meta session \u2014 no code changes"
+      "notes": "Meta session — no code changes"
     }
   },
   {
@@ -1481,7 +1481,7 @@
     "date": "2026-03-28",
     "time": "09:00",
     "type": "work",
-    "summary": "Added action timeline widget to field detail page so farmers see exactly what Cerebro recommends this week \u2014 prioritized action cards with alta/media/baja badges and weather warnings",
+    "summary": "Added action timeline widget to field detail page so farmers see exactly what Cerebro recommends this week — prioritized action cards with alta/media/baja badges and weather warnings",
     "files": [
       "frontend/field.html",
       "frontend/field.js",
@@ -1496,7 +1496,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Servers not running \u2014 verified by code review, all dynamic content escaped"
+      "notes": "Servers not running — verified by code review, all dynamic content escaped"
     }
   },
   {
@@ -1522,7 +1522,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -1530,7 +1530,7 @@
     "date": "2026-03-27",
     "time": "16:00",
     "type": "work",
-    "summary": "Added health trend sparkline to dashboard field cards \u2014 inline SVG shows last 5 health scores color-coded green/yellow/red by trend direction so farmers see field health trajectory at a glance",
+    "summary": "Added health trend sparkline to dashboard field cards — inline SVG shows last 5 health scores color-coded green/yellow/red by trend direction so farmers see field health trajectory at a glance",
     "files": [
       "frontend/app.js",
       "frontend/styles.css",
@@ -1553,7 +1553,7 @@
     "date": "2026-03-27",
     "time": "17:00",
     "type": "work",
-    "summary": "Added regenerative practice verification endpoint so FODECIJAL reviewers can see quantified regenerative impact per field \u2014 scores 0-100 across organic treatments, ancestral methods, soil trend, microbiome, and diversity",
+    "summary": "Added regenerative practice verification endpoint so FODECIJAL reviewers can see quantified regenerative impact per field — scores 0-100 across organic treatments, ancestral methods, soil trend, microbiome, and diversity",
     "files": [
       "src/cultivos/api/regenerative.py",
       "src/cultivos/services/intelligence/regenerative.py",
@@ -1626,7 +1626,7 @@
     "date": "2026-03-28",
     "time": "14:00",
     "type": "work",
-    "summary": "Added Cerebro intelligence summary card to field detail page so FODECIJAL reviewers see all AI insights at a glance \u2014 health score, NDVI, soil, weather, growth stage, disease risk, treatments",
+    "summary": "Added Cerebro intelligence summary card to field detail page so FODECIJAL reviewers see all AI insights at a glance — health score, NDVI, soil, weather, growth stage, disease risk, treatments",
     "files": [
       "frontend/field.html",
       "frontend/field.js",
@@ -1642,7 +1642,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Playwright not running \u2014 visual verified via HTML structure tests"
+      "notes": "Playwright not running — visual verified via HTML structure tests"
     }
   },
   {
@@ -1674,7 +1674,7 @@
     "date": "2026-03-28",
     "time": "16:00",
     "type": "work",
-    "summary": "Added notification panel to farm dashboard \u2014 scrollable list of alerts color-coded by severity (red/yellow/green) with one-click acknowledge button",
+    "summary": "Added notification panel to farm dashboard — scrollable list of alerts color-coded by severity (red/yellow/green) with one-click acknowledge button",
     "files": [
       "frontend/index.html",
       "frontend/app.js",
@@ -1698,7 +1698,7 @@
     "date": "2026-03-28",
     "time": "17:00",
     "type": "work",
-    "summary": "Added regenerative score card to field detail page \u2014 big score number, 5 component bars, and Spanish recommendations for improving regenerative practices",
+    "summary": "Added regenerative score card to field detail page — big score number, 5 component bars, and Spanish recommendations for improving regenerative practices",
     "files": [
       "frontend/field.html",
       "frontend/field.js",
@@ -1722,7 +1722,7 @@
     "date": "2026-03-28",
     "time": "18:00",
     "type": "brain",
-    "summary": "Researched 11 new sources \u2014 implemented atomic action criteria for step quality, red-flag output detection pattern, and function-level security focus rule. Cleaned up backlog.",
+    "summary": "Researched 11 new sources — implemented atomic action criteria for step quality, red-flag output detection pattern, and function-level security focus rule. Cleaned up backlog.",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/skills/agent-patterns.md",
@@ -1797,7 +1797,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 docs metadata only"
+      "notes": "No frontend changes — docs metadata only"
     }
   },
   {
@@ -1821,7 +1821,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Server not running \u2014 HTML structure verified via pytest"
+      "notes": "Server not running — HTML structure verified via pytest"
     }
   },
   {
@@ -1844,7 +1844,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
     }
   },
   {
@@ -1852,7 +1852,7 @@
     "date": "2026-03-28",
     "time": "23:00",
     "type": "work",
-    "summary": "Added economic impact card to intel page so FODECIJAL reviewers can see aggregate farm savings \u2014 water, fertilizer, and yield in MXN with per-farm breakdown",
+    "summary": "Added economic impact card to intel page so FODECIJAL reviewers can see aggregate farm savings — water, fertilizer, and yield in MXN with per-farm breakdown",
     "files": [
       "frontend/intel.html",
       "frontend/intel.js",
@@ -2161,7 +2161,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -2185,7 +2185,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No live server \u2014 static file checks pass in test suite"
+      "notes": "No live server — static file checks pass in test suite"
     }
   },
   {
@@ -2207,7 +2207,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No live server \u2014 static file checks pass in test suite"
+      "notes": "No live server — static file checks pass in test suite"
     }
   },
   {
@@ -2233,7 +2233,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No live server \u2014 static file checks pass in test suite"
+      "notes": "No live server — static file checks pass in test suite"
     }
   },
   {
@@ -2279,7 +2279,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
     }
   },
   {
@@ -2381,7 +2381,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "BRAIN session \u2014 no frontend changes"
+      "notes": "BRAIN session — no frontend changes"
     }
   },
   {
@@ -2485,7 +2485,7 @@
     "date": "2026-03-28",
     "time": "09:15",
     "type": "work",
-    "summary": "Added end-to-end farmer journey integration test proving the full Cerebro pipeline works from farm creation to treatment effectiveness \u2014 validates FODECIJAL TRL 4\u21925 integrated system operation",
+    "summary": "Added end-to-end farmer journey integration test proving the full Cerebro pipeline works from farm creation to treatment effectiveness — validates FODECIJAL TRL 4→5 integrated system operation",
     "files": [
       "tests/test_e2e_farmer_journey.py"
     ],
@@ -2530,7 +2530,7 @@
     "date": "2026-03-28",
     "time": "10:30",
     "type": "brain",
-    "summary": "Researched new agent techniques and agriculture AI architectures \u2014 added file-pattern trigger table for automatic skill routing, region-aware recommendation references, and backlogged multi-region support task",
+    "summary": "Researched new agent techniques and agriculture AI architectures — added file-pattern trigger table for automatic skill routing, region-aware recommendation references, and backlogged multi-region support task",
     "files": [
       "autoagent/skills/INDEX.md",
       "autoagent/memory/knowledge.md",
@@ -2577,7 +2577,7 @@
     "date": "2026-03-28",
     "time": "12:00",
     "type": "work",
-    "summary": "Added region-aware recommendations so Jalisco farms get tropical/volcanic context and Ontario farms get temperate/glacial context with CAD cost estimates \u2014 FODECIJAL reviewers see the system understands regional agriculture, not generic advice",
+    "summary": "Added region-aware recommendations so Jalisco farms get tropical/volcanic context and Ontario farms get temperate/glacial context with CAD cost estimates — FODECIJAL reviewers see the system understands regional agriculture, not generic advice",
     "files": [
       "src/cultivos/services/intelligence/regions.py",
       "src/cultivos/services/intelligence/recommendations.py",
@@ -2595,7 +2595,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 backend-only feature"
+      "notes": "No frontend changes — backend-only feature"
     }
   },
   {
@@ -2617,7 +2617,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend changes \u2014 seeder script only"
+      "notes": "No frontend changes — seeder script only"
     }
   },
   {
@@ -2651,7 +2651,7 @@
     "date": "2026-03-28",
     "time": "16:00",
     "type": "work",
-    "summary": "Added guided tour for FODECIJAL reviewers \u2014 tooltip overlay walks through 4 pages (dashboard, field detail, intel, knowledge) with step navigation and cross-page state",
+    "summary": "Added guided tour for FODECIJAL reviewers — tooltip overlay walks through 4 pages (dashboard, field detail, intel, knowledge) with step navigation and cross-page state",
     "files": [
       "frontend/tour.js",
       "frontend/styles.css",
@@ -2695,7 +2695,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No frontend files changed \u2014 backend-only feature"
+      "notes": "No frontend files changed — backend-only feature"
     }
   },
   {
@@ -2743,7 +2743,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "BRAIN session \u2014 Playwright not run"
+      "notes": "BRAIN session — Playwright not run"
     }
   },
   {
@@ -2767,7 +2767,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Server not started \u2014 Playwright skipped"
+      "notes": "Server not started — Playwright skipped"
     }
   },
   {
@@ -2889,7 +2889,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -2897,7 +2897,7 @@
     "date": "2026-03-28",
     "time": "11:45",
     "type": "work",
-    "summary": "Added Verificar Alertas button to farm dashboard \u2014 triggers health, irrigation, and anomaly checks in parallel and shows color-coded result cards so farmers see active problems at a glance",
+    "summary": "Added Verificar Alertas button to farm dashboard — triggers health, irrigation, and anomaly checks in parallel and shows color-coded result cards so farmers see active problems at a glance",
     "files": [
       "frontend/index.html",
       "frontend/app.js",
@@ -3121,7 +3121,7 @@
     "date": "2026-03-28",
     "time": "22:00",
     "type": "work",
-    "summary": "Added platform status dashboard at /estado showing API version, uptime, farm/field counts, data freshness timestamps, DB health, and endpoint health checks \u2014 demonstrates operational maturity for FODECIJAL TRL evaluation",
+    "summary": "Added platform status dashboard at /estado showing API version, uptime, farm/field counts, data freshness timestamps, DB health, and endpoint health checks — demonstrates operational maturity for FODECIJAL TRL evaluation",
     "files": [
       "frontend/status.html",
       "frontend/status.js",
@@ -3192,7 +3192,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Backfilled \u2014 session crashed before logging"
+      "notes": "Backfilled — session crashed before logging"
     }
   },
   {
@@ -3224,7 +3224,7 @@
     "date": "2026-03-28",
     "time": "11:00",
     "type": "meta",
-    "summary": "Pruned knowledge.md from 47KB to 17KB (63% reduction) \u2014 removed frozen-in-code rules, consolidated duplicates, kept domain formulas, failure prevention, SKILLs, and competitor intel",
+    "summary": "Pruned knowledge.md from 47KB to 17KB (63% reduction) — removed frozen-in-code rules, consolidated duplicates, kept domain formulas, failure prevention, SKILLs, and competitor intel",
     "files": [
       "autoagent/memory/knowledge.md",
       "autoagent/memory/activity_log.md",
@@ -3271,7 +3271,7 @@
     "date": "2026-03-28",
     "time": "12:00",
     "type": "work",
-    "summary": "Enhanced Cerebro intelligence summary card with top risk indicator, next recommended action, yield estimate range, and sensor confidence \u2014 one card that proves Cerebro synthesizes all data sources",
+    "summary": "Enhanced Cerebro intelligence summary card with top risk indicator, next recommended action, yield estimate range, and sensor confidence — one card that proves Cerebro synthesizes all data sources",
     "files": [
       "frontend/field.js",
       "frontend/styles.css",
@@ -3387,7 +3387,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -3511,7 +3511,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Meta session \u2014 no code changes"
+      "notes": "Meta session — no code changes"
     }
   },
   {
@@ -3537,7 +3537,7 @@
       "failures": 0,
       "notes": "Chart follows validated NDVI chart pattern"
     },
-    "notes": "Backfilled \u2014 session crashed before logging"
+    "notes": "Backfilled — session crashed before logging"
   },
   {
     "session": 160,
@@ -3610,7 +3610,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -3734,7 +3734,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "meta session \u2014 no code changes"
+      "notes": "meta session — no code changes"
     }
   },
   {
@@ -3742,7 +3742,7 @@
     "date": "2026-03-29",
     "time": "04:00",
     "type": "work",
-    "summary": "Added farm economic impact report page showing water, fertilizer, and yield savings in MXN with Chart.js bar chart \u2014 makes the $414K/farm/year ROI case visual for FODECIJAL reviewers",
+    "summary": "Added farm economic impact report page showing water, fertilizer, and yield savings in MXN with Chart.js bar chart — makes the $414K/farm/year ROI case visual for FODECIJAL reviewers",
     "files": [
       "frontend/economic-impact.html",
       "frontend/economic-impact.js",
@@ -3817,7 +3817,7 @@
     "date": "2026-03-29",
     "time": "05:30",
     "type": "work",
-    "summary": "Added treatment count and top risk to farm dashboard summary card \u2014 single-glance farm health overview",
+    "summary": "Added treatment count and top risk to farm dashboard summary card — single-glance farm health overview",
     "files": [
       "frontend/app.js",
       "frontend/index.html",
@@ -3842,7 +3842,7 @@
     "date": "2026-03-29",
     "time": "07:00",
     "type": "work",
-    "summary": "Enhanced farm comparison table with sortable columns, sparkline health trends, and CSV export \u2014 portfolio-level intelligence for FODECIJAL reviewers",
+    "summary": "Enhanced farm comparison table with sortable columns, sparkline health trends, and CSV export — portfolio-level intelligence for FODECIJAL reviewers",
     "files": [
       "frontend/intel.html",
       "frontend/intel.js",
@@ -3911,7 +3911,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -3935,7 +3935,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -3960,7 +3960,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No running server \u2014 static HTML page, API data shape tested"
+      "notes": "No running server — static HTML page, API data shape tested"
     }
   },
   {
@@ -4066,7 +4066,7 @@
     "date": "2026-03-28",
     "time": "23:30",
     "type": "work",
-    "summary": "Added soil carbon sequestration report page so FODECIJAL reviewers can see SOC trends, CO2e equivalent calculations, and per-field carbon breakdown \u2014 carbon MRV at zero marginal cost",
+    "summary": "Added soil carbon sequestration report page so FODECIJAL reviewers can see SOC trends, CO2e equivalent calculations, and per-field carbon breakdown — carbon MRV at zero marginal cost",
     "files": [
       "frontend/carbon.html",
       "frontend/carbon.js",
@@ -4205,7 +4205,7 @@
       "failures": 0,
       "notes": "server not running"
     },
-    "notes": "Ghost commit \u2014 previous session crashed before logging. Backfilled in session #187."
+    "notes": "Ghost commit — previous session crashed before logging. Backfilled in session #187."
   },
   {
     "session": 187,
@@ -4236,7 +4236,7 @@
     "date": "2026-03-29",
     "time": "00:26",
     "type": "work",
-    "summary": "Add irrigation scheduling page at /riego \u2014 7-day watering calendar with urgency badges and water savings",
+    "summary": "Add irrigation scheduling page at /riego — 7-day watering calendar with urgency badges and water savings",
     "files": [
       "frontend/irrigation.html",
       "frontend/irrigation.js",
@@ -4260,7 +4260,7 @@
     "date": "2026-03-29",
     "time": "05:00",
     "type": "work",
-    "summary": "Added disease risk assessment page at /enfermedades \u2014 risk cards from NDVI/thermal/weather with symptom identification and confidence scoring",
+    "summary": "Added disease risk assessment page at /enfermedades — risk cards from NDVI/thermal/weather with symptom identification and confidence scoring",
     "files": [
       "frontend/disease.html",
       "frontend/disease.js",
@@ -4284,7 +4284,7 @@
     "date": "2026-03-29",
     "time": "00:38",
     "type": "work",
-    "summary": "Add disease risk assessment page at /enfermedades \u2014 risk cards from NDVI/thermal/weather with symptom identification tool",
+    "summary": "Add disease risk assessment page at /enfermedades — risk cards from NDVI/thermal/weather with symptom identification tool",
     "files": [
       "frontend/disease.html",
       "frontend/disease.js",
@@ -4332,7 +4332,7 @@
     "date": "2026-03-29",
     "time": "00:50",
     "type": "work",
-    "summary": "Add sensor fusion validation page at /fusion \u2014 cross-sensor consistency matrix, contradiction flags, confidence scores per field",
+    "summary": "Add sensor fusion validation page at /fusion — cross-sensor consistency matrix, contradiction flags, confidence scores per field",
     "files": [
       "frontend/fusion-page.js",
       "frontend/fusion.html",
@@ -4371,7 +4371,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
     }
   },
   {
@@ -4379,7 +4379,7 @@
     "date": "2026-04-02",
     "time": "18:00",
     "type": "brain",
-    "summary": "DEEP brain research + META cleanup \u2014 pruned knowledge.md cross-project noise (45 lines removed), replenished backlog from 2 to 8 tasks (interactive map, WhatsApp demo, executive summary, drone fleet, alert history, data export center), evaluated 9 new sources",
+    "summary": "DEEP brain research + META cleanup — pruned knowledge.md cross-project noise (45 lines removed), replenished backlog from 2 to 8 tasks (interactive map, WhatsApp demo, executive summary, drone fleet, alert history, data export center), evaluated 9 new sources",
     "files": [
       "autoagent/memory/knowledge.md",
       "autoagent/memory/backlog.md",
@@ -4395,7 +4395,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "brain session \u2014 no code changes"
+      "notes": "brain session — no code changes"
     }
   },
   {
@@ -4432,7 +4432,7 @@
     "type": "work",
     "agent": "dashboard-designer",
     "task": "Agent performance dashboard page (/agents)",
-    "summary": "Added /agents page so users can see which AI agents perform best \u2014 bar chart with success rates, session counts, and quality scores",
+    "summary": "Added /agents page so users can see which AI agents perform best — bar chart with success rates, session counts, and quality scores",
     "files": [
       "engine/dashboard_components.py",
       "engine/dashboard_html.py",
@@ -4524,7 +4524,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -4549,7 +4549,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Brain session \u2014 no code changes"
+      "notes": "Brain session — no code changes"
     }
   },
   {
@@ -4557,7 +4557,7 @@
     "date": "2026-04-08",
     "time": "24:30",
     "type": "work",
-    "summary": "Added prediction accuracy tracker at /precision-ia so FODECIJAL reviewers see the AI validates its own forecasts \u2014 MAPE metrics, per-type breakdowns, and accuracy status badges",
+    "summary": "Added prediction accuracy tracker at /precision-ia so FODECIJAL reviewers see the AI validates its own forecasts — MAPE metrics, per-type breakdowns, and accuracy status badges",
     "files": [
       "src/cultivos/db/models.py",
       "src/cultivos/api/intel.py",
@@ -4588,7 +4588,7 @@
     "date": "2026-04-08",
     "time": "25:00",
     "type": "work",
-    "summary": "Added farmer impact summary at /impacto-agricultor so FODECIJAL reviewers see per-farm evidence \u2014 days since onboard, treatments applied, health improvement per field, estimated savings in MXN",
+    "summary": "Added farmer impact summary at /impacto-agricultor so FODECIJAL reviewers see per-farm evidence — days since onboard, treatments applied, health improvement per field, estimated savings in MXN",
     "files": [
       "src/cultivos/api/farmer_impact.py",
       "src/cultivos/api/__init__.py",
@@ -4616,7 +4616,7 @@
     "date": "2026-04-09",
     "time": "01:30",
     "type": "work",
-    "summary": "Added multi-farm executive dashboard at /ejecutivo so grant reviewers and investors see platform scale at a glance \u2014 total farms, fields, hectares, avg health, CO2e sequestered, 30-day activity chart, and per-farm breakdown table",
+    "summary": "Added multi-farm executive dashboard at /ejecutivo so grant reviewers and investors see platform scale at a glance — total farms, fields, hectares, avg health, CO2e sequestered, 30-day activity chart, and per-farm breakdown table",
     "files": [
       "src/cultivos/api/intel.py",
       "src/cultivos/app.py",
@@ -4643,7 +4643,7 @@
     "date": "2026-04-08",
     "time": "26:00",
     "type": "work",
-    "summary": "Added Ontario Canada expansion \u2014 3 demo farms, 3 organic fertilizers, 4 ancestral methods, and full phenology calendar with frost warnings for corn, soy, wheat, apple, and grape",
+    "summary": "Added Ontario Canada expansion — 3 demo farms, 3 organic fertilizers, 4 ancestral methods, and full phenology calendar with frost warnings for corn, soy, wheat, apple, and grape",
     "files": [
       "scripts/seed_demo.py",
       "src/cultivos/db/seeds.py",
@@ -4686,7 +4686,7 @@
       "status": "pass",
       "checks": 6,
       "failures": 0,
-      "notes": "Playwright check passed \u2014 page loads, containers found, no JS errors, API responds"
+      "notes": "Playwright check passed — page loads, containers found, no JS errors, API responds"
     }
   },
   {
@@ -4768,7 +4768,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Playwright not run \u2014 recovered ghost session, focus was wiring tests to existing code"
+      "notes": "Playwright not run — recovered ghost session, focus was wiring tests to existing code"
     }
   },
   {
@@ -4793,7 +4793,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Backend endpoint only \u2014 no new frontend page this session"
+      "notes": "Backend endpoint only — no new frontend page this session"
     }
   },
   {
@@ -4817,7 +4817,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Backend endpoint only \u2014 no UI changes"
+      "notes": "Backend endpoint only — no UI changes"
     }
   },
   {
@@ -4843,7 +4843,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Backend endpoint only \u2014 no UI changes"
+      "notes": "Backend endpoint only — no UI changes"
     }
   },
   {
@@ -4851,7 +4851,7 @@
     "date": "2026-04-10",
     "time": "12:00",
     "type": "work",
-    "summary": "Made the ancestral methods knowledge base searchable by agricultural problem (erosion, compaction, drought, etc.) and crop type \u2014 TEK is now queryable intelligence, not a static list",
+    "summary": "Made the ancestral methods knowledge base searchable by agricultural problem (erosion, compaction, drought, etc.) and crop type — TEK is now queryable intelligence, not a static list",
     "files": [
       "src/cultivos/db/models.py",
       "src/cultivos/models/ancestral.py",
@@ -4875,7 +4875,7 @@
     "date": "2026-04-10",
     "time": "20:28",
     "type": "work",
-    "summary": "Added Jalisco/LATAM crop variety knowledge base \u2014 farmers and grant reviewers can now query local varieties (Maiz Azul Criollo, Agave Azul Weber, Negro de Jamapa, chiltep\u00edn, jitomate bola) with region, altitude, water needs, and disease profiles. FODECIJAL differentiator: cultivOS knows what grows in Jalisco specifically.",
+    "summary": "Added Jalisco/LATAM crop variety knowledge base — farmers and grant reviewers can now query local varieties (Maiz Azul Criollo, Agave Azul Weber, Negro de Jamapa, chiltepín, jitomate bola) with region, altitude, water needs, and disease profiles. FODECIJAL differentiator: cultivOS knows what grows in Jalisco specifically.",
     "files": [
       "src/cultivos/db/models.py",
       "src/cultivos/models/crop_variety.py",
@@ -4892,7 +4892,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Backend endpoint only \u2014 no new frontend page"
+      "notes": "Backend endpoint only — no new frontend page"
     }
   },
   {
@@ -4900,7 +4900,7 @@
     "date": "2026-04-10",
     "time": "21:30",
     "type": "work",
-    "summary": "FODECIJAL audit trail: farmers and grant reviewers can now filter the alert history by date range \u2014 'show all alerts during planting season' \u2014 backed by server-side filtering on both SMS and system alert tables",
+    "summary": "FODECIJAL audit trail: farmers and grant reviewers can now filter the alert history by date range — 'show all alerts during planting season' — backed by server-side filtering on both SMS and system alert tables",
     "files": [
       "src/cultivos/api/alert_history.py",
       "tests/test_alert_history_daterange.py"
@@ -4914,7 +4914,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Frontend date pickers already existed \u2014 backend now supports server-side filtering"
+      "notes": "Frontend date pickers already existed — backend now supports server-side filtering"
     }
   },
   {
@@ -4922,7 +4922,7 @@
     "date": "2026-04-10",
     "time": "22:00",
     "type": "work",
-    "summary": "Farmers can now see exactly which treatment gave them the best return \u2014 per-field endpoint shows cost_mxn and health delta (score before vs. after treatment) for every organic intervention applied. FODECIJAL 'AI with measurable ROI' angle now has a concrete data endpoint.",
+    "summary": "Farmers can now see exactly which treatment gave them the best return — per-field endpoint shows cost_mxn and health delta (score before vs. after treatment) for every organic intervention applied. FODECIJAL 'AI with measurable ROI' angle now has a concrete data endpoint.",
     "files": [
       "src/cultivos/api/treatment_cost_effectiveness.py",
       "src/cultivos/api/__init__.py",
@@ -4941,16 +4941,16 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "Ghost session \u2014 tests were failing (8 failures), fixed in session #265"
+      "notes": "Ghost session — tests were failing (8 failures), fixed in session #265"
     },
-    "notes": "Ghost session \u2014 committed before tests passed. Fixed in session #265."
+    "notes": "Ghost session — committed before tests passed. Fixed in session #265."
   },
   {
     "session": 265,
     "date": "2026-04-10",
     "time": "22:30",
     "type": "work",
-    "summary": "Fixed ghost session #264 \u2014 treatment cost effectiveness endpoint now works correctly. Farmers and FODECIJAL reviewers can query which $MXN treatment actually improved field health and by how much.",
+    "summary": "Fixed ghost session #264 — treatment cost effectiveness endpoint now works correctly. Farmers and FODECIJAL reviewers can query which $MXN treatment actually improved field health and by how much.",
     "files": [
       "src/cultivos/services/intelligence/analytics.py",
       "src/cultivos/api/treatment_cost.py",
@@ -4989,7 +4989,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
     }
   },
   {
@@ -4997,7 +4997,7 @@
     "date": "2026-04-10",
     "time": "23:30",
     "type": "work",
-    "summary": "FODECIJAL reviewers can now download audit-grade CSV evidence of regenerative practices \u2014 regen scorecard export with organic treatment %, soil carbon, synthetic inputs avoided, and biodiversity score per field, filterable by date range. Also cleaned up orphaned treatment_cost.py stub.",
+    "summary": "FODECIJAL reviewers can now download audit-grade CSV evidence of regenerative practices — regen scorecard export with organic treatment %, soil carbon, synthetic inputs avoided, and biodiversity score per field, filterable by date range. Also cleaned up orphaned treatment_cost.py stub.",
     "files": [
       "src/cultivos/api/regen_scorecard_export.py",
       "src/cultivos/services/intelligence/regen_scorecard.py",
@@ -5014,9 +5014,9 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "CSV export \u2014 no frontend page needed"
+      "notes": "CSV export — no frontend page needed"
     },
-    "notes": "Ghost commit \u2014 committed before logs were written. Backfilled by session #268."
+    "notes": "Ghost commit — committed before logs were written. Backfilled by session #268."
   },
   {
     "session": 268,
@@ -5038,7 +5038,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "API-only endpoint \u2014 no new frontend page"
+      "notes": "API-only endpoint — no new frontend page"
     }
   },
   {
@@ -5046,7 +5046,7 @@
     "date": "2026-04-11",
     "time": "00:30",
     "type": "work",
-    "summary": "FODECIJAL grant outcome metric: GET /api/farms/{id}/certification-readiness returns 4-check organic certification scorecard (synthetic inputs free, SOC trend positive, cover crop >= 90 days) with overall_pct. Pure service from existing data \u2014 no new ORM. Answers 'will cultivOS lead to certified organic farms?' with live farm data.",
+    "summary": "FODECIJAL grant outcome metric: GET /api/farms/{id}/certification-readiness returns 4-check organic certification scorecard (synthetic inputs free, SOC trend positive, cover crop >= 90 days) with overall_pct. Pure service from existing data — no new ORM. Answers 'will cultivOS lead to certified organic farms?' with live farm data.",
     "files": [
       "src/cultivos/api/certification.py",
       "src/cultivos/models/certification.py",
@@ -5063,7 +5063,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "API-only endpoint \u2014 no new frontend page"
+      "notes": "API-only endpoint — no new frontend page"
     }
   },
   {
@@ -5071,7 +5071,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added per-farm executive summary endpoint so single-farm grant reviewers can see a one-page KPI dashboard with fields, health, treatments, CO2e and 30-day activity \u2014 recovered from ghost session where all code was pre-written but not committed",
+    "summary": "Added per-farm executive summary endpoint so single-farm grant reviewers can see a one-page KPI dashboard with fields, health, treatments, CO2e and 30-day activity — recovered from ghost session where all code was pre-written but not committed",
     "files": [
       "src/cultivos/api/farms.py",
       "src/cultivos/models/intel.py",
@@ -5087,7 +5087,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "API-only endpoint \u2014 no new frontend page"
+      "notes": "API-only endpoint — no new frontend page"
     }
   },
   {
@@ -5095,7 +5095,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "meta",
-    "summary": "Added TDD gate to PROMPT.md \u2014 after writing tests, must run them to confirm failure before writing implementation. Backfilled current_task.md for ghost harvest records session (#127). Third consecutive ghost session caught and documented.",
+    "summary": "Added TDD gate to PROMPT.md — after writing tests, must run them to confirm failure before writing implementation. Backfilled current_task.md for ghost harvest records session (#127). Third consecutive ghost session caught and documented.",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/memory/current_task.md",
@@ -5112,7 +5112,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
     }
   },
   {
@@ -5120,7 +5120,7 @@
     "date": "2026-04-10",
     "time": "23:30",
     "type": "fix",
-    "summary": "Fixed duplicate harvest route registration \u2014 routes were in both farms.py and harvests.py causing OpenAPI operation ID collisions and a failing test. Removed the farms.py copy, leaving the canonical harvests.py router. All 2646 tests now pass.",
+    "summary": "Fixed duplicate harvest route registration — routes were in both farms.py and harvests.py causing OpenAPI operation ID collisions and a failing test. Removed the farms.py copy, leaving the canonical harvests.py router. All 2646 tests now pass.",
     "files": [
       "src/cultivos/api/farms.py"
     ],
@@ -5141,7 +5141,7 @@
     "date": "2026-04-11",
     "time": "04:00",
     "type": "work",
-    "summary": "Added water use efficiency endpoint so farmers can see exactly how much water their field is wasting and get a Spanish recommendation to fix it \u2014 key FODECIJAL water conservation metric",
+    "summary": "Added water use efficiency endpoint so farmers can see exactly how much water their field is wasting and get a Spanish recommendation to fix it — key FODECIJAL water conservation metric",
     "files": [
       "src/cultivos/services/intelligence/water_efficiency.py",
       "src/cultivos/models/water_efficiency.py",
@@ -5158,7 +5158,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "No UI changes \u2014 pure API endpoint"
+      "notes": "No UI changes — pure API endpoint"
     }
   },
   {
@@ -5166,7 +5166,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "brain",
-    "summary": "BRAIN: 3 techniques implemented \u2014 key-schema assertion rule (catch dict key mismatches at TDD stage), budget-aware checkpoint density (more checkpoints when context is low), memory stratification rule (explicit guide for which memory file to use). 5 new sources logged.",
+    "summary": "BRAIN: 3 techniques implemented — key-schema assertion rule (catch dict key mismatches at TDD stage), budget-aware checkpoint density (more checkpoints when context is low), memory stratification rule (explicit guide for which memory file to use). 5 new sources logged.",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/brain/techniques.md",
@@ -5183,7 +5183,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "BRAIN session \u2014 no code changes"
+      "notes": "BRAIN session — no code changes"
     }
   },
   {
@@ -5191,7 +5191,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added agronomist tips knowledge base \u2014 16 Jalisco-specific tips queryable by crop and problem at GET /api/knowledge/agronomist-tips",
+    "summary": "Added agronomist tips knowledge base — 16 Jalisco-specific tips queryable by crop and problem at GET /api/knowledge/agronomist-tips",
     "files": [
       "src/cultivos/db/models.py",
       "src/cultivos/db/seeds.py",
@@ -5216,7 +5216,7 @@
     "date": "2026-04-11",
     "time": "12:00",
     "type": "work",
-    "summary": "Recovered ghost session 276 \u2014 completed and committed the agronomist tips knowledge base so farmers and the AI can look up Jalisco-specific crop advice by crop type and problem",
+    "summary": "Recovered ghost session 276 — completed and committed the agronomist tips knowledge base so farmers and the AI can look up Jalisco-specific crop advice by crop type and problem",
     "files": [
       "src/cultivos/db/seeds.py",
       "src/cultivos/api/knowledge.py",
@@ -5239,7 +5239,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added seasonal yield forecast \u2014 farmers can now see AI-projected harvest kg per field with confidence rating based on field health and prior predictions",
+    "summary": "Added seasonal yield forecast — farmers can now see AI-projected harvest kg per field with confidence rating based on field health and prior predictions",
     "files": [
       "src/cultivos/api/farms.py",
       "src/cultivos/models/yield_forecast.py",
@@ -5263,7 +5263,7 @@
     "date": "2026-04-11",
     "time": "12:00",
     "type": "work",
-    "summary": "Added farm comparison endpoint and knowledge unified search \u2014 FODECIJAL reviewers can now compare farms side-by-side and search all agricultural knowledge in one query",
+    "summary": "Added farm comparison endpoint and knowledge unified search — FODECIJAL reviewers can now compare farms side-by-side and search all agricultural knowledge in one query",
     "files": [
       "src/cultivos/api/intel.py",
       "src/cultivos/models/farm_comparison.py",
@@ -5290,7 +5290,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added upcoming treatment schedule \u2014 farmers see their next 3 recommended treatment windows with Spanish explanations based on crop growth stage",
+    "summary": "Added upcoming treatment schedule — farmers see their next 3 recommended treatment windows with Spanish explanations based on crop growth stage",
     "files": [
       "src/cultivos/api/farms.py",
       "src/cultivos/models/upcoming_treatments.py",
@@ -5341,7 +5341,7 @@
     "date": "2026-04-11",
     "time": "12:00",
     "type": "work",
-    "summary": "Added farmer vocabulary knowledge base so Jalisco farmers can get agronomic answers using the colloquial phrases they actually say \u2014 40 phrases like se est\u00e1 petateando or le falta agua mapped to formal terms, causes, and organic-first actions",
+    "summary": "Added farmer vocabulary knowledge base so Jalisco farmers can get agronomic answers using the colloquial phrases they actually say — 40 phrases like se está petateando or le falta agua mapped to formal terms, causes, and organic-first actions",
     "files": [
       "src/cultivos/db/models.py",
       "src/cultivos/db/seeds.py",
@@ -5463,7 +5463,7 @@
     "date": "2026-04-11",
     "time": "15:00",
     "type": "meta",
-    "summary": "Updated NORTH_STAR test count (2726\u21922741), added #141 completion note to backlog, replenished backlog with 6 new FODECIJAL tasks (#146-#151 covering economic impact, audit trail, health progress, water stress, regen trajectory, predictive alerts)",
+    "summary": "Updated NORTH_STAR test count (2726→2741), added #141 completion note to backlog, replenished backlog with 6 new FODECIJAL tasks (#146-#151 covering economic impact, audit trail, health progress, water stress, regen trajectory, predictive alerts)",
     "files": [
       "autoagent/NORTH_STAR.md",
       "autoagent/memory/backlog.md",
@@ -5480,7 +5480,31 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session \u2014 no code changes"
+      "notes": "META session — no code changes"
+    }
+  },
+  {
+    "session": 289,
+    "date": "2026-04-11",
+    "time": "15:30",
+    "type": "work",
+    "summary": "Added farmer daily briefing — farmer gets one Spanish-language daily message with their most urgent field, weather today, and next treatment reminder",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/daily_briefing.py",
+      "src/cultivos/services/intelligence/daily_briefing.py",
+      "tests/test_daily_briefing.py"
+    ],
+    "tests": {
+      "before": 2741,
+      "after": 2749,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint"
     }
   }
 ]
