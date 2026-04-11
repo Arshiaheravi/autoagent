@@ -150,6 +150,20 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #301 Reflexion — 2026-04-11
+ACCOMPLISHED: Built alert response effectiveness (#154) — GET /api/farms/{farm_id}/alert-effectiveness. 9 tests, 2857 total.
+FAILED: Nothing — clean ghost recovery.
+RULE: [2026-04-11] For alert effectiveness endpoints, query Alerts via Field → Farm join. Pattern: `db.query(Alert).join(Field).filter(Field.farm_id == farm_id)`.
+
+| 2026-04-11 | 2857 | Alert response effectiveness (#154, session #301) |
+
+### Session #300 Reflexion — 2026-04-11
+ACCOMPLISHED: Built per-crop treatment effectiveness summary (#152) — GET /api/knowledge/treatment-outcomes. Groups TreatmentRecord by (Field.crop_type, problema), avg_health_delta within 30-day window. 9 tests, 2848 total.
+FAILED: Farm fixture used `location=` (invalid) instead of `state=`. Caught at first TDD run.
+RULE: [2026-04-11] Farm ORM uses `state` column (not `location`). Fixture: `Farm(name=..., state="Jalisco", total_hectares=...)`.
+
+| 2026-04-11 | 2848 | Per-crop treatment effectiveness (#152, session #300) |
+
 ### Session #281 Reflexion — 2026-04-11
 ACCOMPLISHED: Built regen scorecard PDF export (#136) — GET /api/farms/{id}/regen-scorecard/export.pdf uses reportlab SimpleDocTemplate to produce per-field table + overall readiness. Added PDF route alongside CSV in regen_scorecard_export.py. 5 tests, first pass all green.
 FAILED: Backlog said "FPDF2 already in requirements" but requirements.txt has reportlab. Caught before coding by checking requirements.txt.

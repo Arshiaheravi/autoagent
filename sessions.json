@@ -5731,5 +5731,53 @@
       "failures": 0,
       "notes": "Backend-only endpoint"
     }
+  },
+  {
+    "session": 300,
+    "date": "2026-04-11",
+    "time": "05:00",
+    "type": "work",
+    "summary": "Added per-crop treatment effectiveness summary so FODECIJAL reviewers can see which organic interventions measurably improve crop health",
+    "files": [
+      "src/cultivos/models/treatment_outcomes.py",
+      "src/cultivos/services/intelligence/treatment_outcomes.py",
+      "tests/test_treatment_outcomes.py",
+      "src/cultivos/api/knowledge.py"
+    ],
+    "tests": {
+      "before": 2839,
+      "after": 2848,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint"
+    }
+  },
+  {
+    "session": 301,
+    "date": "2026-04-11",
+    "time": "05:05",
+    "type": "work",
+    "summary": "Added alert response effectiveness endpoint so FODECIJAL reviewers can see that farmer alerts lead to measurable health improvements",
+    "files": [
+      "src/cultivos/models/alert_effectiveness.py",
+      "src/cultivos/services/intelligence/alert_effectiveness.py",
+      "tests/test_alert_effectiveness.py",
+      "src/cultivos/api/farms.py"
+    ],
+    "tests": {
+      "before": 2848,
+      "after": 2857,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint"
+    }
   }
 ]

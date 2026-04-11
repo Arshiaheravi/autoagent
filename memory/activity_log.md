@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #301 — FEATURE
+DONE: Built alert response effectiveness (#154) — GET /api/farms/{farm_id}/alert-effectiveness. For each alert, finds HealthScore in 30 days before and after sent_at, counts alerts_with_followup and improvement_rate_pct. 9 tests, 2857 total.
+IMPACT: FODECIJAL "alerts lead to measurable farmer actions and health improvements." Closes the feedback loop — grant reviewers see whether farmer responses to alerts produce health gains.
+FILES: src/cultivos/models/alert_effectiveness.py, src/cultivos/services/intelligence/alert_effectiveness.py, tests/test_alert_effectiveness.py, src/cultivos/api/farms.py
+
+## 2026-04-11 — SESSION #300 — FEATURE
+DONE: Built per-crop treatment effectiveness summary (#152) — GET /api/knowledge/treatment-outcomes?crop_type=&start_date=&end_date=. Groups by (crop_type, problema), finds first HealthScore within 30 days of treatment, avg_health_delta DESC. Only treatments with followup included. 9 tests, 2848 total.
+IMPACT: FODECIJAL "data shows which organic interventions work" — evidence-based agronomy at scale. Grant reviewers see that maiz plagas treatment improves health by X points on average.
+FILES: src/cultivos/models/treatment_outcomes.py, src/cultivos/services/intelligence/treatment_outcomes.py, tests/test_treatment_outcomes.py, src/cultivos/api/knowledge.py
+
 ## 2026-04-11 — SESSION #299 — FEATURE
 DONE: Built farm soil carbon audit (#153) — GET /api/farms/{id}/carbon-audit aggregates current_co2e_t + projected_5yr_co2e_t + annual_seq_t_per_yr across all fields using latest CarbonBaseline per field. fields_with_baseline / fields_without_baseline counters. 9 tests, 2839 total.
 IMPACT: Impulsora April 30 deadline — single endpoint for grant reviewers to see farm-level CO2e sequestration. "This farm currently stores X tonnes CO2e, projected Y tonnes in 5 years."

@@ -1,6 +1,8 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #301] Alert response effectiveness (#154)** — GET /api/farms/{farm_id}/alert-effectiveness checks HealthScore 30 days after each alert, reports improvement_rate_pct and avg_improvement_pts. 9 tests, 2857 total.
+- **[SESSION #300] Per-crop treatment effectiveness (#152)** — GET /api/knowledge/treatment-outcomes groups by (crop_type, problema), avg_health_delta within 30 days, sorted DESC. Only treatments with followup included. 9 tests, 2848 total.
 - **[SESSION #299] Farm soil carbon audit (#153)** — GET /api/farms/{id}/carbon-audit aggregates current_co2e_t + projected_5yr_co2e_t + annual_seq_t across all fields using latest CarbonBaseline per field. fields_with_baseline / fields_without_baseline counters. 9 tests, 2839 total (estimated).
 - **[SESSION #291] Water stress early warning (#149)** — GET /api/farms/{id}/fields/{id}/water-stress combines soil moisture + thermal + weather into urgency_level (none|low|moderate|severe) with Spanish recommended_action. Graceful when soil missing. 8 tests, 2765 total.
 - **[SESSION #290] Crop growth health report (#143)** — GET /api/farms/{id}/fields/{id}/growth-report composes phenology + HealthScore into health_vs_expected ratio, on_track flag, lag_days, Spanish recommendations. Graceful for no planted_at / no health data. 8 tests, 2757 total.

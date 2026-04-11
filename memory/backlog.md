@@ -8,20 +8,6 @@
 
 ---
 
-### 152. Per-crop treatment effectiveness summary
-- NEW: GET /api/knowledge/treatment-outcomes?crop_type=&start_date=&end_date=
-- For each crop type, which treatments led to health improvement (treatment created_at → HealthScore in next 30 days)
-- Returns: `[{crop_type, treatment_summary, avg_health_delta, usage_count}]` sorted by avg_health_delta DESC
-- Tests: treatment followed by improved health → positive delta, treatment with no followup → excluded or zero delta, filter by crop_type works
-- WHY: FODECIJAL "data shows which organic interventions work" — evidence-based agronomy at scale.
-
-### 154. Alert response effectiveness
-- NEW: GET /api/farms/{farm_id}/alert-effectiveness
-- For each alert sent, check if a HealthScore was recorded in the 30 days after sent_at. Compare before vs after.
-- Returns: `{farm_id, alerts_analyzed, alerts_with_followup, improvement_rate_pct, avg_improvement_pts}`
-- Tests: alert followed by improved health → improvement_rate > 0, alert with no followup health → not counted, 404 unknown farm
-- WHY: FODECIJAL "alerts lead to measurable farmer actions and health improvements."
-
 ### 155. Multi-field health comparison
 - NEW: GET /api/farms/{farm_id}/field-comparison
 - Compare latest health score, NDVI, soil_pH side-by-side for all fields in the farm
@@ -77,3 +63,6 @@
 - #145 completed (session #296 ghost recovery): Soil carbon baseline + 5-year CO2e projection. POST /carbon-baseline + GET /carbon-projection. Confidence: dry_combustion=high, LOI=medium, other=low. 13 tests, 2809 total.
 - #144 completed (session #297 ghost recovery): Cooperative portfolio health at GET /api/cooperatives/{id}/portfolio-health. Aggregates health, CO2e, economic impact across all member farms. 10 tests, 2819 total.
 - #147 completed (session #298): Field intervention timeline at GET /api/farms/{id}/fields/{id}/timeline. All 4 event types (health, NDVI, treatment, alert) sorted ASC, optional date filtering. 11 tests, 2830 total.
+- #153 completed (session #299): Farm soil carbon audit at GET /api/farms/{id}/carbon-audit. Aggregates CO2e and 5-year projections across all fields. 9 tests, 2839 total.
+- #152 completed (session #300): Per-crop treatment effectiveness at GET /api/knowledge/treatment-outcomes. Groups by (crop_type, problema), avg_health_delta within 30-day window. 9 tests, 2848 total.
+- #154 completed (session #301): Alert response effectiveness at GET /api/farms/{farm_id}/alert-effectiveness. Alerts → 30-day HealthScore followup → improvement_rate_pct. 9 tests, 2857 total.
