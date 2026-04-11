@@ -20,12 +20,6 @@
 - Tests: create harvest record, list by field, unknown field 404, predicted_vs_actual computed correctly
 - WHY: Actual yield data closes the prediction accuracy loop — FODECIJAL scientific rigor. Shows AI learns from real outcomes.
 
-### 128. Organic certification readiness check
-- NEW endpoint: GET /api/farms/{farm_id}/certification-readiness — returns checklist: synthetic_inputs_free (bool), soc_trend_positive (bool), cover_crop_days >= 90 (bool), treatment_organic_only (bool), overall_pct (0-100)
-- Pure service combining TreatmentRecord (check no synthetic), SoilAnalysis (SOC trend), HealthScore trends
-- Tests: farm with zero synthetic treatments + positive SOC = 100%, farm with synthetic = fails synthetic check
-- WHY: Certification readiness is a concrete grant outcome. FODECIJAL asks "will this lead to certified organic farms?"
-
 ### 129. Water use efficiency report
 - NEW endpoint: GET /api/farms/{farm_id}/fields/{field_id}/water-efficiency — combines weather forecast + ThermalResult + field hectares → estimates liters_wasted, optimal_irrigation_mm, water_stress_index (0-1), recommendation (Spanish)
 - Pure service, no new ORM needed
@@ -51,5 +45,6 @@
 - #117 completed: date-range filter on GET /api/alerts/history. 8 tests, 2585 total.
 - #120 + #131 completed (session #267 ghost): regen scorecard CSV export + treatment_cost.py cleanup. 6 tests, 2603 total.
 - #126 completed (session #268): WhatsApp query simulator at POST /api/demo/farmer-query. 19 tests, 2622 total.
+- #128 completed (session #269): Organic certification readiness check at GET /api/farms/{id}/certification-readiness. 10 tests, 2632 total.
 - #125 completed in treatment_cost_effectiveness.py — removed.
 - #114, #116, #119 removed — already implemented.

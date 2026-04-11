@@ -1,5 +1,8 @@
 # Done
 
+## 2026-04-11
+- **[SESSION #269] Organic certification readiness check (#128)** — GET /api/farms/{id}/certification-readiness returns 4-check scorecard: synthetic_inputs_free, treatment_organic_only, soc_trend_positive, cover_crop_days_gte_90, overall_pct. Pure service from existing data. 10 tests, 2632 total.
+
 ## 2026-04-10
 - **[SESSION #268] WhatsApp query simulator (#126)** — POST /api/demo/farmer-query detects crop issues in Spanish messages, recommends organic treatment, returns confidence score. 9 issue types, 15 crops. 19 tests, 2622 total.
 - **[SESSION #267] Regenerative scorecard CSV export (#120) + orphaned stub cleanup (#131)** — GET /api/farms/{id}/regen-scorecard/export.csv returns per-field regen metrics (organic %, SOC, synthetic inputs avoided, biodiversity score) filterable by date range. FODECIJAL reviewers and certification bodies can download audit-grade evidence. 6 tests, 2603 total.

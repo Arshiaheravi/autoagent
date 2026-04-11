@@ -150,6 +150,11 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #269 Reflexion — 2026-04-11
+ACCOMPLISHED: Recovered ghost session #268 (WhatsApp simulator already committed — files identical). Built organic certification readiness endpoint (GET /api/farms/{id}/certification-readiness) — 4-check score: synthetic_inputs_free, treatment_organic_only, soc_trend_positive, cover_crop_days_gte_90. 10 tests, 2632 total.
+FAILED: Started building task #126 (WhatsApp simulator) without detecting that ghost session #268 already committed it. Root cause: activity_log showed #268 as done BUT git log at session start showed different HEAD (regen scorecard) — should have diffed the two explicitly.
+RULE: [2026-04-11] At session start, cross-reference the most recent ACTIVITY_LOG session with git log HEAD commit message. If the activity_log shows a session as done but git log HEAD doesn't match that session's work → the commit may be ahead of HEAD (fetch/pull needed) or the log was backfilled optimistically. Always verify with `git log --oneline -5` matching against activity_log task descriptions.
+
 ### Session #268 Reflexion — 2026-04-10 (Ghost — backfilled by #269)
 ACCOMPLISHED: Added WhatsApp query simulator at POST /api/demo/farmer-query. Rule-based NLP for 9 issue types + 15 crops. Pure service, no DB writes. 19 tests, 2622 total.
 FAILED: Session crashed before logging — ghost committed at 21:35.
@@ -323,6 +328,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-10 | 2597 | Per-field treatment cost effectiveness (#264) |
 | 2026-04-10 | 2603 | Regen scorecard CSV export (#267) |
 | 2026-04-10 | 2622 | WhatsApp query simulator (#268) |
+| 2026-04-11 | 2632 | Organic certification readiness (#269) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 00:30 — SESSION #269 — FEATURE
+DONE: Added organic certification readiness check at GET /api/farms/{farm_id}/certification-readiness — 4-check score: synthetic_inputs_free, treatment_organic_only, soc_trend_positive (linear regression on SOC), cover_crop_days_gte_90 (30d per cover-crop record), overall_pct (0-100). Recovered ghost session #268 (WhatsApp simulator already committed identically). 10 tests, 2632 total.
+IMPACT: FODECIJAL "will this lead to certified organic farms?" — reviewers get a live readiness scorecard from real farm data. Concrete grant outcome metric.
+FILES: src/cultivos/api/certification.py, src/cultivos/models/certification.py, src/cultivos/services/intelligence/certification.py, src/cultivos/api/__init__.py, tests/test_certification_readiness.py
+
 ## 2026-04-10 23:55 — SESSION #268 — FEATURE
 DONE: Added POST /api/demo/farmer-query WhatsApp query simulator — farmer sends Spanish message describing crop symptoms, system detects issue + crop, recommends organic action in Spanish, returns confidence score. 9 issue types, 15 crops, pure pattern-based NLP service (no DB writes). Fixed Field→FieldORM name collision bug in demo.py /seed endpoint. Backfilled ghost session #267 logs (regen scorecard CSV export + treatment_cost.py cleanup). 19 tests, 2622 total.
 IMPACT: FODECIJAL demo now has a live conversational AI moment that proves the WhatsApp loop without needing the real API token. Core differentiator: farmers get answers in Spanish without reading.
