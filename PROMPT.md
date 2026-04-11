@@ -180,11 +180,20 @@ If no criterion exists, stop looping after 2 retries and log the blocker to curr
 - **Budget <30%**: Exploit only — finish current step, checkpoint, do not start new exploration
 
 **EMERGENCY COMMIT — anti-ghost-session rule**:
-When budget drops below 30% AND you have completed code that passes tests:
+Ghost sessions happen when code is WRITTEN but tests are NEVER RUN before context exhaustion. TWO tiers:
+
+**TIER 1 — Tests passed (budget <30%):**
 1. COMMIT AND PUSH IMMEDIATELY — do not wait for full verification gate, frontend check, or logging
-2. Then write activity_log + sessions.json + clear current_task.md with whatever context remains
-3. If context runs out before logging, the next session's ghost detection (step 1.5) will backfill — but committed code is never lost
-Why: Sessions #219-#243 showed a persistent pattern of sessions completing work but crashing before the commit+log sequence. Code committed late > code never committed. The verification gate is important, but a green test suite is sufficient confidence for an emergency commit.
+2. Write activity_log + sessions.json + clear current_task.md with whatever context remains
+3. Ghost detection (step 1.5) backfills missing logs next session
+
+**TIER 2 — Tests not yet run (budget <20%):**
+1. Stage all changed files: `git add [specific files]`
+2. Commit with "PARTIAL:" prefix — e.g., `git commit -m "PARTIAL: agent: add risk map endpoint — tests not run"`
+3. Push immediately — partial code > no code
+4. Next session ghost detection picks it up, runs tests, fixes failures, re-commits
+
+Root cause of ghost sessions: code written → tests NEVER RUN → context dies. Fix: run tests after EACH FUNCTION (step 6 test-gating), not after all code is written. Tier 2 is the safety net when test-gating is skipped. (Sessions #249, #253, #259 all crashed before test step.)
 
 **Trajectory length warning**: If total tool calls exceed 60, you are likely in a failure trajectory (failing attempts use 4× the resources of successful ones — arxiv 2604.03515). Emit CONTEXT_SUMMARY, reassess, and consider whether to simplify scope or emergency-commit what you have.
 
@@ -234,6 +243,7 @@ Skip only if: zero files were changed this session.
 Run the test command defined in `.autoagent/PROJECT.md`.
 - If ANY test fails: fix it before proceeding. Never commit red tests.
 - Record: count before, count after, status (pass/fail/skip)
+- **Immediately after tests pass**: write the new count to `knowledge.md` test suite history table (step 9). Do it NOW while the count is in front of you — not at the end of the session when context is low.
 
 ### STEP 2 — Run frontend check (WORK sessions only)
 Read `.autoagent/skills/playwright.md` and follow it exactly.
@@ -321,7 +331,10 @@ Use git commands as configured. For two-repo projects, check `.autoagent/PROJECT
    If a rule fails criteria 1 or 2, do NOT write it — it adds context bloat without value.
    **CRITICAL: APPEND rules, never overwrite existing ones. Each new rule gets a date. Rewriting old rules silently destroys accumulated reasoning — structured incremental updates are the only safe pattern.**
    This is mandatory, not optional. Skipping it loses the learning from every session.
-9. Update `.autoagent/memory/knowledge.md` test suite history table with new test count
+9. **MANDATORY**: Update `.autoagent/memory/knowledge.md` test suite history table with new test count.
+   Format: `| YYYY-MM-DD | N | Task name (#session) |`
+   Use the test count from STEP 1 — run `grep "passed" <test output>` if you've lost it.
+   **This step is skipped most often when context is low. Do it immediately after STEP 1 passes, before STEP 2.**
 
 ## CONFIG / IMPORT RULES
 - Before referencing any config variable (e.g. `cfg_live`, `settings.X`), grep for its definition in the codebase

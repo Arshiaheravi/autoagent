@@ -150,6 +150,11 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #266 Reflexion — 2026-04-10 (META)
+ACCOMPLISHED: Replenished backlog with 6 new FODECIJAL-aligned tasks (#126-#131): WhatsApp query simulator, harvest record tracking, organic certification readiness, water use efficiency, agronomist tips knowledge base, orphaned file cleanup. Updated test suite history table for sessions #261-#264 (2569→2577→2585→2597). Improved PROMPT.md step 9 + STEP 1 to force test count table update immediately after tests pass.
+FAILED: Nothing — diagnosis only.
+RULE: [2026-04-10] Step 9 (test count table update) is skipped most often because it's last when context is exhausted. Fix: add the reminder at STEP 1 test pass point — do it THEN, not at session end.
+
 ### Session #265 Reflexion — 2026-04-10
 ACCOMPLISHED: Fixed 8 failing tests from ghost session #264 — per-field treatment cost effectiveness endpoint. Root cause: two router files (`treatment_cost.py` and `treatment_cost_effectiveness.py`) both registered for the same URL path. FastAPI used the first-registered one (`treatment_cost_effectiveness.py`) which called `r.get("health_delta")`, but the service was returning `"delta"`. Fixed by renaming to `"health_delta"` in analytics.py. Also fixed route path typo (`/cost-effectiveness` → `/treatment-cost-effectiveness`) in the second file. 2597 tests pass.
 FAILED: Initial approach tried to debug via debug scripts before checking for duplicate router files — wasted several tool calls. Should have checked `__init__.py` imports immediately when `health_after=68.0` but `health_delta=None` appeared (impossible in a single code path).
@@ -303,6 +308,10 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-09 | 2532 | Per-crop treatment effectiveness (#257) |
 | 2026-04-09 | 2539 | Per-field prediction accuracy (#258) |
 | 2026-04-10 | 2560 | Field risk heatmap (#259) |
+| 2026-04-10 | 2569 | Ancestral problem filter (#261) |
+| 2026-04-10 | 2577 | Crop variety knowledge base (#262) |
+| 2026-04-10 | 2585 | Alert history date-range filter (#263) |
+| 2026-04-10 | 2597 | Per-field treatment cost effectiveness (#264) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

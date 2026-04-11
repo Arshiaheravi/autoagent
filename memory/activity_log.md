@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-10 23:00 — SESSION #266 — META
+IMPROVED: Replenished backlog with 6 new FODECIJAL tasks (#126-#131): WhatsApp query simulator demo, harvest record tracking, organic certification readiness, water use efficiency report, agronomist tips knowledge base, treatment_cost.py cleanup. Updated knowledge.md test suite history table for sessions #261-#264 (2569→2597). Added STEP 1 reminder to PROMPT.md: update test count table IMMEDIATELY after tests pass, not at session end.
+PATTERNS FOUND: Test count table consistently skipped in last 4 WORK sessions (#261-#264) — step 9 is last when context is lowest. Orphaned treatment_cost.py stub committed but not wired. Session #265 was a ghost FIX session that logged correctly.
+PREDICTED IMPACT: Test count table will stay current because the reminder is now tied to STEP 1 (test pass), not the end-of-session logging sequence. Backlog replenished from 2 to 8 tasks.
+
 ## 2026-04-10 22:30 — SESSION #265 — FIX
 DONE: Recovered ghost session #264 — fixed 8 failing tests in per-field treatment cost effectiveness endpoint. Root cause: service returned key `"delta"` but `treatment_cost_effectiveness.py` expected `"health_delta"` via `r.get("health_delta")`. Fixed by renaming the dict key in analytics.py. Also fixed route path in treatment_cost.py (`/cost-effectiveness` → `/treatment-cost-effectiveness`) and aligned test assertions to use `health_delta`. 2597 tests pass.
 IMPACT: FODECIJAL ROI endpoint is now correct — farmers and reviewers can see cost_mxn vs health_delta for each treatment applied.
