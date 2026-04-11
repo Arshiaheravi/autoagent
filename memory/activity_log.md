@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #280 — BRAIN
+RESEARCHED: autonomous AI agent reliability (arxiv 2504.15228 self-improving agent, arxiv 2601.04620 AgentDevel), Claude Code skills repos (travisvn, rohitg00, composio), precision agriculture AI WhatsApp (Rest of World 2026, Farmonaut, WEF), FastAPI 2026 async patterns
+DOWNLOADED: no new skill files — no agriculture-specific skills found in community repos
+IMPLEMENTED: 3 techniques — (1) MCE crossover: budget-adaptive retry cap (doom-loop cap + budget-aware → at <30% budget reduce per-test retries to 1), (2) MCE crossover: file existence check for ghost detection (sub-task isolation + ghost detection → grep for task files before concluding "not started"), (3) AgentDevel non-regression gate (test count drop = BLOCKER, not just test failures)
+BACKLOGGED: task #137 Jalisco farmer vocabulary database (local colloquial speech → formal term + recommended action, based on FarmerChat/Rest of World local-data insight)
+SOURCES: 7 new sources logged
+
 ## 2026-04-11 — SESSION #279 — FEATURE
 DONE: Recovered ghost #133 (farm comparison, 14 tests pass) — committed. Then recovered ghost #134 (knowledge unified search endpoint already implemented in knowledge.py). GET /api/knowledge/search?q=&limit= searches ancestral methods + fertilizers + agronomist tips case-insensitively, returns {type, id, name, summary}, exact name matches ranked first. 9 tests. 2683 total.
 IMPACT: FODECIJAL demo can retrieve any piece of agricultural knowledge in one query — consolidates 3 fragmented knowledge endpoints. Farm comparison lets reviewers do side-by-side KPI comparison across farms.
