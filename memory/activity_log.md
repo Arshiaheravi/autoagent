@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #286 — FEATURE
+DONE: Added field prioritization ranking — GET /api/farms/{id}/field-priority ranks all fields by urgency using multi-sensor stress scores. Returns sorted list (priority_score DESC) with top_issue and recommended_action in Spanish per field. Recovered ghost sessions #284 (crop diagnosis) and #285 (field stress report) — both already committed with all tests passing. 5 new tests, 2731 total.
+IMPACT: FODECIJAL demo story — "farmer with 3 fields asks which to fix first, AI gives triage list." Closes the multi-sensor pipeline by composing the stress report into a farm-level decision tool.
+FILES: src/cultivos/models/field_priority.py, src/cultivos/services/intelligence/field_priority.py, src/cultivos/api/farms.py, tests/test_field_priority.py
+
 ## 2026-04-11 — SESSION #285 — FEATURE
 DONE: Added field stress report — GET /api/farms/{id}/fields/{id}/stress-report combines health score + NDVI + thermal + soil pH into a composite stress_score (0-100) with stress_level (low/medium/high/critical) and contributing_factors. Graceful degradation when data sources missing. 6 tests, 2726 total. Also detected #138 (crop diagnosis) as duplicate — already committed — replenished backlog with 6 new FODECIJAL tasks (#139-#145).
 IMPACT: Completes the 5th data pipeline milestone for NORTH_STAR — shows NDVI + thermal + soil + health working together in one endpoint. FODECIJAL "multi-sensor AI" demo story. Field prioritization now possible.

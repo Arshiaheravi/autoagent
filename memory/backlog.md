@@ -8,14 +8,6 @@
 
 ---
 
-### 140. Field prioritization ranking — which field needs attention NOW
-- NEW: GET /api/farms/{farm_id}/field-priority
-- Rank all fields in a farm by urgency of intervention needed, from most to least critical
-- Returns: `{farm_id, fields: [{field_id, name, crop_type, priority_score, top_issue, recommended_action}]}` sorted by priority_score DESC
-- Priority score: stress_score from stress-report logic, or fallback to latest health_score inverted (100 - health)
-- Tests: multiple fields with different health scores are sorted correctly, farm with no fields returns empty list, 404 on unknown farm
-- WHY: Farmers with 3+ fields need to know "which field first." FODECIJAL demo: "AI triage for farm management."
-
 ### 141. Disease outbreak risk assessment
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/disease-risk-assessment
 - Combines weather trends + NDVI patterns + soil humidity + crop type to assess disease outbreak risk
@@ -75,4 +67,6 @@
 - #136 completed (session #281): Regen scorecard PDF at GET /api/farms/{id}/regen-scorecard/export.pdf. 5 tests, 2704 total.
 - #137 completed (session #282): Farmer vocabulary database at GET /api/knowledge/farmer-vocabulary. 40 seeds, 8 tests, 2712 total.
 - #138 completed (session #284): Crop problem diagnosis at POST /api/intel/diagnose-problem. 8 tests, 2720 total.
+- #139 completed (session #285): Field stress report at GET /api/farms/{id}/fields/{id}/stress-report. 6 tests, 2726 total.
+- #140 completed (session #286): Field prioritization ranking at GET /api/farms/{id}/field-priority. 5 tests, 2731 total.
 - #114, #116, #119 removed — already implemented.

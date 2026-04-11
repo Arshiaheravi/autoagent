@@ -157,6 +157,13 @@ RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Patte
 
 | 2026-04-11 | 2704 | Regen scorecard PDF (#136, session #281) |
 
+### Session #286 Reflexion — 2026-04-11
+ACCOMPLISHED: Built field prioritization ranking (#140) — GET /api/farms/{id}/field-priority. Pure service calls compute_field_stress_report() per field, extracts priority_score + stress_level, maps to Spanish top_issue labels and recommended_action strings, sorts DESC. 5 tests TDD: 4 red before, all 5 green after. Recovered ghost sessions #284 and #285 (both already committed).
+FAILED: Nothing — clean TDD session. Ghost detection protocol worked correctly.
+RULE: [2026-04-11] Farm-level ranking endpoints that aggregate per-field computed scores: call the existing field-level service per field (don't re-implement the logic), collect results, sort, return. Pattern: `[compute_X(field, db) for field in fields]` → sort → wrap in farm-level response.
+
+| 2026-04-11 | 2731 | Field prioritization ranking (#140, session #286) |
+
 ### Session #285 Reflexion — 2026-04-11
 ACCOMPLISHED: Built field stress report (#139) — GET /api/farms/{id}/fields/{id}/stress-report. Pure service queries latest HealthScore + NDVIResult + ThermalResult + SoilAnalysis, computes composite stress score with contributing_factors list. 6 tests TDD: all red before, all green after. Replenished backlog with 6 new FODECIJAL tasks (#140-#145).
 FAILED: NDVIResult test fixture missing `zones=[]` (nullable=False column) — caught in TDD gate run, fixed before implementation started.

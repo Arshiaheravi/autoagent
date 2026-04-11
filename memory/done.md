@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #286] Field prioritization ranking (#140)** — GET /api/farms/{id}/field-priority ranks all fields by urgency using multi-sensor stress scores, returns sorted list with top_issue + recommended_action in Spanish. 5 tests, 2731 total.
 - **[SESSION #284] Crop problem diagnosis endpoint (#138)** — POST /api/intel/diagnose-problem maps farmer phrase to FarmerVocabulary (exact > word-overlap > keyword fallback), returns formal_term_es + organic treatments. field_id adds health context. 8 tests, 2720 total.
 - **[SESSION #282] Farmer vocabulary database (#137)** — GET /api/knowledge/farmer-vocabulary?crop=&symptom= maps 40 Jalisco colloquial phrases (se está petateando, le falta agua, tiene plaga, etc.) to formal terms + organic-first actions. FarmerVocabulary ORM + 40 seeds + case-insensitive filters. 8 tests, 2712 total.
 - **[SESSION #279] Farm comparison endpoint (#133)** — GET /api/intel/farms/compare?farm_ids=1,2 side-by-side KPIs (avg health, hectares, treatments, CO2e, organic %, certification readiness). Unknown IDs return null rows. 8 tests.
