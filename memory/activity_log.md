@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #290 — FEATURE
+DONE: Added crop growth health report — GET /api/farms/{id}/fields/{id}/growth-report composes phenology service with latest HealthScore. Returns health_vs_expected ratio, on_track flag (ratio>=0.9), lag_days estimate, and Spanish recommendations. Graceful for no planted_at or no health data. Also recovered ghost #142 same session. 8 tests, 2749→2757 total.
+IMPACT: FODECIJAL "AI monitors crop development against expected timeline" — shows phenology-aware intelligence. Farmers see if their crop is on schedule or lagging, with specific organic interventions.
+FILES: src/cultivos/models/growth_report.py, src/cultivos/services/intelligence/growth_report.py, src/cultivos/api/farms.py, tests/test_growth_report.py
+
 ## 2026-04-11 — SESSION #289 — FEATURE
 DONE: Added farmer daily briefing — GET /api/farms/{id}/daily-briefing composes field priority ranking + Spanish weather summary + upcoming treatment reminders. overall_farm_status: urgent (score>=60), attention (>=30), ok otherwise. Graceful no-weather fallback. 8 tests, 2749 total.
 IMPACT: Voice-first loop closer — farmer gets one daily message with their most urgent field, today's weather, and next treatment. FODECIJAL demo centrepiece: "AI sends farmer a daily briefing in Spanish."

@@ -313,6 +313,17 @@ Ghost-recovery pattern dominated: #246 precision-ia, #249 Ontario expansion, #25
 - RULE: [2026-04-08] For per-farm aggregate endpoints combining fields/treatments/scores, batch-fetch with `field_ids.in_()` first, then loop fields. Avoids N+1.
 Clean wins: #247 farmer impact, #248 executive dashboard — no retries.
 
+### Session #290 Reflexion — 2026-04-11
+ACCOMPLISHED: Added crop growth health report (#143) — GET /api/farms/{id}/fields/{id}/growth-report. Composes phenology service with HealthScore to produce health_vs_expected ratio, on_track flag, lag_days, and Spanish recommendations. 8 tests, 2749→2757 total.
+FAILED: Nothing — clean TDD pass on first attempt.
+RULE: [2026-04-11] When composing a pure phenology service with health data: expected_stage = phenology stage (time-based), health_vs_expected = actual_score / stage_baseline, lag_days = (1-ratio) × stage_duration. Reusable for any stage-gated health comparison.
+
+### Session #289 Reflexion — 2026-04-11
+ACCOMPLISHED: Recovered ghost session #142 (farmer daily briefing) — all 4 implementation steps already written. 8 tests pass, committed and pushed. 2741→2749 total.
+FAILED: Multiple background test runners returned 0-byte output files — pytest takes 34 minutes to run 2749 tests, exceeding monitor timeouts. Used foreground pytest on specific test file to confirm pass before commit.
+RULE: [2026-04-11] Full pytest suite takes ~34 minutes for 2749 tests. Run targeted `pytest tests/test_<feature>.py -v` to verify new tests before committing — never wait for full suite when validating a specific feature. Run full suite only for baseline health check at session start.
+RULE: [2026-04-11] PostToolUse hook (save_session.sh) auto-commits staged files AND updates sessions.json/activity_log/done.md. After `git add`, the hook may commit and log before you run `git commit`. Always `git log --oneline -3` after `git add` to verify if hook already committed.
+
 ### Session #245 Reflexion — 2026-04-08
 ACCOMPLISHED: Brain session — implemented emergency commit rule, failure trajectory detection (#14), collapse prevention thresholds, and test-gating-per-step rule from 3 sources (COLLAPSE.md, arxiv 2604.03515 scaffold taxonomy, Claude Code April changelog).
 FAILED: Nothing — all improvements applied cleanly.
