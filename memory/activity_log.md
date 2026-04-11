@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #283 — FEATURE
+DONE: Added farmer vocabulary knowledge base — GET /api/knowledge/farmer-vocabulary maps 40 Jalisco colloquial phrases (se está petateando, le falta agua, tiene plaga) to formal agronomic terms + likely causes + organic-first actions. Recovered ghost session (previous session wrote all code but never ran tests). 8 new tests, 2712 total.
+IMPACT: FarmerChat finding addressed — models fail on colloquial speech. Jalisco farmers now get correct diagnoses even when they describe problems in local dialect.
+FILES: src/cultivos/db/models.py, src/cultivos/db/seeds.py, src/cultivos/models/farmer_vocabulary.py, src/cultivos/api/knowledge.py, src/cultivos/app.py, tests/test_farmer_vocabulary.py
+
 ## 2026-04-11 — SESSION #282 — BRAIN
 RESEARCHED: autonomous AI agent reliability, LLM self-improvement prompt engineering, Claude Code skills repos, agentic context management, coding agent failure modes, precision agriculture AI, FastAPI production patterns
 DOWNLOADED: nothing new — Anthropic skills repo unchanged, community repos have no new agritech skills

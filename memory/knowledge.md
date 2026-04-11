@@ -157,6 +157,13 @@ RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Patte
 
 | 2026-04-11 | 2704 | Regen scorecard PDF (#136, session #281) |
 
+### Session #282 Reflexion — 2026-04-11
+ACCOMPLISHED: Built farmer vocabulary database (#137) — GET /api/knowledge/farmer-vocabulary with crop+symptom filters. ORM (FarmerVocabulary), Pydantic schema, 30 Jalisco-specific colloquial phrases seeded, route in knowledge.py. 8 tests TDD first-pass green.
+FAILED: Nothing — clean TDD session, first implementation passed all tests.
+RULE: [2026-04-11] For farmer vocabulary knowledge-base, generic entries (crop=None) should be included when filtering by a specific crop — filter as `r.crop is None or r.crop.lower() == crop_lower`. This preserves cross-crop phrases in crop-filtered results.
+
+| 2026-04-11 | 2712 | Farmer vocabulary database (#137, session #282) |
+
 ### Session #280 Reflexion — 2026-04-11
 ACCOMPLISHED: Built per-field upcoming treatment schedule (#135) — GET /api/farms/{farm_id}/fields/{field_id}/upcoming-treatments. Pure service composing compute_growth_stage() + TreatmentRecord latest query. 3 windows with treatment_type, recommended_date (ISO date), reason_es. Degrades to generic 30/60/90-day schedule when no phenology. 7 tests, first pass all green.
 FAILED: First draft used English stage names (germination/vegetative/flowering) — phenology.py uses Spanish (siembra/vegetativo/floracion). Caught by reading TypedDict before running tests. Zero test iterations wasted.
@@ -383,6 +390,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2683 | Farm comparison + knowledge search (#279) |
 | 2026-04-11 | 2699 | Per-field treatment schedule (#135, session #281) |
 | 2026-04-11 | 2704 | Regen scorecard PDF export (#136, session #281) |
+| 2026-04-11 | 2712 | Farmer vocabulary database (#137, session #283) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -435,3 +443,8 @@ RULE: [2026-04-11] Multiple ghost tasks can queue up in the same session. After 
 ACCOMPLISHED: 4 MCE crossover rules + MAST failure mode implemented. (1) Step-1 fast-fail: step-1 failures go BLOCKED after 2nd failure, skip 3-retry cap. (2) Per-step knowledge scan: scan knowledge.md before each step not just task start. (3) Premature termination guard: count unchecked steps in current_task.md before commit. (4) Stale spec check on task resume: grep key identifiers from current_task.md before resuming. 7 new sources logged. Agent-patterns.md: failure mode #13 added.
 FAILED: No failures — clean BRAIN session.
 RULE: [2026-04-11] The MAST FM-3.1 failure (premature termination) is preventable with one grep: `grep "\- \[ \]" autoagent/memory/current_task.md`. Any output means the task is not done. Run this before EVERY verification gate, not just when it "feels done". (Source: MAST taxonomy arxiv 2503.13657)
+
+### Session #283 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Recovered ghost task #137 (farmer vocabulary database). Previous session wrote all code (ORM, seeds, Pydantic, route, tests) but never ran the test suite. This session: ran target tests (8 pass), ran full suite (2712 pass), self-critique clear, committed and pushed. Clean recovery.
+FAILED: Nothing — ghost recovery was clean. PostToolUse hook committed + pushed automatically when I staged files, which means current_task.md and backlog.md were already updated by the hook before I wrote them manually. Harmless but redundant.
+RULE: [2026-04-11] The PostToolUse hook (save_session.sh) commits and pushes staged files automatically. This means: (1) staging is effectively committing — do not stage until the commit message is ready, (2) after a hook commit, check git log before attempting a manual commit to avoid "nothing to commit" errors, (3) the hook also updates memory files, so check their state before overwriting.

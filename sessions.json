@@ -5335,5 +5335,31 @@
       "failures": 0,
       "notes": "Backend-only changes"
     }
+  },
+  {
+    "session": 283,
+    "date": "2026-04-11",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Added farmer vocabulary knowledge base so Jalisco farmers can get agronomic answers using the colloquial phrases they actually say — 40 phrases like se está petateando or le falta agua mapped to formal terms, causes, and organic-first actions",
+    "files": [
+      "src/cultivos/db/models.py",
+      "src/cultivos/db/seeds.py",
+      "src/cultivos/models/farmer_vocabulary.py",
+      "src/cultivos/api/knowledge.py",
+      "src/cultivos/app.py",
+      "tests/test_farmer_vocabulary.py"
+    ],
+    "tests": {
+      "before": 2704,
+      "after": 2712,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only changes"
+    }
   }
 ]
