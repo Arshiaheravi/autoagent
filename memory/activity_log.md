@@ -1,5 +1,17 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #320 — WORK
+DONE: (1) Ghost-recovered #175+#176 (already committed by concurrent session #319, fixed test helper bugs: NDVIResult missing pixels_total/stress_pct/zones, WeatherRecord wrong wind_speed_kmh→wind_kmh). (2) Built #178 farm regional benchmark — GET /api/farms/{farm_id}/regional-benchmark. Compares farm avg HealthScore vs all farms in same state: own_avg_health, state_avg_health (peers only), percentile_rank, better_than_pct, peer_farm_count. Graceful for no health data, single farm in state. 10 tests, commit d55a6fe.
+IMPACT: #178 FODECIJAL peer comparison — "Farm X performs better than 73% of farms in Jalisco." Community-scale intelligence demo.
+FILES: regional_benchmark.py (model+service), farms.py, tests/test_regional_benchmark.py
+TESTS: 3034 → 3044 total (+10)
+
+## 2026-04-11 — SESSION #319 — WORK
+DONE: (1) Ghost-recovered #175 (sensor data freshness) — GET /api/farms/{farm_id}/sensor-freshness. Per-field: days since last NDVI/soil/health/weather, stale_sensors (>14 days). 11 tests, commit 88723d3. (2) Built #176 regen practice adoption rate — GET /api/cooperatives/{coop_id}/regen-adoption?days=30. Per-farm: regen_score (latest month from compute_regen_trajectory) + treatment_count in period. overall_regen_score_avg across cooperative. 9 tests, commit a4d3e3c.
+IMPACT: #175 FODECIJAL data quality metric — monitoring coverage gaps visible to grant reviewers. #176 FODECIJAL ecosystem regenerative impact — "X% of interventions are organic-first across the cooperative."
+FILES: sensor_freshness.py (model+service), farms.py, regen_adoption.py (model+service), cooperatives.py, tests.
+TESTS: 3022 → 3034 total (+12 after test helper bug fixes)
+
 ## 2026-04-11 — SESSION #318 — WORK
 DONE: (1) Ghost recovery #177 health score volatility — GET /api/farms/{farm_id}/fields/{field_id}/health-volatility. Std dev of last 60 HealthScores, tiers stable/moderate/volatile/insufficient_data. 11 tests, commit fb9050d. (2) Field weekly action plan #173 — GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7. Composes TEK calendar + upcoming treatments + stress (water/disease/thermal) into prioritized list; priority∈{high,medium,low}, category∈{stress,treatment,tek}. 12 tests, commit 401f555.
 IMPACT: #177 chronic instability metric for FODECIJAL. #173 the most farmer-actionable endpoint — bridges all intelligence into one weekly to-do.

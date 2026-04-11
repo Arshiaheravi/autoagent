@@ -76,20 +76,44 @@
 
 - #174 duplicate — covered by #168 completion (session #317).
 
-### 175. Sensor data freshness report
-- NEW: GET /api/farms/{farm_id}/sensor-freshness
-- For each field: days since last NDVI, soil analysis, health score, weather record. Flags stale (>14 days).
-- Returns: `{farm_id, checked_at, fields: [{field_id, crop_type, ndvi_days_ago, soil_days_ago, health_days_ago, weather_days_ago, stale_sensors: [str]}]}`
-- Tests: field with fresh data → empty stale_sensors; field with 20-day-old NDVI → stale_sensors=["ndvi"]; field with no data → all null days_ago; 404
-- WHY: FODECIJAL data quality metric — shows monitoring coverage gaps to grant reviewers.
+- #175 completed (session #319/320): Sensor data freshness at GET /api/farms/{farm_id}/sensor-freshness. 11 tests, commit 88723d3.
 
-### 176. Regen practice adoption rate (cooperative)
-- NEW: GET /api/cooperatives/{coop_id}/regen-adoption?days=30
-- For each member farm: count TreatmentRecords from last N days where problema suggests organic treatment, vs total. Compose with regen_trajectory score per farm.
-- Returns: `{cooperative_id, period_days, overall_regen_score_avg, farms: [{farm_id, farm_name, regen_score, treatment_count}]}`
-- Tests: coop with 3 farms → correct aggregate, no treatments → graceful defaults, 404
-- WHY: FODECIJAL ecosystem regenerative impact — "80% of interventions across the cooperative are organic-first."
+- #176 completed (session #319): Regen practice adoption rate at GET /api/cooperatives/{coop_id}/regen-adoption?days=30. Per-farm regen_score (latest month from trajectory) + treatment_count in period. overall_regen_score_avg across cooperative. 9 tests, commit a4d3e3c.
 
+
+- #178 completed (session #320): Farm regional benchmark at GET /api/farms/{farm_id}/regional-benchmark. own_avg_health vs state peers, percentile_rank, better_than_pct. Graceful single farm. 10 tests, 3034→3044 total.
+
+### 179. Cooperative carbon sequestration summary
+- NEW: GET /api/cooperatives/{coop_id}/carbon-summary
+- Aggregate all member farm CarbonBaseline + 5-year projections: total_co2e_baseline_t, total_projected_5yr_t, avg_confidence, fields_with_data_count, fields_total_count
+- Tests: coop with 2 farms with baselines → correct totals; farm with no baseline → excluded gracefully; 404 unknown coop
+- WHY: FODECIJAL environmental impact at cooperative scale — total CO2e sequestration across all partner farms.
+
+### 180. Risk-weighted field priority list
+- NEW: GET /api/farms/{farm_id}/risk-priority
+- Combine stress_index × days_since_last_treatment per field. High stress + stale treatment = highest priority.
+- Returns: [{field_id, crop_type, stress_score, days_since_treatment, priority_score, recommendation_es}] sorted DESC
+- Tests: field with high stress + old treatment → top priority; field with no treatment history (days=None → treat as 90); 404 unknown farm
+- WHY: FODECIJAL actionability — one-call "do this first" list combining multi-sensor stress + temporal neglect.
+
+### 181. Fertilizer recommendation for current field stress
+- NEW: POST /api/intel/fertilizer-for-stress (body: {farm_id, field_id})
+- Reads latest stress report for field, selects top 3 matching organic fertilizers from knowledge base by problem type.
+- Returns: {field_id, crop_type, stress_level, recommendations: [{fertilizer_name, why_now_es, application_es}]} or {message_es: "Sin urgencia..."}
+- Tests: stressed field → returns fertilizers; low-stress field → returns "no urgent action" message; invalid field → 404
+- WHY: WhatsApp-ready endpoint. "Your maize shows water stress — apply compost tea now." Direct actionability for farmers.
+
+### 182. Farmer observation log
+- NEW: POST/GET /api/farms/{farm_id}/fields/{field_id}/observations
+- POST body: {observation_es, observation_type: problem|success|neutral, crop_stage?}. ORM: FarmerObservation (text, type, crop_stage, timestamp). GET: paginated list, optional type filter.
+- Tests: POST creates; GET lists all; GET filter by type; 404 on unknown field; invalid type → 422
+- WHY: Captures farmer ground-truth observations — completes the data loop (drone + sensor + farmer eyes). Required for WhatsApp integration.
+
+### 183. Active alert summary with top action
+- NEW: GET /api/farms/{farm_id}/active-alerts-summary
+- Compose all open WeatherAlerts + current disease_risk + water_stress per field → {critical_count, high_count, top_action_es, next_check_date, safe}
+- Tests: farm with disease + water alerts → top_action_es references most urgent; no alerts → safe=True; 404
+- WHY: FODECIJAL demo endpoint — single call showing AI monitoring layer at work. Shows what an alert dashboard call looks like.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
