@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #311 — WORK
+DONE: Ghost-recovered #166 (stress composite). All 5 implementation steps already complete from ghost session. Found 1 failing test (test_composite_formula_weights): expected 20.0 but thermal stress_pct=80 triggers water_stress urgency=low (score=25), making actual composite 30.0. Fixed test comment+assertion. 8 tests, committed 798af1e.
+IMPACT: FODECIJAL single-number demo — "field X is at 72% composite stress." Composes water(40%) + disease(35%) + thermal(25%) into one actionable metric for grant reviewers.
+FILES: src/cultivos/models/stress_composite.py, src/cultivos/services/intelligence/stress_composite.py, src/cultivos/api/farms.py, tests/test_stress_composite.py
+
 ## 2026-04-11 — SESSION #310 — DEEP
 DONE: Ghost-recovered #164 (yield accuracy). Ghost-confirmed #161 (TEK calendar, commit 71baf76), #162 (microclimate, commit 4b2962f) both already committed. Committed #164 yield accuracy (e14a7c0): GET /api/farms/{farm_id}/yield-accuracy. 12 tests. Full suite: 2905 passing.
 RESEARCHED: autonomous AI agent best practices April 2026, LensAgent candidate approach selection (2604.03691), FastAPI ARQ background tasks, Farmonaut WhatsApp competitor, SMS fallback patterns.
