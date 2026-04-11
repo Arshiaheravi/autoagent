@@ -150,6 +150,11 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #261 Reflexion — 2026-04-10
+ACCOMPLISHED: Extended GET /api/knowledge/ancestral with `problem` and `crop` query params. Three-file change: `problems` JSON column on ORM, `problems: list[str] = []` on Pydantic schema, Python-side filtering stacked after existing DB query. Recovered ghost session (tests written, ORM not updated). 9 tests added, 2569 total.
+FAILED: Nothing failed — ghost recovery went directly to test→fix→commit as required by PROMPT.md rule.
+RULE: [2026-04-10] When extending an existing list-filter endpoint with new Python-side params (not DB-level), the pattern is: DB query first (for indexed params), then Python-side list comprehensions stacked in order. Guard with `if m.field and lower in [x.lower() for x in m.field]` to handle nullable JSON columns.
+
 ### Session #258 Reflexion — 2026-04-09
 ACCOMPLISHED: Added per-field prediction accuracy endpoint — pure service function filtering PredictionSnapshot by field_id + FieldPredictionAccuracyOut Pydantic subclass + nested router at /api/farms/{farm_id}/fields/{field_id}/predictions/accuracy. 7 tests, 2539 total. All passed first run.
 FAILED: Picked backlog #119 (onboarding checklist) first, then discovered an equivalent endpoint at /api/farms/{id}/data-completeness already existed. Same for #114 (already at api/soil.py) and #116 (already at /vuelos via flights.html with stats strip). Wasted ~4 tool calls confirming duplicates. Also current_task.md got reset mid-session by external process — didn't block progress.
@@ -282,5 +287,12 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-09 | 2526 | Region profile endpoint (#255) |
 | 2026-04-09 | 2532 | Per-crop treatment effectiveness (#257) |
 | 2026-04-09 | 2539 | Per-field prediction accuracy (#258) |
+| 2026-04-10 | 2560 | Field risk heatmap (#259) |
+
+## Competitive Intelligence — FODECIJAL Positioning
+
+**Hyperlocal agriculture principle** (Rest of World, Apr 2026): Western AI models trained on North American/European data fail in Global South agricultural settings. Specific failures: crop recognition gaps (maize, beans, cassava not in training data), forest mapping errors (50%+ missed in India). Rikin Gandhi (FarmerChat founder): "Agriculture is hyperlocal: Soil type, rainfall, altitude, pests, and markets vary village to village." cultivOS counter-narrative: built on Mexican/LATAM data from day one — not an adaptation of Western assumptions. This is a FODECIJAL differentiator: reviewers should know this means our recommendations are calibrated, not extrapolated.
+
+**Agent code churn** (GitClear 2024, arxiv 2604.00917): AI-generated code has 41% higher churn than human code. Code churn rose from 3.1% (2020) to 5.7% (2024) with AI assistance. Implication: cultivOS test suite is our quality gate — 2560+ tests catching agent-generated regressions is a competitive advantage for grant reviewers (shows scientific rigor).
 
 

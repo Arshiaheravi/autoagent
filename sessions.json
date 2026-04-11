@@ -4544,5 +4544,15 @@
     "files": ["src/cultivos/api/field_predictions.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "src/cultivos/services/intelligence/analytics.py", "src/cultivos/models/intel.py", "tests/test_field_prediction_accuracy.py"],
     "tests": {"before": 2532, "after": 2539, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend endpoint only — no UI changes"}
+  },
+  {
+    "session": 261,
+    "date": "2026-04-10",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Made the ancestral methods knowledge base searchable by agricultural problem (erosion, compaction, drought, etc.) and crop type — TEK is now queryable intelligence, not a static list",
+    "files": ["src/cultivos/db/models.py", "src/cultivos/models/ancestral.py", "src/cultivos/api/knowledge.py", "tests/test_ancestral_problem_filter.py"],
+    "tests": {"before": 2560, "after": 2569, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend endpoint extension only"}
   }
 ]

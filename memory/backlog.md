@@ -26,11 +26,6 @@
 - Tests: risk_score bounded 0-100, dominant_factor one of {health, weather, disease, thermal}, fields without data return null risk
 - WHY: One screen answers "where do I walk today" — the core FODECIJAL demo moment.
 
-### 123. Ancestral method recommendation by problem
-- NEW endpoint: GET /api/knowledge/ancestral?problem=compaction&crop=maiz — filters ancestral_methods knowledge base by problem_type and crop compatibility
-- Tests: filter combinations work, unknown problem returns [], maiz-compatible methods only returned for maiz
-- WHY: Regenerative-first ethos requires ancestral methods to be SEARCHABLE, not just listed. FODECIJAL narrative: "TEK is queryable intelligence, not a PDF".
-
 ### 124. Per-farm executive summary
 - NEW endpoint: GET /api/farms/{id}/executive-summary — mirrors /api/intel/executive-summary but scoped to one farm (hectares, avg health, treatments, alerts, CO2e, 30-day activity)
 - Tests: unknown farm 404, empty farm returns zeros, populated farm aggregates correctly
@@ -40,6 +35,14 @@
 - NEW endpoint: GET /api/farms/{id}/fields/{id}/treatment-cost-effectiveness — per treatment, show cost_mxn and health delta (closest score before/after applied_at)
 - Tests: no treatments returns empty, mixed costs return cost-delta pairs, unknown field 404
 - WHY: Farmers see which treatments gave the best value — FODECIJAL "AI with measurable ROI" angle.
+
+---
+
+### 126. Jalisco-specific crop variety knowledge base
+- NEW endpoint: GET /api/knowledge/crops/{crop_name}/varieties — returns local Jalisco/LATAM varieties for a given crop with adaptation notes
+- Seed with 3-5 local varieties each for: maiz (blue corn, criollo), agave (blue agave, tobaziche), frijol (negro de Jamapa, bayo), chile (chiltepín, poblano), tomate (jitomate bola, cherry)
+- Tests: known crop returns varieties, unknown crop 404, variety fields present (name, region, altitude_m, water_mm, diseases)
+- WHY: Western AI models fail because they don't know local varieties (Rest of World 2026). FODECIJAL differentiator: cultivOS knows Jalisco crops specifically, not just generic Western varieties.
 
 ---
 

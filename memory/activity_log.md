@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-10 12:00 — SESSION #261 — FEATURE
+DONE: Extended GET /api/knowledge/ancestral with `problem` and `crop` query params — ancestral methods now searchable by the agricultural problem they address (e.g. erosion, compaction, drought) and by compatible crop. Added `problems` JSON column to AncestralMethod ORM and Pydantic schema. Recovered ghost session (tests already written, ORM/endpoint not yet updated).
+IMPACT: FODECIJAL narrative: "TEK is queryable intelligence, not a PDF" — reviewers and the AI can now fetch relevant ancestral methods by problem type in one API call.
+FILES: src/cultivos/db/models.py, src/cultivos/models/ancestral.py, src/cultivos/api/knowledge.py, tests/test_ancestral_problem_filter.py
+
 ## 2026-04-10 11:00 — SESSION #260 — DEEP BRAIN
 RESEARCHED: arxiv April 9-10 papers (2604.07236 sparse LLM revision, 2604.07487 CLEAR, 2604.05100 edit-but-verify, 2604.04226 signature mismatch), Claude Code v2.1.98-101, anthropics/skills, anthropic-cookbook managed agents, everything-claude-code ECC2, Darli AI UX, FastAPI 2026
 DOWNLOADED: Fetched updated anthropics/skills claude-api SKILL.md (Managed Agents tier, adaptive thinking, effort param, compaction)
