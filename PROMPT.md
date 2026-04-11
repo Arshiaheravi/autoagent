@@ -303,6 +303,16 @@ Use git commands as configured. For two-repo projects, check `.autoagent/PROJECT
 3. Push to the branch defined in PROJECT.md
 4. For autoagent changes: commit to the autoagent repo with its own prefix (e.g. `meta: <what>`)
 4.5. **Overwrite `.autoagent/memory/current_task.md` with `# No current task`** — do this IMMEDIATELY after push, before logging. Skipping this step causes the next session to waste time re-verifying already-committed work.
+4.6. **MINIMUM VIABLE LOG** (required immediately after step 4.5, even at <5% context budget):
+Append to `.autoagent/memory/activity_log.md`:
+```
+## [DATE] — SESSION #N — [WORK/META/BRAIN]
+DONE: [task name] — [test count] tests total.
+IMPACT: [one phrase]
+FILES: [comma-separated list]
+```
+Also append to knowledge.md test table: `| [date] | [count] | [task name #session] |`
+These two writes (30 seconds total) prevent the activity_log gap. Evidence: sessions #307-#314 all committed code but had zero activity_log entries — this is the fix. Full sessions.json + done.md + reflexion can be done in STEP 4 if context remains.
 5. Update `.autoagent/memory/backlog.md` — **REMOVE** the completed task entirely (do NOT leave it with [x])
    Then append one line to `.autoagent/memory/done.md` under today's date:
    `- **[SESSION #N] Task name** — one sentence of what was built`

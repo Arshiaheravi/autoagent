@@ -48,54 +48,64 @@
 - #166b completed (session #311 WORK): Field crop stress composite index at GET /api/farms/{farm_id}/fields/{field_id}/stress-index. water(40%) + disease(35%) + thermal(25%). 8 tests, 2925→2933 total.
 - #165b removed — POST/GET /api/farms/{farm_id}/fields/{field_id}/harvests already implemented in harvests.py.
 
-### 167. Cooperative field health leaderboard
-- NEW: GET /api/cooperatives/{coop_id}/field-leaderboard
-- Flatten all fields across all member farms, get latest HealthScore per field, rank DESC by latest_health
-- Returns: `{cooperative_id, total_fields, fields: [{rank, farm_name, field_id, crop_type, latest_health, hectares}]}`
-- Tests: coop with 3 farms, 2 fields each → 6 fields ranked, no health scores → nulls last, 404 unknown coop
-- WHY: FODECIJAL ecosystem scope — "here are the best and worst performing fields across the entire cooperative"
+- #167 completed (session #313): Cooperative field health leaderboard at GET /api/cooperatives/{coop_id}/field-leaderboard. Fields ranked by latest_health DESC, nulls last. 2942→2962 total.
 
 - #166 completed (session #314): Crop variety search at GET /api/knowledge/crop-varieties?crop=&region=&altitude_m=. Region contains, altitude ±500m, water_mm ASC sort, empty for unknown crop. 8 tests, 2970 total.
 
-### 167. Farmer feedback trend
-- NEW: GET /api/farms/{farm_id}/feedback-trend
-- Groups FarmerFeedback by month for last 6 months, returns avg rating + count per month, overall trend direction
-- Returns: `{farm_id, months: [{month_label, avg_rating, entry_count}], overall_trend}`
-- Tests: 6 months of feedback → correct monthly averages, no feedback → empty months list gracefully, 404
-- WHY: FODECIJAL farmer adoption evidence — demonstrates platform usage and farmer satisfaction over time
+- #167b completed (session #314 WORK): Farmer feedback trend at GET /api/farms/{farm_id}/feedback-trend. Groups FarmerFeedback by month (last 6 months), avg_rating + count per month, overall_trend improving/stable/declining. 10 tests, ~2972 total.
 
-### 168. Knowledge search endpoint
-- NEW: GET /api/knowledge/search?q=&type=
-- Unified text search across farmer_vocabulary (phrase + formal_term_es), agronomist_tips (tip_text_es), fertilizers (name_es + description_es), ancestral_methods (name_es + description_es)
-- type filter: vocab | tips | fertilizers | ancestral | (all if omitted)
-- Returns: `{query, results: [{type, id, title, snippet_es, relevance_order}]}`
-- Tests: q="agua" → results from multiple categories, type=tips → only tips, unknown q → empty results
-- WHY: FODECIJAL knowledge engine demo — pre-cursor for WhatsApp query handling pipeline
+- #168 completed (earlier session): Knowledge search at GET /api/knowledge/search?q=&limit=. Searches ancestral methods, fertilizers, agronomist tips. Exact name matches first. Empty list for unknown terms. 9 tests.
+
+- #165 completed (earlier session): Harvest record tracking at POST/GET /api/farms/{farm_id}/fields/{field_id}/harvests. Closes yield prediction accuracy loop. 9 tests.
 
 - #169 completed (session #314): Farm treatment impact at GET /api/farms/{farm_id}/treatment-impact?days=90. Groups TreatmentRecords by (crop_type, problema), avg health_delta (30-day followup). 12 tests, 2962 total.
 
 - #170 completed (session #312): Field soil health trajectory at GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory. Monthly avg pH + organic_matter_pct for last 6 months, trend per metric. 9 tests, 2942 total.
 
-### 171. Harvest CRUD API (field-level)
-- NEW: POST/GET /api/farms/{farm_id}/fields/{field_id}/harvests already exists (harvests.py)
-- SKIP — already implemented. Check if it's registered in app.py.
-- Note: verify GET /api/farms/{farm_id}/fields/{field_id}/harvests is accessible and add to data-completeness tracking
+- #171 removed — POST/GET /api/farms/{farm_id}/fields/{field_id}/harvests already implemented (harvests.py).
+- #165 removed — /api/farms/.../harvests already implemented with prediction resolution.
+- #166 removed — stress composite index already committed (session #311, 798af1e).
 
-### 165. Harvest recording endpoint
-- NEW: POST /api/farms/{farm_id}/fields/{field_id}/harvest
-- Store actual yield at harvest time: crop_type, harvested_kg, harvested_at, quality_grade (A/B/C)
-- Auto-resolves open PredictionSnapshots for the field (sets actual_value, resolved_at)
-- Returns: `{field_id, harvested_kg, predictions_resolved: int, yield_accuracy_pct}`
-- Tests: harvest with open prediction → resolves it, harvest with no open predictions → resolves 0, 404 unknown field
-- WHY: Closes the prediction accuracy loop — without harvest data, /yield-accuracy has no resolved predictions to analyze. FODECIJAL proof point: "AI predicted 850kg, farmer harvested 900kg = 94% accuracy"
+### 172. TEK-sensor alignment score
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=
+- For each AncestralMethod applicable to current month + field crop_type, check whether current sensor data (water stress urgency, disease risk level, thermal stress) supports the TEK prescription. Alignment score = % of practices with sensor_support=True.
+- Returns: `{field_id, month, crop_type, alignment_score_pct, sensor_context: {water_stress_level, disease_risk_level, thermal_stress_pct}, practices: [{name, timing_rationale, sensor_support, evidence_es}]}`
+- Tests: TEK practice for drought → sensor shows water stress → sensor_support=True; no TEK for month → empty practices; no sensors → alignment_score_pct=0 gracefully; 404 unknown field
+- WHY: Core FODECIJAL differentiator — "ancestral knowledge validated by real sensor data." Alignment score proves TEK prescriptions align with measurable field conditions.
 
-### 166. Field crop stress composite index
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/stress-index
-- Compose water stress + disease risk + thermal stress into a single stress score (0-100)
-- Weights: water_stress (40%), disease_risk (35%), thermal_stress (25%). Each normalized to 0-100 before weighting.
-- Returns: `{field_id, stress_index, stress_level (none/low/moderate/high/critical), components: {water, disease, thermal}, recommendation_es}`
-- Tests: all high → critical, all zero → none, missing water stress → graceful neutral (50) for that component
-- WHY: Single number for grant demo — "field X is under 72% composite stress, here's why." Simpler than three separate endpoints for reviewers.
+### 173. Field weekly action plan
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7
+- Compose: TEK calendar (current month) + upcoming treatments + stress composite → prioritized weekly to-do list for farmer
+- Returns: `{field_id, crop_type, period_days, actions: [{priority (high/medium/low), category (tek/treatment/stress), action_es, source_es}]}`
+- Tests: field with high water stress + upcoming treatment + TEK practice → 3+ actions, no data → empty actions gracefully, 404
+- WHY: Most farmer-actionable endpoint — "what should I do this week?" Bridges all intelligence sources into one list.
+
+### 174. Knowledge search type filter (additive enhancement)
+- ENHANCE: GET /api/knowledge/search — add optional `type` query param (vocab|tips|fertilizers|ancestral) to filter by result category. Also add FarmerVocabulary search (phrase + formal_term_es + recommended_action) to existing loop.
+- Backward-compatible: keep flat list `[{type,id,name,summary}]` shape — no existing tests break.
+- Tests: type=vocab returns only vocab results, q="agua" finds farmer vocab phrase, type=tips returns only tips, invalid type → empty list
+- WHY: Enables WhatsApp query routing by category. Closes gap between spec and existing implementation.
+
+### 175. Sensor data freshness report
+- NEW: GET /api/farms/{farm_id}/sensor-freshness
+- For each field: days since last NDVI, soil analysis, health score, weather record. Flags stale (>14 days).
+- Returns: `{farm_id, checked_at, fields: [{field_id, crop_type, ndvi_days_ago, soil_days_ago, health_days_ago, weather_days_ago, stale_sensors: [str]}]}`
+- Tests: field with fresh data → empty stale_sensors; field with 20-day-old NDVI → stale_sensors=["ndvi"]; field with no data → all null days_ago; 404
+- WHY: FODECIJAL data quality metric — shows monitoring coverage gaps to grant reviewers.
+
+### 176. Regen practice adoption rate (cooperative)
+- NEW: GET /api/cooperatives/{coop_id}/regen-adoption?days=30
+- For each member farm: count TreatmentRecords from last N days where problema suggests organic treatment, vs total. Compose with regen_trajectory score per farm.
+- Returns: `{cooperative_id, period_days, overall_regen_score_avg, farms: [{farm_id, farm_name, regen_score, treatment_count}]}`
+- Tests: coop with 3 farms → correct aggregate, no treatments → graceful defaults, 404
+- WHY: FODECIJAL ecosystem regenerative impact — "80% of interventions across the cooperative are organic-first."
+
+### 177. Health score volatility index
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/health-volatility
+- Std deviation of HealthScore over last 60 days. Tiers: stable (<5), moderate (5-15), volatile (>15).
+- Returns: `{field_id, period_days: 60, score_count, mean_health, std_dev, volatility_tier, interpretation_es}`
+- Tests: 10 identical scores → std=0 stable; 10 wildly varying → volatile; <2 scores → insufficient_data; 404
+- WHY: Identifies chronically unstable fields that need targeted investigation — FODECIJAL chronic stress indicator.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)

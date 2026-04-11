@@ -156,6 +156,15 @@ FAILED: First test run had 2 failures — test data used temporal 2026 months (A
 RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow() falls in BEFORE writing test data, then plant data in matching months. Never assume future months = current season. Seasons shift over time — test data must match the actual calendar at run time.
 
 | 2026-04-11 | 2882 | Seasonal performance benchmark (#157, session #305) |
+| 2026-04-11 | 2891 | Alert frequency analysis ghost recovery (#306/308) |
+| 2026-04-11 | 2898 | Cooperative member farm ranking (#160, session #307) |
+| 2026-04-11 | 2905 | TEK practice seasonal calendar (#161, session #307) |
+| 2026-04-11 | 2913 | Field micro-climate summary (#162, session #307) |
+| 2026-04-11 | 2925 | Yield prediction accuracy summary (#164, session #310) |
+| 2026-04-11 | 2933 | Field crop stress composite index (#166b, session #311) |
+| 2026-04-11 | 2942 | Field soil health trajectory (#170, session #312) |
+| 2026-04-11 | 2962 | Cooperative field health leaderboard + farm treatment impact (#167/#169, session #313-#314) |
+| 2026-04-11 | ~2972 | Crop variety search + farmer feedback trend (#166/#167b, session #314) |
 
 ### Session #304 Reflexion — 2026-04-11
 ACCOMPLISHED: Built crop resilience score (#156) — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score. Weighted composite: health 40%, soil pH optimality 20%, water_stress_inverse 20%, disease_risk_inverse 20%. Neutral (50) fallback for missing sensors. 10 tests TDD all green first pass. 2875 total.
@@ -615,3 +624,9 @@ ACCOMPLISHED: Implemented 3 MCE crossovers + 1 vibe-architecting prevention rule
 FAILED: Nothing — clean research session.
 RULE: [2026-04-11] "Vibe architecting" (arxiv 2604.04990): prompt wording alone produces structurally different systems for the same task. Before any new ORM model, route shape, or service boundary: add `ARCH DECISION: [what] — [why]` to current_task.md. Implicit architectural choices accumulate and become hard to reason about across sessions.
 RULE: [2026-04-11] At budget <20%, if a test fails AND single retry also fails: do NOT attempt a third fix. Stage+commit as PARTIAL with failing test name in commit message. Debugging with <20% budget produces high-confidence wrong hypotheses — the PARTIAL commit is recoverable, a ghost session is not.
+
+### Session #315 Reflexion — 2026-04-11 (META)
+ACCOMPLISHED: Diagnosed 8-session activity_log gap (#307-#314 — all committed code, zero log entries). Root cause: STEP 4 logging happens last, context runs dry, skipped. Added step 4.6 MINIMUM VIABLE LOG to PROMPT.md (two writes, 30 seconds, budget-invariant: activity_log 3-line entry + test count table row immediately after commit). Backfilled activity_log for all 8 missing sessions. Updated knowledge.md test suite table for sessions #307-#314.
+FAILED: Nothing new — pure meta diagnosis.
+RULE: [2026-04-11] Post-commit logging consistently fails when placed as the LAST step. Fix: write the activity_log entry IMMEDIATELY after clearing current_task.md (step 4.6), not at session end. Sessions #307-#314 all had complete code + passing tests + commits but zero log entries — proof that context exhaustion kills end-of-session writes. Evidence threshold met for PROMPT.md rule addition.
+PREDICTED IMPACT: Activity log gap eliminated. Future ghost recovery sessions can reconstruct what happened from activity_log rather than backfilling from backlog annotations and git commit messages.

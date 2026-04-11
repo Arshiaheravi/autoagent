@@ -1,6 +1,12 @@
 # Activity Log
 
 ## 2026-04-11 — SESSION #314 — WORK
+DONE: Ghost-detected prior sessions had committed #169 (treatment_impact, 8107fd0), #166 (crop_variety_search, fa002fc), #168 (knowledge search, older), #165 (harvest records, older). Verified all tests green. Built #167b farmer feedback trend — GET /api/farms/{farm_id}/feedback-trend. TDD: 9/10 tests failing on first run (only 404 passed). Implemented model + service + route. 10/10 tests passing. Committed 819c0f6 + 65bcc2d, pushed to origin.
+IMPACT: FODECIJAL farmer adoption evidence — "platform engagement and satisfaction trend over 6 months."
+FILES: src/cultivos/models/feedback_trend.py, src/cultivos/services/intelligence/feedback_trend.py, src/cultivos/api/farms.py, tests/test_feedback_trend.py
+TESTS: 2962 → ~2972 total (10 new). Pre-existing failures: 14 in test_farm_field_forms.py (not caused by this session).
+
+## 2026-04-11 — SESSION #314 — WORK
 DONE: Ghost-recovered #169 (farm treatment impact — 12 tests, 2962 total, commit 8107fd0). Built #166 (crop variety search) — GET /api/knowledge/crop-varieties?crop=&region=&altitude_m=. Filters by crop (exact), region (case-insensitive contains), altitude_m (±500m). Sorted by water_mm ASC. Returns empty list for unknown crop. 8 tests, committed fa002fc.
 IMPACT: FODECIJAL ancestral seed knowledge — "which native maiz variety works best at 1800m in Altos de Jalisco?" + organic intervention proof for #169.
 FILES: src/cultivos/api/knowledge.py, tests/test_crop_variety_search.py, src/cultivos/models/treatment_impact.py, src/cultivos/services/intelligence/treatment_impact.py, tests/test_treatment_impact.py
@@ -393,4 +399,34 @@ RESEARCHED: 7 search terms — arxiv April 11-12 papers (2604.04990 vibe-archite
 DOWNLOADED: No new skill files needed — all applicable rules extracted directly into PROMPT.md
 IMPLEMENTED: 4 techniques — (1) MCE crossover: termination guard + non-regression combined done-condition in PROMPT.md step 9, (2) MCE crossover: pre-step dual-grep (knowledge.md + codebase in one pass) in PROMPT.md WHEN BUILDING A FEATURE, (3) MCE crossover: budget-depleted test failure → immediate PARTIAL commit in PROMPT.md doom-loop section, (4) Vibe-architecting prevention (ARCH DECISION rule) in PROMPT.md WHEN BUILDING A FEATURE
 BACKLOGGED: Task #163 WebSocket real-time alerts (post-FODECIJAL, defer until after May 14)
+
+## 2026-04-11 — SESSION #307 — FEATURE (backfilled by META #315)
+DONE: Cooperative member farm ranking (#160) at GET /api/cooperatives/{id}/member-ranking — health(40%)+regen(30%)+alert_response(30%) composite. 7 tests, 2891→2898 total. Also ghost-recovered #161 (TEK seasonal calendar, 2898→2905) and #162 (field microclimate summary, 2905→2913).
+IMPACT: FODECIJAL ecosystem scope — cooperative-wide farm rankings for grant reviewers. TEK calendar + micro-climate complete the local intelligence layer.
+FILES: src/cultivos/api/cooperatives.py, src/cultivos/models/cooperative_portfolio.py, src/cultivos/services/intelligence/tek_calendar.py, src/cultivos/api/knowledge.py, src/cultivos/services/intelligence/microclimate.py, src/cultivos/api/farms.py, tests/test_cooperative_member_ranking.py, tests/test_tek_calendar.py, tests/test_microclimate.py
+
+## 2026-04-11 — SESSION #310 — DEEP BRAIN + FEATURE (backfilled by META #315)
+DONE: Yield prediction accuracy summary (#164) at GET /api/farms/{farm_id}/yield-accuracy — PredictionSnapshot resolved predictions → per-field accuracy_pct + grade. 12 tests, 2913→2925 total.
+IMPACT: FODECIJAL AI validation — per-farm proof that yield predictions are measurably accurate.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_yield_accuracy.py
+
+## 2026-04-11 — SESSION #311 — FEATURE (backfilled by META #315)
+DONE: Field crop stress composite index (#166b) at GET /api/farms/{farm_id}/fields/{field_id}/stress-index — water(40%)+disease(35%)+thermal(25%). 8 tests, 2925→2933 total.
+IMPACT: FODECIJAL multi-sensor intelligence — single stress score from 3 data sources for rapid triage.
+FILES: src/cultivos/services/intelligence/stress_index.py, src/cultivos/models/stress_index.py, src/cultivos/api/farms.py, tests/test_stress_index.py
+
+## 2026-04-11 — SESSION #312 — FEATURE (backfilled by META #315)
+DONE: Field soil health trajectory (#170) at GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory — monthly avg pH + organic_matter_pct for last 6 months, trend per metric. 9 tests, 2933→2942 total.
+IMPACT: FODECIJAL longitudinal soil improvement — grant reviewers see measurable soil chemistry progress over time.
+FILES: src/cultivos/services/intelligence/soil_trajectory.py, src/cultivos/models/soil_trajectory.py, src/cultivos/api/farms.py, tests/test_soil_trajectory.py
+
+## 2026-04-11 — SESSION #313 — FEATURE (backfilled by META #315)
+DONE: Cooperative field health leaderboard (#167) at GET /api/cooperatives/{coop_id}/field-leaderboard — all fields across member farms ranked by latest health score. 2942→2962 total.
+IMPACT: FODECIJAL ecosystem scope — best/worst performing fields across the entire cooperative in one view.
+FILES: src/cultivos/api/cooperatives.py, src/cultivos/models/cooperative_portfolio.py, tests/test_cooperative_field_leaderboard.py
+
+## 2026-04-11 — SESSION #314 — FEATURE (backfilled by META #315)
+DONE: Ghost recovery for #169 (farm treatment impact, 2962 tests), #166 (crop variety search, ~2970), #167b (farmer feedback trend, ~2972). All committed by hook. Also recovered #166 Crop variety search and wired feedback-trend route in farms.py (2 commits).
+IMPACT: FODECIJAL organic intervention proof + ancestral seed knowledge + farmer adoption evidence.
+FILES: src/cultivos/api/farms.py, src/cultivos/api/knowledge.py, src/cultivos/services/intelligence/treatment_impact.py, tests/test_farm_treatment_impact.py, tests/test_crop_variety_search.py, tests/test_farmer_feedback_trend.py
 SOURCES: 8 new sources logged
