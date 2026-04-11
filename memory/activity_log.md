@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #299 — FEATURE
+DONE: Built farm soil carbon audit (#153) — GET /api/farms/{id}/carbon-audit aggregates current_co2e_t + projected_5yr_co2e_t + annual_seq_t_per_yr across all fields using latest CarbonBaseline per field. fields_with_baseline / fields_without_baseline counters. 9 tests, 2839 total.
+IMPACT: Impulsora April 30 deadline — single endpoint for grant reviewers to see farm-level CO2e sequestration. "This farm currently stores X tonnes CO2e, projected Y tonnes in 5 years."
+FILES: src/cultivos/models/carbon_audit.py, src/cultivos/services/intelligence/carbon_audit.py, tests/test_carbon_audit.py, src/cultivos/api/farms.py
+
 ## 2026-04-11 — SESSION #298 — FEATURE
 DONE: Built field intervention timeline (#147) — GET /api/farms/{id}/fields/{id}/timeline. All 4 event types (health_score, ndvi, treatment, alert) in chronological ASC order, optional date filtering, Spanish summaries. Also replenished backlog with 6 new FODECIJAL tasks (#152-#157). 11 tests, 2819→2830 total.
 IMPACT: FODECIJAL audit trail — certification bodies trace every intervention chronologically. "Here is every health score, treatment, and alert on a field from Jan-Apr 2026."

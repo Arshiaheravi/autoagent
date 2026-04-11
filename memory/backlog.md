@@ -15,13 +15,6 @@
 - Tests: treatment followed by improved health → positive delta, treatment with no followup → excluded or zero delta, filter by crop_type works
 - WHY: FODECIJAL "data shows which organic interventions work" — evidence-based agronomy at scale.
 
-### 153. Farm soil carbon audit
-- NEW: GET /api/farms/{farm_id}/carbon-audit
-- Aggregate current_co2e_t + projected_5yr_co2e_t across all fields (using latest CarbonBaseline per field, 0 for fields with none)
-- Returns: `{farm_id, total_current_co2e_t, total_projected_5yr_co2e_t, total_annual_seq_t_per_yr, fields_with_baseline, fields_without_baseline, total_fields}`
-- Tests: farm with 2 fields (1 with baseline, 1 without) → correct totals, farm with no baselines → all zeros, 404 unknown farm
-- WHY: Impulsora April 30 deadline — single CO2e summary endpoint for grant reviewers.
-
 ### 154. Alert response effectiveness
 - NEW: GET /api/farms/{farm_id}/alert-effectiveness
 - For each alert sent, check if a HealthScore was recorded in the 30 days after sent_at. Compare before vs after.

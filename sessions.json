@@ -5707,5 +5707,29 @@
       "failures": 0,
       "notes": "Backend-only endpoint"
     }
+  },
+  {
+    "session": 299,
+    "date": "2026-04-11",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Built farm soil carbon audit (#153) — GET /api/farms/{id}/carbon-audit aggregates CO2e and 5-year projections across all fields for Impulsora grant reviewers",
+    "files": [
+      "src/cultivos/models/carbon_audit.py",
+      "src/cultivos/services/intelligence/carbon_audit.py",
+      "tests/test_carbon_audit.py",
+      "src/cultivos/api/farms.py"
+    ],
+    "tests": {
+      "before": 2830,
+      "after": 2839,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint"
+    }
   }
 ]

@@ -538,3 +538,10 @@ ACCOMPLISHED: Built field intervention timeline (#147). TDD: 11 tests written fi
 FAILED: Nothing. Clean first-pass TDD.
 RULE: [2026-04-11] When adding an Optional[str] Query param to a FastAPI route that uses datetime objects, always add `from typing import Optional` to the route file — even if Optional is used elsewhere as a local import. A missing top-level Optional import causes a NameError at startup, not at test time.
 | 2026-04-11 | 2830 | Field intervention timeline (#298) |
+
+### Session #299 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Built farm soil carbon audit (#153). TDD: 9 tests written first (8 fail) → model + service + route → 9/9 pass first run. Clean first-pass TDD. The session also spent time recovering from ghost sessions where other autoagent instances ran during a 42-min full suite wait.
+FAILED: Single test fixture bug — TreatmentRecord doesn't have `treatment_type` field, uses `problema`/`tratamiento`/etc. Fixed immediately by grepping ORM model.
+RULE: [2026-04-11] When full-suite tests take >5 minutes, another autoagent instance may commit code during the wait. After the suite finishes, always check git log before committing — the work may already be committed by a concurrent session. ZERO TOLERANCE FOR EMPTY SESSIONS still applies: if task is done, pick the next task immediately.
+RULE: [2026-04-11] When writing TreatmentRecord fixtures, required non-nullable fields are: health_score_used, problema, causa_probable, tratamiento, costo_estimado_mxn, urgencia, prevencion, organic. `treatment_type` does NOT exist.
+| 2026-04-11 | 2839 | Farm carbon audit (#299) |
