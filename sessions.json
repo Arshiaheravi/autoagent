@@ -5038,7 +5038,32 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "API-only endpoint \u2014 no new frontend page"
+      "notes": "API-only endpoint — no new frontend page"
+    }
+  },
+  {
+    "session": 269,
+    "date": "2026-04-11",
+    "time": "00:30",
+    "type": "work",
+    "summary": "FODECIJAL grant outcome metric: GET /api/farms/{id}/certification-readiness returns 4-check organic certification scorecard (synthetic inputs free, SOC trend positive, cover crop >= 90 days) with overall_pct. Pure service from existing data — no new ORM. Answers 'will cultivOS lead to certified organic farms?' with live farm data.",
+    "files": [
+      "src/cultivos/api/certification.py",
+      "src/cultivos/models/certification.py",
+      "src/cultivos/services/intelligence/certification.py",
+      "src/cultivos/api/__init__.py",
+      "tests/test_certification_readiness.py"
+    ],
+    "tests": {
+      "before": 2622,
+      "after": 2632,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only endpoint — no new frontend page"
     }
   }
 ]
