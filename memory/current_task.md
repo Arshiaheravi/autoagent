@@ -1,5 +1,4 @@
 # Current Task: IDLE
 
-All steps complete. Session #317 committed:
-- #177 Health score volatility index (ghost recovery, 11 tests, commit fb9050d)
-- #173 Field weekly action plan (12 tests, commit 401f555)
+All steps complete. Last completed: #173 — Field weekly action plan (session #318).
+Next: pick from backlog — top candidates: #175 (sensor freshness report), #176 (regen adoption rate), #177 already done.

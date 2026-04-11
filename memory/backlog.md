@@ -74,13 +74,6 @@
 
 - #173 completed (session #317 WORK): Field weekly action plan at GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7. Composes TEK calendar + upcoming treatments + stress signals (water/disease/thermal) into prioritized to-do list. 12 tests, 2991+11+12=3014 total.
 
-### 173. Field weekly action plan
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7
-- Compose: TEK calendar (current month) + upcoming treatments + stress composite → prioritized weekly to-do list for farmer
-- Returns: `{field_id, crop_type, period_days, actions: [{priority (high/medium/low), category (tek/treatment/stress), action_es, source_es}]}`
-- Tests: field with high water stress + upcoming treatment + TEK practice → 3+ actions, no data → empty actions gracefully, 404
-- WHY: Most farmer-actionable endpoint — "what should I do this week?" Bridges all intelligence sources into one list.
-
 - #174 duplicate — covered by #168 completion (session #317).
 
 ### 175. Sensor data freshness report
@@ -97,12 +90,6 @@
 - Tests: coop with 3 farms → correct aggregate, no treatments → graceful defaults, 404
 - WHY: FODECIJAL ecosystem regenerative impact — "80% of interventions across the cooperative are organic-first."
 
-### 177. Health score volatility index
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/health-volatility
-- Std deviation of HealthScore over last 60 days. Tiers: stable (<5), moderate (5-15), volatile (>15).
-- Returns: `{field_id, period_days: 60, score_count, mean_health, std_dev, volatility_tier, interpretation_es}`
-- Tests: 10 identical scores → std=0 stable; 10 wildly varying → volatile; <2 scores → insufficient_data; 404
-- WHY: Identifies chronically unstable fields that need targeted investigation — FODECIJAL chronic stress indicator.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
