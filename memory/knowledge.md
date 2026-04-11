@@ -500,3 +500,9 @@ ACCOMPLISHED: Built water stress early warning (#149) — GET /api/farms/{id}/fi
 FAILED: Nothing. Clean first-pass TDD. Spec said "ThermalResult.stress_level" but ORM has stress_pct — resolved by grepping stress_report.py for the established pattern (stress_pct >= 40%).
 RULE: [2026-04-11] When spec mentions a column name that doesn't exist in ORM (e.g., "stress_level"), grep the existing service that already uses that model to find the correct column name and threshold pattern. Reusing the established convention prevents divergent scoring logic.
 | 2026-04-11 | 2765 | Water stress early warning (#291) |
+
+### Session #294 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Ghost recovery for #150 (regen trajectory — 10 tests, 2784 total) + built farm health progress report (#148) — GET /api/farms/{id}/progress-report?start_date=&end_date=. Splits period at midpoint, computes avg health/NDVI/soil_pH delta per field, improved flag, farms_improved_pct. TDD: 12 tests written first (all fail) → service + model + route → all 12 pass.
+FAILED: First run had 500 errors from `datetime.datetime vs datetime.date` comparison when filtering health scores against the midpoint. SQLAlchemy returns `datetime` objects; `date.fromisoformat()` produces `date` — comparing them raises TypeError.
+RULE: [2026-04-11] When querying ORM datetime columns and comparing in Python, always use `datetime` objects not `date` objects. Convert service `date` params to `datetime` with `datetime(d.year, d.month, d.day)` before using as comparison operands. Mixing `datetime` (ORM) with `date` (Python param) raises TypeError silently on older SQLite/SA versions but 500s in tests.
+| 2026-04-11 | 2796 | Farm health progress report (#294) |

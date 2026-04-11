@@ -235,3 +235,5 @@
 - **[SESSION #285] Field stress report (#139)** — GET /api/farms/{id}/fields/{id}/stress-report combines health + NDVI + thermal + soil into composite stress_score (0-100) with stress_level and contributing_factors. 6 tests, 2726 total.
 
 - **[SESSION #289] Farmer daily briefing (#142)** — GET /api/farms/{id}/daily-briefing composes field priority + weather + upcoming treatments into a voice-friendly Spanish daily action summary. 8 tests, 2749 total.
+- **[SESSION #295] Regen score trajectory ghost recovery (#150)** — GET /api/farms/{id}/regen-trajectory monthly organic_pct + health → regen_score, trend improving/stable/declining over 12 months. 10 tests, 2784 total.
+- **[SESSION #295] Farm health progress report (#148)** — GET /api/farms/{id}/progress-report?start_date=&end_date= splits period at midpoint, computes health/NDVI/soil_pH delta per field with improved flag and farms_improved_pct. FODECIJAL before/after longitudinal evidence. 12 tests, 2796 total.

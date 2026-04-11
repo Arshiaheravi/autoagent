@@ -30,20 +30,6 @@
 - Tests: field with all 4 event types → correct order, empty field → empty events list, 404 unknown field, date filtering via start_date/end_date params
 - WHY: FODECIJAL audit trail — certification bodies and grant reviewers can trace every intervention.
 
-### 148. Farm health progress report — before/after period comparison
-- NEW: GET /api/farms/{farm_id}/progress-report?start_date=&end_date=
-- Compares avg health score, NDVI, and soil pH at start vs end of date range for each field
-- Returns: `{period_start, period_end, fields: [{field_id, field_name, health_delta, ndvi_delta, soil_ph_delta, improved: bool}], farms_improved_pct}`
-- Tests: field with rising health → positive health_delta, no data in period → graceful empty, 404 unknown farm
-- WHY: Longitudinal evidence of platform impact — "after 3 months of cultivOS, health scores improved 15 points across all fields."
-
-### 150. Regenerative score improvement trajectory — monthly trend data
-- NEW: GET /api/farms/{farm_id}/regen-trajectory
-- Returns monthly aggregate regen score (organic_pct, soc_trend, treatment_count) over the last 12 months
-- Returns: `{farm_id, months: [{month, organic_treatment_pct, avg_health_score, treatment_count, regen_score}], trend: improving|stable|declining}`
-- Tests: farm with 3+ months of data → trend computed, single month → stable, empty → empty months list
-- WHY: FODECIJAL "we can show 6-month improvement curves" — time-series evidence is the strongest grant argument.
-
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### 21. Voice-to-insight pipeline (blocked on WhatsApp)
@@ -73,3 +59,5 @@
 - #146 removed — GET /api/farms/{id}/economic-impact already implemented in economics.py.
 - #151 completed (session #292): Predictive risk alert at GET /api/farms/{id}/fields/{id}/forecast-alerts. Composes disease risk + HealthScore + weather → projected_risk_level 3 days ahead. 9 tests, 2774 total.
 - #114, #116, #119 removed — already implemented.
+- #150 completed (session #294 ghost recovery): Regen score trajectory at GET /api/farms/{id}/regen-trajectory. Monthly organic_pct + health → regen_score, trend improving/stable/declining. 10 tests, 2784 total.
+- #148 completed (session #294): Farm health progress report at GET /api/farms/{id}/progress-report. Midpoint split → health/NDVI/soil_pH delta per field, improved flag, farms_improved_pct. 12 tests, 2796 total.

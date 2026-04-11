@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #295 — FEATURE
+DONE: Ghost recovery for #150 (regen score trajectory — committed 10 tests, 2784 total) + built farm health progress report (#148) — GET /api/farms/{id}/progress-report?start_date=&end_date=. Splits date period at midpoint, computes avg health/NDVI/soil_pH delta per field (second_half avg minus first_half avg), improved flag (health_delta > 0), farms_improved_pct. Graceful empty when no data in period. 12 tests, 2796 total.
+IMPACT: FODECIJAL longitudinal evidence — "after 3 months, health scores improved 15 points across all fields." The progress-report endpoint is the core grant metric: measurable before/after platform impact.
+FILES: src/cultivos/models/progress_report.py, src/cultivos/services/intelligence/progress_report.py, tests/test_progress_report.py, src/cultivos/api/farms.py, src/cultivos/models/regen_trajectory.py, src/cultivos/services/intelligence/regen_trajectory.py, tests/test_regen_trajectory.py
+
 ## 2026-04-11 — SESSION #294 — META
 IMPROVED: Added session #292 reflexion + test count row (2774) to knowledge.md. Updated NORTH_STAR.md test count 2765→2774 and session reference #291→#292. Reordered backlog to put #145 (soil carbon/Impulsora) first — Impulsora deadline is April 30, 2026, one week earlier than FODECIJAL.
 PATTERNS FOUND: Session #292 completed a clean WORK session but its reflexion and test count row were not written to knowledge.md. NORTH_STAR.md was one session stale. Backlog had #144 (cooperative health, FODECIJAL) before #145 (carbon baseline, Impulsora April 30) despite Impulsora having the earlier deadline.
