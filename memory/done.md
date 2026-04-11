@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #302] Multi-field health comparison (#155)** — GET /api/farms/{farm_id}/field-comparison returns latest health/NDVI/soil_pH per field, sorted by health DESC, nulls last. 8 tests, 2865 total.
 - **[SESSION #301] Alert response effectiveness (#154)** — GET /api/farms/{farm_id}/alert-effectiveness checks HealthScore 30 days after each alert, reports improvement_rate_pct and avg_improvement_pts. 9 tests, 2857 total.
 - **[SESSION #300] Per-crop treatment effectiveness (#152)** — GET /api/knowledge/treatment-outcomes groups by (crop_type, problema), avg_health_delta within 30 days, sorted DESC. Only treatments with followup included. 9 tests, 2848 total.
 - **[SESSION #299] Farm soil carbon audit (#153)** — GET /api/farms/{id}/carbon-audit aggregates current_co2e_t + projected_5yr_co2e_t + annual_seq_t across all fields using latest CarbonBaseline per field. fields_with_baseline / fields_without_baseline counters. 9 tests, 2839 total (estimated).
@@ -246,3 +247,4 @@
 - **[SESSION #297] Cooperative portfolio health (#144)** — GET /api/cooperatives/{id}/portfolio-health aggregates health, CO2e, and economic impact across all member farms. 10 tests.
 - **[SESSION #297] Field intervention timeline (#147)** — GET /api/farms/{id}/fields/{id}/timeline returns all events (health, NDVI, treatment, alert) sorted chronologically with date filtering. 11 tests.
 - **[SESSION #298] Field intervention timeline (#147)** — GET /api/farms/{id}/fields/{id}/timeline — all 4 event types (health, NDVI, treatment, alert) sorted ASC, optional date filter, Spanish summaries. FODECIJAL audit trail. 11 tests, 2830 total.
+- **[SESSION #303] Crop resilience score (#156)** — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score combines health (40%) + soil pH (20%) + water stress inverse (20%) + disease risk inverse (20%) into single 0-100 FODECIJAL field stress metric. 10 tests, 2875 total.

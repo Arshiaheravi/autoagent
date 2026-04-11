@@ -8,13 +8,6 @@
 
 ---
 
-### 156. Crop resilience score
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/resilience-score
-- Combines: health score (40%) + soil_pH_optimal_score (20%) + water_stress_inverse (20%) + disease_risk_inverse (20%)
-- Returns: `{field_id, resilience_score, components: {health, soil_ph, water_stress, disease_risk}, interpretation_es}`
-- Tests: all components present → score computed, missing components → graceful degradation, 404 unknown field
-- WHY: Holistic FODECIJAL metric — single score for "can this field withstand climate stress?"
-
 ### 157. Seasonal performance benchmark
 - NEW: GET /api/farms/{farm_id}/seasonal-benchmark
 - Compare current Jalisco season avg health vs prior season avg health per field (uses Jalisco season calendar: temporal Jun-Oct, secas Nov-May)
@@ -95,5 +88,5 @@
 - #153 completed (session #299): Farm soil carbon audit at GET /api/farms/{id}/carbon-audit. Aggregates CO2e and 5-year projections across all fields. 9 tests, 2839 total.
 - #152 completed (session #300): Per-crop treatment effectiveness at GET /api/knowledge/treatment-outcomes. Groups by (crop_type, problema), avg_health_delta within 30-day window. 9 tests, 2848 total.
 - #154 completed (session #301): Alert response effectiveness at GET /api/farms/{farm_id}/alert-effectiveness. Alerts → 30-day HealthScore followup → improvement_rate_pct. 9 tests, 2857 total.
-- #155 completed (session #302): Multi-field health comparison at GET /api/farms/{farm_id}/field-comparison. Latest health/NDVI/soil_pH per field, sorted health DESC, nulls last. 8 tests, 2865 total.
 - #155 completed (session #302): Multi-field health comparison at GET /api/farms/{farm_id}/field-comparison. Latest health/NDVI/soil_pH per field, sorted by health DESC, nulls last. 8 tests, 2865 total.
+- #156 completed (session #304): Crop resilience score at GET /api/farms/{farm_id}/fields/{field_id}/resilience-score. health (40%) + soil pH (20%) + water stress inv (20%) + disease risk inv (20%). Graceful neutral fallback. 10 tests, 2875 total.

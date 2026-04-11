@@ -5822,5 +5822,20 @@
     ],
     "tests": {"before": 2865, "after": 2865, "status": "skip"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "DEEP session — no code changes"}
+  },
+  {
+    "session": 304,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added crop resilience score endpoint — farmers and grant reviewers can now see a single 0-100 score showing how well a field can withstand climate stress, combining health, soil quality, water stress, and disease risk",
+    "files": [
+      "src/cultivos/models/resilience_score.py",
+      "src/cultivos/services/intelligence/resilience_score.py",
+      "src/cultivos/api/farms.py",
+      "tests/test_resilience_score.py"
+    ],
+    "tests": {"before": 2865, "after": 2875, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
   }
 ]

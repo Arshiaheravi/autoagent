@@ -157,7 +157,12 @@ RULE: [2026-04-11] When multiple consecutive ghost sessions accumulate, check gi
 
 | 2026-04-11 | 2865 | Multi-field health comparison (#155, session #302) |
 
-### Session #303 Reflexion — 2026-04-11
+### Session #303 Reflexion — 2026-04-11 (WORK: crop resilience score #156)
+ACCOMPLISHED: Resumed ghost session — previous session had written model + service but crashed before adding route. Read existing files, confirmed correct, added 15-line route to farms.py. 10/10 tests pass, 2865→2875 total. Clean commit + push.
+FAILED: Nothing — ghost recovery path worked exactly as designed.
+RULE: [2026-04-11] When ghost detection shows model + service files untracked but no test failures on those files: the ONLY missing piece is the route registration. Check farms.py imports first — if they're already there, just add the @router.get handler at the bottom.
+
+### Session #303 Reflexion — 2026-04-11 (DEEP)
 ACCOMPLISHED: DEEP session — BRAIN research (6 sources evaluated, 3 techniques implemented) + META analysis. Backfilled ghost #302 activity_log. Replenished backlog with 6 new tasks (#158-#162). Added MCE crossover (budget-gated necessity gate), trajectory structure rule, and AGENTS.md minimalism gate to PROMPT.md and meta/PROMPT.md.
 FAILED: Nothing — research + meta work only, no code changed.
 RULE: [2026-04-11] AGENTS.md minimalism finding (arxiv 2602.11988): comprehensive context files REDUCE agent success rates. Before adding any rule to PROMPT.md, require documented failure evidence from activity_log — not "this might help" speculation.
@@ -458,6 +463,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2848 | Per-crop treatment effectiveness (#152, session #300) |
 | 2026-04-11 | 2857 | Alert response effectiveness (#154, session #301) |
 | 2026-04-11 | 2865 | Multi-field health comparison (#155, session #302) |
+| 2026-04-11 | 2875 | Crop resilience score (#156, session #303) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #304 — FEATURE
+DONE: Built crop resilience score (#156) — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score. Full TDD: 8 tests written first (all fail), implemented Pydantic model + service + route, all 10 tests green. Weighted composite: health 40%, soil pH optimality 20%, water stress inverse 20%, disease risk inverse 20%. Graceful degradation to neutral (50) when sensors missing. Spanish interpretation tiers. 2865→2875 total.
+IMPACT: FODECIJAL holistic resilience metric — "can this field withstand climate stress?" Single score combining health, soil, water, and disease signals. Completes the Cerebro intelligence layer.
+FILES: src/cultivos/models/resilience_score.py, src/cultivos/services/intelligence/resilience_score.py, src/cultivos/api/farms.py, tests/test_resilience_score.py
+
 ## 2026-04-11 — SESSION #303 — DEEP
 RESEARCHED: autonomous AI coding agent reliability (2604.02547, 2604.00917), AGENTS.md context file effectiveness (2601.20404, 2602.11988), LLM agent memory techniques (2603.29194, 2604.04853), precision agriculture AI Mexico 2026.
 IMPLEMENTED: (1) MCE crossover budget-gated necessity gate added to PROMPT.md — 3-tier necessity bar tied to budget level. (2) Trajectory structure over length rule added to PROMPT.md — gather→build→validate beats minimizing call count. (3) AGENTS.md minimalism gate added to meta/PROMPT.md — require failure evidence before adding rules.
