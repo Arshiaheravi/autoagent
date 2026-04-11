@@ -150,6 +150,13 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #304 Reflexion — 2026-04-11
+ACCOMPLISHED: Built crop resilience score (#156) — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score. Weighted composite: health 40%, soil pH optimality 20%, water_stress_inverse 20%, disease_risk_inverse 20%. Neutral (50) fallback for missing sensors. 10 tests TDD all green first pass. 2875 total.
+FAILED: Nothing — clean TDD session.
+RULE: [2026-04-11] When building composite scores from existing services: call the service functions and map their output fields (urgency_level, risk_score) to inverse sub-scores. Never re-implement. Urgency → score: none=100, low=75, moderate=50, severe=25.
+
+| 2026-04-11 | 2875 | Crop resilience score (#156, session #304) |
+
 ### Session #302 Reflexion — 2026-04-11
 ACCOMPLISHED: Recovered 3 ghost sessions (#152, #153, #154 — all had code written, tests passing, but uncommitted). Committed all three, then built multi-field health comparison (#155) from TDD: 8 tests, all pass first run. 2857→2865 total.
 FAILED: Nothing new — ghost detection pattern continues to work.
