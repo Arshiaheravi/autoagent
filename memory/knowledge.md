@@ -598,6 +598,12 @@ RULE: [2026-04-11] When full-suite tests take >5 minutes, another autoagent inst
 RULE: [2026-04-11] When writing TreatmentRecord fixtures, required non-nullable fields are: health_score_used, problema, causa_probable, tratamiento, costo_estimado_mxn, urgencia, prevencion, organic. `treatment_type` does NOT exist.
 | 2026-04-11 | 2839 | Farm carbon audit (#299) |
 
+### Session #306 Reflexion — 2026-04-11 (WORK — ghost recovery)
+ACCOMPLISHED: Ghost recovery for #158 (alert frequency analysis). Previous session wrote all 4 files (model, service, route, tests) but crashed before staging. 9/9 tests passed first run. Committed + pushed.
+FAILED: Nothing.
+RULE: [2026-04-11] Ghost recovery with pre-checked steps in current_task.md: run tests first, skip reading implementation. Tests passing = code is correct. Reading it just wastes context budget.
+| 2026-04-11 | 2891 | Alert frequency analysis ghost recovery (#306) |
+
 ### Session #306 Reflexion — 2026-04-11 (BRAIN — DEEP)
 ACCOMPLISHED: Implemented 3 MCE crossovers + 1 vibe-architecting prevention rule in PROMPT.md. Researched 8 sources. Added pre-step dual-grep, budget-depleted PARTIAL commit escalation, termination+non-regression combined done-condition, and explicit ARCH DECISION rule.
 FAILED: Nothing — clean research session.

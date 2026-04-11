@@ -8,13 +8,6 @@
 
 ---
 
-### 158. Alert frequency analysis
-- NEW: GET /api/farms/{farm_id}/alert-frequency
-- Per field: count alerts per month (last 6 months), most frequent alert_type, trend (increasing/stable/decreasing based on last 2 months vs prior 2 months)
-- Returns: `{farm_id, fields: [{field_id, field_name, monthly_avg, dominant_type, trend}], overall_alert_load}`
-- Tests: farm with alerts across 3 months → correct monthly avg, no alerts → zeros, trend calculation, 404 unknown farm
-- WHY: FODECIJAL operational intelligence — "which fields are chronically stressed?" Identifies systemic issues vs. one-off events.
-
 ### 159. Farm data completeness score
 - NEW: GET /api/farms/{farm_id}/data-completeness
 - For each field: compute % of last 30 days with health score, NDVI, soil analysis, weather. Aggregate to farm level.

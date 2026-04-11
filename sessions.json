@@ -5852,5 +5852,20 @@
     ],
     "tests": {"before": 2875, "after": 2882, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+  },
+  {
+    "session": 306,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added alert frequency analysis — shows which farm fields generate the most alerts, what type dominates, and whether alert volume is increasing or decreasing over the last 6 months",
+    "files": [
+      "src/cultivos/models/alert_frequency.py",
+      "src/cultivos/services/intelligence/alert_frequency.py",
+      "src/cultivos/api/farms.py",
+      "tests/test_alert_frequency.py"
+    ],
+    "tests": {"before": 2882, "after": 2891, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
   }
 ]

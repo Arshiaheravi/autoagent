@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #306 — WORK
+DONE: Ghost recovery for #158 (alert frequency analysis) — GET /api/farms/{farm_id}/alert-frequency. Per-field: monthly_avg (total/6), dominant_type (most frequent alert_type), trend (last 2 months vs prior 2 months). overall_alert_load = mean of field monthly_avgs. 9 tests, 2882→2891 total.
+IMPACT: FODECIJAL operational intelligence — "which fields are chronically stressed?" Identifies systemic vs one-off issues for grant reviewers.
+FILES: src/cultivos/models/alert_frequency.py, src/cultivos/services/intelligence/alert_frequency.py, src/cultivos/api/farms.py, tests/test_alert_frequency.py
+
 ## 2026-04-11 — SESSION #305 — WORK
 DONE: Built seasonal performance benchmark (#157) — GET /api/farms/{farm_id}/seasonal-benchmark. Jalisco season calendar (temporal Jun-Oct, secas Nov-May). Compares current vs prior season avg HealthScore per field. Graceful null for fields with only one season. Test dates aligned to actual season (April 2026 = secas 2025-26). 7 tests, 2875→2882 total.
 IMPACT: FODECIJAL longitudinal evidence — "platform improves performance season over season." Key grant metric.
