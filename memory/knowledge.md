@@ -430,3 +430,8 @@ RULE: [2026-04-11] Non-regression is as important as regression: if test count d
 ACCOMPLISHED: Recovered two ghost tasks (#135 per-field treatment schedule + #136 regen scorecard PDF). Both had all code pre-written by previous ghost sessions. Ran target tests → all green. Full suite 2699 → 2704. Both committed and pushed.
 FAILED: Nothing — both ghost recoveries were clean. All code was pre-written, only needed test confirmation + commit.
 RULE: [2026-04-11] Multiple ghost tasks can queue up in the same session. After committing one ghost recovery, check current_task.md AGAIN before logging — it may already contain a second in-progress ghost that also has pre-written code. The recovery pattern is the same: read files → run tests → commit. Don't assume one ghost is the only ghost.
+
+### Session #282 Reflexion — 2026-04-11 (BRAIN)
+ACCOMPLISHED: 4 MCE crossover rules + MAST failure mode implemented. (1) Step-1 fast-fail: step-1 failures go BLOCKED after 2nd failure, skip 3-retry cap. (2) Per-step knowledge scan: scan knowledge.md before each step not just task start. (3) Premature termination guard: count unchecked steps in current_task.md before commit. (4) Stale spec check on task resume: grep key identifiers from current_task.md before resuming. 7 new sources logged. Agent-patterns.md: failure mode #13 added.
+FAILED: No failures — clean BRAIN session.
+RULE: [2026-04-11] The MAST FM-3.1 failure (premature termination) is preventable with one grep: `grep "\- \[ \]" autoagent/memory/current_task.md`. Any output means the task is not done. Run this before EVERY verification gate, not just when it "feels done". (Source: MAST taxonomy arxiv 2503.13657)
