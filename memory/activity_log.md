@@ -1,8 +1,8 @@
 # Activity Log
 
-## 2026-04-11 — SESSION #270 — FEATURE (ghost recovery)
-DONE: Recovered ghost session — per-farm executive summary at GET /api/farms/{farm_id}/executive-summary. All code was pre-written by prior ghost session. Tests passed 5/5. Confirmed certification readiness (#269) was also already committed. 2637 total tests.
-IMPACT: FODECIJAL single-farm reviewers get one-page KPI summary (fields, hectares, health, treatments, CO2e, 30-day activity) scoped to one farm.
+## 2026-04-10 22:47 — SESSION #270 — FEATURE
+DONE: Added GET /api/farms/{farm_id}/executive-summary — farm-scoped KPI summary: total fields, hectares, avg health, treatment count, alerts, CO2e sequestration, 30-day activity trend. 404 on unknown farm. 5 tests. 2637 total.
+IMPACT: FODECIJAL single-farm reviewers get one-page KPI dashboard per farm without needing admin/global access.
 FILES: src/cultivos/api/farms.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_farm_executive_summary.py
 
 ## 2026-04-11 00:30 — SESSION #269 — FEATURE

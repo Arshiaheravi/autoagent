@@ -150,10 +150,10 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
-### Session #270 Reflexion — 2026-04-11
-ACCOMPLISHED: Recovered ghost session for per-farm executive summary (#124) — all code pre-written by prior ghost session. Ran tests (5/5 pass), committed, pushed. Also confirmed certification readiness (#128/#269) was already committed. 2637 total tests.
-FAILED: certification readiness was already committed but current_task.md showed it incomplete — wasted one commit attempt discovering the ghost state. Root cause: current_task.md not cleared by session #269 before crash.
-RULE: [2026-04-11] When current_task.md has unchecked steps, ALWAYS run `git log --oneline -5` first to check if work is already committed before touching any files. If HEAD commit message matches the task, clear current_task.md and immediately move to the next backlog task. Skip straight to "is this committed?" check.
+### Session #270 Reflexion — 2026-04-10
+ACCOMPLISHED: Built per-farm executive summary (#124) from scratch — GET /api/farms/{farm_id}/executive-summary. Farm-scoped compute_farm_executive_summary service, FarmExecutiveSummaryOut model, route in farms.py. 5 tests (404 unknown, zeros for empty, aggregates correctly, activity_30d events, farm scoping). 2637 total tests.
+FAILED: HealthScore fixture used `ndvi_avg` but ORM column is `ndvi_mean` — caught immediately by test run (1 iteration to fix). Root cause: copied from memory instead of grepping ORM columns first.
+RULE: [2026-04-10] When creating HealthScore test fixtures, use `ndvi_mean` (not `ndvi_avg`) — that is the actual ORM column name. Grep `db/models.py` for HealthScore columns before writing any fixture to avoid this class of typo.
 
 ### Session #269 Reflexion — 2026-04-11
 ACCOMPLISHED: Recovered ghost session #268 (WhatsApp simulator already committed — files identical). Built organic certification readiness endpoint (GET /api/farms/{id}/certification-readiness) — 4-check score: synthetic_inputs_free, treatment_organic_only, soc_trend_positive, cover_crop_days_gte_90. 10 tests, 2632 total.
