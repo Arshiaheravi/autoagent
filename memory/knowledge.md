@@ -526,3 +526,15 @@ ACCOMPLISHED: Ghost recovery for #144 (cooperative portfolio health). 10 tests p
 FAILED: Nothing.
 RULE: [2026-04-11] When a session produces multiple consecutive ghost recoveries with zero test failures, it means previous sessions were writing solid code but running out of context before the test+commit step. The primary reliability lever remains test-gating after each function — if tests ran mid-session, commits would happen before context exhaustion.
 | 2026-04-11 | 2819 | Cooperative portfolio health ghost recovery (#297) |
+
+### Session #297 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Ghost recovery for #144 (cooperative portfolio health, 10 tests) and #147 (field intervention timeline, 11 tests). Both already committed and pushed by hook. Detected via git log cross-reference + git status untracked files.
+FAILED: Nothing — clean ghost recovery, all 21 tests pass.
+RULE: [2026-04-11] When multiple notifications arrive from background tasks showing stale test counts (2784), the hook may have already committed new tasks. Always run `git log --oneline -5` immediately when a notification arrives mid-session — don't wait for the next session start.
+| 2026-04-11 | 2830 | Cooperative portfolio (#144) + field timeline (#147, session #297) |
+
+### Session #298 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Built field intervention timeline (#147). TDD: 11 tests written first (9 fail) → model + service + route wired → all 11 pass. Clean first-pass implementation. Also replenished backlog with 6 new FODECIJAL tasks (#152-#157) after backlog hit zero.
+FAILED: Nothing. Clean first-pass TDD.
+RULE: [2026-04-11] When adding an Optional[str] Query param to a FastAPI route that uses datetime objects, always add `from typing import Optional` to the route file — even if Optional is used elsewhere as a local import. A missing top-level Optional import causes a NameError at startup, not at test time.
+| 2026-04-11 | 2830 | Field intervention timeline (#298) |

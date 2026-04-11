@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #298 — FEATURE
+DONE: Built field intervention timeline (#147) — GET /api/farms/{id}/fields/{id}/timeline. All 4 event types (health_score, ndvi, treatment, alert) in chronological ASC order, optional date filtering, Spanish summaries. Also replenished backlog with 6 new FODECIJAL tasks (#152-#157). 11 tests, 2819→2830 total.
+IMPACT: FODECIJAL audit trail — certification bodies trace every intervention chronologically. "Here is every health score, treatment, and alert on a field from Jan-Apr 2026."
+FILES: src/cultivos/api/farms.py, src/cultivos/models/field_timeline.py, src/cultivos/services/intelligence/field_timeline.py, tests/test_field_timeline.py
+
 ## 2026-04-11 — SESSION #297 — FEATURE
 DONE: Ghost recovery for #144 (cooperative portfolio health). All 4 implementation steps pre-written: Pydantic model CooperativePortfolioOut, service compute_cooperative_portfolio, route GET /api/cooperatives/{id}/portfolio-health. 10 tests all pass first run. 2809→2819 total.
 IMPACT: FODECIJAL ecosystem-scale impact metric — grant reviewers see aggregate health, CO2e sequestered, and economic impact across all member farms in a cooperative.
@@ -294,3 +299,8 @@ FILES: frontend/trayectoria.html, frontend/trayectoria.js, tests/test_trayectori
 DONE: Added GET /api/farms/{farm_id}/fields/{field_id}/water-efficiency — pure service computing water_stress_index (0-1), optimal_irrigation_mm, liters_wasted/day, and Spanish recommendation from latest ThermalResult + WeatherRecord. Degrades gracefully when data is missing.
 IMPACT: 57% of Jalisco water is wasted by inefficiency (CONAGUA). This endpoint quantifies water stress per field so farmers get a concrete irrigation target instead of guessing. Core FODECIJAL water conservation metric.
 FILES: src/cultivos/services/intelligence/water_efficiency.py, src/cultivos/models/water_efficiency.py, src/cultivos/api/water_efficiency.py, src/cultivos/api/__init__.py, tests/test_water_efficiency.py
+
+## 2026-04-11 — SESSION #297 — FEATURE
+DONE: Ghost recovery for #144 (cooperative portfolio health) + #147 (field intervention timeline). Both already committed by hook. #144: GET /api/cooperatives/{id}/portfolio-health aggregates health across all member farms — avg_health_score, fields_needing_attention, total_co2e_sequestered, economic_impact_mxn. #147: GET /api/farms/{id}/fields/{id}/timeline?start_date=&end_date= returns all events (health_score, ndvi, treatment, alert) sorted chronologically, with date filtering. 21 new tests, 2809→2830 total.
+IMPACT: #144 FODECIJAL cooperative-scale demo — "AI manages entire agricultural cooperative." #147 audit trail — certification bodies and grant reviewers trace every intervention per field.
+FILES: src/cultivos/api/cooperatives.py, src/cultivos/models/cooperative_portfolio.py, src/cultivos/services/intelligence/cooperative_portfolio.py, tests/test_cooperative_portfolio.py, src/cultivos/api/farms.py, src/cultivos/models/field_timeline.py, src/cultivos/services/intelligence/field_timeline.py, tests/test_field_timeline.py

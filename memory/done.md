@@ -240,3 +240,6 @@
 - **[SESSION #296] Soil carbon baseline + projection ghost recovery (#145)** — POST /carbon-baseline stores SOC lab measurement; GET /carbon-projection computes 5-yr CO2e using 3.67 CO2:C ratio + regen seq rate. Confidence tiers by lab method. 13 tests, 2809 total.
 - **[SESSION #296] Soil carbon baseline + projection (#145)** — POST records SOC lab measurement, GET projects 5-year CO2e sequestration using 3.67 CO2:C ratio + 0.5 t C/ha/yr. Confidence tier from lab method. 13 tests.
 - **[SESSION #297] Cooperative portfolio health ghost recovery (#144)** — GET /api/cooperatives/{id}/portfolio-health aggregates health score, CO2e, economic impact across all member farms for FODECIJAL ecosystem-scale demo. 10 tests, 2819 total.
+- **[SESSION #297] Cooperative portfolio health (#144)** — GET /api/cooperatives/{id}/portfolio-health aggregates health, CO2e, and economic impact across all member farms. 10 tests.
+- **[SESSION #297] Field intervention timeline (#147)** — GET /api/farms/{id}/fields/{id}/timeline returns all events (health, NDVI, treatment, alert) sorted chronologically with date filtering. 11 tests.
+- **[SESSION #298] Field intervention timeline (#147)** — GET /api/farms/{id}/fields/{id}/timeline — all 4 event types (health, NDVI, treatment, alert) sorted ASC, optional date filter, Spanish summaries. FODECIJAL audit trail. 11 tests, 2830 total.

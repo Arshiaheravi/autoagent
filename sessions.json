@@ -5655,5 +5655,57 @@
       "failures": 0,
       "notes": "Backend-only endpoint"
     }
+  },
+  {
+    "session": 297,
+    "date": "2026-04-11",
+    "time": "04:44",
+    "type": "work",
+    "summary": "Ghost recovery \u2014 cooperative portfolio health (#144) lets grant reviewers see aggregate health across a whole cooperative, and field intervention timeline (#147) gives auditors a full chronological record of every action taken on a field",
+    "files": [
+      "src/cultivos/api/cooperatives.py",
+      "src/cultivos/models/cooperative_portfolio.py",
+      "src/cultivos/services/intelligence/cooperative_portfolio.py",
+      "tests/test_cooperative_portfolio.py",
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/field_timeline.py",
+      "src/cultivos/services/intelligence/field_timeline.py",
+      "tests/test_field_timeline.py"
+    ],
+    "tests": {
+      "before": 2809,
+      "after": 2830,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoints"
+    }
+  },
+  {
+    "session": 298,
+    "date": "2026-04-11",
+    "time": "13:00",
+    "type": "work",
+    "summary": "Built field intervention timeline (#147) \u2014 chronological audit trail of all health, NDVI, treatment, and alert events per field with optional date filtering; replenished backlog with 6 new FODECIJAL tasks (#152-#157)",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/field_timeline.py",
+      "src/cultivos/services/intelligence/field_timeline.py",
+      "tests/test_field_timeline.py"
+    ],
+    "tests": {
+      "before": 2819,
+      "after": 2830,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint"
+    }
   }
 ]
