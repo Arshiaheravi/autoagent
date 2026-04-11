@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #297 — FEATURE
+DONE: Ghost recovery for #144 (cooperative portfolio health). All 4 implementation steps pre-written: Pydantic model CooperativePortfolioOut, service compute_cooperative_portfolio, route GET /api/cooperatives/{id}/portfolio-health. 10 tests all pass first run. 2809→2819 total.
+IMPACT: FODECIJAL ecosystem-scale impact metric — grant reviewers see aggregate health, CO2e sequestered, and economic impact across all member farms in a cooperative.
+FILES: src/cultivos/api/cooperatives.py, src/cultivos/models/cooperative_portfolio.py, src/cultivos/services/intelligence/cooperative_portfolio.py, tests/test_cooperative_portfolio.py
+
 ## 2026-04-11 — SESSION #296 — FEATURE
 DONE: Built soil carbon baseline + projection (#145) — POST /api/farms/{id}/fields/{id}/carbon-baseline stores explicit SOC lab measurements (soc_percent, measurement_date, lab_method). GET /api/farms/{id}/fields/{id}/carbon-projection computes 5-year CO2e sequestration using 3.67 CO2:C ratio + 0.5 t C/ha/yr regen rate. Multiple baselines → uses latest. Confidence: dry_combustion=high, loss_on_ignition/wet_oxidation=medium, other=low. Also backfilled session #295 ghost (regen trajectory #150 + progress report #148 already committed). 13 new tests, 2796→2809 total.
 IMPACT: Impulsora deadline April 30 — carbon finance is their key metric. Projects quantify CO2e sequestration potential for grant reviewers. Confidence tiers make projections credible to auditors.

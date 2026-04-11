@@ -520,3 +520,9 @@ ACCOMPLISHED: Ghost recovery for #145 (soil carbon baseline). All 5 steps were p
 FAILED: Nothing — clean ghost recovery.
 RULE: [2026-04-11] Ghost sessions that modify tracked files (farms.py, db/models.py) AND create untracked files show as both M and ?? in git status. Stage ALL changed files in one commit — including the tracked modifications — or the commit will be missing imports and fail on the next checkout.
 | 2026-04-11 | 2809 | Soil carbon baseline + projection ghost recovery (#296) |
+
+### Session #297 Reflexion — 2026-04-11 (FEATURE — ghost recovery)
+ACCOMPLISHED: Ghost recovery for #144 (cooperative portfolio health). 10 tests passed first run, committed + pushed. Three consecutive ghost recoveries this session (#150, #145, #144) — all pre-written code, zero fixes needed.
+FAILED: Nothing.
+RULE: [2026-04-11] When a session produces multiple consecutive ghost recoveries with zero test failures, it means previous sessions were writing solid code but running out of context before the test+commit step. The primary reliability lever remains test-gating after each function — if tests ran mid-session, commits would happen before context exhaustion.
+| 2026-04-11 | 2819 | Cooperative portfolio health ghost recovery (#297) |

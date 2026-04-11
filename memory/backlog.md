@@ -8,13 +8,6 @@
 
 ---
 
-### 144. Multi-farm cooperative portfolio health
-- NEW: GET /api/cooperatives/{cooperative_id}/portfolio-health
-- Aggregate health across all member farms in a cooperative
-- Returns: `{cooperative_id, name, total_farms, total_fields, total_hectares, avg_health_score, fields_needing_attention, total_co2e_sequestered, economic_impact_mxn}`
-- Tests: cooperative with 2 farms, one healthy one critical → correct aggregation, empty cooperative → zeros, 404 unknown cooperative
-- WHY: FODECIJAL "ecosystem impact at cooperative scale" — shows platform scalability.
-
 ### 147. Field intervention timeline — chronological audit trail
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/timeline
 - Returns all events for a field in chronological order: health score recordings, NDVI measurements, treatments applied, alerts triggered
@@ -54,3 +47,4 @@
 - #150 completed (session #294 ghost recovery): Regen score trajectory at GET /api/farms/{id}/regen-trajectory. Monthly organic_pct + health → regen_score, trend improving/stable/declining. 10 tests, 2784 total.
 - #148 completed (session #294): Farm health progress report at GET /api/farms/{id}/progress-report. Midpoint split → health/NDVI/soil_pH delta per field, improved flag, farms_improved_pct. 12 tests, 2796 total.
 - #145 completed (session #296 ghost recovery): Soil carbon baseline + 5-year CO2e projection. POST /carbon-baseline + GET /carbon-projection. Confidence: dry_combustion=high, LOI=medium, other=low. 13 tests, 2809 total.
+- #144 completed (session #297 ghost recovery): Cooperative portfolio health at GET /api/cooperatives/{id}/portfolio-health. Aggregates health, CO2e, economic impact across all member farms. 10 tests, 2819 total.
