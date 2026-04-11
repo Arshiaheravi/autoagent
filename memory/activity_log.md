@@ -1,5 +1,11 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #281 — FEATURE
+
+DONE: Recovered ghost #135 (per-field treatment schedule, 7 tests, 2699 total) and completed ghost #136 (regen scorecard PDF, 5 tests, 2704 total). Both committed and pushed.
+IMPACT: Farmers get actionable 3-window treatment schedules in Spanish; FODECIJAL reviewers get printable PDF audit evidence for certification submissions.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/upcoming_treatments.py, src/cultivos/services/intelligence/upcoming_treatments.py, tests/test_upcoming_treatments.py, src/cultivos/api/regen_scorecard_export.py, src/cultivos/services/intelligence/regen_scorecard_pdf.py, tests/test_regen_scorecard_pdf.py
+
 ## 2026-04-11 — SESSION #280 — FEATURE
 DONE: Added per-field upcoming treatment schedule — GET /api/farms/{id}/fields/{id}/upcoming-treatments returns 3 windows (treatment_type, recommended_date, reason_es) based on crop growth stage + treatment history. 21-day minimum interval enforced. Degrades to generic schedule when no phenology. 7 tests, 2699 total.
 IMPACT: Actionable daily intelligence — farmer wakes up and sees "apply compost Friday, maize at floracion stage."

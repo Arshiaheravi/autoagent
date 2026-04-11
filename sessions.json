@@ -5239,7 +5239,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added seasonal yield forecast — farmers can now see AI-projected harvest kg per field with confidence rating based on field health and prior predictions",
+    "summary": "Added seasonal yield forecast \u2014 farmers can now see AI-projected harvest kg per field with confidence rating based on field health and prior predictions",
     "files": [
       "src/cultivos/api/farms.py",
       "src/cultivos/models/yield_forecast.py",
@@ -5263,7 +5263,7 @@
     "date": "2026-04-11",
     "time": "12:00",
     "type": "work",
-    "summary": "Added farm comparison endpoint and knowledge unified search — FODECIJAL reviewers can now compare farms side-by-side and search all agricultural knowledge in one query",
+    "summary": "Added farm comparison endpoint and knowledge unified search \u2014 FODECIJAL reviewers can now compare farms side-by-side and search all agricultural knowledge in one query",
     "files": [
       "src/cultivos/api/intel.py",
       "src/cultivos/models/farm_comparison.py",
@@ -5290,7 +5290,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added upcoming treatment schedule — farmers see their next 3 recommended treatment windows with Spanish explanations based on crop growth stage",
+    "summary": "Added upcoming treatment schedule \u2014 farmers see their next 3 recommended treatment windows with Spanish explanations based on crop growth stage",
     "files": [
       "src/cultivos/api/farms.py",
       "src/cultivos/models/upcoming_treatments.py",
@@ -5307,6 +5307,33 @@
       "checks": 0,
       "failures": 0,
       "notes": "Backend-only change"
+    }
+  },
+  {
+    "session": 281,
+    "date": "2026-04-11",
+    "time": "01:30",
+    "type": "work",
+    "summary": "Recovered two ghost tasks: per-field treatment schedule (3 windows of Spanish advice based on crop stage) and regen scorecard PDF export (printable grant audit evidence). Both committed and pushed.",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/upcoming_treatments.py",
+      "src/cultivos/services/intelligence/upcoming_treatments.py",
+      "tests/test_upcoming_treatments.py",
+      "src/cultivos/api/regen_scorecard_export.py",
+      "src/cultivos/services/intelligence/regen_scorecard_pdf.py",
+      "tests/test_regen_scorecard_pdf.py"
+    ],
+    "tests": {
+      "before": 2692,
+      "after": 2704,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only changes"
     }
   }
 ]

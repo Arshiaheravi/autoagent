@@ -150,6 +150,13 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #281 Reflexion — 2026-04-11
+ACCOMPLISHED: Built regen scorecard PDF export (#136) — GET /api/farms/{id}/regen-scorecard/export.pdf uses reportlab SimpleDocTemplate to produce per-field table + overall readiness. Added PDF route alongside CSV in regen_scorecard_export.py. 5 tests, first pass all green.
+FAILED: Backlog said "FPDF2 already in requirements" but requirements.txt has reportlab. Caught before coding by checking requirements.txt.
+RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Pattern: io.BytesIO + SimpleDocTemplate + doc.build(story) → buf.getvalue() → Response(content=bytes, media_type="application/pdf").
+
+| 2026-04-11 | 2704 | Regen scorecard PDF (#136, session #281) |
+
 ### Session #280 Reflexion — 2026-04-11
 ACCOMPLISHED: Built per-field upcoming treatment schedule (#135) — GET /api/farms/{farm_id}/fields/{field_id}/upcoming-treatments. Pure service composing compute_growth_stage() + TreatmentRecord latest query. 3 windows with treatment_type, recommended_date (ISO date), reason_es. Degrades to generic 30/60/90-day schedule when no phenology. 7 tests, first pass all green.
 FAILED: First draft used English stage names (germination/vegetative/flowering) — phenology.py uses Spanish (siembra/vegetativo/floracion). Caught by reading TypedDict before running tests. Zero test iterations wasted.
@@ -372,6 +379,10 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2646 | Harvest records + duplicate route fix (#273) |
 | 2026-04-11 | 2655 | Water use efficiency report (#274) |
 | 2026-04-11 | 2662 | Agronomist tips knowledge base (#277) |
+| 2026-04-11 | 2669 | Seasonal yield forecast (#278) |
+| 2026-04-11 | 2683 | Farm comparison + knowledge search (#279) |
+| 2026-04-11 | 2699 | Per-field treatment schedule (#135, session #281) |
+| 2026-04-11 | 2704 | Regen scorecard PDF export (#136, session #281) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -414,3 +425,8 @@ RULE: [2026-04-11] When recovering a ghost that has ORM + tests + Pydantic model
 ACCOMPLISHED: 3 techniques implemented + 1 backlogged. MCE crossover: budget-adaptive retry cap (at <30% context budget, doom-loop retry cap drops from 3 to 1). MCE crossover: file existence check for ghost detection (verify task files exist before concluding "not started"). AgentDevel non-regression gate (test count drop = BLOCKER same as red tests). Backlog task #137 (Jalisco farmer vocabulary). 7 new sources logged.
 FAILED: No failures — clean BRAIN session.
 RULE: [2026-04-11] Non-regression is as important as regression: if test count drops after your changes, treat it as a failing test. A task that adds 5 tests but silently deletes 3 is net negative. Check count_after >= count_before before committing. (Source: AgentDevel arxiv 2601.04620 — flip-centered gating)
+
+### Session #281 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Recovered two ghost tasks (#135 per-field treatment schedule + #136 regen scorecard PDF). Both had all code pre-written by previous ghost sessions. Ran target tests → all green. Full suite 2699 → 2704. Both committed and pushed.
+FAILED: Nothing — both ghost recoveries were clean. All code was pre-written, only needed test confirmation + commit.
+RULE: [2026-04-11] Multiple ghost tasks can queue up in the same session. After committing one ghost recovery, check current_task.md AGAIN before logging — it may already contain a second in-progress ghost that also has pre-written code. The recovery pattern is the same: read files → run tests → commit. Don't assume one ghost is the only ghost.

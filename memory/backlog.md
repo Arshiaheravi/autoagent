@@ -8,14 +8,6 @@
 
 ---
 
-### 136. Regen scorecard PDF report
-- NEW endpoint: GET /api/farms/{farm_id}/regen-scorecard/export.pdf — PDF version of the regenerative scorecard with farm name, date, per-field metrics (organic_pct, SOC trend, synthetic inputs avoided, biodiversity score), overall readiness percentage
-- Uses FPDF2 (already in requirements). Pure service wrapping existing regen_scorecard service.
-- Tests: returns bytes with content-type application/pdf, unknown farm → 404, empty farm → PDF with zero-value rows
-- WHY: FODECIJAL certification bodies need printable audit evidence, not just CSV. PDF is expected format for grant submissions.
-
----
-
 ### 137. Farmer vocabulary database — local Jalisco speech patterns
 - NEW: Add a `farmer_vocabulary` seed table with 30+ common phrases Jalisco farmers use to describe crop problems (e.g. "se está amarillando" for yellowing, "tiene plaga" for pest, "se secó la punta" for tip blight, "le falta agua" for drought stress)
 - GET /api/knowledge/farmer-vocabulary?crop=&symptom= — returns matching entries with formal_term_es, likely_cause, and recommended_action
@@ -39,4 +31,6 @@
 - #129 completed (session #274): Water use efficiency at GET /api/farms/{id}/fields/{id}/water-efficiency. 9 tests, 2655 total.
 - #130 completed (session #276 ghost): Agronomist tips knowledge base at GET /api/knowledge/agronomist-tips. 16 tips seeded, 7 tests, 2662 total.
 - #132 completed (session #278): Seasonal yield forecast at GET /api/farms/{id}/yield-forecast. 7 tests, 2669 total.
+- #135 completed (session #281): Per-field treatment schedule at GET /api/farms/{id}/fields/{id}/upcoming-treatments. 7 tests, 2699 total.
+- #136 completed (session #281): Regen scorecard PDF at GET /api/farms/{id}/regen-scorecard/export.pdf. 5 tests, 2704 total.
 - #114, #116, #119 removed — already implemented.
