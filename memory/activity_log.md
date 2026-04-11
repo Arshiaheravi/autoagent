@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #294 — META
+IMPROVED: Added session #292 reflexion + test count row (2774) to knowledge.md. Updated NORTH_STAR.md test count 2765→2774 and session reference #291→#292. Reordered backlog to put #145 (soil carbon/Impulsora) first — Impulsora deadline is April 30, 2026, one week earlier than FODECIJAL.
+PATTERNS FOUND: Session #292 completed a clean WORK session but its reflexion and test count row were not written to knowledge.md. NORTH_STAR.md was one session stale. Backlog had #144 (cooperative health, FODECIJAL) before #145 (carbon baseline, Impulsora April 30) despite Impulsora having the earlier deadline.
+PREDICTED IMPACT: Next WORK session picks #145 (carbon baseline) correctly given the April 30 deadline. Knowledge.md reflexion history is continuous through session #292.
+
 ## 2026-04-11 — SESSION #293 — META
 IMPROVED: Backfilled missing test count entries for sessions #289-#291 (2749, 2757, 2765) in knowledge.md inline table and bottom Test Suite History table. Removed duplicate #149 note in backlog.md. Pruned knowledge.md from ~14.9K to ~13.3K tokens by compressing old ACCOMPLISHED/FAILED text from sessions #242-#258 into rule-only archive blocks.
 PATTERNS FOUND: Sessions #289-#291 completed clean WORK sessions without logging their test counts to knowledge.md. Backlog had duplicate #149 note. Knowledge.md was approaching the 15K prune threshold.

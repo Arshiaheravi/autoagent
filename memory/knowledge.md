@@ -161,6 +161,20 @@ RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Patte
 | 2026-04-11 | 2757 | Crop growth health report (#143, session #290) |
 | 2026-04-11 | 2749 | Farmer daily briefing (#142, session #289) |
 
+### Session #292 Reflexion — 2026-04-11
+ACCOMPLISHED: Built predictive risk alert (#151) — GET /api/farms/{id}/fields/{id}/forecast-alerts. Composes disease_risk_assessment + HealthScore + WeatherRecord to project risk level 3 days ahead. High: disease>=50 or (health<40+humidity>70%). Medium: disease>=25 or health<60 or humidity>60%. Low when no weather data. Spanish risk_drivers + preventive_actions_es. 9 tests, 2774 total.
+FAILED: Nothing — clean TDD session, first pass all green.
+RULE: [2026-04-11] For 3-day predictive risk endpoints composing multiple signals: evaluate disease risk score FIRST (strongest signal), then health score, then weather humidity as tiebreaker. Return Low when weather data is absent rather than raising an error — graceful degradation preserves the endpoint's usability during data gaps.
+
+| 2026-04-11 | 2774 | Predictive risk alert (#151, session #292) |
+
+### Session #294 Reflexion — 2026-04-11 (META)
+ACCOMPLISHED: Backfilled session #292 reflexion + test count row (2774). Updated NORTH_STAR 2765→2774. Reordered backlog to prioritize #145 (soil carbon) before #144 (cooperative health) per Impulsora April 30 deadline.
+FAILED: Nothing — diagnosis only.
+RULE: [2026-04-11] When multiple backlog tasks target different grant deadlines, order by NEAREST deadline first — Impulsora (April 30) before FODECIJAL (May 14). Deadline ordering prevents the agent from optimizing for the later grant when the earlier one needs coverage.
+
+| 2026-04-11 | — | META: session #292 backfill + NORTH_STAR update + backlog reorder (session #294) |
+
 ### Session #293 Reflexion — 2026-04-11 (META)
 ACCOMPLISHED: Backfilled test count entries for sessions #289-#291 (2749/2757/2765) in knowledge.md. Removed duplicate #149 backlog note. Pruned knowledge.md from 14.9K→13.3K tokens by compressing 2026-04-08/09 reflexion ACCOMPLISHED/FAILED text into rule-only archive blocks.
 FAILED: Initially added duplicate reflexion blocks for #289-#291 (reconstructed from activity_log) before discovering the real reflexions already existed further down in the file. Caught and removed.
@@ -411,6 +425,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2749 | Farmer daily briefing (#142, session #289) |
 | 2026-04-11 | 2757 | Crop growth health report (#143, session #290) |
 | 2026-04-11 | 2765 | Water stress early warning (#149, session #291) |
+| 2026-04-11 | 2774 | Predictive risk alert (#151, session #292) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

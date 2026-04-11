@@ -8,20 +8,20 @@
 
 ---
 
-### 144. Multi-farm cooperative portfolio health
-- NEW: GET /api/cooperatives/{cooperative_id}/portfolio-health
-- Aggregate health across all member farms in a cooperative
-- Returns: `{cooperative_id, name, total_farms, total_fields, total_hectares, avg_health_score, fields_needing_attention, total_co2e_sequestered, economic_impact_mxn}`
-- Tests: cooperative with 2 farms, one healthy one critical → correct aggregation, empty cooperative → zeros, 404 unknown cooperative
-- WHY: FODECIJAL "ecosystem impact at cooperative scale" — shows platform scalability.
-
-### 145. Soil carbon baseline and projection
+### 145. Soil carbon baseline and projection  ⚡ IMPULSORA DEADLINE: April 30
 - NEW: POST /api/farms/{farm_id}/fields/{field_id}/carbon-baseline — record initial SOC measurement
 - GET /api/farms/{farm_id}/fields/{field_id}/carbon-projection — compute 5-year CO2e sequestration potential
 - POST input: `{soc_percent: float, measurement_date: str, lab_method: str}`
 - GET returns: `{baseline_soc_pct, hectares, current_co2e_t, projected_5yr_co2e_t, sequestration_rate_t_per_yr, confidence: high|medium|low}`
 - Tests: baseline stored + retrieved, projection math correct (3.67 CO2/C ratio), multiple baselines → uses latest
 - WHY: Carbon finance is Impulsora's key metric. Projects quantify climate impact for grant reviewers.
+
+### 144. Multi-farm cooperative portfolio health
+- NEW: GET /api/cooperatives/{cooperative_id}/portfolio-health
+- Aggregate health across all member farms in a cooperative
+- Returns: `{cooperative_id, name, total_farms, total_fields, total_hectares, avg_health_score, fields_needing_attention, total_co2e_sequestered, economic_impact_mxn}`
+- Tests: cooperative with 2 farms, one healthy one critical → correct aggregation, empty cooperative → zeros, 404 unknown cooperative
+- WHY: FODECIJAL "ecosystem impact at cooperative scale" — shows platform scalability.
 
 ### 147. Field intervention timeline — chronological audit trail
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/timeline
@@ -70,4 +70,6 @@
 - #142 completed (session #289): Farmer daily briefing at GET /api/farms/{id}/daily-briefing. Composes field priority + weather + upcoming treatments. 8 tests, 2749 total.
 - #143 completed (session #290): Crop growth health report at GET /api/farms/{id}/fields/{id}/growth-report. Phenology + HealthScore → health_vs_expected ratio, on_track, lag_days, Spanish recommendations. 8 tests, 2757 total.
 - #149 completed (session #291): Water stress early warning at GET /api/farms/{id}/fields/{id}/water-stress. Soil moisture + thermal stress + weather → urgency_level (none/low/moderate/severe). 8 tests, 2765 total.
+- #146 removed — GET /api/farms/{id}/economic-impact already implemented in economics.py.
+- #151 completed (session #292): Predictive risk alert at GET /api/farms/{id}/fields/{id}/forecast-alerts. Composes disease risk + HealthScore + weather → projected_risk_level 3 days ahead. 9 tests, 2774 total.
 - #114, #116, #119 removed — already implemented.
