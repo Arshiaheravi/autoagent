@@ -99,59 +99,88 @@ def send_with_buttons(text: str, buttons: list[list[dict]]) -> bool:
 
 
 def notify(message: str, project: str = "", agent: str = "") -> bool:
-    """Send a status notification to Seb."""
-    prefix = ""
-    if project:
-        prefix += f"<b>[{project}]</b> "
-    if agent:
-        prefix += f"<i>({agent})</i> "
-    return _send(f"{prefix}{message}") is not None
+    """Send a status notification — filtered and rewritten before sending."""
+    raw = f"[{project}] ({agent}) {message}" if project else message
+    try:
+        from notification_filter import classify, rewrite_immediate, queue_for_digest
+        tier = classify("notify", raw)
+        if tier == "silent":
+            return True
+        if tier == "batch":
+            queue_for_digest("notify", raw, summary=f"{project}: {message[:100]}" if project else message[:100])
+            return True
+        # immediate — rewrite and send
+        human = rewrite_immediate("notify", raw)
+        return _send(human) is not None
+    except Exception:
+        return _send(raw[:500]) is not None
 
 
 def escalate(issue: str, project: str = "", agent: str = "") -> bool:
-    """Send an urgent alert that needs human decision."""
-    prefix = "🚨 <b>ESCALATION</b>\n"
-    if project:
-        prefix += f"Project: <b>{project}</b>\n"
-    if agent:
-        prefix += f"Agent: <i>{agent}</i>\n"
-    return _send(f"{prefix}\n{issue}\n\n<i>Reply to this message to respond.</i>") is not None
+    """Send an urgent alert — always immediate, always rewritten."""
+    raw = f"{project}: {issue}" if project else issue
+    try:
+        from notification_filter import rewrite_immediate
+        human = rewrite_immediate("escalate", raw)
+        return _send(f"Needs your attention — {human}\n\n<i>Reply to respond.</i>") is not None
+    except Exception:
+        return _send(f"Escalation — {raw}\n\n<i>Reply to respond.</i>") is not None
 
 
 def share_insight(insight: str, project: str = "", agent: str = "") -> bool:
-    """Share an idea or observation (round table contribution)."""
-    prefix = "💡 <b>INSIGHT</b>\n"
-    if project:
-        prefix += f"From: <b>{project}</b>"
-    if agent:
-        prefix += f" / <i>{agent}</i>"
-    return _send(f"{prefix}\n\n{insight}") is not None
+    """Queue an insight for the digest — never spams in real time."""
+    raw = f"{project}: {insight}" if project else insight
+    try:
+        from notification_filter import queue_for_digest
+        queue_for_digest("insight", raw, summary=raw[:120])
+    except Exception:
+        pass
+    return True
 
 
 def session_complete(project: str, session_num: int, session_type: str,
                      success: bool, agent: str = "", summary: str = "",
                      screenshot_path: str = "") -> bool:
-    """Notify that a session finished. Optionally attach screenshot."""
-    icon = "✅" if success else "❌"
-    agent_str = f" [{agent}]" if agent else ""
-    text = (
-        f"{icon} <b>{project}</b> — Session #{session_num} ({session_type}){agent_str}\n"
-        f"{summary[:200] if summary else 'Completed.'}"
-    )
-    _send(text)
-    # Send screenshot if available
-    if screenshot_path:
-        send_photo(screenshot_path, f"Visual: {project} after session #{session_num}")
+    """Notify session completion — failures go immediately, successes go to digest."""
+    raw = f"{project} session #{session_num} ({session_type}) agent={agent} — {summary or 'done'}"
+    try:
+        from notification_filter import classify, rewrite_immediate, queue_for_digest
+        tier = classify("session", raw)
+        if tier == "silent":
+            return True
+        if tier == "batch":
+            queue_for_digest(
+                "session", raw,
+                summary=f"{project}: {'shipped' if success else 'failed'} — {(summary or '')[:80]}"
+            )
+            return True
+        # immediate (failure)
+        human = rewrite_immediate("session", raw)
+        _send(human)
+    except Exception:
+        icon = "✅" if success else "❌"
+        _send(f"{icon} {project} #{session_num} — {summary[:150] if summary else 'done'}")
+
+    # Screenshot only on failures or explicit request — not every session
+    if screenshot_path and not success:
+        send_photo(screenshot_path, f"{project} session #{session_num}")
     return True
 
 
 def deploy_status(project: str, status: str, url: str = "") -> bool:
-    """Notify deploy status."""
-    icon = "🚀" if status == "SUCCESS" else "💥" if status == "FAILED" else "🔄"
-    text = f"{icon} <b>{project}</b> deploy: {status}"
-    if url:
-        text += f"\n{url}"
-    return _send(text) is not None
+    """Notify deploy status — failures immediate, successes batched."""
+    raw = f"{project} deploy {status}{' — ' + url if url else ''}"
+    try:
+        from notification_filter import classify, rewrite_immediate, queue_for_digest
+        tier = classify("deploy", raw)
+        if tier == "batch":
+            queue_for_digest("deploy", raw, summary=raw[:100])
+            return True
+        human = rewrite_immediate("deploy", raw)
+        return _send(human) is not None
+    except Exception:
+        icon = "🚀" if status == "SUCCESS" else "💥"
+        return _send(f"{icon} {project} deploy: {status}") is not None
 
 
 # ── Ask & Wait for Reply ──────────────────────────────────────────

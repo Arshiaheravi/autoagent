@@ -9,6 +9,7 @@ Read this first to find the right skill file before starting any task.
 | Every session — agent meta-rules | `agent-patterns.md` | Failure modes, planning, verification contract, self-critique |
 | Every session — code quality | `clean-architecture.md` | Import style, models, health probes, rate limiting, config, logging, tier enforcement (from PolyEdge) |
 | Every session — accuracy | `quality-standards.md` | Two-commit TDD proof, behavioral test assertions, META validation, scope declaration |
+| End-to-end product features, UX + architecture decisions, council debate | `elite-product-council.md` | Shared quality bar, implementation sequence, debate protocol, polish checklist |
 | Writing Python backend code | `coding.md` | Evidence-first, minimal change, route/service/model patterns |
 | Debugging a bug or test failure | `debugging.md` | 5-step systematic process: read → reproduce → isolate → fix → verify |
 | Security review / input validation | `security.md` | OWASP checklist, SQL injection, secrets, admin auth, user input |
@@ -20,6 +21,7 @@ Read this first to find the right skill file before starting any task.
 | Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
 | UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns, anti-AI-slop principles |
 | Building Claude API features | `claude_api.md` | Model selection, streaming, tool use, common pitfalls |
+| Article/screenshot distillation via Telegram | `elite-product-council.md` → see engine/article_distiller.py | Send text or photo to bot → Claude distills and files to brain/distilled.md |
 | Pre-commit quality audit | `audit.md` | 8-person virtual senior dev team review — security, UX, performance, compliance |
 | Excel / spreadsheet output | `xlsx.md` | openpyxl formulas, pandas export, financial color coding, zero error rules |
 | PDF generation or reading | `pdf.md` | pypdf merge/split, pdfplumber extract, reportlab create, FileResponse return |
