@@ -342,4 +342,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 
 **Agent code churn** (GitClear 2024, arxiv 2604.00917): AI-generated code has 41% higher churn than human code. Code churn rose from 3.1% (2020) to 5.7% (2024) with AI assistance. Implication: cultivOS test suite is our quality gate — 2560+ tests catching agent-generated regressions is a competitive advantage for grant reviewers (shows scientific rigor).
 
-
+### Session #271 Reflexion — 2026-04-10 (META)
+ACCOMPLISHED: Fixed PROJECT.md autoagent branch (master→V2). Updated NORTH_STAR test count 2632→2637. Replenished backlog with 5 new tasks (#132-#136). Added ghost cross-reference check to PROMPT.md step 1.5.
+FAILED: Nothing — diagnosis only.
+RULE: [2026-04-10] PROJECT.md and PROMPT.md must stay in sync on autoagent branch name. When a conflict is found, trust the running `git branch --show-current` output, not the docs. PROJECT.md is updated less frequently and drifts.

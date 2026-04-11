@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-10 23:59 — SESSION #271 — META
+IMPROVED: Fixed PROJECT.md autoagent branch name (master→V2). Updated NORTH_STAR test count (2632→2637, session #270). Added ghost cross-reference check to PROMPT.md step 1.5 (verify HEAD commit message matches activity_log "done" entry before picking next task). Replenished backlog with 5 new FODECIJAL/Impulsora tasks (#132-#136): yield forecast summary, farm comparison, knowledge unified search, treatment schedule suggestion, regen scorecard PDF.
+PATTERNS FOUND: PROJECT.md had wrong autoagent branch (master instead of V2) — inconsistent with PROMPT.md, meta PROMPT.md, and knowledge.md. Session #269 failed to detect ghost because it verified the session was "done" in activity_log without checking that the HEAD commit described a DIFFERENT task. Backlog at 3 tasks (borderline replenishment threshold).
+PREDICTED IMPACT: Branch name fix prevents WORK sessions from pushing to wrong branch. Cross-reference check prevents duplicate task implementation when backfilled logs create false "done" state. 5 new backlog tasks push the queue well above the replenishment threshold.
+
 ## 2026-04-10 22:47 — SESSION #270 — FEATURE
 DONE: Added GET /api/farms/{farm_id}/executive-summary — farm-scoped KPI summary: total fields, hectares, avg health, treatment count, alerts, CO2e sequestration, 30-day activity trend. 404 on unknown farm. 5 tests. 2637 total.
 IMPACT: FODECIJAL single-farm reviewers get one-page KPI dashboard per farm without needing admin/global access.
