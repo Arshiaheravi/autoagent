@@ -1,8 +1,9 @@
 # Activity Log
 
 ## 2026-04-11 — SESSION #296 — FEATURE
-DONE: Ghost recovery for #145 (soil carbon baseline + projection). Previous session wrote all 5 implementation steps (ORM model CarbonBaseline, Pydantic models CarbonBaselineIn/Out/ProjectionOut, service compute_carbon_projection, routes POST /carbon-baseline + GET /carbon-projection) but never ran tests or committed. 13 tests all pass. 2796→2809 total.
-IMPACT: Impulsora carbon finance key metric — POST records SOC lab measurement, GET projects 5-year CO2e sequestration using 3.67 CO2:C ratio and 0.5 t C/ha/yr regen rate. Confidence tiers (dry_combustion=high, LOI/wet_oxidation=medium, other=low) make projections credible to grant reviewers.
+DONE: Built soil carbon baseline + projection (#145) — POST /api/farms/{id}/fields/{id}/carbon-baseline stores explicit SOC lab measurements (soc_percent, measurement_date, lab_method). GET /api/farms/{id}/fields/{id}/carbon-projection computes 5-year CO2e sequestration using 3.67 CO2:C ratio + 0.5 t C/ha/yr regen rate. Multiple baselines → uses latest. Confidence: dry_combustion=high, loss_on_ignition/wet_oxidation=medium, other=low. Also backfilled session #295 ghost (regen trajectory #150 + progress report #148 already committed). 13 new tests, 2796→2809 total.
+IMPACT: Impulsora deadline April 30 — carbon finance is their key metric. Projects quantify CO2e sequestration potential for grant reviewers. Confidence tiers make projections credible to auditors.
+FILES: src/cultivos/db/models.py, src/cultivos/models/carbon_baseline.py, src/cultivos/services/intelligence/carbon.py, src/cultivos/api/farms.py, tests/test_carbon_baseline.py
 FILES: src/cultivos/api/farms.py, src/cultivos/db/models.py, src/cultivos/services/intelligence/carbon.py, src/cultivos/models/carbon_baseline.py, tests/test_carbon_baseline.py
 
 ## 2026-04-11 — SESSION #295 — FEATURE

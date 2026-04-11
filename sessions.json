@@ -5606,5 +5606,15 @@
       "failures": 0,
       "notes": "Backend-only endpoints"
     }
+  },
+  {
+    "session": 296,
+    "date": "2026-04-11",
+    "time": "04:32",
+    "type": "work",
+    "summary": "Added soil carbon baseline recording and 5-year CO2e projection — farmers can now log SOC measurements from lab tests and see how much carbon their field could sequester under regenerative practices",
+    "files": ["src/cultivos/db/models.py", "src/cultivos/models/carbon_baseline.py", "src/cultivos/services/intelligence/carbon.py", "src/cultivos/api/farms.py", "tests/test_carbon_baseline.py"],
+    "tests": {"before": 2796, "after": 2809, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend-only endpoints"}
   }
 ]
