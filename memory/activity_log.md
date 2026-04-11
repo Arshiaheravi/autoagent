@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #279 — FEATURE
+DONE: Recovered ghost #133 (farm comparison, 14 tests pass) — committed. Then recovered ghost #134 (knowledge unified search endpoint already implemented in knowledge.py). GET /api/knowledge/search?q=&limit= searches ancestral methods + fertilizers + agronomist tips case-insensitively, returns {type, id, name, summary}, exact name matches ranked first. 9 tests. 2683 total.
+IMPACT: FODECIJAL demo can retrieve any piece of agricultural knowledge in one query — consolidates 3 fragmented knowledge endpoints. Farm comparison lets reviewers do side-by-side KPI comparison across farms.
+FILES: src/cultivos/api/intel.py, src/cultivos/models/farm_comparison.py, src/cultivos/services/intelligence/comparison.py, tests/test_farm_comparison.py, tests/test_farm_comparison_new.py, src/cultivos/api/knowledge.py, tests/test_knowledge_search.py
+
 ## 2026-04-11 — SESSION #278 — FEATURE
 DONE: Added seasonal yield forecast — GET /api/farms/{farm_id}/yield-forecast returns per-field projected_yield_kg + confidence tier (high/medium/low) based on health score + PredictionSnapshot. Pure service composing existing predict_yield(). Graceful fallback when health data missing. 7 tests, 2669 total.
 IMPACT: FODECIJAL key deliverable — "AI predicts yield, farm records confirm it." Closes the loop between Cerebro AI and real outcomes.

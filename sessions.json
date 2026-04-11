@@ -5257,5 +5257,32 @@
       "failures": 0,
       "notes": "Backend-only change"
     }
+  },
+  {
+    "session": 279,
+    "date": "2026-04-11",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Added farm comparison endpoint and knowledge unified search — FODECIJAL reviewers can now compare farms side-by-side and search all agricultural knowledge in one query",
+    "files": [
+      "src/cultivos/api/intel.py",
+      "src/cultivos/models/farm_comparison.py",
+      "src/cultivos/services/intelligence/comparison.py",
+      "tests/test_farm_comparison.py",
+      "tests/test_farm_comparison_new.py",
+      "src/cultivos/api/knowledge.py",
+      "tests/test_knowledge_search.py"
+    ],
+    "tests": {
+      "before": 2669,
+      "after": 2692,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only changes"
+    }
   }
 ]

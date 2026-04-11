@@ -8,18 +8,6 @@
 
 ---
 
-### 133. Farm comparison endpoint
-- NEW endpoint: GET /api/intel/farms/compare?farm_ids=1,2,3 — return side-by-side comparison of farms on: avg_health, total_hectares, treatment_count, co2e_sequestered, organic_pct, certification_readiness score
-- Batch fetch, no new ORM. Returns list ordered by farm_id input order. Unknown farm IDs return null rows (not 404).
-- Tests: two farms compared, unknown ID returns null row, empty farm_ids returns empty list, co2e from SOC formula matches executive-summary
-- WHY: Grant reviewers want to compare enrolled farms. FODECIJAL panel: "show me farm A vs B performance."
-
-### 134. Knowledge base unified search
-- NEW endpoint: GET /api/knowledge/search?q=erosion&limit=20 — full-text search across ancestral methods, organic fertilizers, agronomist tips (once #130 is done). Case-insensitive substring match on name + description + tags.
-- Pure DB query. No new ORM. Returns list of {type, id, name, summary} sorted by relevance (exact name match first).
-- Tests: query matches ancestral method, query matches fertilizer, empty query returns all (limited), unknown term returns empty not 404
-- WHY: FODECIJAL demo: "the AI can retrieve any piece of agricultural knowledge in one query." Consolidates 3 fragmented knowledge endpoints.
-
 ### 135. Per-field treatment schedule suggestion
 - NEW endpoint: GET /api/farms/{farm_id}/fields/{field_id}/upcoming-treatments — combines last TreatmentRecord date + crop phenology stage + weather forecast → suggests next 3 treatment windows with treatment_type, recommended_date, reason_es
 - Pure service. Degrade if no forecast or phenology data.

@@ -156,6 +156,12 @@ FAILED: Nothing — clean first pass.
 RULE: [2026-04-11] When composing existing yield_model.predict_yield(), the `total_kg` field already accounts for hectares — pass it directly as projected_yield_kg (don't divide by hectares again).
 
 | 2026-04-11 | 2669 | Seasonal yield forecast (#132, session #278) |
+| 2026-04-11 | 2692 | Farm comparison + knowledge unified search (#133/#134, session #279) |
+
+### Session #279 Reflexion — 2026-04-11
+ACCOMPLISHED: Recovered ghost session for farm comparison (#133) — 14 tests passed. Committed farm comparison (models, service, route, tests). Then implemented knowledge unified search (#134) — GET /api/knowledge/search?q=&limit= cross-searching ancestral methods, fertilizers, and agronomist tips.
+FAILED: test_knowledge_search.py was left untracked by ghost session without implementation — caught by full test run showing 9 failures all in that file.
+RULE: [2026-04-11] Ghost sessions sometimes write test files for MULTIPLE tasks at once. When recovering from a ghost, grep untracked test files for the current task name — `test_knowledge_search.py` may be for task N+1. Run `pytest [specific test file]` to distinguish per-task pass/fail from the full suite red state.
 
 ### Session #277 Reflexion — 2026-04-11
 ACCOMPLISHED: Detected ghost session #276 (agronomist tips #130 already committed as d928921). Backfilled activity_log, sessions.json, done.md, cleared current_task.md, updated NORTH_STAR test count 2655→2662. 7 tests pass. Proceeding to task #132 (yield forecast summary).
