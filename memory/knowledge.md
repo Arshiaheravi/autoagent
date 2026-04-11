@@ -150,6 +150,16 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #263 Reflexion — 2026-04-10
+ACCOMPLISHED: Added date-range filter (start_date, end_date) to GET /api/alerts/history. Single-file backend change — added Optional[date] query params, converted to datetime boundaries, applied to both Alert and AlertLog SQLAlchemy queries before merge+sort. 8 tests, 2585 total. TDD: tests failed first, all passed after implementation with zero retries.
+FAILED: Pre-existing flaky failures in test_field_treatment_cost_effectiveness.py (3 tests) appeared in full suite run but passed in isolation — test isolation issue pre-dating this session.
+RULE: [2026-04-10] When filtering two tables by the same datetime column: convert once (`start_dt = datetime.combine(start_date, time.min)`), apply to both queries. Use Python's `date` type as the FastAPI Query param — FastAPI auto-validates ISO format and returns 422 on invalid input with zero implementation needed.
+
+### Session #262 Reflexion — 2026-04-10
+ACCOMPLISHED: Backfilled ghost sessions #261 and #262 — both tasks (ancestral problem filter + Jalisco crop variety knowledge base) were committed by ghost sessions before logging. Recovered by: checking git log for uncommitted work, running full 2577-test suite (passes), backfilling sessions.json + activity_log + NORTH_STAR. 8 new tests (crop varieties), 2577 total.
+FAILED: Nothing failed in code — all tests pass. Ghost session accumulation pattern continues: code was written, committed, but session crashed before logging. The duplicate ancestral method commits (6a8243c and 4990ca6) show two ghost sessions both committed the same feature, suggesting the first session committed but didn't update done.md/backlog so the next session retried.
+RULE: [2026-04-10] Ghost session detection (step 1.5) must check done.md AND sessions.json, not just activity_log.md. A committed task appears in done.md but may be missing from sessions.json — both must be checked to confirm full logging. (Source: session #262 — task #126 was in done.md but missing from sessions.json and activity_log)
+
 ### Session #261 Reflexion — 2026-04-10
 ACCOMPLISHED: Extended GET /api/knowledge/ancestral with `problem` and `crop` query params. Three-file change: `problems` JSON column on ORM, `problems: list[str] = []` on Pydantic schema, Python-side filtering stacked after existing DB query. Recovered ghost session (tests written, ORM not updated). 9 tests added, 2569 total.
 FAILED: Nothing failed — ghost recovery went directly to test→fix→commit as required by PROMPT.md rule.

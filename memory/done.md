@@ -1,7 +1,9 @@
 # Done
 
 ## 2026-04-10
+- **[SESSION #263] Alert audit trail date-range filter (#117)** — Added start_date + end_date query params (ISO date, FastAPI-validated to 422 on bad format) to GET /api/alerts/history. Filters both Alert (SMS) and AlertLog (system) tables by created_at. Combines with existing farm_id/type/severity filters. Frontend historial-alertas already had date pickers — now backed by server-side filtering. 8 tests, 2585 total.
 - **[SESSION #261] Ancestral method recommendation by problem (#123)** — Added `problem` and `crop` query params to GET /api/knowledge/ancestral; `problems` JSON column on AncestralMethod ORM; case-insensitive Python-side filtering stacks with existing region/type params. TEK knowledge base is now fully searchable by agricultural problem. 9 tests, 2569 total.
+- **[SESSION #261] Jalisco/LATAM crop variety knowledge base (#126)** — CropVariety ORM + Pydantic schema + seeds for criollo maiz, blue agave, negro de Jamapa frijol, chiltepín chile, jitomate bola. GET /api/knowledge/crops/{crop}/varieties returns region/altitude/water/disease profile. cultivOS now knows local Jalisco varieties, not just generic Western crops. 8 tests, 2577 total.
 
 ## 2026-04-09
 - **[SESSION #258] Per-field prediction accuracy at /api/farms/{id}/fields/{id}/predictions/accuracy** — MAPE + resolved/pending counts + per-type breakdown + recent snapshot list scoped to one field. Mirrors global /api/intel/prediction-accuracy but filtered to a single field so reviewers audit per-farm AI validation. 7 tests, 2539 total. Also removed 3 already-implemented backlog duplicates (114/116/119) and replenished with 5 new tasks.

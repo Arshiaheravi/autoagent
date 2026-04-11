@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-10 21:30 — SESSION #263 — FEATURE
+DONE: Added start_date + end_date query params to GET /api/alerts/history — date-range filtering on both Alert (SMS) and AlertLog (system) tables. FastAPI date type auto-validates format, returns 422 on invalid input. Combines with existing farm_id/type/severity filters. Frontend historial-alertas already had date pickers; backend now backs them server-side for audit-grade accuracy.
+IMPACT: FODECIJAL reviewers can scope audit trails to a specific time window (e.g. "show all alerts during the planting season"). Programmatic audit queries now possible for certification bodies.
+FILES: src/cultivos/api/alert_history.py, tests/test_alert_history_daterange.py
+
+## 2026-04-10 20:28 — SESSION #262 — FEATURE
+DONE: Added Jalisco/LATAM crop variety knowledge base — CropVariety ORM + Pydantic schema + 17 local varieties seeded across 5 crops (maiz, agave, frijol, chile, tomate). GET /api/knowledge/crops/{crop}/varieties returns per-variety region, altitude, water needs, and disease profile. Case-insensitive crop lookup, 404 on unknown crop.
+IMPACT: FODECIJAL differentiator: cultivOS knows local Jalisco varieties (Maiz Azul Criollo, Agave Azul Weber, Negro de Jamapa, chiltepín, jitomate bola) — generic Western AI models fail here because they lack this hyperlocal knowledge.
+FILES: src/cultivos/db/models.py, src/cultivos/models/crop_variety.py, src/cultivos/api/knowledge.py, src/cultivos/db/seeds.py, tests/test_crop_varieties.py
+
 ## 2026-04-10 12:00 — SESSION #261 — FEATURE
 DONE: Extended GET /api/knowledge/ancestral with `problem` and `crop` query params — ancestral methods now searchable by the agricultural problem they address (e.g. erosion, compaction, drought) and by compatible crop. Added `problems` JSON column to AncestralMethod ORM and Pydantic schema. Recovered ghost session (tests already written, ORM/endpoint not yet updated).
 IMPACT: FODECIJAL narrative: "TEK is queryable intelligence, not a PDF" — reviewers and the AI can now fetch relevant ancestral methods by problem type in one API call.
