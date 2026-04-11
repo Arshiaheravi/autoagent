@@ -35,6 +35,8 @@
 - Tests: month=6 → temporal practices, month=12 → secas practices, crop_type filter, empty result, missing month → 400
 - WHY: FODECIJAL ancestral knowledge integration — "what traditional practice should this farmer do THIS month?" Links TEK to actionable timing.
 
+- #162 completed (session #307): Field micro-climate summary at GET /api/farms/{farm_id}/fields/{field_id}/microclimate. Last 7 days WeatherRecord aggregation: avg/max/min temp, rainfall, humidity, wind, frost_risk_days. 8 tests, 2905→2913 total.
+
 ### 162. Field micro-climate summary
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/microclimate
 - Aggregate last 7 days of WeatherRecord: avg_temp, max_temp, min_temp, total_rainfall, avg_humidity, avg_wind_speed, frost_risk (min_temp < 4°C count)

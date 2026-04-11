@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #307 — WORK (continued x2)
+DONE: Built field micro-climate summary (#162) — GET /api/farms/{farm_id}/fields/{field_id}/microclimate. Aggregates last 7 days WeatherRecord (farm-level) for the field's farm. avg/max/min temp, total rainfall, avg humidity/wind, frost_risk_days (temp < 4°C). Spanish summary. Graceful empty when no data. 8 tests, 2905→2913 total. FODECIJAL sprint backlog now empty (#158-162 all done).
+IMPACT: FODECIJAL local intelligence — per-field micro-climate insight. Completes all 5 FODECIJAL sprint tasks.
+FILES: src/cultivos/models/field_microclimate.py, src/cultivos/services/intelligence/field_microclimate.py, src/cultivos/api/farms.py, tests/test_field_microclimate.py
+
 ## 2026-04-11 — SESSION #307 — WORK (continued)
 DONE: Built TEK practice seasonal calendar (#161) — GET /api/knowledge/tek-calendar?month=&crop_type=. Adds 3 new nullable fields to AncestralMethod ORM (applicable_months JSON, timing_rationale Text, ecological_benefit Integer). Seeds 4 methods with seasonal timing data. Python-side filter (JSON portability). Results sorted by ecological_benefit DESC. 7 tests. Full regression suite confirmed 2891 clean baseline. 2898→2905 total.
 IMPACT: FODECIJAL ancestral knowledge integration — "what traditional practice should this farmer do THIS month?" Links TEK to actionable seasonal timing.
