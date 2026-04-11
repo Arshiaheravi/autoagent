@@ -598,6 +598,12 @@ RULE: [2026-04-11] When full-suite tests take >5 minutes, another autoagent inst
 RULE: [2026-04-11] When writing TreatmentRecord fixtures, required non-nullable fields are: health_score_used, problema, causa_probable, tratamiento, costo_estimado_mxn, urgencia, prevencion, organic. `treatment_type` does NOT exist.
 | 2026-04-11 | 2839 | Farm carbon audit (#299) |
 
+### Session #312 Reflexion — 2026-04-11 (WORK)
+ACCOMPLISHED: Built field soil health trajectory (#170). 9/9 tests pass first run. Clean TDD: wrote tests, confirmed 7 failing, implemented service+model+route, all pass. Also cleaned up multiple ghost sessions (#160, #161, #162, #164, #166) — all superseded by concurrent sessions.
+FAILED: Test fixture used wrong Farm field name (`location` instead of `municipality`) — caught on first test run, fixed in 1 edit.
+RULE: [2026-04-11] Before writing test fixtures, always grep for the exact Farm ORM fields: `grep -A15 "class Farm\b" src/cultivos/db/models.py`. Misusing `location` vs `municipality`/`location_lat` is a recurring fixture bug that wastes a test cycle.
+| 2026-04-11 | 2942 | Field soil health trajectory (#312) |
+
 ### Session #306 Reflexion — 2026-04-11 (WORK — ghost recovery)
 ACCOMPLISHED: Ghost recovery for #158 (alert frequency analysis). Previous session wrote all 4 files (model, service, route, tests) but crashed before staging. 9/9 tests passed first run. Committed + pushed.
 FAILED: Nothing.

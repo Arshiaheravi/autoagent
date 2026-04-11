@@ -1,22 +1,21 @@
-# Current Task: IDLE
+# Current Task: Cooperative Field Health Leaderboard (#167)
+Steps: 5 total | 5 remaining
 
-Last completed: #166 Stress composite index — committed 798af1e (8 tests)
-Next: Pick #165 (harvest recording) from backlog
+- [ ] Step 1: Write failing tests (tests/test_field_leaderboard.py)
+- [ ] Step 2: Pydantic model (src/cultivos/models/field_leaderboard.py)
+- [ ] Step 3: Service (src/cultivos/services/intelligence/field_leaderboard.py)
+- [ ] Step 4: Route GET /api/cooperatives/{coop_id}/field-leaderboard in api/cooperatives.py
+- [ ] Step 5: Run tests green, commit + push
 
 ## Spec
-- GET /api/farms/{farm_id}/fields/{field_id}/stress-index
-- Compose water_stress (40%) + disease_risk (35%) + thermal_stress (25%), each normalized 0-100
-- stress_level: none (<20), low (20-39), moderate (40-59), high (60-79), critical (≥80)
-- Returns: {field_id, stress_index, stress_level, components: {water, disease, thermal}, recommendation_es}
-- Missing data → neutral 50 for that component
-- 404 unknown farm/field
-
-## Component sources (existing services)
-- water: compute_water_stress(farm, field, db) → urgency_level: none=0, low=25, moderate=50, severe=100
-- disease: compute_disease_risk_assessment(field, db) → risk_score (0-100)
-- thermal: ThermalStress ORM record latest stress_index (0-1 → *100)
+- GET /api/cooperatives/{coop_id}/field-leaderboard
+- Flatten all fields across all member farms, get latest HealthScore per field
+- Rank DESC by latest_health (nulls last)
+- Returns: {cooperative_id, total_fields, fields: [{rank, farm_name, field_id, crop_type, latest_health, hectares}]}
+- 404 unknown coop
 
 ## ARCH DECISION
-- Import compute_water_stress + compute_disease_risk_assessment (existing services)
-- ThermalStress is an ORM model — query latest for the field
-- Missing signals → default 50 (neutral) so stressed fields still show partial data
+- New service in services/intelligence/field_leaderboard.py — pure, no HTTP
+- Route added to api/cooperatives.py (already exists and mounted)
+- Query: CooperativeMembership → Farm → Field → latest HealthScore per field
+- Nulls-last sort: sort by (latest_health IS NULL, latest_health DESC)

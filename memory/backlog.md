@@ -44,16 +44,11 @@
 - Tests: 7 days of records → correct aggregates, frost risk detected when min_temp < 4°C, no weather data → graceful empty, 404 unknown field
 - WHY: FODECIJAL local intelligence — micro-climate insight for each field rather than regional averages. Precision agriculture evidence.
 
-### 164. Yield accuracy summary
-- NEW: GET /api/farms/{farm_id}/yield-accuracy
-- Query all resolved PredictionSnapshots (prediction_type="yield", actual_value not null) for all fields in farm.
-- Per field: count predictions, avg_accuracy_pct = avg(100 - abs(predicted - actual) / actual * 100), grade (green >70%, yellow 60-70%, red <60%)
-- Farm-wide: overall_accuracy_pct = mean of field avg_accuracy_pct values
-- Returns: `{farm_id, overall_accuracy_pct, accuracy_grade, fields: [{field_id, crop_type, predictions_count, avg_accuracy_pct, accuracy_grade}]}`
-- Tests: farm with 2 predictions → correct accuracy calc, zero predictions → graceful empty fields list, 404 unknown farm
-- WHY: FODECIJAL AI proof — "our AI predicted yield within X% accuracy." Uses PredictionSnapshot already populated by harvest recording.
+- #164 completed (session #310 DEEP): Yield accuracy summary at GET /api/farms/{farm_id}/yield-accuracy. PredictionSnapshot resolved predictions → per-field accuracy_pct + grade. 12 tests, 2913→2925 total.
+- #166b completed (session #311 WORK): Field crop stress composite index at GET /api/farms/{farm_id}/fields/{field_id}/stress-index. water(40%) + disease(35%) + thermal(25%). 8 tests, 2925→2933 total.
+- #165b removed — POST/GET /api/farms/{farm_id}/fields/{field_id}/harvests already implemented in harvests.py.
 
-### 165. Cooperative field health leaderboard
+### 167. Cooperative field health leaderboard
 - NEW: GET /api/cooperatives/{coop_id}/field-leaderboard
 - Flatten all fields across all member farms, get latest HealthScore per field, rank DESC by latest_health
 - Returns: `{cooperative_id, total_fields, fields: [{rank, farm_name, field_id, crop_type, latest_health, hectares}]}`
@@ -89,12 +84,7 @@
 - Tests: farm with treatments and followup health → correct deltas, no treatments → empty gracefully, 404
 - WHY: FODECIJAL organic intervention proof — "these specific treatments improved field health by X points on average"
 
-### 170. Field soil health trajectory
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory
-- Group SoilAnalysis by month for last 6 months, avg pH + organic_matter_pct per month, trend direction per metric
-- Returns: `{field_id, months: [{month_label, avg_ph, avg_organic_matter_pct}], ph_trend, organic_matter_trend}`
-- Tests: 3 months of soil data → correct trajectory, single month → stable trend, no data → graceful empty, 404
-- WHY: FODECIJAL longitudinal soil improvement — "soil health is measurably improving under regenerative management"
+- #170 completed (session #312): Field soil health trajectory at GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory. Monthly avg pH + organic_matter_pct for last 6 months, trend per metric. 9 tests, 2942 total.
 
 ### 171. Harvest CRUD API (field-level)
 - NEW: POST/GET /api/farms/{farm_id}/fields/{field_id}/harvests already exists (harvests.py)

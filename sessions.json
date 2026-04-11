@@ -5867,5 +5867,20 @@
     ],
     "tests": {"before": 2882, "after": 2891, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+  },
+  {
+    "session": 312,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added field soil health trajectory — shows how soil pH and organic matter change month by month for each field, with trend direction for grant reviewers proving regenerative practices are improving soil health",
+    "files": [
+      "src/cultivos/models/soil_trajectory.py",
+      "src/cultivos/services/intelligence/soil_trajectory.py",
+      "src/cultivos/api/farms.py",
+      "tests/test_soil_trajectory.py"
+    ],
+    "tests": {"before": 2913, "after": 2942, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
   }
 ]
