@@ -66,12 +66,9 @@
 - #165 removed — /api/farms/.../harvests already implemented with prediction resolution.
 - #166 removed — stress composite index already committed (session #311, 798af1e).
 
-### 172. TEK-sensor alignment score
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=
-- For each AncestralMethod applicable to current month + field crop_type, check whether current sensor data (water stress urgency, disease risk level, thermal stress) supports the TEK prescription. Alignment score = % of practices with sensor_support=True.
-- Returns: `{field_id, month, crop_type, alignment_score_pct, sensor_context: {water_stress_level, disease_risk_level, thermal_stress_pct}, practices: [{name, timing_rationale, sensor_support, evidence_es}]}`
-- Tests: TEK practice for drought → sensor shows water stress → sensor_support=True; no TEK for month → empty practices; no sensors → alignment_score_pct=0 gracefully; 404 unknown field
-- WHY: Core FODECIJAL differentiator — "ancestral knowledge validated by real sensor data." Alignment score proves TEK prescriptions align with measurable field conditions.
+- #172 completed (session #316 WORK): TEK-sensor alignment score (ghost recovery) at GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=. Matches AncestralMethod practices for crop+month to live sensor data (water stress, disease risk, thermal). alignment_score_pct + per-practice sensor_support + Spanish evidence. 11 tests, 2970+11=2981 total.
+
+- #168 completed (session #316 WORK): Knowledge search enhancements at GET /api/knowledge/search?q=&type=. Added type filter (vocab|tips|fertilizers|ancestral) + FarmerVocabulary search (phrase + formal_term_es). Invalid type → 422. 8 new tests, 17 total, 2981+8=2989 total.
 
 ### 173. Field weekly action plan
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7

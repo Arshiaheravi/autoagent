@@ -394,6 +394,12 @@ DONE: Ghost recovery for #144 (cooperative portfolio health) + #147 (field inter
 IMPACT: #144 FODECIJAL cooperative-scale demo — "AI manages entire agricultural cooperative." #147 audit trail — certification bodies and grant reviewers trace every intervention per field.
 FILES: src/cultivos/api/cooperatives.py, src/cultivos/models/cooperative_portfolio.py, src/cultivos/services/intelligence/cooperative_portfolio.py, tests/test_cooperative_portfolio.py, src/cultivos/api/farms.py, src/cultivos/models/field_timeline.py, src/cultivos/services/intelligence/field_timeline.py, tests/test_field_timeline.py
 
+## 2026-04-11 — SESSION #316 — WORK
+DONE: (1) Ghost recovery for #172 (TEK-sensor alignment score) — GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=. Matches AncestralMethod practices for field crop+month to live sensor data (water stress, disease risk, thermal). Returns alignment_score_pct, per-practice sensor_support, Spanish evidence text. 11 tests. Commit ae444f6. (2) Enhanced knowledge search (#168) — GET /api/knowledge/search?q=&type= now accepts type filter (vocab|tips|fertilizers|ancestral) + includes FarmerVocabulary (phrase + formal_term_es). Invalid type → 422. 8 new tests, 17 total. Commit b1fe1fc.
+IMPACT: #172 FODECIJAL core differentiator — "ancestral knowledge validated by real sensor data." #168 unified knowledge query pipeline — precursor for WhatsApp handler.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/tek_alignment.py, src/cultivos/services/intelligence/tek_alignment.py, tests/test_tek_alignment.py, src/cultivos/api/knowledge.py, tests/test_knowledge_search.py
+TEST COUNT: 2970 → 2989 (11 + 8 new tests)
+
 ## 2026-04-11 — SESSION #306 — DEEP BRAIN
 RESEARCHED: 7 search terms — arxiv April 11-12 papers (2604.04990 vibe-architecting, 2604.07645 PRIME memory, 2604.01599 ByteRover, 2604.05400 HYVE), Claude Code April 11-12 changelog, WhatsApp agricultural chatbot 2026, FastAPI WebSocket patterns 2026, context engineering memory papers
 DOWNLOADED: No new skill files needed — all applicable rules extracted directly into PROMPT.md
