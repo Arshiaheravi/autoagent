@@ -5341,7 +5341,7 @@
     "date": "2026-04-11",
     "time": "12:00",
     "type": "work",
-    "summary": "Added farmer vocabulary knowledge base so Jalisco farmers can get agronomic answers using the colloquial phrases they actually say — 40 phrases like se está petateando or le falta agua mapped to formal terms, causes, and organic-first actions",
+    "summary": "Added farmer vocabulary knowledge base so Jalisco farmers can get agronomic answers using the colloquial phrases they actually say \u2014 40 phrases like se est\u00e1 petateando or le falta agua mapped to formal terms, causes, and organic-first actions",
     "files": [
       "src/cultivos/db/models.py",
       "src/cultivos/db/seeds.py",
@@ -5425,6 +5425,30 @@
     "tests": {
       "before": 2726,
       "after": 2731,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint"
+    }
+  },
+  {
+    "session": 287,
+    "date": "2026-04-11",
+    "time": "14:00",
+    "type": "work",
+    "summary": "Added disease outbreak risk assessment so farmers can get early warning when weather + NDVI + soil conditions signal an imminent disease outbreak",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/disease_risk_assessment.py",
+      "src/cultivos/services/intelligence/disease_risk_assessment.py",
+      "tests/test_disease_risk_assessment.py"
+    ],
+    "tests": {
+      "before": 2731,
+      "after": 2741,
       "status": "pass"
     },
     "frontend": {

@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #287] Disease outbreak risk assessment (#141)** — GET /api/farms/{id}/fields/{id}/disease-risk-assessment combines humidity, NDVI drop, soil pH, and temperature into 0-100 risk score with Spanish disease-specific preventive actions. 10 tests, 2741 total.
 - **[SESSION #286] Field prioritization ranking (#140)** — GET /api/farms/{id}/field-priority ranks all fields by urgency using multi-sensor stress scores, returns sorted list with top_issue + recommended_action in Spanish. 5 tests, 2731 total.
 - **[SESSION #284] Crop problem diagnosis endpoint (#138)** — POST /api/intel/diagnose-problem maps farmer phrase to FarmerVocabulary (exact > word-overlap > keyword fallback), returns formal_term_es + organic treatments. field_id adds health context. 8 tests, 2720 total.
 - **[SESSION #282] Farmer vocabulary database (#137)** — GET /api/knowledge/farmer-vocabulary?crop=&symptom= maps 40 Jalisco colloquial phrases (se está petateando, le falta agua, tiene plaga, etc.) to formal terms + organic-first actions. FarmerVocabulary ORM + 40 seeds + case-insensitive filters. 8 tests, 2712 total.

@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #287 — FEATURE
+DONE: Added disease outbreak risk assessment — GET /api/farms/{id}/fields/{id}/disease-risk-assessment combines humidity >70% (+20), NDVI drop >20% MoM (+25), soil pH <5.5 (+15), temp >35°C (+10) into risk_score with at_risk_diseases list and Spanish preventive actions. Recovered ghost session (all 4 implementation steps already written). 10 tests, 2741 total.
+IMPACT: Proactive disease early-warning. FODECIJAL: "AI predicts disease outbreak before it becomes a loss." Completes the weather+NDVI+soil sensor fusion story for grant reviewers.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/disease_risk_assessment.py, src/cultivos/services/intelligence/disease_risk_assessment.py, tests/test_disease_risk_assessment.py
+
 ## 2026-04-11 — SESSION #286 — FEATURE
 DONE: Added field prioritization ranking — GET /api/farms/{id}/field-priority ranks all fields by urgency using multi-sensor stress scores. Returns sorted list (priority_score DESC) with top_issue and recommended_action in Spanish per field. Recovered ghost sessions #284 (crop diagnosis) and #285 (field stress report) — both already committed with all tests passing. 5 new tests, 2731 total.
 IMPACT: FODECIJAL demo story — "farmer with 3 fields asks which to fix first, AI gives triage list." Closes the multi-sensor pipeline by composing the stress report into a farm-level decision tool.

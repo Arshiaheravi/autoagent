@@ -8,14 +8,6 @@
 
 ---
 
-### 141. Disease outbreak risk assessment
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/disease-risk-assessment
-- Combines weather trends + NDVI patterns + soil humidity + crop type to assess disease outbreak risk
-- Returns: `{risk_level: low|medium|high, risk_score: 0-100, at_risk_diseases: [{name_es, probability, preventive_action}], assessment_date}`
-- Risk factors: humidity > 70% → +20, NDVI drop > 20% month-over-month → +25, soil pH < 5.5 → +15, temperature > 35°C → +10
-- Tests: high humidity + NDVI drop → high risk, no weather data → low risk default, crop-specific disease list, 404 on unknown field
-- WHY: Proactive plant protection advice. FODECIJAL: "AI predicts problems before they become losses."
-
 ### 142. Farmer daily briefing — concise action list in Spanish
 - NEW: GET /api/farms/{farm_id}/daily-briefing
 - Returns a concise daily action list: weather alert for today, top urgent field, recommended action, upcoming treatment reminder
