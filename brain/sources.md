@@ -554,3 +554,24 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "precision agriculture WhatsApp voice AI small farms Mexico 2026 best practices" — searched 2026-04-11
 - "arxiv 2604 autonomous coding agent failure modes prevention 2026 new" — searched 2026-04-11
 - "agentic memory long-horizon coding agent 2026 practical implementation rules" — searched 2026-04-11
+
+## Session #306 Sources — 2026-04-11 (DEEP BRAIN)
+
+- https://arxiv.org/abs/2604.04990 — Architecture Without Architects: How AI Coding Agents Shape Software Architecture — read 2026-04-11 — implemented (ARCH DECISION rule added to PROMPT.md WHEN BUILDING A FEATURE; "vibe architecting" = implicit architecture from prompt wording; governance recommendation: decision records)
+- https://arxiv.org/abs/2604.07645 — PRIME: Proactive Reasoning via Iterative Memory Evolution — read 2026-04-11 — noted (proactive memory segmentation: successes/failures/preferences zones; iterative evolution pattern; validate vs our knowledge.md stratification — already approximated)
+- https://arxiv.org/abs/2604.01599 — ByteRover: Agent-Native Memory via Hierarchical Context Tree — read 2026-04-11 — noted (Domain→Topic→Subtopic→Entry hierarchy; importance scoring + recency decay; 5-tier progressive retrieval; validates markdown-native approach)
+- https://releasebot.io/updates/anthropic/claude-code — Claude Code April 11-12, 2026 — read 2026-04-11 — noted (no new releases April 10-12; last release v2.1.98 Apr 9; /powerup interactive lessons, PermissionDenied hook after auto-mode denials, named subagents in @ typeahead, fixed Edit/Write failure with PostToolUse format-on-save hook, fixed rate-limit dialog infinite loop)
+- https://arxiv.org/html/2604.05400 — HYVE: Hybrid Views for LLM Context Engineering over Machine Data — noted 2026-04-11 — noted (analytics-oriented context engineering with hybrid views; domain-specific, not actionable for file-based harness)
+- https://arxiv.org/abs/2604.04514 — SuperLocalMemory V3.3: Biologically-Inspired Memory — noted 2026-04-11 — skipped (zero-LLM memory system, biologically-inspired forgetting; interesting but not applicable to file-based harness)
+- https://arxiv.org/abs/2601.02454 — The Rise of Agentic Testing: Multi-Agent Systems for Robust SQA — noted 2026-04-11 — noted (multi-agent test orchestration with specialized QA agents; validates test-gating pattern but training-time technique)
+- https://hexshift.medium.com/real-time-notifications-with-fastapi-websockets-and-postgres-listen-notify-f26dbb9fe3e2 — FastAPI + WebSocket + Postgres LISTEN/NOTIFY — read 2026-04-11 — backlogged (real-time alert push to frontend via WS + PG NOTIFY; added to backlog task #163 as future feature)
+
+## Search Terms — Session #306
+
+- "arxiv LLM autonomous coding agent new papers April 12 2026 reliability planning" — searched 2026-04-11
+- "Claude Code changelog new features April 12 2026" — searched 2026-04-11
+- "arxiv 2604 agentic coding agent verification testing self-correction new 2026" — searched 2026-04-11
+- "WhatsApp agricultural chatbot voice AI small farms Mexico implementation 2026" — searched 2026-04-11
+- "FastAPI WebSocket real-time notifications production patterns 2026" — searched 2026-04-11
+- "site:arxiv.org 2604 LLM agent context engineering memory tool use April 2026 new" — searched 2026-04-11
+- "regenerative agriculture precision farming AI agent FODECIJAL Mexico 2026 grant funding" — searched 2026-04-11

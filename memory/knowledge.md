@@ -597,3 +597,9 @@ FAILED: Single test fixture bug — TreatmentRecord doesn't have `treatment_type
 RULE: [2026-04-11] When full-suite tests take >5 minutes, another autoagent instance may commit code during the wait. After the suite finishes, always check git log before committing — the work may already be committed by a concurrent session. ZERO TOLERANCE FOR EMPTY SESSIONS still applies: if task is done, pick the next task immediately.
 RULE: [2026-04-11] When writing TreatmentRecord fixtures, required non-nullable fields are: health_score_used, problema, causa_probable, tratamiento, costo_estimado_mxn, urgencia, prevencion, organic. `treatment_type` does NOT exist.
 | 2026-04-11 | 2839 | Farm carbon audit (#299) |
+
+### Session #306 Reflexion — 2026-04-11 (BRAIN — DEEP)
+ACCOMPLISHED: Implemented 3 MCE crossovers + 1 vibe-architecting prevention rule in PROMPT.md. Researched 8 sources. Added pre-step dual-grep, budget-depleted PARTIAL commit escalation, termination+non-regression combined done-condition, and explicit ARCH DECISION rule.
+FAILED: Nothing — clean research session.
+RULE: [2026-04-11] "Vibe architecting" (arxiv 2604.04990): prompt wording alone produces structurally different systems for the same task. Before any new ORM model, route shape, or service boundary: add `ARCH DECISION: [what] — [why]` to current_task.md. Implicit architectural choices accumulate and become hard to reason about across sessions.
+RULE: [2026-04-11] At budget <20%, if a test fails AND single retry also fails: do NOT attempt a third fix. Stage+commit as PARTIAL with failing test name in commit message. Debugging with <20% budget produces high-confidence wrong hypotheses — the PARTIAL commit is recoverable, a ghost session is not.

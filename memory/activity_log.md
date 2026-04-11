@@ -340,3 +340,10 @@ FILES: src/cultivos/services/intelligence/water_efficiency.py, src/cultivos/mode
 DONE: Ghost recovery for #144 (cooperative portfolio health) + #147 (field intervention timeline). Both already committed by hook. #144: GET /api/cooperatives/{id}/portfolio-health aggregates health across all member farms — avg_health_score, fields_needing_attention, total_co2e_sequestered, economic_impact_mxn. #147: GET /api/farms/{id}/fields/{id}/timeline?start_date=&end_date= returns all events (health_score, ndvi, treatment, alert) sorted chronologically, with date filtering. 21 new tests, 2809→2830 total.
 IMPACT: #144 FODECIJAL cooperative-scale demo — "AI manages entire agricultural cooperative." #147 audit trail — certification bodies and grant reviewers trace every intervention per field.
 FILES: src/cultivos/api/cooperatives.py, src/cultivos/models/cooperative_portfolio.py, src/cultivos/services/intelligence/cooperative_portfolio.py, tests/test_cooperative_portfolio.py, src/cultivos/api/farms.py, src/cultivos/models/field_timeline.py, src/cultivos/services/intelligence/field_timeline.py, tests/test_field_timeline.py
+
+## 2026-04-11 — SESSION #306 — DEEP BRAIN
+RESEARCHED: 7 search terms — arxiv April 11-12 papers (2604.04990 vibe-architecting, 2604.07645 PRIME memory, 2604.01599 ByteRover, 2604.05400 HYVE), Claude Code April 11-12 changelog, WhatsApp agricultural chatbot 2026, FastAPI WebSocket patterns 2026, context engineering memory papers
+DOWNLOADED: No new skill files needed — all applicable rules extracted directly into PROMPT.md
+IMPLEMENTED: 4 techniques — (1) MCE crossover: termination guard + non-regression combined done-condition in PROMPT.md step 9, (2) MCE crossover: pre-step dual-grep (knowledge.md + codebase in one pass) in PROMPT.md WHEN BUILDING A FEATURE, (3) MCE crossover: budget-depleted test failure → immediate PARTIAL commit in PROMPT.md doom-loop section, (4) Vibe-architecting prevention (ARCH DECISION rule) in PROMPT.md WHEN BUILDING A FEATURE
+BACKLOGGED: Task #163 WebSocket real-time alerts (post-FODECIJAL, defer until after May 14)
+SOURCES: 8 new sources logged

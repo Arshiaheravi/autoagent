@@ -465,3 +465,27 @@ What: Added minimalism gate to meta/PROMPT.md "Fix PROMPT.md rules" section: bef
 Where: autoagent/meta/PROMPT.md (Fix PROMPT.md rules section)
 Source: arxiv 2602.11988 — comprehensive AGENTS.md files reduce success rates and increase cost 20%+; minimal context files consistently outperform comprehensive ones
 Expected impact: META sessions stop adding speculative rules that inflate PROMPT.md without improving outcomes. Prevents context overhead accumulation.
+
+## MCE crossover: termination guard + non-regression — implemented 2026-04-11
+What: Added combined "done" condition to PROMPT.md step 9: BOTH (a) zero unchecked steps AND (b) test count_after ≥ count_before must hold. If STEP 1 reveals a count drop, re-open the task with a new unchecked step "Fix dropped test(s)".
+Where: autoagent/PROMPT.md (step 9, premature termination guard)
+Source: MCE synthesis — arxiv 2503.13657 (MAST FM-3.1) + arxiv 2601.04620 (AgentDevel non-regression). These two guards were logically adjacent but not cross-referenced.
+Expected impact: Prevents the failure mode where all implementation steps are checked off but a test was silently deleted — the combined gate catches it before commit.
+
+## MCE crossover: pre-step dual-grep — implemented 2026-04-11
+What: Added rule to PROMPT.md WHEN BUILDING A FEATURE: before each step, run two greps in one pass — (a) knowledge.md for domain keywords, (b) codebase for class/function/path names named in this step's description. Same time cost as one grep.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE section, after per-step knowledge scan)
+Source: MCE synthesis — "per-step knowledge scan" (heuristic retrieval + sub-task isolation) + "stale spec detection on resume". Sessions #267-#268 showed stale spec was only checked at task-start, missing step-level drift.
+Expected impact: Catches step-specific stale spec bugs (renamed model, moved function) that a task-level scan misses. Prevents re-implementing already-existing code.
+
+## MCE crossover: budget-depleted test failure → PARTIAL commit — implemented 2026-04-11
+What: Added escalation rule to doom-loop detection: at budget <20%, if single retry also fails — stage+commit as PARTIAL with test name in commit message. No third attempt.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS, budget-adaptive retry cap)
+Source: MCE synthesis — "budget-adaptive retry cap (<30% → cap=1)" + "Tier 2 emergency commit (<20% → PARTIAL)". The missing link: what to do when the retry also fails at low budget.
+Expected impact: Prevents debugging with exhausted context (high confidence wrong hypotheses). Converts a likely-ghost-session into a recoverable PARTIAL commit.
+
+## Vibe-architecting prevention (ARCH DECISION rule) — implemented 2026-04-11
+What: Added rule to PROMPT.md WHEN BUILDING A FEATURE: before creating any new ORM model, route shape, or service boundary, add `ARCH DECISION: [what] — [why]` to current_task.md. Explicit decisions resist implicit drift.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE section, after pre-step dual-grep)
+Source: arxiv 2604.04990 "Architecture Without Architects: How AI Coding Agents Shape Software Architecture" — prompt wording alone produces structurally different systems. Governance recommendation: decision records.
+Expected impact: Future sessions can see WHY an ORM had a particular schema, preventing silent redesigns that break compatibility with existing data.
