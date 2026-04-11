@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #307 — WORK (continued)
+DONE: Built TEK practice seasonal calendar (#161) — GET /api/knowledge/tek-calendar?month=&crop_type=. Adds 3 new nullable fields to AncestralMethod ORM (applicable_months JSON, timing_rationale Text, ecological_benefit Integer). Seeds 4 methods with seasonal timing data. Python-side filter (JSON portability). Results sorted by ecological_benefit DESC. 7 tests. Full regression suite confirmed 2891 clean baseline. 2898→2905 total.
+IMPACT: FODECIJAL ancestral knowledge integration — "what traditional practice should this farmer do THIS month?" Links TEK to actionable seasonal timing.
+FILES: src/cultivos/db/models.py, src/cultivos/db/seeds.py, src/cultivos/models/tek_calendar.py, src/cultivos/api/knowledge.py, tests/test_tek_calendar.py
+
 ## 2026-04-11 — SESSION #307 — WORK
 DONE: Built cooperative member farm ranking (#160) — GET /api/cooperatives/{id}/member-ranking. Composite score: health_avg(40%) + regen_score(30%) + alert_response_rate(30%). Composes compute_regen_trajectory + compute_alert_effectiveness per farm. Graceful 0.0 fallback for missing signals. Test #159 found already implemented → marked duplicate. 7 tests, 2891→2898 total.
 IMPACT: FODECIJAL ecosystem scope — "the entire cooperative is improving." Ranks farms for grant reviewers to see aggregate regenerative progress.

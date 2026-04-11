@@ -26,6 +26,8 @@
 - Tests: cooperative with 3 farms → correct ranking, missing data → graceful 0, 404 unknown cooperative
 - WHY: FODECIJAL ecosystem scope — "the entire cooperative is improving." Shows aggregate regenerative impact.
 
+- #161 completed (session #307): TEK seasonal calendar at GET /api/knowledge/tek-calendar?month=&crop_type=. Adds applicable_months + timing_rationale + ecological_benefit to AncestralMethod ORM. 7 tests, 2898→2905 total.
+
 ### 161. TEK practice seasonal calendar
 - NEW: GET /api/knowledge/tek-calendar?month=&crop_type=
 - Filter AncestralMethod entries by applicable_months overlap with requested month, optionally filter by crop_type
