@@ -55,12 +55,7 @@
 - Tests: coop with 3 farms, 2 fields each → 6 fields ranked, no health scores → nulls last, 404 unknown coop
 - WHY: FODECIJAL ecosystem scope — "here are the best and worst performing fields across the entire cooperative"
 
-### 166. Crop variety recommendation
-- NEW: GET /api/knowledge/crop-varieties?crop=&region=&altitude_m=
-- Filter CropVariety by crop (exact), optionally region (case-insensitive contains), optionally altitude within ±500m of requested
-- Returns sorted by water_mm ASC (most drought-efficient first)
-- Tests: crop filter → list, altitude filter → narrower subset, both filters → intersection, unknown crop → empty
-- WHY: FODECIJAL ancestral seed knowledge — "which native maiz variety works best at 1800m in Altos de Jalisco?"
+- #166 completed (session #314): Crop variety search at GET /api/knowledge/crop-varieties?crop=&region=&altitude_m=. Region contains, altitude ±500m, water_mm ASC sort, empty for unknown crop. 8 tests, 2970 total.
 
 ### 167. Farmer feedback trend
 - NEW: GET /api/farms/{farm_id}/feedback-trend
@@ -77,12 +72,7 @@
 - Tests: q="agua" → results from multiple categories, type=tips → only tips, unknown q → empty results
 - WHY: FODECIJAL knowledge engine demo — pre-cursor for WhatsApp query handling pipeline
 
-### 169. Farm treatment impact summary
-- NEW: GET /api/farms/{farm_id}/treatment-impact?days=90
-- All TreatmentRecords in past N days, group by (crop_type, problema), compute avg health_delta using existing treatment_outcomes logic (30-day followup HealthScore diff)
-- Returns: `{farm_id, period_days, treatments: [{crop_type, problema, count, avg_health_delta, interpretation_es}]}`
-- Tests: farm with treatments and followup health → correct deltas, no treatments → empty gracefully, 404
-- WHY: FODECIJAL organic intervention proof — "these specific treatments improved field health by X points on average"
+- #169 completed (session #314): Farm treatment impact at GET /api/farms/{farm_id}/treatment-impact?days=90. Groups TreatmentRecords by (crop_type, problema), avg health_delta (30-day followup). 12 tests, 2962 total.
 
 - #170 completed (session #312): Field soil health trajectory at GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory. Monthly avg pH + organic_matter_pct for last 6 months, trend per metric. 9 tests, 2942 total.
 

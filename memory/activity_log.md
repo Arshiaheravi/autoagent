@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #314 — WORK
+DONE: Ghost-recovered #169 (farm treatment impact — 12 tests, 2962 total, commit 8107fd0). Built #166 (crop variety search) — GET /api/knowledge/crop-varieties?crop=&region=&altitude_m=. Filters by crop (exact), region (case-insensitive contains), altitude_m (±500m). Sorted by water_mm ASC. Returns empty list for unknown crop. 8 tests, committed fa002fc.
+IMPACT: FODECIJAL ancestral seed knowledge — "which native maiz variety works best at 1800m in Altos de Jalisco?" + organic intervention proof for #169.
+FILES: src/cultivos/api/knowledge.py, tests/test_crop_variety_search.py, src/cultivos/models/treatment_impact.py, src/cultivos/services/intelligence/treatment_impact.py, tests/test_treatment_impact.py
+
 ## 2026-04-11 — SESSION #313 — WORK
 DONE: Ghost-recovered #170 (soil trajectory, already committed 8251787). Built #167 (cooperative field health leaderboard) — GET /api/cooperatives/{coop_id}/field-leaderboard. Flattens all fields across member farms, latest HealthScore per field, ranked DESC nulls-last. 8 tests, committed 21f5231.
 IMPACT: FODECIJAL ecosystem scope — "here are the best and worst performing fields across the entire cooperative."
