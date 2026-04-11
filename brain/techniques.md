@@ -447,3 +447,21 @@ What: Added backlog task #137: Jalisco farmer vocabulary database with 30+ collo
 Where: autoagent/memory/backlog.md (task #137)
 Source: Rest of World 2026 (restofworld.org/2026/ai-agriculture-local-data/) — FarmerChat succeeded by training on how farmers "actually speak" (120K+ queries); Western models trained on formal terminology fail in field
 Expected impact: Strengthens FODECIJAL demo — cultivOS understands Jalisco colloquial farming language ("se está petateando", "le falta agua", "tiene plaga") that generic Western AI models don't know.
+
+## MCE crossover: budget-gated necessity — implemented 2026-04-11
+What: Added 3-tier budget-gated necessity gate to PROMPT.md, combining "tool necessity gate" and "budget-aware exploration": >70% = standard gate, 30-70% = justify in ≤5 words, <30% = SKIP unless directly produces step's done-condition.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS section, after tool necessity gate)
+Source: arxiv 2604.02547 behavioral drivers + existing budget-aware exploration pattern (MCE crossover)
+Expected impact: Prevents wasted informational reads at low budget, which is the #1 ghost-session enabler.
+
+## Trajectory structure over length — implemented 2026-04-11
+What: Added rule to PROMPT.md: agent success is driven by gather→build→validate structure, not by minimizing tool call count. Never sacrifice the three-phase sequence to reduce calls.
+Where: autoagent/PROMPT.md (Budget-aware exploration section)
+Source: arxiv 2604.02547 — "Trajectory structure over length" as key behavioral differentiator
+Expected impact: Prevents sessions that rush implementation without adequate context-gathering, which correlates with higher failure rates.
+
+## AGENTS.md minimalism gate for META sessions — implemented 2026-04-11
+What: Added minimalism gate to meta/PROMPT.md "Fix PROMPT.md rules" section: before adding any rule, ask "Would a session DEFINITELY fail without this?" Only add rules with documented failure evidence.
+Where: autoagent/meta/PROMPT.md (Fix PROMPT.md rules section)
+Source: arxiv 2602.11988 — comprehensive AGENTS.md files reduce success rates and increase cost 20%+; minimal context files consistently outperform comprehensive ones
+Expected impact: META sessions stop adding speculative rules that inflate PROMPT.md without improving outcomes. Prevents context overhead accumulation.

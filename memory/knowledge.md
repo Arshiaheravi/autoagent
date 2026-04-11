@@ -150,6 +150,19 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #302 Reflexion — 2026-04-11
+ACCOMPLISHED: Recovered 3 ghost sessions (#152, #153, #154 — all had code written, tests passing, but uncommitted). Committed all three, then built multi-field health comparison (#155) from TDD: 8 tests, all pass first run. 2857→2865 total.
+FAILED: Nothing new — ghost detection pattern continues to work.
+RULE: [2026-04-11] When multiple consecutive ghost sessions accumulate, check git status for ALL untracked files before committing the first — commit everything that passes tests in sequence, then pick the next new task. Don't commit piecemeal if 3 ready artifacts are sitting in the working tree.
+
+| 2026-04-11 | 2865 | Multi-field health comparison (#155, session #302) |
+
+### Session #303 Reflexion — 2026-04-11
+ACCOMPLISHED: DEEP session — BRAIN research (6 sources evaluated, 3 techniques implemented) + META analysis. Backfilled ghost #302 activity_log. Replenished backlog with 6 new tasks (#158-#162). Added MCE crossover (budget-gated necessity gate), trajectory structure rule, and AGENTS.md minimalism gate to PROMPT.md and meta/PROMPT.md.
+FAILED: Nothing — research + meta work only, no code changed.
+RULE: [2026-04-11] AGENTS.md minimalism finding (arxiv 2602.11988): comprehensive context files REDUCE agent success rates. Before adding any rule to PROMPT.md, require documented failure evidence from activity_log — not "this might help" speculation.
+RULE: [2026-04-11] Agent code churn (arxiv 2604.00917): AI-generated code has higher churn than human code. Prefer extending existing functions and files over creating new ones — fewer files = less churn = more durable output.
+
 ### Session #301 Reflexion — 2026-04-11
 ACCOMPLISHED: Built alert response effectiveness (#154) — GET /api/farms/{farm_id}/alert-effectiveness. 9 tests, 2857 total.
 FAILED: Nothing — clean ghost recovery.
@@ -440,6 +453,11 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2757 | Crop growth health report (#143, session #290) |
 | 2026-04-11 | 2765 | Water stress early warning (#149, session #291) |
 | 2026-04-11 | 2774 | Predictive risk alert (#151, session #292) |
+| 2026-04-11 | 2830 | Field intervention timeline (#147, session #298) |
+| 2026-04-11 | 2839 | Farm soil carbon audit (#153, session #299) |
+| 2026-04-11 | 2848 | Per-crop treatment effectiveness (#152, session #300) |
+| 2026-04-11 | 2857 | Alert response effectiveness (#154, session #301) |
+| 2026-04-11 | 2865 | Multi-field health comparison (#155, session #302) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

@@ -1,5 +1,16 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #303 — DEEP
+RESEARCHED: autonomous AI coding agent reliability (2604.02547, 2604.00917), AGENTS.md context file effectiveness (2601.20404, 2602.11988), LLM agent memory techniques (2603.29194, 2604.04853), precision agriculture AI Mexico 2026.
+IMPLEMENTED: (1) MCE crossover budget-gated necessity gate added to PROMPT.md — 3-tier necessity bar tied to budget level. (2) Trajectory structure over length rule added to PROMPT.md — gather→build→validate beats minimizing call count. (3) AGENTS.md minimalism gate added to meta/PROMPT.md — require failure evidence before adding rules.
+BACKLOG: Replenished with 6 new FODECIJAL tasks (#158-#162: alert frequency, data completeness, cooperative ranking, TEK calendar, field microclimate). Removed #155 from active tasks.
+SOURCES: 6 new sources logged in brain/sources.md. 3 new techniques in brain/techniques.md.
+
+## 2026-04-11 — SESSION #302 — FEATURE
+DONE: Built multi-field health comparison (#155) — GET /api/farms/{farm_id}/field-comparison. Latest health/NDVI/soil_pH per field, sorted by latest_health DESC, nulls last for missing data. Recovered ghosts #153 (carbon audit), #152 (treatment outcomes), #154 (alert effectiveness) — all committed. 8 new tests, 2857→2865 total.
+IMPACT: FODECIJAL demo story — "show me all fields, ranked by health." Grant reviewer sees which field is thriving vs failing at a glance.
+FILES: src/cultivos/models/field_comparison.py, src/cultivos/services/intelligence/field_comparison.py, tests/test_field_comparison.py, src/cultivos/api/farms.py
+
 ## 2026-04-11 — SESSION #301 — FEATURE
 DONE: Built alert response effectiveness (#154) — GET /api/farms/{farm_id}/alert-effectiveness. For each alert, finds HealthScore in 30 days before and after sent_at, counts alerts_with_followup and improvement_rate_pct. 9 tests, 2857 total.
 IMPACT: FODECIJAL "alerts lead to measurable farmer actions and health improvements." Closes the feedback loop — grant reviewers see whether farmer responses to alerts produce health gains.

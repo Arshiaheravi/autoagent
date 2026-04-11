@@ -40,6 +40,8 @@ For each failure pattern, ask:
 Open `autoagent/PROMPT.md`. Find the relevant section. Add or update the rule.
 Be specific — "run tests" is worse than "run `py -m pytest tests/ -q --ignore=tests/test_e2e.py`"
 
+**Minimalism gate before adding rules** (arxiv 2602.11988 AGENTS.md study): Before adding ANY new rule to PROMPT.md, ask: "Would a session DEFINITELY fail without this rule, based on observed evidence?" If the answer is "maybe" or "uncertain" → do NOT add it. Context files with comprehensive requirements reduce success rates by 20%+. Only add rules with documented failure evidence from activity_log.md.
+
 ### Fix or create skill files
 If the failure was task-specific (always happens during coding, always happens during research):
 - Open the relevant `autoagent/skills/[type].md`

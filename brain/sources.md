@@ -536,3 +536,21 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "WhatsApp Business API agriculture chatbot farmer voice message small farms 2026" — searched 2026-03-27
 - "agtech trends 2026 AI agents carbon farming soil health digital MRV" — searched 2026-03-27
 - "everything-claude-code github new skills updates march 2026" — searched 2026-03-27
+
+## Session #302 Sources — 2026-04-11 (DEEP)
+
+- https://arxiv.org/abs/2601.20404 — On the Impact of AGENTS.md Files on AI Coding Agent Efficiency — read 2026-04-11 — noted (28% runtime reduction, 16% token reduction — confirms our PROMPT.md-as-context-file approach)
+- https://arxiv.org/abs/2602.11988 — Evaluating AGENTS.md: Are Repository-Level Context Files Helpful? — read 2026-04-11 — implemented (minimalism gate added to meta/PROMPT.md — comprehensive context files REDUCE success rate and increase cost 20%+)
+- https://arxiv.org/abs/2604.02547 — Beyond Resolution Rates: Behavioral Drivers of Coding Agent Success and Failure — read 2026-04-11 — implemented (trajectory structure rule added to PROMPT.md — structure beats length, gather→build→validate is the success pattern)
+- https://arxiv.org/abs/2604.00917 — Investigating Autonomous Agent Contributions in the Wild — read 2026-04-11 — noted (agent code has higher churn than human code — prefer extending existing functions over creating new ones)
+- https://arxiv.org/html/2603.29194 — Multi-Layered Memory Architectures for LLM Agents — read 2026-04-11 — skipped (working/episodic/semantic layers — already approximated by current_task/activity_log/knowledge.md)
+- https://arxiv.org/abs/2604.04853 — MemMachine: Ground-Truth-Preserving Memory System — read 2026-04-11 — noted (80% token reduction by storing raw episodes instead of LLM-extracted summaries — validates our verbatim log approach)
+
+## Search Terms Used — 2026-04-11
+
+- "autonomous AI agent reliability coding 2026 arxiv new papers april" — searched 2026-04-11
+- "LLM agent context management memory techniques 2026 arxiv" — searched 2026-04-11
+- "AGENTS.md files impact AI coding agent efficiency arxiv 2601.20404" — searched 2026-04-11
+- "precision agriculture WhatsApp voice AI small farms Mexico 2026 best practices" — searched 2026-04-11
+- "arxiv 2604 autonomous coding agent failure modes prevention 2026 new" — searched 2026-04-11
+- "agentic memory long-horizon coding agent 2026 practical implementation rules" — searched 2026-04-11

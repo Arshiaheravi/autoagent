@@ -8,13 +8,6 @@
 
 ---
 
-### 155. Multi-field health comparison
-- NEW: GET /api/farms/{farm_id}/field-comparison
-- Compare latest health score, NDVI, soil_pH side-by-side for all fields in the farm
-- Returns: `[{field_id, field_name, latest_health, latest_ndvi, latest_soil_ph, trend}]` sorted by latest_health DESC
-- Tests: farm with 2 fields → both returned with latest values, field with no data → nulls, 404 unknown farm
-- WHY: Grant demo — "show me which field needs attention vs which is thriving."
-
 ### 156. Crop resilience score
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/resilience-score
 - Combines: health score (40%) + soil_pH_optimal_score (20%) + water_stress_inverse (20%) + disease_risk_inverse (20%)
@@ -28,6 +21,42 @@
 - Returns: `{current_season, prior_season, fields: [{field_id, field_name, current_avg, prior_avg, delta, improved}], overall_trend}`
 - Tests: field with 2 seasons of data → correct delta, field with only current season → prior_avg = null, 404 unknown farm
 - WHY: FODECIJAL longitudinal — "platform improves performance season over season."
+
+### 158. Alert frequency analysis
+- NEW: GET /api/farms/{farm_id}/alert-frequency
+- Per field: count alerts per month (last 6 months), most frequent alert_type, trend (increasing/stable/decreasing based on last 2 months vs prior 2 months)
+- Returns: `{farm_id, fields: [{field_id, field_name, monthly_avg, dominant_type, trend}], overall_alert_load}`
+- Tests: farm with alerts across 3 months → correct monthly avg, no alerts → zeros, trend calculation, 404 unknown farm
+- WHY: FODECIJAL operational intelligence — "which fields are chronically stressed?" Identifies systemic issues vs. one-off events.
+
+### 159. Farm data completeness score
+- NEW: GET /api/farms/{farm_id}/data-completeness
+- For each field: compute % of last 30 days with health score, NDVI, soil analysis, weather. Aggregate to farm level.
+- Returns: `{farm_id, overall_completeness_pct, fields: [{field_id, health_pct, ndvi_pct, soil_pct, weather_pct, grade}]}`
+- Grade: A (>=80%), B (60-79%), C (40-59%), D (<40%)
+- Tests: field with all 4 sources → 100%, field with only health → 25%, 404 unknown farm
+- WHY: FODECIJAL data quality metric — grant reviewers see how well the farm is monitored. Drives farmer engagement.
+
+### 160. Cooperative member farm ranking
+- NEW: GET /api/cooperatives/{cooperative_id}/member-ranking
+- Rank all member farms by composite score: health (40%) + regen_score (30%) + alert_response_rate (30%)
+- Returns: `{cooperative_id, members: [{farm_id, farm_name, composite_score, rank, health_avg, regen_score, alert_response_rate}]}`
+- Tests: cooperative with 3 farms → correct ranking, missing data → graceful 0, 404 unknown cooperative
+- WHY: FODECIJAL ecosystem scope — "the entire cooperative is improving." Shows aggregate regenerative impact.
+
+### 161. TEK practice seasonal calendar
+- NEW: GET /api/knowledge/tek-calendar?month=&crop_type=
+- Filter AncestralMethod entries by applicable_months overlap with requested month, optionally filter by crop_type
+- Returns: `[{method_name, description_es, timing_rationale, crop_types}]` sorted by ecological_benefit DESC
+- Tests: month=6 → temporal practices, month=12 → secas practices, crop_type filter, empty result, missing month → 400
+- WHY: FODECIJAL ancestral knowledge integration — "what traditional practice should this farmer do THIS month?" Links TEK to actionable timing.
+
+### 162. Field micro-climate summary
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/microclimate
+- Aggregate last 7 days of WeatherRecord: avg_temp, max_temp, min_temp, total_rainfall, avg_humidity, avg_wind_speed, frost_risk (min_temp < 4°C count)
+- Returns: `{field_id, period_days, avg_temp_c, max_temp_c, min_temp_c, total_rainfall_mm, avg_humidity_pct, frost_risk_days, summary_es}`
+- Tests: 7 days of records → correct aggregates, frost risk detected when min_temp < 4°C, no weather data → graceful empty, 404 unknown field
+- WHY: FODECIJAL local intelligence — micro-climate insight for each field rather than regional averages. Precision agriculture evidence.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
@@ -66,3 +95,5 @@
 - #153 completed (session #299): Farm soil carbon audit at GET /api/farms/{id}/carbon-audit. Aggregates CO2e and 5-year projections across all fields. 9 tests, 2839 total.
 - #152 completed (session #300): Per-crop treatment effectiveness at GET /api/knowledge/treatment-outcomes. Groups by (crop_type, problema), avg_health_delta within 30-day window. 9 tests, 2848 total.
 - #154 completed (session #301): Alert response effectiveness at GET /api/farms/{farm_id}/alert-effectiveness. Alerts → 30-day HealthScore followup → improvement_rate_pct. 9 tests, 2857 total.
+- #155 completed (session #302): Multi-field health comparison at GET /api/farms/{farm_id}/field-comparison. Latest health/NDVI/soil_pH per field, sorted health DESC, nulls last. 8 tests, 2865 total.
+- #155 completed (session #302): Multi-field health comparison at GET /api/farms/{farm_id}/field-comparison. Latest health/NDVI/soil_pH per field, sorted by health DESC, nulls last. 8 tests, 2865 total.

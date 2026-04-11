@@ -176,6 +176,8 @@ If no criterion exists, stop looping after 2 retries and log the blocker to curr
 
 **Tool necessity gate**: Before making a tool call, ask: "Is this call necessary to advance the current step?" If the answer is uncertain, skip it — more tool calls ≠ better outcomes (Agentic Tool Use survey 2604.00835). Assess necessity, not just non-redundancy.
 
+**MCE crossover: budget-gated necessity** (tool necessity gate + budget-aware exploration): Budget tier determines the necessity bar for every tool call — **>70%**: standard gate ("is this necessary?"); **30-70%**: must justify in ≤5 words before calling; **<30%**: SKIP unless this call directly produces the current step's done-condition. At low budget, informational reads and exploratory greps are ghost-session risk. (Source: arxiv 2604.02547 behavioral drivers + budget-aware exploration)
+
 **Redundancy check**: Before making a tool call, check if it's semantically similar to a call in the last 3 turns. Don't re-read files you just read, re-run passing tests, or re-grep for found content.
 
 **Doom-loop detection**:
@@ -193,6 +195,8 @@ If no criterion exists, stop looping after 2 retries and log the blocker to curr
 - **Budget >70%**: Explore freely
 - **Budget 30-70%**: Focus — stop exploring, build the current step
 - **Budget <30%**: Exploit only — finish current step, checkpoint, do not start new exploration
+
+**Trajectory structure over trajectory length** (arxiv 2604.02547): Agent success is driven by STRUCTURE (gather context → build → validate), not by minimizing tool call count. A structured 80-call session beats an unstructured 40-call one. Never sacrifice the gather→build→validate sequence to reduce step count. Per-step rule: gather first, build second, verify third — always in that order.
 
 **EMERGENCY COMMIT — anti-ghost-session rule**:
 Ghost sessions happen when code is WRITTEN but tests are NEVER RUN before context exhaustion. TWO tiers:
