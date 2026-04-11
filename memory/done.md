@@ -1,6 +1,8 @@
 # Done
 
 ## 2026-04-10
+- **[SESSION #268] WhatsApp query simulator (#126)** — POST /api/demo/farmer-query detects crop issues in Spanish messages, recommends organic treatment, returns confidence score. 9 issue types, 15 crops. 19 tests, 2622 total.
+- **[SESSION #267] Regenerative scorecard CSV export (#120) + orphaned stub cleanup (#131)** — GET /api/farms/{id}/regen-scorecard/export.csv returns per-field regen metrics (organic %, SOC, synthetic inputs avoided, biodiversity score) filterable by date range. FODECIJAL reviewers and certification bodies can download audit-grade evidence. 6 tests, 2603 total.
 - **[SESSION #265] Fix per-field treatment cost effectiveness tests (#125 recovery)** — Recovered ghost session #264: fixed `delta`→`health_delta` key mismatch in analytics.py service + route path typo in treatment_cost.py + duplicate router conflict. 2597 tests pass.
 - **[SESSION #264] Per-field treatment cost effectiveness (#125)** — GET /api/farms/{id}/fields/{id}/treatment-cost-effectiveness returns cost_mxn + health_delta per organic treatment. Ghost session that committed with test failures.
 - **[SESSION #263] Alert audit trail date-range filter (#117)** — Added start_date + end_date query params (ISO date, FastAPI-validated to 422 on bad format) to GET /api/alerts/history. Filters both Alert (SMS) and AlertLog (system) tables by created_at. Combines with existing farm_id/type/severity filters. Frontend historial-alertas already had date pickers — now backed by server-side filtering. 8 tests, 2585 total.

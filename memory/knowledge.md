@@ -150,6 +150,15 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #268 Reflexion — 2026-04-10 (Ghost — backfilled by #269)
+ACCOMPLISHED: Added WhatsApp query simulator at POST /api/demo/farmer-query. Rule-based NLP for 9 issue types + 15 crops. Pure service, no DB writes. 19 tests, 2622 total.
+FAILED: Session crashed before logging — ghost committed at 21:35.
+RULE: [2026-04-10] When ghost recovery tests ALL pass on first run (6/6, 0 retries), go directly to self-critique → full suite → commit. Do NOT re-read implementation files looking for problems. Trust the passing tests; only read implementation if tests fail.
+
+### Session #267 Reflexion — 2026-04-10 (Ghost — backfilled by #269)
+ACCOMPLISHED: Added regen scorecard CSV export at GET /api/farms/{id}/regen-scorecard/export.csv + deleted orphaned treatment_cost.py stub. 6 tests, 2603 total.
+FAILED: Session crashed before logging — ghost committed at 21:20.
+
 ### Session #266 Reflexion — 2026-04-10 (META)
 ACCOMPLISHED: Replenished backlog with 6 new FODECIJAL-aligned tasks (#126-#131): WhatsApp query simulator, harvest record tracking, organic certification readiness, water use efficiency, agronomist tips knowledge base, orphaned file cleanup. Updated test suite history table for sessions #261-#264 (2569→2577→2585→2597). Improved PROMPT.md step 9 + STEP 1 to force test count table update immediately after tests pass.
 FAILED: Nothing — diagnosis only.
@@ -312,6 +321,8 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-10 | 2577 | Crop variety knowledge base (#262) |
 | 2026-04-10 | 2585 | Alert history date-range filter (#263) |
 | 2026-04-10 | 2597 | Per-field treatment cost effectiveness (#264) |
+| 2026-04-10 | 2603 | Regen scorecard CSV export (#267) |
+| 2026-04-10 | 2622 | WhatsApp query simulator (#268) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

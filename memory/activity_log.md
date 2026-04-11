@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-10 23:55 — SESSION #268 — FEATURE
+DONE: Added POST /api/demo/farmer-query WhatsApp query simulator — farmer sends Spanish message describing crop symptoms, system detects issue + crop, recommends organic action in Spanish, returns confidence score. 9 issue types, 15 crops, pure pattern-based NLP service (no DB writes). Fixed Field→FieldORM name collision bug in demo.py /seed endpoint. Backfilled ghost session #267 logs (regen scorecard CSV export + treatment_cost.py cleanup). 19 tests, 2622 total.
+IMPACT: FODECIJAL demo now has a live conversational AI moment that proves the WhatsApp loop without needing the real API token. Core differentiator: farmers get answers in Spanish without reading.
+FILES: src/cultivos/api/demo.py, src/cultivos/services/intelligence/farmer_query.py, tests/test_farmer_query_simulator.py
+
+## 2026-04-10 23:30 — SESSION #267 — FEATURE (ghost — backfilled by #268)
+DONE: Added GET /api/farms/{farm_id}/regen-scorecard/export.csv — per-field regenerative scorecard CSV with organic treatment %, soil organic carbon, synthetic inputs avoided, and biodiversity score, filterable by date range. Removed orphaned treatment_cost.py stub (#131). 6 tests, 2603 total.
+IMPACT: FODECIJAL reviewers and certification bodies can download audit-grade evidence of regenerative practices instead of relying on screenshots.
+FILES: src/cultivos/api/regen_scorecard_export.py, src/cultivos/services/intelligence/regen_scorecard.py, src/cultivos/api/__init__.py, tests/test_regen_scorecard_export.py, src/cultivos/api/treatment_cost.py (deleted)
+
 ## 2026-04-10 23:00 — SESSION #266 — META
 IMPROVED: Replenished backlog with 6 new FODECIJAL tasks (#126-#131): WhatsApp query simulator demo, harvest record tracking, organic certification readiness, water use efficiency report, agronomist tips knowledge base, treatment_cost.py cleanup. Updated knowledge.md test suite history table for sessions #261-#264 (2569→2597). Added STEP 1 reminder to PROMPT.md: update test count table IMMEDIATELY after tests pass, not at session end.
 PATTERNS FOUND: Test count table consistently skipped in last 4 WORK sessions (#261-#264) — step 9 is last when context is lowest. Orphaned treatment_cost.py stub committed but not wired. Session #265 was a ghost FIX session that logged correctly.
