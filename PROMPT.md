@@ -22,7 +22,8 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Run `git log --oneline -5` — if work is committed, clear current_task.md and go to step 3.
    - Run `git status --short` — if relevant files are STAGED (M/A in first column) but not committed, the previous session staged but crashed before commit. **Do NOT re-implement.** Skip directly to Step 8: run tests, fix failures, then commit the staged work.
    - Run `git status --short` — if relevant files are UNTRACKED (`??`) or modified (` M`) but match the task, the previous session wrote code but crashed before staging. **Do NOT re-implement.** Read the existing files first to assess what is already done, check off those steps, and continue from the first genuinely incomplete step. **If a `tests/test_*.py` file for the task is already untracked, your very next action is to RUN THE TEST COMMAND — do not read or edit anything else until you know which tests pass.** Ghost sessions #249-#253 all crashed after writing code+tests but before running them; the fastest recovery path is test → fix → commit, not re-reading.
-   - If neither committed nor staged nor modified, continue from the first unchecked step.
+   - **File existence check** (MCE crossover: sub-task isolation + ghost detection): Before deciding "not started yet", grep for the files the task would create. Example: if the task says "add upcoming_treatments.py", run `ls src/cultivos/services/intelligence/upcoming_treatments.py 2>/dev/null`. If the file exists but isn't in git status, a previous session wrote it without staging. Treat it as UNTRACKED (above rule applies). This prevents re-implementing code that exists but hasn't been staged. (Source: sessions #267-#268 — code existed but ghost detection missed it because git status showed no changes)
+   - If neither committed nor staged nor modified (and files don't exist), continue from the first unchecked step.
 3. If no current task, read `.autoagent/memory/backlog.md` — pick the highest value unchecked task that you can complete autonomously. **Skip tasks marked "Seb action" or "blocked on external input"** — these require human action you cannot take. Pick the next autonomous task instead. Never start a session on a task you can't finish without human input.
    **Pre-pick existence check** (30 seconds, mandatory): Before committing to a backlog task, grep the codebase for the target endpoint path AND 2-3 feature keywords: `grep -r "keyword1\|keyword2\|/api/path" src/ frontend/`. If a matching endpoint or feature is found: mark it as duplicate in backlog.md, note what already exists, and pick the NEXT task. Backlog duplicates silently accumulate — a 30-second grep prevents a wasted context window. (Source: sessions #258 — 3 duplicate tasks found mid-session)
    **ONE TASK PER SESSION — NO EXCEPTIONS.** Once you pick a task, that is your ONLY task. Do not start a second task, do not "quickly fix" something unrelated, do not add bonus features. If you discover something else that needs doing, add it to backlog.md and move on. Scope creep is the #1 session killer.
@@ -177,6 +178,7 @@ If no criterion exists, stop looping after 2 retries and log the blocker to curr
 
 **Doom-loop detection**:
 - Cap fix-test-retry at 3 iterations per failing test. After 3 failures, re-read source and test from scratch.
+- **Budget-adaptive retry cap** (MCE crossover: doom-loop + budget-aware): When budget <30%, reduce the per-test retry cap from 3 to 1 — you don't have context to explore multiple hypotheses. On first failure at low budget: read the error, apply single most-likely fix, then emergency-commit if still failing.
 - If total tool calls exceed 80, emit CONTEXT_SUMMARY and assess whether remaining work fits in context. If not, checkpoint and stop.
 - If you undo a change made <5 tool calls ago, STOP and re-read relevant files.
 - **Error budget**: If you accumulate more than 10 errors across the session, STOP — checkpoint and move on.
@@ -252,6 +254,7 @@ Skip only if: zero files were changed this session.
 Run the test command defined in `.autoagent/PROJECT.md`.
 - If ANY test fails: fix it before proceeding. Never commit red tests.
 - Record: count before, count after, status (pass/fail/skip)
+- **Non-regression gate** (AgentDevel flip-centered gating): If count_after < count_before, STOP — a previously-passing test was deleted or broken. Treat a test count drop as a BLOCKER equivalent to a failing test. Find what disappeared before committing. A feature that gains 5 tests but loses 3 is net -3 coverage, not net +2. (Source: AgentDevel arxiv 2601.04620 — pass→fail regressions are first-class failures)
 - **Immediately after tests pass**: write the new count to `knowledge.md` test suite history table (step 9). Do it NOW while the count is in front of you — not at the end of the session when context is low.
 
 ### STEP 2 — Run frontend check (WORK sessions only)

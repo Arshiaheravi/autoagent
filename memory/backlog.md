@@ -22,6 +22,13 @@
 
 ---
 
+### 137. Farmer vocabulary database — local Jalisco speech patterns
+- NEW: Add a `farmer_vocabulary` seed table with 30+ common phrases Jalisco farmers use to describe crop problems (e.g. "se está amarillando" for yellowing, "tiene plaga" for pest, "se secó la punta" for tip blight, "le falta agua" for drought stress)
+- GET /api/knowledge/farmer-vocabulary?crop=&symptom= — returns matching entries with formal_term_es, likely_cause, and recommended_action
+- Seeds in seeds.py, ORM in db/models.py, Pydantic in models/farmer_vocabulary.py, route in api/knowledge.py
+- Tests: specific phrase matches, crop filter works, unknown symptom returns empty list not 404, case insensitive
+- WHY: FarmerChat (Digital Green, 830K users) found models fail when they only know formal terms but farmers speak colloquially. Jalisco farmers say "se está petateando" for "dying plant" — no Western AI model knows this. (Source: Rest of World 2026, FarmerChat arxiv 2409.08916)
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### 21. Voice-to-insight pipeline (blocked on WhatsApp)

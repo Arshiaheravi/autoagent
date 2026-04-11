@@ -137,6 +137,25 @@ Track everything read so BRAIN sessions don't re-read old material.
 - https://openteam.community/ — OpenTEAM: Open Technology Ecosystem for Agricultural Management — noted 2026-03-27 — farmer-driven interoperable platform, potential integration partner
 - https://www.soilassociation.org/farmers-growers/our-farming-projects/ai-4-soil-health/ — AI 4 Soil Health — noted 2026-03-27 — soil health measurement app launching 2026, potential competitor/partner
 
+## Session #280 Sources — 2026-04-11
+
+- https://arxiv.org/abs/2504.15228 — A Self-Improving Coding Agent — read 2026-04-11 — noted (asynchronous overseer pattern: concurrent thread that judges pathological behavior and may cancel execution; 17-53% SWE-Bench improvement via LLM reflection + code self-editing; not directly actionable for file-based harness but informs meta-oversight concept)
+- https://arxiv.org/abs/2601.04620 — AgentDevel: Reframing Self-Evolving LLM Agents as Release Engineering — read 2026-04-11 — implemented (non-regression gate: pass→fail regressions are first-class failures; test count drop = BLOCKER; added to PROMPT.md STEP 1)
+- https://restofworld.org/2026/ai-agriculture-local-data/ — Rest of World: Western AI models fail in farms — read 2026-04-11 — implemented (FarmerChat trained on HOW farmers actually speak, not formal terms; Jalisco colloquial vocabulary backlog task #137 added)
+- https://github.com/VoltAgent/awesome-ai-agent-papers — re-checked 2026-04-11 — repo shows only Feb 2026 papers; no new April entries visible yet
+- https://github.com/rohitg00/awesome-claude-code-toolkit — noted 2026-04-11 — comprehensive toolkit with 135 agents, 35 skills, hooks, MCP configs; check next BRAIN for new skills relevant to agritech
+- https://www.weforum.org/stories/2026/01/ai-agricultural-intelligence-revolutionize-farming/ — WEF AI Agricultural Intelligence 2026 — noted 2026-04-11 — validates cultivOS mission; AI agricultural intelligence framing aligns with FODECIJAL narrative
+- https://farmonaut.com/precision-farming/revolutionize-your-farm-farmonauts-ai-powered-whatsapp-advisory-transforms-precision-agriculture — Farmonaut WhatsApp Advisory — noted 2026-04-11 — competitor WhatsApp advisory system; "send hi to get started" UX pattern; multilingual; satellite-based
+
+## Search Terms Used (Session #280)
+
+- "autonomous AI coding agent reliability self-improvement April 2026 arxiv" — searched 2026-04-11
+- "LLM agent self-improvement prompt engineering techniques arxiv 2026" — searched 2026-04-11
+- "Claude Code skills examples github new 2026" — searched 2026-04-11
+- "arxiv 2504 autonomous coding agent reliability self-improvement" — searched 2026-04-11
+- "precision agriculture AI WhatsApp voice small farms platform 2026" — searched 2026-04-11
+- "FastAPI production patterns 2026 async background tasks SQLAlchemy" — searched 2026-04-11
+
 ## Search Terms — Session #54
 
 - "arxiv autonomous AI coding agent best practices reliability 2026 new papers march april" — searched 2026-03-27

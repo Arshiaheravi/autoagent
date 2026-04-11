@@ -399,3 +399,27 @@ What: Added concrete collapse thresholds to agent-patterns.md context management
 Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)
 Source: COLLAPSE.md specification — AI Agent Context Collapse Prevention
 Expected impact: Converts vague "context is getting low" to measurable triggers with prescribed actions. Prevents the slow degradation that precedes ghost sessions.
+
+## MCE crossover: budget-adaptive retry cap — implemented 2026-04-11
+What: Added budget-adaptive rule to doom-loop detection: when budget <30%, reduce per-test retry cap from 3 to 1. At low budget, first failure → single best-hypothesis fix → emergency commit if still failing.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS, Doom-loop detection section)
+Source: MCE crossover — "budget-aware exploration (<30% = exploit only)" + "doom-loop cap (3 iterations)" → combined: exploit constraint applies to retry count too, not just exploration breadth
+Expected impact: Prevents the failure mode where an agent at 25% budget burns remaining context on 3 retry attempts for a single test instead of emergency-committing the partial work.
+
+## MCE crossover: file existence check for ghost detection — implemented 2026-04-11
+What: Added file existence check step to ghost session detection in PROMPT.md step 2: before concluding "not started yet", check if the task's target files actually exist (using ls or Glob). Files that exist but aren't in git status = untracked code = treat as ghost.
+Where: autoagent/PROMPT.md (step 2, ghost detection block)
+Source: MCE crossover — "sub-task isolation (treat each step as fresh)" + "ghost session detection" → combining: sub-task isolation means verifying file STATE independently of step checklist state. Sessions #267-#268 had code exist but ghost detection missed it.
+Expected impact: Prevents re-implementing code that already exists but wasn't staged. Closes the gap where git status shows "clean" but files were written to non-tracked paths.
+
+## AgentDevel non-regression gate — implemented 2026-04-11
+What: Added non-regression gate to PROMPT.md STEP 1: if test count drops after changes (count_after < count_before), treat it as a BLOCKER equivalent to failing tests. A feature that adds 5 tests but loses 3 is net -3 coverage.
+Where: autoagent/PROMPT.md (STEP 1 — Run tests, verification gate)
+Source: AgentDevel (arxiv 2601.04620) — flip-centered gating treats pass→fail regressions as first-class failures, not side effects. Release engineering discipline applied to agent outputs.
+Expected impact: Catches test deletions and silent test collapses (test file refactored away). Ensures every session increases test count monotonically.
+
+## Farmer vocabulary backlog task — implemented 2026-04-11
+What: Added backlog task #137: Jalisco farmer vocabulary database with 30+ colloquial phrases mapping to formal agricultural terms + recommended actions. GET /api/knowledge/farmer-vocabulary?crop=&symptom=
+Where: autoagent/memory/backlog.md (task #137)
+Source: Rest of World 2026 (restofworld.org/2026/ai-agriculture-local-data/) — FarmerChat succeeded by training on how farmers "actually speak" (120K+ queries); Western models trained on formal terminology fail in field
+Expected impact: Strengthens FODECIJAL demo — cultivOS understands Jalisco colloquial farming language ("se está petateando", "le falta agua", "tiene plaga") that generic Western AI models don't know.
