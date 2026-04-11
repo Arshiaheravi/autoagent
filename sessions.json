@@ -5284,5 +5284,29 @@
       "failures": 0,
       "notes": "Backend-only changes"
     }
+  },
+  {
+    "session": 280,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added upcoming treatment schedule — farmers see their next 3 recommended treatment windows with Spanish explanations based on crop growth stage",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/upcoming_treatments.py",
+      "src/cultivos/services/intelligence/upcoming_treatments.py",
+      "tests/test_upcoming_treatments.py"
+    ],
+    "tests": {
+      "before": 2692,
+      "after": 2699,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only change"
+    }
   }
 ]

@@ -8,12 +8,6 @@
 
 ---
 
-### 135. Per-field treatment schedule suggestion
-- NEW endpoint: GET /api/farms/{farm_id}/fields/{field_id}/upcoming-treatments — combines last TreatmentRecord date + crop phenology stage + weather forecast → suggests next 3 treatment windows with treatment_type, recommended_date, reason_es
-- Pure service. Degrade if no forecast or phenology data.
-- Tests: recent treatment → next window is far, critical growth stage → window sooner, missing phenology → generic schedule, unknown field → 404
-- WHY: Actionable daily intelligence. Farmer wakes up and sees "apply compost Friday, weather clear, maize at flowering stage."
-
 ### 136. Regen scorecard PDF report
 - NEW endpoint: GET /api/farms/{farm_id}/regen-scorecard/export.pdf — PDF version of the regenerative scorecard with farm name, date, per-field metrics (organic_pct, SOC trend, synthetic inputs avoided, biodiversity score), overall readiness percentage
 - Uses FPDF2 (already in requirements). Pure service wrapping existing regen_scorecard service.

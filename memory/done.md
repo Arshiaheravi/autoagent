@@ -3,6 +3,7 @@
 ## 2026-04-11
 - **[SESSION #279] Farm comparison endpoint (#133)** — GET /api/intel/farms/compare?farm_ids=1,2 side-by-side KPIs (avg health, hectares, treatments, CO2e, organic %, certification readiness). Unknown IDs return null rows. 8 tests.
 - **[SESSION #279] Knowledge unified search (#134)** — GET /api/knowledge/search?q=erosion&limit=20 cross-searches ancestral methods, fertilizers, agronomist tips. Case-insensitive, exact name matches first, empty query returns all. 9 tests. 2692 total.
+- **[SESSION #280] Per-field treatment schedule (#135)** — GET /api/farms/{id}/fields/{id}/upcoming-treatments returns 3 windows (treatment_type, recommended_date, reason_es) adapting to Spanish phenology stages. 7 tests, 2699 total.
 - **[SESSION #278] Seasonal yield forecast (#132)** — GET /api/farms/{id}/yield-forecast returns per-field projected_yield_kg + confidence tier (high/medium/low) from health score + PredictionSnapshot. 7 tests, 2669 total.
 - **[SESSION #277] Agronomist tips knowledge base (#130)** — GET /api/knowledge/agronomist-tips with crop+problem filters, 16 Jalisco tips (INIFAP/CIMMYT/CIATEJ sources), AgronomistTip ORM. 7 tests, 2662 total.
 - **[SESSION #273] Harvest record tracking fix** — Removed duplicate harvest routes from farms.py (were registered in both farms.py and harvests.py causing OpenAPI operation ID collision). All 2646 tests pass.

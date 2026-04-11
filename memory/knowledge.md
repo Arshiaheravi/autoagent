@@ -150,6 +150,13 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #280 Reflexion — 2026-04-11
+ACCOMPLISHED: Built per-field upcoming treatment schedule (#135) — GET /api/farms/{farm_id}/fields/{field_id}/upcoming-treatments. Pure service composing compute_growth_stage() + TreatmentRecord latest query. 3 windows with treatment_type, recommended_date (ISO date), reason_es. Degrades to generic 30/60/90-day schedule when no phenology. 7 tests, first pass all green.
+FAILED: First draft used English stage names (germination/vegetative/flowering) — phenology.py uses Spanish (siembra/vegetativo/floracion). Caught by reading TypedDict before running tests. Zero test iterations wasted.
+RULE: [2026-04-11] cultivOS phenology stages are Spanish: siembra, vegetativo, floracion, fructificacion, cosecha. Always grep phenology.py GrowthStageResult before writing any stage-based dispatch table.
+
+| 2026-04-11 | 2699 | Per-field upcoming treatments (#135, session #280) |
+
 ### Session #279 Reflexion — 2026-04-11
 ACCOMPLISHED: Recovered ghost #133 (farm comparison — 3 new files, 8 tests) and implemented #134 (knowledge unified search — GET /api/knowledge/search added to knowledge.py, 9 tests). Both committed by hook session. 2692 total tests.
 FAILED: Wasted one full-suite run (5.5 min) because test_knowledge_search.py existed as unimplemented RED tests while committing #133. Should have implemented the search endpoint BEFORE running the full suite — detected only after commit attempt blocked.
