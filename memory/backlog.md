@@ -83,25 +83,11 @@
 
 - #178 completed (session #320): Farm regional benchmark at GET /api/farms/{farm_id}/regional-benchmark. own_avg_health vs state peers, percentile_rank, better_than_pct. Graceful single farm. 10 tests, 3034→3044 total.
 
-### 179. Cooperative carbon sequestration summary
-- NEW: GET /api/cooperatives/{coop_id}/carbon-summary
-- Aggregate all member farm CarbonBaseline + 5-year projections: total_co2e_baseline_t, total_projected_5yr_t, avg_confidence, fields_with_data_count, fields_total_count
-- Tests: coop with 2 farms with baselines → correct totals; farm with no baseline → excluded gracefully; 404 unknown coop
-- WHY: FODECIJAL environmental impact at cooperative scale — total CO2e sequestration across all partner farms.
+- #179 completed (session #319): Cooperative carbon sequestration summary at GET /api/cooperatives/{coop_id}/carbon-summary. Aggregates CarbonBaseline across all member farms. avg_confidence majority-vote. 10 tests, commit 07dfd17.
 
-### 180. Risk-weighted field priority list
-- NEW: GET /api/farms/{farm_id}/risk-priority
-- Combine stress_index × days_since_last_treatment per field. High stress + stale treatment = highest priority.
-- Returns: [{field_id, crop_type, stress_score, days_since_treatment, priority_score, recommendation_es}] sorted DESC
-- Tests: field with high stress + old treatment → top priority; field with no treatment history (days=None → treat as 90); 404 unknown farm
-- WHY: FODECIJAL actionability — one-call "do this first" list combining multi-sensor stress + temporal neglect.
+- #180 completed (session #321): Risk-weighted field priority list at GET /api/farms/{farm_id}/risk-priority. stress_composite × days_since_treatment (cap 90, None→90). Sorted DESC. 9 tests, commit dd574ee.
 
-### 181. Fertilizer recommendation for current field stress
-- NEW: POST /api/intel/fertilizer-for-stress (body: {farm_id, field_id})
-- Reads latest stress report for field, selects top 3 matching organic fertilizers from knowledge base by problem type.
-- Returns: {field_id, crop_type, stress_level, recommendations: [{fertilizer_name, why_now_es, application_es}]} or {message_es: "Sin urgencia..."}
-- Tests: stressed field → returns fertilizers; low-stress field → returns "no urgent action" message; invalid field → 404
-- WHY: WhatsApp-ready endpoint. "Your maize shows water stress — apply compost tea now." Direct actionability for farmers.
+- #181 completed (session #319): Fertilizer recommendation for field stress at POST /api/intel/fertilizer-for-stress. Stress composite → top 3 organic fertilizers with why_now_es + application_es. Returns message_es when stress=none/low. 9 tests, commit e63de51.
 
 ### 182. Farmer observation log
 - NEW: POST/GET /api/farms/{farm_id}/fields/{field_id}/observations
