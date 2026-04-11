@@ -8,13 +8,6 @@
 
 ---
 
-### 157. Seasonal performance benchmark
-- NEW: GET /api/farms/{farm_id}/seasonal-benchmark
-- Compare current Jalisco season avg health vs prior season avg health per field (uses Jalisco season calendar: temporal Jun-Oct, secas Nov-May)
-- Returns: `{current_season, prior_season, fields: [{field_id, field_name, current_avg, prior_avg, delta, improved}], overall_trend}`
-- Tests: field with 2 seasons of data → correct delta, field with only current season → prior_avg = null, 404 unknown farm
-- WHY: FODECIJAL longitudinal — "platform improves performance season over season."
-
 ### 158. Alert frequency analysis
 - NEW: GET /api/farms/{farm_id}/alert-frequency
 - Per field: count alerts per month (last 6 months), most frequent alert_type, trend (increasing/stable/decreasing based on last 2 months vs prior 2 months)
@@ -90,3 +83,4 @@
 - #154 completed (session #301): Alert response effectiveness at GET /api/farms/{farm_id}/alert-effectiveness. Alerts → 30-day HealthScore followup → improvement_rate_pct. 9 tests, 2857 total.
 - #155 completed (session #302): Multi-field health comparison at GET /api/farms/{farm_id}/field-comparison. Latest health/NDVI/soil_pH per field, sorted by health DESC, nulls last. 8 tests, 2865 total.
 - #156 completed (session #304): Crop resilience score at GET /api/farms/{farm_id}/fields/{field_id}/resilience-score. health (40%) + soil pH (20%) + water stress inv (20%) + disease risk inv (20%). Graceful neutral fallback. 10 tests, 2875 total.
+- #157 completed (session #305): Seasonal performance benchmark at GET /api/farms/{farm_id}/seasonal-benchmark. Jalisco temporal/secas seasons, per-field delta, overall_trend. 7 tests, 2882 total.

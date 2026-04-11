@@ -5837,5 +5837,20 @@
     ],
     "tests": {"before": 2865, "after": 2875, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+  },
+  {
+    "session": 305,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added seasonal performance benchmark — shows farmers and grant reviewers how each field's health compared this season vs last season, with an overall farm trend of improving, stable, or declining",
+    "files": [
+      "src/cultivos/models/seasonal_benchmark.py",
+      "src/cultivos/services/intelligence/seasonal_benchmark.py",
+      "src/cultivos/api/farms.py",
+      "tests/test_seasonal_benchmark.py"
+    ],
+    "tests": {"before": 2875, "after": 2882, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
   }
 ]

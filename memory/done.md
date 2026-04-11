@@ -249,3 +249,4 @@
 - **[SESSION #297] Field intervention timeline (#147)** — GET /api/farms/{id}/fields/{id}/timeline returns all events (health, NDVI, treatment, alert) sorted chronologically with date filtering. 11 tests.
 - **[SESSION #298] Field intervention timeline (#147)** — GET /api/farms/{id}/fields/{id}/timeline — all 4 event types (health, NDVI, treatment, alert) sorted ASC, optional date filter, Spanish summaries. FODECIJAL audit trail. 11 tests, 2830 total.
 - **[SESSION #303] Crop resilience score (#156)** — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score combines health (40%) + soil pH (20%) + water stress inverse (20%) + disease risk inverse (20%) into single 0-100 FODECIJAL field stress metric. 10 tests, 2875 total.
+- **[SESSION #305] Seasonal performance benchmark (#157)** — GET /api/farms/{farm_id}/seasonal-benchmark compares avg health across Jalisco temporal/secas seasons per field, overall_trend improving/stable/declining. 7 tests, 2882 total.

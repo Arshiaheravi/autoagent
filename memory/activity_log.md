@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #305 — WORK
+DONE: Built seasonal performance benchmark (#157) — GET /api/farms/{farm_id}/seasonal-benchmark. Jalisco season calendar (temporal Jun-Oct, secas Nov-May). Compares current vs prior season avg HealthScore per field. Graceful null for fields with only one season. Test dates aligned to actual season (April 2026 = secas 2025-26). 7 tests, 2875→2882 total.
+IMPACT: FODECIJAL longitudinal evidence — "platform improves performance season over season." Key grant metric.
+FILES: src/cultivos/models/seasonal_benchmark.py, src/cultivos/services/intelligence/seasonal_benchmark.py, src/cultivos/api/farms.py, tests/test_seasonal_benchmark.py
+
 ## 2026-04-11 — SESSION #304 — FEATURE
 DONE: Built crop resilience score (#156) — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score. Full TDD: 8 tests written first (all fail), implemented Pydantic model + service + route, all 10 tests green. Weighted composite: health 40%, soil pH optimality 20%, water stress inverse 20%, disease risk inverse 20%. Graceful degradation to neutral (50) when sensors missing. Spanish interpretation tiers. 2865→2875 total.
 IMPACT: FODECIJAL holistic resilience metric — "can this field withstand climate stress?" Single score combining health, soil, water, and disease signals. Completes the Cerebro intelligence layer.

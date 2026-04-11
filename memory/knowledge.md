@@ -150,6 +150,13 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #305 Reflexion — 2026-04-11
+ACCOMPLISHED: Built seasonal performance benchmark (#157) — GET /api/farms/{farm_id}/seasonal-benchmark. Jalisco season calendar (temporal Jun-Oct, secas Nov-May, spans year boundary). Per-field current vs prior season avg, delta, improved flag, overall_trend. 7 tests green. 2875→2882 total.
+FAILED: First test run had 2 failures — test data used temporal 2026 months (Aug/Sep) but service computed current season as secas 2025-26 (April 2026 context). Fixed by aligning test dates to actual current season.
+RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow() falls in BEFORE writing test data, then plant data in matching months. Never assume future months = current season. Seasons shift over time — test data must match the actual calendar at run time.
+
+| 2026-04-11 | 2882 | Seasonal performance benchmark (#157, session #305) |
+
 ### Session #304 Reflexion — 2026-04-11
 ACCOMPLISHED: Built crop resilience score (#156) — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score. Weighted composite: health 40%, soil pH optimality 20%, water_stress_inverse 20%, disease_risk_inverse 20%. Neutral (50) fallback for missing sensors. 10 tests TDD all green first pass. 2875 total.
 FAILED: Nothing — clean TDD session.
