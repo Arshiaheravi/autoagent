@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-10 22:30 — SESSION #265 — FIX
+DONE: Recovered ghost session #264 — fixed 8 failing tests in per-field treatment cost effectiveness endpoint. Root cause: service returned key `"delta"` but `treatment_cost_effectiveness.py` expected `"health_delta"` via `r.get("health_delta")`. Fixed by renaming the dict key in analytics.py. Also fixed route path in treatment_cost.py (`/cost-effectiveness` → `/treatment-cost-effectiveness`) and aligned test assertions to use `health_delta`. 2597 tests pass.
+IMPACT: FODECIJAL ROI endpoint is now correct — farmers and reviewers can see cost_mxn vs health_delta for each treatment applied.
+FILES: src/cultivos/services/intelligence/analytics.py, src/cultivos/api/treatment_cost.py, tests/test_treatment_cost_effectiveness.py, tests/test_field_treatment_cost_effectiveness.py
+
+## 2026-04-10 22:00 — SESSION #264 — FEATURE
+DONE: Added GET /api/farms/{farm_id}/fields/{field_id}/treatment-cost-effectiveness — per-treatment cost_mxn, health_before, health_after, and health_delta (first HealthScore after applied_at minus health_score_used). Recovered ghost session: fixed health_delta key mismatch (service returned 'health_delta', route read 'delta'). Also removed duplicate treatment_cost.py router stub. 12 tests.
+IMPACT: FODECIJAL "AI with measurable ROI" — farmers and reviewers can see exactly which organic intervention improved field health and by how much, with MXN cost attached.
+FILES: src/cultivos/api/treatment_cost_effectiveness.py, src/cultivos/api/__init__.py, src/cultivos/app.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_treatment_cost_effectiveness.py, tests/test_field_treatment_cost_effectiveness.py
+
 ## 2026-04-10 21:30 — SESSION #263 — FEATURE
 DONE: Added start_date + end_date query params to GET /api/alerts/history — date-range filtering on both Alert (SMS) and AlertLog (system) tables. FastAPI date type auto-validates format, returns 422 on invalid input. Combines with existing farm_id/type/severity filters. Frontend historial-alertas already had date pickers; backend now backs them server-side for audit-grade accuracy.
 IMPACT: FODECIJAL reviewers can scope audit trails to a specific time window (e.g. "show all alerts during the planting season"). Programmatic audit queries now possible for certification bodies.

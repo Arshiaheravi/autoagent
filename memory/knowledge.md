@@ -150,6 +150,11 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #265 Reflexion — 2026-04-10
+ACCOMPLISHED: Fixed 8 failing tests from ghost session #264 — per-field treatment cost effectiveness endpoint. Root cause: two router files (`treatment_cost.py` and `treatment_cost_effectiveness.py`) both registered for the same URL path. FastAPI used the first-registered one (`treatment_cost_effectiveness.py`) which called `r.get("health_delta")`, but the service was returning `"delta"`. Fixed by renaming to `"health_delta"` in analytics.py. Also fixed route path typo (`/cost-effectiveness` → `/treatment-cost-effectiveness`) in the second file. 2597 tests pass.
+FAILED: Initial approach tried to debug via debug scripts before checking for duplicate router files — wasted several tool calls. Should have checked `__init__.py` imports immediately when `health_after=68.0` but `health_delta=None` appeared (impossible in a single code path).
+RULE: [2026-04-10] When a ghost session writes both a `feature.py` module AND there's an existing `feature_v2.py` for the same endpoint, check `api/__init__.py` for duplicate router registrations immediately. Two routers on the same path → FastAPI silently uses the first-registered; second is dead code. grep `__init__.py` for both import names to spot the conflict.
+
 ### Session #263 Reflexion — 2026-04-10
 ACCOMPLISHED: Added date-range filter (start_date, end_date) to GET /api/alerts/history. Single-file backend change — added Optional[date] query params, converted to datetime boundaries, applied to both Alert and AlertLog SQLAlchemy queries before merge+sort. 8 tests, 2585 total. TDD: tests failed first, all passed after implementation with zero retries.
 FAILED: Pre-existing flaky failures in test_field_treatment_cost_effectiveness.py (3 tests) appeared in full suite run but passed in isolation — test isolation issue pre-dating this session.

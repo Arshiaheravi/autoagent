@@ -1,6 +1,8 @@
 # Done
 
 ## 2026-04-10
+- **[SESSION #265] Fix per-field treatment cost effectiveness tests (#125 recovery)** — Recovered ghost session #264: fixed `delta`→`health_delta` key mismatch in analytics.py service + route path typo in treatment_cost.py + duplicate router conflict. 2597 tests pass.
+- **[SESSION #264] Per-field treatment cost effectiveness (#125)** — GET /api/farms/{id}/fields/{id}/treatment-cost-effectiveness returns cost_mxn + health_delta per organic treatment. Ghost session that committed with test failures.
 - **[SESSION #263] Alert audit trail date-range filter (#117)** — Added start_date + end_date query params (ISO date, FastAPI-validated to 422 on bad format) to GET /api/alerts/history. Filters both Alert (SMS) and AlertLog (system) tables by created_at. Combines with existing farm_id/type/severity filters. Frontend historial-alertas already had date pickers — now backed by server-side filtering. 8 tests, 2585 total.
 - **[SESSION #261] Ancestral method recommendation by problem (#123)** — Added `problem` and `crop` query params to GET /api/knowledge/ancestral; `problems` JSON column on AncestralMethod ORM; case-insensitive Python-side filtering stacks with existing region/type params. TEK knowledge base is now fully searchable by agricultural problem. 9 tests, 2569 total.
 - **[SESSION #261] Jalisco/LATAM crop variety knowledge base (#126)** — CropVariety ORM + Pydantic schema + seeds for criollo maiz, blue agave, negro de Jamapa frijol, chiltepín chile, jitomate bola. GET /api/knowledge/crops/{crop}/varieties returns region/altitude/water/disease profile. cultivOS now knows local Jalisco varieties, not just generic Western crops. 8 tests, 2577 total.

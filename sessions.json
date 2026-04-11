@@ -4574,5 +4574,26 @@
     "files": ["src/cultivos/api/alert_history.py", "tests/test_alert_history_daterange.py"],
     "tests": {"before": 2577, "after": 2585, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Frontend date pickers already existed — backend now supports server-side filtering"}
+  },
+  {
+    "session": 264,
+    "date": "2026-04-10",
+    "time": "22:00",
+    "type": "work",
+    "summary": "Farmers can now see exactly which treatment gave them the best return — per-field endpoint shows cost_mxn and health delta (score before vs. after treatment) for every organic intervention applied. FODECIJAL 'AI with measurable ROI' angle now has a concrete data endpoint.",
+    "files": ["src/cultivos/api/treatment_cost_effectiveness.py", "src/cultivos/api/__init__.py", "src/cultivos/app.py", "src/cultivos/models/intel.py", "src/cultivos/services/intelligence/analytics.py", "tests/test_treatment_cost_effectiveness.py", "tests/test_field_treatment_cost_effectiveness.py"],
+    "tests": {"before": 2585, "after": 2597, "status": "fail"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Ghost session — tests were failing (8 failures), fixed in session #265"},
+    "notes": "Ghost session — committed before tests passed. Fixed in session #265."
+  },
+  {
+    "session": 265,
+    "date": "2026-04-10",
+    "time": "22:30",
+    "type": "work",
+    "summary": "Fixed ghost session #264 — treatment cost effectiveness endpoint now works correctly. Farmers and FODECIJAL reviewers can query which $MXN treatment actually improved field health and by how much.",
+    "files": ["src/cultivos/services/intelligence/analytics.py", "src/cultivos/api/treatment_cost.py", "tests/test_treatment_cost_effectiveness.py", "tests/test_field_treatment_cost_effectiveness.py"],
+    "tests": {"before": 2585, "after": 2597, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No frontend changes"}
   }
 ]
