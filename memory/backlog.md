@@ -8,15 +8,6 @@
 
 ---
 
-### 139. Field stress report — multi-sensor unified stress index
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/stress-report
-- Combines NDVI (latest) + thermal (latest) + soil (latest) + health score into a unified stress index
-- Returns: `{stress_level: low|medium|high|critical, stress_score: 0-100, contributing_factors: [{source, metric, value, impact}], recommended_priority: 1-5, field_id, field_name}`
-- Stress score: (100 - health_score) as base, +15 if thermal_stress detected, +10 if NDVI < 0.4, +10 if soil pH out of range
-- Graceful degradation: return partial result when some data sources are missing
-- Tests: all sources present → critical score, only health data → partial result, thermal stress factor, NDVI below threshold, empty field → graceful fallback
-- WHY: Completes the 5th data pipeline for NORTH_STAR — shows NDVI + thermal + soil + health working together in one endpoint. FODECIJAL "multi-sensor AI" demo story.
-
 ### 140. Field prioritization ranking — which field needs attention NOW
 - NEW: GET /api/farms/{farm_id}/field-priority
 - Rank all fields in a farm by urgency of intervention needed, from most to least critical

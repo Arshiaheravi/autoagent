@@ -157,6 +157,14 @@ RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Patte
 
 | 2026-04-11 | 2704 | Regen scorecard PDF (#136, session #281) |
 
+### Session #285 Reflexion — 2026-04-11
+ACCOMPLISHED: Built field stress report (#139) — GET /api/farms/{id}/fields/{id}/stress-report. Pure service queries latest HealthScore + NDVIResult + ThermalResult + SoilAnalysis, computes composite stress score with contributing_factors list. 6 tests TDD: all red before, all green after. Replenished backlog with 6 new FODECIJAL tasks (#140-#145).
+FAILED: NDVIResult test fixture missing `zones=[]` (nullable=False column) — caught in TDD gate run, fixed before implementation started.
+RULE: [2026-04-11] NDVIResult fixtures require `zones=[]` (nullable=False JSON column). Always grep db/models.py nullable=False for target models before writing test fixtures.
+OPTIMIZATION: Multi-source composite endpoints use `_latest(db, Model, field_id)` helper + per-source if-blocks appending to a factors list. Reuse this pattern for future intelligence endpoints.
+
+| 2026-04-11 | 2726 | Field stress report (#139, session #285) |
+
 ### Session #282 Reflexion — 2026-04-11
 ACCOMPLISHED: Built farmer vocabulary database (#137) — GET /api/knowledge/farmer-vocabulary with crop+symptom filters. ORM (FarmerVocabulary), Pydantic schema, 30 Jalisco-specific colloquial phrases seeded, route in knowledge.py. 8 tests TDD first-pass green.
 FAILED: Nothing — clean TDD session, first implementation passed all tests.

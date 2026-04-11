@@ -5385,5 +5385,29 @@
       "failures": 0,
       "notes": "Backend-only changes"
     }
+  },
+  {
+    "session": 285,
+    "date": "2026-04-11",
+    "time": "02:00",
+    "type": "work",
+    "summary": "Added field stress report so farmers and agronomists can see one combined urgency score per field that pulls together health, NDVI, thermal, and soil data",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/stress_report.py",
+      "src/cultivos/services/intelligence/stress_report.py",
+      "tests/test_field_stress_report.py"
+    ],
+    "tests": {
+      "before": 2712,
+      "after": 2726,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoint, no UI changes"
+    }
   }
 ]

@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #285 — FEATURE
+DONE: Added field stress report — GET /api/farms/{id}/fields/{id}/stress-report combines health score + NDVI + thermal + soil pH into a composite stress_score (0-100) with stress_level (low/medium/high/critical) and contributing_factors. Graceful degradation when data sources missing. 6 tests, 2726 total. Also detected #138 (crop diagnosis) as duplicate — already committed — replenished backlog with 6 new FODECIJAL tasks (#139-#145).
+IMPACT: Completes the 5th data pipeline milestone for NORTH_STAR — shows NDVI + thermal + soil + health working together in one endpoint. FODECIJAL "multi-sensor AI" demo story. Field prioritization now possible.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/stress_report.py, src/cultivos/services/intelligence/stress_report.py, tests/test_field_stress_report.py
+
 ## 2026-04-11 — SESSION #284 — FEATURE
 DONE: Added crop problem diagnosis endpoint — POST /api/intel/diagnose-problem maps farmer colloquial phrase to FarmerVocabulary knowledge base (exact match > word-overlap > keyword fallback), returns formal_term_es + organic treatment recommendations. Optional field_id adds health score context. 8 tests, 2720 total.
 IMPACT: Completes the voice-first diagnosis loop — farmer speaks a symptom phrase, Cerebro identifies the formal problem and prescribes organic treatment. Direct FODECIJAL demo story: colloquial speech → AI diagnosis → regenerative action.
