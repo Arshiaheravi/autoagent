@@ -95,11 +95,7 @@
 - Tests: POST creates; GET lists all; GET filter by type; 404 on unknown field; invalid type → 422
 - WHY: Captures farmer ground-truth observations — completes the data loop (drone + sensor + farmer eyes). Required for WhatsApp integration.
 
-### 183. Active alert summary with top action
-- NEW: GET /api/farms/{farm_id}/active-alerts-summary
-- Compose all open WeatherAlerts + current disease_risk + water_stress per field → {critical_count, high_count, top_action_es, next_check_date, safe}
-- Tests: farm with disease + water alerts → top_action_es references most urgent; no alerts → safe=True; 404
-- WHY: FODECIJAL demo endpoint — single call showing AI monitoring layer at work. Shows what an alert dashboard call looks like.
+- #183 completed (session #322): Active alert summary at GET /api/farms/{farm_id}/active-alerts-summary. Composes weather alerts + disease risk + water stress per field. critical_count, high_count, top_action_es, next_check_date, safe. 9 tests, commit f8e2f0a.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)

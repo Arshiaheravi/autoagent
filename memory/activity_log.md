@@ -1,5 +1,11 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #322 — WORK
+DONE: Ghost-detected #181 (e63de51) + #182 (0c12051) already committed. Built #183 active alert summary — GET /api/farms/{farm_id}/active-alerts-summary. Composes weather alerts (detect_weather_alerts on latest WeatherRecord) + disease risk (compute_disease_risk_assessment) + water stress (compute_water_stress) per field. Severity mapping: critica/severe → critical; moderada/moderate/medium → high. top_action_es from most urgent signal. next_check_date: +1 day critical, +3 days high, +7 days safe. 9 tests, commit f8e2f0a.
+IMPACT: FODECIJAL demo endpoint — single call showing AI monitoring layer composing all intelligence signals. "Your farm has 2 critical alerts — irrigate immediately." Direct farmer actionability.
+FILES: active_alerts_summary.py (model+service), farms.py, tests/test_active_alerts_summary.py
+TESTS: 3080 → 3089 total (+9)
+
 ## 2026-04-11 — SESSION #321 — WORK
 DONE: (1) Ghost-recovered #179 (cooperative carbon summary, 10 tests, committed 07dfd17). (2) Built #180 risk-weighted field priority — GET /api/farms/{farm_id}/risk-priority. Composes stress_composite × days_since_last_treatment per field (capped at 90, None→90). Sorted priority_score DESC. 9 tests, commit dd574ee.
 IMPACT: #180 FODECIJAL actionability — "do this field first" combining stress index + treatment recency.
