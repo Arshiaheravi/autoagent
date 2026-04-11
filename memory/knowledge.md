@@ -313,6 +313,11 @@ Ghost-recovery pattern dominated: #246 precision-ia, #249 Ontario expansion, #25
 - RULE: [2026-04-08] For per-farm aggregate endpoints combining fields/treatments/scores, batch-fetch with `field_ids.in_()` first, then loop fields. Avoids N+1.
 Clean wins: #247 farmer impact, #248 executive dashboard — no retries.
 
+### Session #291 Reflexion — 2026-04-11
+ACCOMPLISHED: Recovered ghost #149 (water stress early warning) — full implementation already committed by hook (service + model + route + 8 tests). 2757→2765 total.
+FAILED: Nothing — ghost recovery found complete work already committed.
+RULE: [2026-04-11] When launcher sets current_task.md and tests already pass AND a matching commit exists in git log, the entire task was completed by a ghost session + hook. Skip to logging immediately.
+
 ### Session #290 Reflexion — 2026-04-11
 ACCOMPLISHED: Added crop growth health report (#143) — GET /api/farms/{id}/fields/{id}/growth-report. Composes phenology service with HealthScore to produce health_vs_expected ratio, on_track flag, lag_days, and Spanish recommendations. 8 tests, 2749→2757 total.
 FAILED: Nothing — clean TDD pass on first attempt.

@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #291] Water stress early warning (#149)** — GET /api/farms/{id}/fields/{id}/water-stress combines soil moisture + thermal + weather into urgency_level (none|low|moderate|severe) with Spanish recommended_action. Graceful when soil missing. 8 tests, 2765 total.
 - **[SESSION #290] Crop growth health report (#143)** — GET /api/farms/{id}/fields/{id}/growth-report composes phenology + HealthScore into health_vs_expected ratio, on_track flag, lag_days, Spanish recommendations. Graceful for no planted_at / no health data. 8 tests, 2757 total.
 - **[SESSION #287] Disease outbreak risk assessment (#141)** — GET /api/farms/{id}/fields/{id}/disease-risk-assessment combines humidity, NDVI drop, soil pH, and temperature into 0-100 risk score with Spanish disease-specific preventive actions. 10 tests, 2741 total.
 - **[SESSION #286] Field prioritization ranking (#140)** — GET /api/farms/{id}/field-priority ranks all fields by urgency using multi-sensor stress scores, returns sorted list with top_issue + recommended_action in Spanish. 5 tests, 2731 total.

@@ -83,5 +83,6 @@
 - #141 completed (session #287): Disease outbreak risk assessment at GET /api/farms/{id}/fields/{id}/disease-risk-assessment. 10 tests, 2741 total.
 - #142 completed (session #289): Farmer daily briefing at GET /api/farms/{id}/daily-briefing. Composes field priority + weather + upcoming treatments. 8 tests, 2749 total.
 - #143 completed (session #290): Crop growth health report at GET /api/farms/{id}/fields/{id}/growth-report. Phenology + HealthScore → health_vs_expected ratio, on_track, lag_days, Spanish recommendations. 8 tests, 2757 total.
+- #149 completed (session #291): Water stress early warning at GET /api/farms/{id}/fields/{id}/water-stress. soil moisture + thermal + weather → urgency_level (none|low|moderate|severe) with Spanish recommended_action. 8 tests, 2765 total.
 - #149 completed (session #291): Water stress early warning at GET /api/farms/{id}/fields/{id}/water-stress. Soil moisture + thermal stress + weather → urgency_level (none/low/moderate/severe). 8 tests, 2765 total.
 - #114, #116, #119 removed — already implemented.
