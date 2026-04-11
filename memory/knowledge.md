@@ -150,6 +150,13 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #279 Reflexion — 2026-04-11
+ACCOMPLISHED: Recovered ghost #133 (farm comparison — 3 new files, 8 tests) and implemented #134 (knowledge unified search — GET /api/knowledge/search added to knowledge.py, 9 tests). Both committed by hook session. 2692 total tests.
+FAILED: Wasted one full-suite run (5.5 min) because test_knowledge_search.py existed as unimplemented RED tests while committing #133. Should have implemented the search endpoint BEFORE running the full suite — detected only after commit attempt blocked.
+RULE: [2026-04-11] Before running full suite for commit, check git status --short for untracked test files. Any `?? tests/test_*.py` that isn't already implemented will cause suite failures. Either implement the endpoint first or delete the test file to defer. The 5-minute full suite run is too expensive to repeat.
+
+| 2026-04-11 | 2692 | Farm comparison (#133) + knowledge unified search (#134, session #279) |
+
 ### Session #278 Reflexion — 2026-04-11
 ACCOMPLISHED: Built seasonal yield forecast endpoint (#132) — GET /api/farms/{farm_id}/yield-forecast. Pure service composing existing predict_yield() + HealthScore latest query + PredictionSnapshot presence check. Confidence tiers: high (snapshot + score≥70), medium (score only), low (no health data). 7 tests, TDD: all red before implementation, all green after.
 FAILED: Nothing — clean first pass.
