@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #307 — WORK
+DONE: Built cooperative member farm ranking (#160) — GET /api/cooperatives/{id}/member-ranking. Composite score: health_avg(40%) + regen_score(30%) + alert_response_rate(30%). Composes compute_regen_trajectory + compute_alert_effectiveness per farm. Graceful 0.0 fallback for missing signals. Test #159 found already implemented → marked duplicate. 7 tests, 2891→2898 total.
+IMPACT: FODECIJAL ecosystem scope — "the entire cooperative is improving." Ranks farms for grant reviewers to see aggregate regenerative progress.
+FILES: src/cultivos/models/cooperative_ranking.py, src/cultivos/services/intelligence/cooperative_ranking.py, src/cultivos/api/cooperatives.py, tests/test_cooperative_member_ranking.py
+
 ## 2026-04-11 — SESSION #306 — WORK
 DONE: Ghost recovery for #158 (alert frequency analysis) — GET /api/farms/{farm_id}/alert-frequency. Per-field: monthly_avg (total/6), dominant_type (most frequent alert_type), trend (last 2 months vs prior 2 months). overall_alert_load = mean of field monthly_avgs. 9 tests, 2882→2891 total.
 IMPACT: FODECIJAL operational intelligence — "which fields are chronically stressed?" Identifies systemic vs one-off issues for grant reviewers.

@@ -8,6 +8,9 @@
 
 ---
 
+- #159 removed — GET /api/farms/{farm_id}/data-completeness already implemented (api/completeness.py, services/intelligence/completeness.py, tests/test_data_completeness.py).
+- #160 completed (session #307): Cooperative member farm ranking at GET /api/cooperatives/{id}/member-ranking. health(40%) + regen(30%) + alert_response(30%). Composes regen_trajectory + alert_effectiveness per farm. 7 tests, 2891→2898 total.
+
 ### 159. Farm data completeness score
 - NEW: GET /api/farms/{farm_id}/data-completeness
 - For each field: compute % of last 30 days with health score, NDVI, soil analysis, weather. Aggregate to farm level.
