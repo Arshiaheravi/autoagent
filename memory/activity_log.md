@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #291 — FEATURE
+DONE: Added water stress early warning — GET /api/farms/{id}/fields/{id}/water-stress combines soil moisture + thermal stress + weather temp into urgency_level (none|low|moderate|severe) with Spanish recommended_action_es. Graceful degradation when soil missing. 8 tests, 2765 total.
+IMPACT: Live irrigation urgency signal — farmer gets "water now" vs "water in 2 days" instead of a static schedule. Closes the irrigation intelligence loop for FODECIJAL demo.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/water_stress.py, src/cultivos/services/intelligence/water_stress.py, tests/test_water_stress.py
+
 ## 2026-04-11 — SESSION #290 — FEATURE
 DONE: Added crop growth health report — GET /api/farms/{id}/fields/{id}/growth-report composes phenology service with latest HealthScore. Returns health_vs_expected ratio, on_track flag (ratio>=0.9), lag_days estimate, and Spanish recommendations. Graceful for no planted_at or no health data. Also recovered ghost #142 same session. 8 tests, 2749→2757 total.
 IMPACT: FODECIJAL "AI monitors crop development against expected timeline" — shows phenology-aware intelligence. Farmers see if their crop is on schedule or lagging, with specific organic interventions.

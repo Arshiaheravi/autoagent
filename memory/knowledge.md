@@ -500,3 +500,9 @@ ACCOMPLISHED: Built farmer daily briefing (#142) — GET /api/farms/{id}/daily-b
 FAILED: Nothing. Clean first-pass TDD. Ghost recovery for #141 (disease risk) was smooth — code already committed, only needed log backfill.
 RULE: [2026-04-11] When the PostToolUse hook auto-commits staged files, git push may return "Everything up-to-date" even for a new commit. Always verify with git log --oneline -3 BEFORE git add to establish baseline, then after commit verify HEAD changed. The hook commits instantly on git add, so check log to confirm commit hash changed.
 | 2026-04-11 | 2749 | Farmer daily briefing (#289) |
+
+### Session #291 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Built water stress early warning (#149) — GET /api/farms/{id}/fields/{id}/water-stress. Composes SoilAnalysis.moisture_pct + ThermalResult.stress_pct/irrigation_deficit + WeatherRecord.temp_c. TDD: 8 tests written first, all fail → service + model + route → all 8 pass. Full suite 2757→2765.
+FAILED: Nothing. Clean first-pass TDD. Spec said "ThermalResult.stress_level" but ORM has stress_pct — resolved by grepping stress_report.py for the established pattern (stress_pct >= 40%).
+RULE: [2026-04-11] When spec mentions a column name that doesn't exist in ORM (e.g., "stress_level"), grep the existing service that already uses that model to find the correct column name and threshold pattern. Reusing the established convention prevents divergent scoring logic.
+| 2026-04-11 | 2765 | Water stress early warning (#291) |

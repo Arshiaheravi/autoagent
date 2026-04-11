@@ -8,14 +8,6 @@
 
 ---
 
-### 143. Crop growth health report — is the crop on track?
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/growth-report
-- Returns field health progression mapped against expected phenology stage
-- Returns: `{field_id, crop_type, current_stage, expected_stage, on_track: bool, health_vs_expected: float, lag_days: int, recommendations: [str]}`
-- Uses planting date + phenology data to determine expected vs actual growth stage
-- Tests: crop on track (delta < 0.1), crop behind (lag days), no planting date → graceful fallback, unknown field → 404
-- WHY: FODECIJAL "AI monitors crop development against expected timeline" — shows predictive capability.
-
 ### 144. Multi-farm cooperative portfolio health
 - NEW: GET /api/cooperatives/{cooperative_id}/portfolio-health
 - Aggregate health across all member farms in a cooperative
@@ -51,13 +43,6 @@
 - Returns: `{period_start, period_end, fields: [{field_id, field_name, health_delta, ndvi_delta, soil_ph_delta, improved: bool}], farms_improved_pct}`
 - Tests: field with rising health → positive health_delta, no data in period → graceful empty, 404 unknown farm
 - WHY: Longitudinal evidence of platform impact — "after 3 months of cultivOS, health scores improved 15 points across all fields."
-
-### 149. Water stress early warning — irrigation urgency
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/water-stress
-- Combines soil moisture (from SoilAnalysis), thermal stress (ThermalResult), and weather temp to produce urgency_level: none/low/moderate/severe
-- Returns: `{urgency_level, contributing_factors: [str], recommended_action_es, next_check_hours: int}`
-- Tests: all dry signals → severe, all normal → none, missing soil → degrades gracefully, 404 unknown field
-- WHY: Closes the irrigation intelligence loop — existing irrigation scheduler page now has a live urgency signal.
 
 ### 150. Regenerative score improvement trajectory — monthly trend data
 - NEW: GET /api/farms/{farm_id}/regen-trajectory
@@ -98,5 +83,5 @@
 - #141 completed (session #287): Disease outbreak risk assessment at GET /api/farms/{id}/fields/{id}/disease-risk-assessment. 10 tests, 2741 total.
 - #142 completed (session #289): Farmer daily briefing at GET /api/farms/{id}/daily-briefing. Composes field priority + weather + upcoming treatments. 8 tests, 2749 total.
 - #143 completed (session #290): Crop growth health report at GET /api/farms/{id}/fields/{id}/growth-report. Phenology + HealthScore → health_vs_expected ratio, on_track, lag_days, Spanish recommendations. 8 tests, 2757 total.
-- #142 completed (session #289): Farmer daily briefing at GET /api/farms/{id}/daily-briefing. 8 tests, 2749 total.
+- #149 completed (session #291): Water stress early warning at GET /api/farms/{id}/fields/{id}/water-stress. Soil moisture + thermal stress + weather → urgency_level (none/low/moderate/severe). 8 tests, 2765 total.
 - #114, #116, #119 removed — already implemented.
