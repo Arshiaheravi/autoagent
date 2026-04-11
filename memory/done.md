@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #305] Seasonal performance benchmark (#157)** — GET /api/farms/{farm_id}/seasonal-benchmark compares current vs prior Jalisco season avg HealthScore per field. Per-field delta, improved flag, overall_trend (improving/stable/declining). 7 tests, 2882 total.
 - **[SESSION #304] Crop resilience score (#156)** — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score combines health (40%) + soil pH (20%) + water stress inverse (20%) + disease risk inverse (20%) into a 0-100 resilience score with Spanish interpretation_es. 10 tests, 2875 total.
 - **[SESSION #302] Multi-field health comparison (#155)** — GET /api/farms/{farm_id}/field-comparison returns latest health/NDVI/soil_pH per field, sorted by health DESC, nulls last. 8 tests, 2865 total.
 - **[SESSION #301] Alert response effectiveness (#154)** — GET /api/farms/{farm_id}/alert-effectiveness checks HealthScore 30 days after each alert, reports improvement_rate_pct and avg_improvement_pts. 9 tests, 2857 total.
