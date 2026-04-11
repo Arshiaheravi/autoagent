@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #296 — FEATURE
+DONE: Ghost recovery for #145 (soil carbon baseline + projection). Previous session wrote all 5 implementation steps (ORM model CarbonBaseline, Pydantic models CarbonBaselineIn/Out/ProjectionOut, service compute_carbon_projection, routes POST /carbon-baseline + GET /carbon-projection) but never ran tests or committed. 13 tests all pass. 2796→2809 total.
+IMPACT: Impulsora carbon finance key metric — POST records SOC lab measurement, GET projects 5-year CO2e sequestration using 3.67 CO2:C ratio and 0.5 t C/ha/yr regen rate. Confidence tiers (dry_combustion=high, LOI/wet_oxidation=medium, other=low) make projections credible to grant reviewers.
+FILES: src/cultivos/api/farms.py, src/cultivos/db/models.py, src/cultivos/services/intelligence/carbon.py, src/cultivos/models/carbon_baseline.py, tests/test_carbon_baseline.py
+
 ## 2026-04-11 — SESSION #295 — FEATURE
 DONE: Ghost recovery for #150 (regen score trajectory — committed 10 tests, 2784 total) + built farm health progress report (#148) — GET /api/farms/{id}/progress-report?start_date=&end_date=. Splits date period at midpoint, computes avg health/NDVI/soil_pH delta per field (second_half avg minus first_half avg), improved flag (health_delta > 0), farms_improved_pct. Graceful empty when no data in period. 12 tests, 2796 total.
 IMPACT: FODECIJAL longitudinal evidence — "after 3 months, health scores improved 15 points across all fields." The progress-report endpoint is the core grant metric: measurable before/after platform impact.

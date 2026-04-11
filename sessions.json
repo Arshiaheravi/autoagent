@@ -5581,5 +5581,30 @@
       "failures": 0,
       "notes": "Backend-only endpoints"
     }
+  },
+  {
+    "session": 296,
+    "date": "2026-04-11",
+    "time": "12:30",
+    "type": "work",
+    "summary": "Ghost recovery for soil carbon baseline + 5-year CO2e projection (#145) \u2014 Impulsora carbon finance metrics: POST records SOC measurement, GET projects sequestration potential with confidence tiers by lab method",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/db/models.py",
+      "src/cultivos/services/intelligence/carbon.py",
+      "src/cultivos/models/carbon_baseline.py",
+      "tests/test_carbon_baseline.py"
+    ],
+    "tests": {
+      "before": 2796,
+      "after": 2809,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only endpoints"
+    }
   }
 ]

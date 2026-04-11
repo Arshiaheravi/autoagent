@@ -506,3 +506,17 @@ ACCOMPLISHED: Ghost recovery for #150 (regen trajectory — 10 tests, 2784 total
 FAILED: First run had 500 errors from `datetime.datetime vs datetime.date` comparison when filtering health scores against the midpoint. SQLAlchemy returns `datetime` objects; `date.fromisoformat()` produces `date` — comparing them raises TypeError.
 RULE: [2026-04-11] When querying ORM datetime columns and comparing in Python, always use `datetime` objects not `date` objects. Convert service `date` params to `datetime` with `datetime(d.year, d.month, d.day)` before using as comparison operands. Mixing `datetime` (ORM) with `date` (Python param) raises TypeError silently on older SQLite/SA versions but 500s in tests.
 | 2026-04-11 | 2796 | Farm health progress report (#294) |
+
+### Session #296 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Built soil carbon baseline + projection (#145) — POST /api/farms/{id}/fields/{id}/carbon-baseline stores explicit SOC measurements, GET /api/farms/{id}/fields/{id}/carbon-projection computes 5-yr CO2e sequestration using 3.67 CO2:C ratio + 0.5 t C/ha/yr regen rate. Confidence tier from lab method (dry_combustion=high, loss_on_ignition/wet_oxidation=medium, other=low). Also recovered ghost session: backfilled #150 and #148 (regen trajectory + farm health progress report both already committed). 13 new tests, 2796→2809 total.
+FAILED: Nothing — clean first-pass TDD, all 13 tests green on first implementation run.
+RULE: [2026-04-11] For carbon projection endpoints, ghost session also had both #150 and #148 committed but missing from logs. Always run `git log --oneline -5` at session start AND cross-reference with activity_log BEFORE writing current_task.md — saves an entire context window on backfill.
+| 2026-04-11 | 2809 | Soil carbon baseline + projection (#145, session #296) |
+
+RULE: [2026-04-11] When a ghost session modifies tracked files (farms.py, db/models.py) AND creates untracked files (models/, tests/), git status shows both M (modified) and ?? (untracked). Stage ALL of them together — `git add src/cultivos/api/farms.py src/cultivos/db/models.py ... tests/test_*.py` — not just the untracked files. Forgetting the tracked modifications produces an incomplete commit that imports symbols from code not yet committed.
+
+### Session #296 Reflexion — 2026-04-11 (FEATURE — ghost recovery)
+ACCOMPLISHED: Ghost recovery for #145 (soil carbon baseline). All 5 steps were pre-written: ORM model CarbonBaseline, Pydantic models, service compute_carbon_projection, routes. 13 tests passed first run, committed + pushed.
+FAILED: Nothing — clean ghost recovery.
+RULE: [2026-04-11] Ghost sessions that modify tracked files (farms.py, db/models.py) AND create untracked files show as both M and ?? in git status. Stage ALL changed files in one commit — including the tracked modifications — or the commit will be missing imports and fail on the next checkout.
+| 2026-04-11 | 2809 | Soil carbon baseline + projection ghost recovery (#296) |

@@ -8,14 +8,6 @@
 
 ---
 
-### 145. Soil carbon baseline and projection  ⚡ IMPULSORA DEADLINE: April 30
-- NEW: POST /api/farms/{farm_id}/fields/{field_id}/carbon-baseline — record initial SOC measurement
-- GET /api/farms/{farm_id}/fields/{field_id}/carbon-projection — compute 5-year CO2e sequestration potential
-- POST input: `{soc_percent: float, measurement_date: str, lab_method: str}`
-- GET returns: `{baseline_soc_pct, hectares, current_co2e_t, projected_5yr_co2e_t, sequestration_rate_t_per_yr, confidence: high|medium|low}`
-- Tests: baseline stored + retrieved, projection math correct (3.67 CO2/C ratio), multiple baselines → uses latest
-- WHY: Carbon finance is Impulsora's key metric. Projects quantify climate impact for grant reviewers.
-
 ### 144. Multi-farm cooperative portfolio health
 - NEW: GET /api/cooperatives/{cooperative_id}/portfolio-health
 - Aggregate health across all member farms in a cooperative
@@ -61,3 +53,4 @@
 - #114, #116, #119 removed — already implemented.
 - #150 completed (session #294 ghost recovery): Regen score trajectory at GET /api/farms/{id}/regen-trajectory. Monthly organic_pct + health → regen_score, trend improving/stable/declining. 10 tests, 2784 total.
 - #148 completed (session #294): Farm health progress report at GET /api/farms/{id}/progress-report. Midpoint split → health/NDVI/soil_pH delta per field, improved flag, farms_improved_pct. 12 tests, 2796 total.
+- #145 completed (session #296 ghost recovery): Soil carbon baseline + 5-year CO2e projection. POST /carbon-baseline + GET /carbon-projection. Confidence: dry_combustion=high, LOI=medium, other=low. 13 tests, 2809 total.
