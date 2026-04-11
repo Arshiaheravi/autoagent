@@ -470,7 +470,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2848 | Per-crop treatment effectiveness (#152, session #300) |
 | 2026-04-11 | 2857 | Alert response effectiveness (#154, session #301) |
 | 2026-04-11 | 2865 | Multi-field health comparison (#155, session #302) |
-| 2026-04-11 | 2875 | Crop resilience score (#156, session #303) |
+| 2026-04-11 | 2875 | Crop resilience score (#156, session #304) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #304] Crop resilience score (#156)** — GET /api/farms/{farm_id}/fields/{field_id}/resilience-score combines health (40%) + soil pH (20%) + water stress inverse (20%) + disease risk inverse (20%) into a 0-100 resilience score with Spanish interpretation_es. 10 tests, 2875 total.
 - **[SESSION #302] Multi-field health comparison (#155)** — GET /api/farms/{farm_id}/field-comparison returns latest health/NDVI/soil_pH per field, sorted by health DESC, nulls last. 8 tests, 2865 total.
 - **[SESSION #301] Alert response effectiveness (#154)** — GET /api/farms/{farm_id}/alert-effectiveness checks HealthScore 30 days after each alert, reports improvement_rate_pct and avg_improvement_pts. 9 tests, 2857 total.
 - **[SESSION #300] Per-crop treatment effectiveness (#152)** — GET /api/knowledge/treatment-outcomes groups by (crop_type, problema), avg_health_delta within 30 days, sorted DESC. Only treatments with followup included. 9 tests, 2848 total.
