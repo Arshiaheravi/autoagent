@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #293 — META
+IMPROVED: Backfilled missing test count entries for sessions #289-#291 (2749, 2757, 2765) in knowledge.md inline table and bottom Test Suite History table. Removed duplicate #149 note in backlog.md. Pruned knowledge.md from ~14.9K to ~13.3K tokens by compressing old ACCOMPLISHED/FAILED text from sessions #242-#258 into rule-only archive blocks.
+PATTERNS FOUND: Sessions #289-#291 completed clean WORK sessions without logging their test counts to knowledge.md. Backlog had duplicate #149 note. Knowledge.md was approaching the 15K prune threshold.
+PREDICTED IMPACT: Test count history is accurate and continuous. Knowledge.md load is reduced. Backlog notes are clean.
+
+## 2026-04-11 — SESSION #292 — FEATURE
+DONE: Added predictive risk alert — GET /api/farms/{id}/fields/{id}/forecast-alerts composes disease_risk_assessment + HealthScore + WeatherRecord to project risk level 3 days ahead. High: disease>=50 or (health<40+humidity>70%). Medium: disease>=25 or health<60 or humidity>60%. Spanish risk_drivers + preventive_actions_es. Low when no weather data. 9 tests, 2774 total.
+IMPACT: FODECIJAL AI differentiation claim — "system warns 3 days before a problem manifests." Closes the predictive intelligence loop. Also recovered backlog: removed #146 (already implemented) and logged ghost sessions #289/#290/#291 completed tasks.
+FILES: src/cultivos/services/intelligence/forecast_alerts.py, src/cultivos/models/forecast_alerts.py, src/cultivos/api/farms.py, tests/test_forecast_alerts.py
+
 ## 2026-04-11 — SESSION #291 — FEATURE
 DONE: Added water stress early warning — GET /api/farms/{id}/fields/{id}/water-stress combines soil moisture + thermal stress + weather temp into urgency_level (none|low|moderate|severe) with Spanish recommended_action_es. Graceful degradation when soil missing. 8 tests, 2765 total.
 IMPACT: Live irrigation urgency signal — farmer gets "water now" vs "water in 2 days" instead of a static schedule. Closes the irrigation intelligence loop for FODECIJAL demo.

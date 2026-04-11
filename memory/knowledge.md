@@ -161,6 +161,13 @@ RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Patte
 | 2026-04-11 | 2757 | Crop growth health report (#143, session #290) |
 | 2026-04-11 | 2749 | Farmer daily briefing (#142, session #289) |
 
+### Session #293 Reflexion — 2026-04-11 (META)
+ACCOMPLISHED: Backfilled test count entries for sessions #289-#291 (2749/2757/2765) in knowledge.md. Removed duplicate #149 backlog note. Pruned knowledge.md from 14.9K→13.3K tokens by compressing 2026-04-08/09 reflexion ACCOMPLISHED/FAILED text into rule-only archive blocks.
+FAILED: Initially added duplicate reflexion blocks for #289-#291 (reconstructed from activity_log) before discovering the real reflexions already existed further down in the file. Caught and removed.
+RULE: [2026-04-11] Before adding reflexion entries for sessions in a META session, search the full knowledge.md for "Session #NNN Reflexion" to confirm they don't already exist. Sessions write their own reflexions; META sessions should only backfill when confirmed absent.
+
+| 2026-04-11 | — | META: knowledge.md pruning + test count backfill (session #293) |
+
 ### Session #288 Reflexion — 2026-04-11 (META)
 ACCOMPLISHED: Updated NORTH_STAR test count (2726→2741). Added #141 completion note to backlog. Replenished backlog with 6 new FODECIJAL tasks (#146-#151). No rule changes needed — recent WORK sessions (#283-#287) were all clean.
 FAILED: Nothing — system running well. Ghost recovery and TDD gate both working.
