@@ -5065,5 +5065,29 @@
       "failures": 0,
       "notes": "API-only endpoint — no new frontend page"
     }
+  },
+  {
+    "session": 270,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added per-farm executive summary endpoint so single-farm grant reviewers can see a one-page KPI dashboard with fields, health, treatments, CO2e and 30-day activity — recovered from ghost session where all code was pre-written but not committed",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/intel.py",
+      "src/cultivos/services/intelligence/analytics.py",
+      "tests/test_farm_executive_summary.py"
+    ],
+    "tests": {
+      "before": 2632,
+      "after": 2637,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only endpoint — no new frontend page"
+    }
   }
 ]

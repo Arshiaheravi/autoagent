@@ -8,11 +8,6 @@
 
 ---
 
-### 124. Per-farm executive summary
-- NEW endpoint: GET /api/farms/{id}/executive-summary — mirrors /api/intel/executive-summary but scoped to one farm (hectares, avg health, treatments, alerts, CO2e, 30-day activity)
-- Tests: unknown farm 404, empty farm returns zeros, populated farm aggregates correctly
-- WHY: Farmer-level dashboard for single-farm reviewers.
-
 ### 127. Harvest record tracking
 - NEW ORM: HarvestRecord (field_id, crop_type, harvest_date, actual_yield_kg, notes)
 - NEW endpoints: POST /api/farms/{farm_id}/fields/{field_id}/harvests, GET /api/farms/{farm_id}/fields/{field_id}/harvests
@@ -46,5 +41,6 @@
 - #120 + #131 completed (session #267 ghost): regen scorecard CSV export + treatment_cost.py cleanup. 6 tests, 2603 total.
 - #126 completed (session #268): WhatsApp query simulator at POST /api/demo/farmer-query. 19 tests, 2622 total.
 - #128 completed (session #269): Organic certification readiness check at GET /api/farms/{id}/certification-readiness. 10 tests, 2632 total.
+- #124 completed (session #270): Per-farm executive summary at GET /api/farms/{id}/executive-summary. 5 tests, 2637 total.
 - #125 completed in treatment_cost_effectiveness.py — removed.
 - #114, #116, #119 removed — already implemented.

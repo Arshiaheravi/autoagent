@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #270] Per-farm executive summary (#124)** — GET /api/farms/{id}/executive-summary returns fields, hectares, avg health, treatments, alerts, CO2e, 30-day activity scoped to one farm. Ghost session recovery: all code was pre-written. 5 tests, 2637 total.
 - **[SESSION #269] Organic certification readiness check (#128)** — GET /api/farms/{id}/certification-readiness returns 4-check scorecard: synthetic_inputs_free, treatment_organic_only, soc_trend_positive, cover_crop_days_gte_90, overall_pct. Pure service from existing data. 10 tests, 2632 total.
 
 ## 2026-04-10

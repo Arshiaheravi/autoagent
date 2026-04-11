@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #270 — FEATURE (ghost recovery)
+DONE: Recovered ghost session — per-farm executive summary at GET /api/farms/{farm_id}/executive-summary. All code was pre-written by prior ghost session. Tests passed 5/5. Confirmed certification readiness (#269) was also already committed. 2637 total tests.
+IMPACT: FODECIJAL single-farm reviewers get one-page KPI summary (fields, hectares, health, treatments, CO2e, 30-day activity) scoped to one farm.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/intel.py, src/cultivos/services/intelligence/analytics.py, tests/test_farm_executive_summary.py
+
 ## 2026-04-11 00:30 — SESSION #269 — FEATURE
 DONE: Added organic certification readiness check at GET /api/farms/{farm_id}/certification-readiness — 4-check score: synthetic_inputs_free, treatment_organic_only, soc_trend_positive (linear regression on SOC), cover_crop_days_gte_90 (30d per cover-crop record), overall_pct (0-100). Recovered ghost session #268 (WhatsApp simulator already committed identically). 10 tests, 2632 total.
 IMPACT: FODECIJAL "will this lead to certified organic farms?" — reviewers get a live readiness scorecard from real farm data. Concrete grant outcome metric.

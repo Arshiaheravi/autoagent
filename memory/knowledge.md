@@ -150,6 +150,11 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #270 Reflexion — 2026-04-11
+ACCOMPLISHED: Recovered ghost session for per-farm executive summary (#124) — all code pre-written by prior ghost session. Ran tests (5/5 pass), committed, pushed. Also confirmed certification readiness (#128/#269) was already committed. 2637 total tests.
+FAILED: certification readiness was already committed but current_task.md showed it incomplete — wasted one commit attempt discovering the ghost state. Root cause: current_task.md not cleared by session #269 before crash.
+RULE: [2026-04-11] When current_task.md has unchecked steps, ALWAYS run `git log --oneline -5` first to check if work is already committed before touching any files. If HEAD commit message matches the task, clear current_task.md and immediately move to the next backlog task. Skip straight to "is this committed?" check.
+
 ### Session #269 Reflexion — 2026-04-11
 ACCOMPLISHED: Recovered ghost session #268 (WhatsApp simulator already committed — files identical). Built organic certification readiness endpoint (GET /api/farms/{id}/certification-readiness) — 4-check score: synthetic_inputs_free, treatment_organic_only, soc_trend_positive, cover_crop_days_gte_90. 10 tests, 2632 total.
 FAILED: Started building task #126 (WhatsApp simulator) without detecting that ghost session #268 already committed it. Root cause: activity_log showed #268 as done BUT git log at session start showed different HEAD (regen scorecard) — should have diffed the two explicitly.
@@ -329,6 +334,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-10 | 2603 | Regen scorecard CSV export (#267) |
 | 2026-04-10 | 2622 | WhatsApp query simulator (#268) |
 | 2026-04-11 | 2632 | Organic certification readiness (#269) |
+| 2026-04-11 | 2637 | Per-farm executive summary (#270) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
