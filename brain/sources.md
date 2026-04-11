@@ -147,6 +147,27 @@ Track everything read so BRAIN sessions don't re-read old material.
 - https://www.weforum.org/stories/2026/01/ai-agricultural-intelligence-revolutionize-farming/ — WEF AI Agricultural Intelligence 2026 — noted 2026-04-11 — validates cultivOS mission; AI agricultural intelligence framing aligns with FODECIJAL narrative
 - https://farmonaut.com/precision-farming/revolutionize-your-farm-farmonauts-ai-powered-whatsapp-advisory-transforms-precision-agriculture — Farmonaut WhatsApp Advisory — noted 2026-04-11 — competitor WhatsApp advisory system; "send hi to get started" UX pattern; multilingual; satellite-based
 
+## Session #282 Sources — 2026-04-11
+
+- https://arxiv.org/abs/2602.05447 — Structured Context Engineering for File-Native Agentic Systems — read 2026-04-11 — noted (format selection is model-dependent, not universal; compact formats can paradoxically increase tokens via grep density; model capability tier matters more than format choice)
+- https://arxiv.org/html/2603.05941 — XAI for Coding Agent Failures: Transforming Raw Execution Traces — read 2026-04-11 — implemented (56% of failures = exceeded iteration limit without progress; 43.8% planning failures preventable by re-grounding; step-1 fast-fail MCE crossover rule added to PROMPT.md)
+- https://arxiv.org/html/2602.20478v1 — Codified Context: Infrastructure for AI Agents in a Complex Codebase — read 2026-04-11 — implemented ("if explained twice, write it down" + stale spec detection rule added to PROMPT.md step 2 resume logic)
+- https://arxiv.org/html/2503.13657v1 — Why Do Multi-Agent LLM Systems Fail? (MAST taxonomy) — read 2026-04-11 — implemented (FM-3.1 premature termination guard added to PROMPT.md step 9 and agent-patterns.md #13; FM-2.6 reasoning-action mismatch already covered)
+- https://github.com/anthropics/skills — re-checked 2026-04-11 — 115k stars, 27 commits, doc skills (docx/pdf/pptx/xlsx). No new agriculture-specific skills.
+- https://github.com/rohitg00/awesome-claude-code-toolkit — checked 2026-04-11 — 135 agents, 35 skills via SkillKit. No specific agritech skill. Check again next BRAIN.
+- https://arxiv.org/html/2602.09185 — AIDev: Studying AI Coding Agents on GitHub — noted 2026-04-11 — PR rejection patterns: duplicate PRs, build failures, unwanted features. Validates our one-task-per-session and pre-pick existence check rules.
+
+## Search Terms Used (Session #282)
+
+- "autonomous AI agent best practices reliability 2026 arxiv" — searched 2026-04-11
+- "LLM agent self-improvement prompt engineering techniques arxiv April 2026" — searched 2026-04-11
+- "Claude Code skills examples github new April 2026" — searched 2026-04-11
+- "agentic AI context management techniques arxiv 2026 new papers" — searched 2026-04-11
+- "AI coding agent reliability patterns arxiv 2504 2505 2506 2026" — searched 2026-04-11
+- "precision agriculture AI WhatsApp voice small farms Mexico LATAM 2026" — searched 2026-04-11
+- "FastAPI production patterns SQLAlchemy async 2026 best practices" — searched 2026-04-11
+- "arxiv 2504 2505 LLM coding agent planning decomposition failure modes 2026" — searched 2026-04-11
+
 ## Search Terms Used (Session #280)
 
 - "autonomous AI coding agent reliability self-improvement April 2026 arxiv" — searched 2026-04-11

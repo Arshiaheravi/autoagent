@@ -127,6 +127,14 @@ Fix the root cause first, then re-run from that point — don't patch downstream
 
 ---
 
+### 13. Premature Termination (MAST FM-3.1)
+**Symptom**: Agent decides "done" after implementing most of the task — declares success, logs the session, moves on. Unchecked steps remain in current_task.md.
+**Fix**: Before EVERY commit, count the `- [ ]` items in current_task.md. If any remain, the task is NOT done. A feature that passes tests but skips its own step 5 (e.g. wiring the route into `__init__.py`) is not shippable.
+**Detection**: `grep "\- \[ \]" autoagent/memory/current_task.md` — any output means you're not done.
+(Source: MAST taxonomy arxiv 2503.13657 — 8% of all failures, 3rd most common termination failure)
+
+---
+
 ## RELIABILITY SELF-CHECK — four dimensions (Source: arxiv 2602.16666)
 
 When reviewing session quality (META sessions), evaluate the last 5 sessions across these four dimensions:

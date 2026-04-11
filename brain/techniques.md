@@ -418,6 +418,30 @@ Where: autoagent/PROMPT.md (STEP 1 — Run tests, verification gate)
 Source: AgentDevel (arxiv 2601.04620) — flip-centered gating treats pass→fail regressions as first-class failures, not side effects. Release engineering discipline applied to agent outputs.
 Expected impact: Catches test deletions and silent test collapses (test file refactored away). Ensures every session increases test count monotonically.
 
+## MCE crossover: step-1 fast-fail — implemented 2026-04-11
+What: Added rule to PROMPT.md doom-loop section: if the FIRST step of a task fails twice, treat it as BLOCKED immediately (not after 3 retries). Step-1 failures mean the mental model was wrong before starting — the 3-retry cap doesn't apply. Re-read task definition + grep target files from scratch.
+Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS, after Early-step recovery)
+Source: MCE crossover — "doom-loop cap (3 retries)" + "early-step recovery (2 misses = wrong model)" → at step 1, there is no "partial progress" to protect, so the threshold collapses to 2. Also: XAI Coding Failures (arxiv 2603.05941) — 43.8% of planning failures preventable by re-grounding before implementation.
+Expected impact: Prevents burning 3+ retry attempts on a step-1 assumption failure that already proved wrong after attempt 2. Faster recovery path for the most expensive class of errors.
+
+## MCE crossover: per-step knowledge scan — implemented 2026-04-11
+What: Added rule to PROMPT.md WHEN BUILDING A FEATURE: before starting EACH STEP (not just the task), scan knowledge.md for rules matching the step's domain keyword ("ORM", "route", "seed", "service", "test"). Task-level heuristic retrieval misses step-specific constraints.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE, after Heuristic retrieval)
+Source: MCE crossover — "heuristic rule retrieval before task" + "sub-task isolation (treat each step fresh)" → apply the heuristic retrieval pattern at step granularity, not just task granularity. MAST FM-2.6: reasoning-action mismatch when agents apply reasoning from task start but miss step-specific constraints.
+Expected impact: Catches step-specific rules (e.g., "when adding a seed: always call seeder in app.py startup") that task-level scans miss. One grep per step, 10 seconds each.
+
+## MAST FM-3.1 premature termination guard — implemented 2026-04-11
+What: Added premature termination guard to PROMPT.md step 9 (when all steps done): count `- [ ]` items in current_task.md before proceeding to verification. Added as failure mode #13 in agent-patterns.md with grep detection command.
+Where: autoagent/PROMPT.md (step 9), autoagent/skills/agent-patterns.md (FAILURE MODES #13)
+Source: MAST taxonomy (arxiv 2503.13657) — FM-3.1 premature termination accounts for 8% of all multi-agent system failures. 3rd most common termination failure across 14 failure modes.
+Expected impact: Prevents the "task looks done after main implementation but one step (wiring route, seeding data) was skipped" class of bugs. The grep check takes 5 seconds and catches it every time.
+
+## Stale spec detection on task resume — implemented 2026-04-11
+What: Added stale spec check to PROMPT.md step 2 (task resume logic): when resuming a task after 1+ sessions, grep for 2-3 key identifiers (ORM class names, route paths, function names) from current_task.md to verify they still exist in the codebase before proceeding.
+Where: autoagent/PROMPT.md (step 2, task resume block)
+Source: Codified Context (arxiv 2602.20478) — two documented incidents of agents wiring through deprecated code paths due to stale specs. "Treat specifications as load-bearing" — agents trust documentation absolutely.
+Expected impact: Catches the "current_task.md references FooModel but it was renamed BarModel last session" failure. Prevents silent errors where code is syntactically correct but semantically wired to deprecated paths.
+
 ## Farmer vocabulary backlog task — implemented 2026-04-11
 What: Added backlog task #137: Jalisco farmer vocabulary database with 30+ colloquial phrases mapping to formal agricultural terms + recommended actions. GET /api/knowledge/farmer-vocabulary?crop=&symptom=
 Where: autoagent/memory/backlog.md (task #137)
