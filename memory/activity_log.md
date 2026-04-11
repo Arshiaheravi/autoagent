@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #278 — FEATURE
+DONE: Added seasonal yield forecast — GET /api/farms/{farm_id}/yield-forecast returns per-field projected_yield_kg + confidence tier (high/medium/low) based on health score + PredictionSnapshot. Pure service composing existing predict_yield(). Graceful fallback when health data missing. 7 tests, 2669 total.
+IMPACT: FODECIJAL key deliverable — "AI predicts yield, farm records confirm it." Closes the loop between Cerebro AI and real outcomes.
+FILES: src/cultivos/api/farms.py, src/cultivos/models/yield_forecast.py, src/cultivos/services/intelligence/yield_forecast.py, tests/test_yield_forecast.py
+
 ## 2026-04-11 — SESSION #277 — FEATURE
 DONE: Recovered ghost session #276 — completed agronomist tips knowledge base. Added 16 Jalisco-specific tips in seeds.py, GET /api/knowledge/agronomist-tips endpoint in knowledge.py, and wired seed_agronomist_tips into app.py startup. 2662 tests pass. Committed and pushed.
 IMPACT: FODECIJAL differentiator — localised agronomist knowledge (INIFAP, CIMMYT, CIATEJ sources) is queryable by crop + problem in one API call. Hardest thing for generic AI to replicate.

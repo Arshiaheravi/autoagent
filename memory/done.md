@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #278] Seasonal yield forecast (#132)** — GET /api/farms/{id}/yield-forecast returns per-field projected_yield_kg + confidence tier (high/medium/low) from health score + PredictionSnapshot. 7 tests, 2669 total.
 - **[SESSION #277] Agronomist tips knowledge base (#130)** — GET /api/knowledge/agronomist-tips with crop+problem filters, 16 Jalisco tips (INIFAP/CIMMYT/CIATEJ sources), AgronomistTip ORM. 7 tests, 2662 total.
 - **[SESSION #273] Harvest record tracking fix** — Removed duplicate harvest routes from farms.py (were registered in both farms.py and harvests.py causing OpenAPI operation ID collision). All 2646 tests pass.
 - **[SESSION #271] Harvest record tracking (#127)** — POST/GET /api/farms/{id}/fields/{id}/harvests records actual yield, auto-resolves open yield PredictionSnapshot (actual_value + resolved_at), returns predicted_vs_actual_kg delta. 9 tests, 2646 total.

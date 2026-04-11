@@ -5233,5 +5233,29 @@
       "failures": 0,
       "notes": "Backend-only change"
     }
+  },
+  {
+    "session": 278,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "work",
+    "summary": "Added seasonal yield forecast — farmers can now see AI-projected harvest kg per field with confidence rating based on field health and prior predictions",
+    "files": [
+      "src/cultivos/api/farms.py",
+      "src/cultivos/models/yield_forecast.py",
+      "src/cultivos/services/intelligence/yield_forecast.py",
+      "tests/test_yield_forecast.py"
+    ],
+    "tests": {
+      "before": 2662,
+      "after": 2669,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only change"
+    }
   }
 ]

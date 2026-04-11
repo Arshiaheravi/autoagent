@@ -150,6 +150,13 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
+### Session #278 Reflexion — 2026-04-11
+ACCOMPLISHED: Built seasonal yield forecast endpoint (#132) — GET /api/farms/{farm_id}/yield-forecast. Pure service composing existing predict_yield() + HealthScore latest query + PredictionSnapshot presence check. Confidence tiers: high (snapshot + score≥70), medium (score only), low (no health data). 7 tests, TDD: all red before implementation, all green after.
+FAILED: Nothing — clean first pass.
+RULE: [2026-04-11] When composing existing yield_model.predict_yield(), the `total_kg` field already accounts for hectares — pass it directly as projected_yield_kg (don't divide by hectares again).
+
+| 2026-04-11 | 2669 | Seasonal yield forecast (#132, session #278) |
+
 ### Session #277 Reflexion — 2026-04-11
 ACCOMPLISHED: Detected ghost session #276 (agronomist tips #130 already committed as d928921). Backfilled activity_log, sessions.json, done.md, cleared current_task.md, updated NORTH_STAR test count 2655→2662. 7 tests pass. Proceeding to task #132 (yield forecast summary).
 FAILED: Nothing failed in this session — pure ghost recovery and backfill.

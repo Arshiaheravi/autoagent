@@ -8,12 +8,6 @@
 
 ---
 
-### 132. Seasonal yield forecast summary
-- NEW endpoint: GET /api/farms/{farm_id}/yield-forecast — per-field projected yield_kg + confidence based on current health score + seasonal calendar + PredictionSnapshot (if any)
-- Pure service, no new ORM. Degrade gracefully if health or season data missing.
-- Tests: high health field → higher yield projection, unknown farm → 404, missing health data → fallback estimate, confidence low when no PredictionSnapshot exists
-- WHY: Closes the loop between Cerebro AI + real outcomes. FODECIJAL key deliverable: "AI predicts yield, farm records confirm it."
-
 ### 133. Farm comparison endpoint
 - NEW endpoint: GET /api/intel/farms/compare?farm_ids=1,2,3 — return side-by-side comparison of farms on: avg_health, total_hectares, treatment_count, co2e_sequestered, organic_pct, certification_readiness score
 - Batch fetch, no new ORM. Returns list ordered by farm_id input order. Unknown farm IDs return null rows (not 404).
@@ -54,5 +48,6 @@
 - #124 completed (session #270): Per-farm executive summary at GET /api/farms/{id}/executive-summary. 5 tests, 2637 total.
 - #125 completed in treatment_cost_effectiveness.py — removed.
 - #129 completed (session #274): Water use efficiency at GET /api/farms/{id}/fields/{id}/water-efficiency. 9 tests, 2655 total.
-- #130 completed (session #275): Agronomist tips knowledge base at GET /api/knowledge/agronomist-tips. 16 tips seeded, 7 tests, 2662 total.
+- #130 completed (session #276 ghost): Agronomist tips knowledge base at GET /api/knowledge/agronomist-tips. 16 tips seeded, 7 tests, 2662 total.
+- #132 completed (session #278): Seasonal yield forecast at GET /api/farms/{id}/yield-forecast. 7 tests, 2669 total.
 - #114, #116, #119 removed — already implemented.
