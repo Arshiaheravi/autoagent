@@ -11,6 +11,12 @@ Get smarter every session. Goal: find and implement 3+ improvements.
 Read `autoagent/brain/sources.md` — don't re-read anything already there.
 Read `autoagent/brain/techniques.md` — don't re-implement what's already done.
 
+## STEP 1C — MCE CROSSOVER (every BRAIN session)
+After reading techniques.md, scan for cross-pollination opportunities: look for 2 existing techniques that haven't been combined but could produce a compound rule. Examples:
+- "emergency commit" + "test-gating per step" → Tier 2 emergency commit for untested code
+- "checkpoint density" + "sawtooth compression" → compress AFTER checkpoint, not before
+Write any combined rule to PROMPT.md or the relevant skill file. This is the Meta Context Engineering (MCE) pattern: evolving CE skills by searching history for synthesis opportunities (arxiv 2601.21557, 16.9% mean improvement).
+
 ## STEP 1B — SKIM RECENT FAILURES BEFORE SEARCHING
 Before searching the web, skim the last 10 entries in `autoagent/memory/activity_log.md`.
 Look for: repeated failures, formats broken, steps skipped, retries needed.

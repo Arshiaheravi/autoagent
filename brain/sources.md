@@ -448,6 +448,29 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "site:github.com affaan-m everything-claude-code commits April 2026 new skills" — searched 2026-04-10
 - "arxiv 2604 agentic coding agent spec compliance formula verification implementation mismatch 2026" — searched 2026-04-10
 
+## Session #260 (DEEP) Additional Sources — 2026-04-10
+
+- https://arxiv.org/abs/2601.21557 — Meta Context Engineering via Agentic Skill Evolution (MCE) — read 2026-04-10 — implemented (MCE crossover step added to BRAIN_PROMPT.md Step 1C; mean 16.9% improvement from co-evolving CE skills + agentic crossover over history)
+- https://arxiv.org/abs/2602.05447 — Structured Context Engineering for File-Native Agentic Systems — read 2026-04-10 — noted (format YAML/JSON/Markdown doesn't significantly affect accuracy p=0.484; frontier models +2.7% from file-based retrieval; validates current markdown approach)
+- https://arxiv.org/html/2604.00917v1 — Investigating Autonomous Agent Contributions in the Wild — read 2026-04-10 — implemented (agent code churn check added to audit.md Nina checklist; 41% higher churn than human code; 10% of GitHub PRs now agent-authored)
+- https://restofworld.org/2026/ai-agriculture-local-data/ — AI Models from Western Tech Giants Fail in Overseas Agricultural Settings — read 2026-04-10 — implemented (local ag AI failure data + hyperlocal principle added to knowledge.md FODECIJAL positioning; backlog task #126 added for Jalisco crop variety KB)
+- https://github.com/wondelai/skills — 46 product/strategy/engineering skills collection — checked 2026-04-10 — noted (product/strategy frameworks not applicable to cultivOS; domain-driven-design and system-design skills noted but already covered)
+- https://github.com/hesreallyhim/awesome-claude-code — Curated Claude Code skills, hooks, slash-commands — checked 2026-04-10 — noted (Context Engineering Kit, Harness meta-skill, Trail of Bits security skills — nothing new applicable to cultivOS)
+- https://github.com/affaan-m/everything-claude-code — v1.10.0 update — checked 2026-04-10 — noted (6 operator workflow skills, manim-video + remotion-video skills, nestjs-patterns, ECC2 Rust control-plane prototype. No agriculture-specific skills.)
+- https://fastlaunchapi.dev/blog/fastapi-best-practices-production-2026 — FastAPI Best Practices Production 2026 — read 2026-04-10 — implemented (expire_on_commit=False, asyncpg URL scheme, pool_size=20+max_overflow=10 rules added to coding.md SQLALCHEMY patterns section)
+
+## Search Terms — Session #260 (DEEP) Additional
+
+- "autonomous AI agent best practices reliability 2026 arxiv April" — searched 2026-04-10
+- "LLM agent self-improvement prompt engineering techniques 2026" — searched 2026-04-10
+- "Claude Code agent skills github new April 2026" — searched 2026-04-10
+- "AI coding agent reliability arxiv 2604 2025 new papers April 2026" — searched 2026-04-10
+- "regenerative agriculture AI platform SaaS best practices 2026 precision farming" — searched 2026-04-10
+- "agentic AI context management token efficiency 2026 arxiv new paper" — searched 2026-04-10
+- "FastAPI production SQLAlchemy async patterns best practices 2026" — searched 2026-04-10
+- "WhatsApp agricultural chatbot voice farming Mexico Latin America AI 2026" — searched 2026-04-10
+- "AI coding agent churn code quality autonomous contributions 2026" — searched 2026-04-10
+
 ## Search Terms — Session #43
 
 - "autonomous AI coding agent best practices reliability 2026 arxiv new papers march april" — searched 2026-03-27

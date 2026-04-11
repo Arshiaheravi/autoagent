@@ -5038,7 +5038,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "API-only endpoint — no new frontend page"
+      "notes": "API-only endpoint \u2014 no new frontend page"
     }
   },
   {
@@ -5046,7 +5046,7 @@
     "date": "2026-04-11",
     "time": "00:30",
     "type": "work",
-    "summary": "FODECIJAL grant outcome metric: GET /api/farms/{id}/certification-readiness returns 4-check organic certification scorecard (synthetic inputs free, SOC trend positive, cover crop >= 90 days) with overall_pct. Pure service from existing data — no new ORM. Answers 'will cultivOS lead to certified organic farms?' with live farm data.",
+    "summary": "FODECIJAL grant outcome metric: GET /api/farms/{id}/certification-readiness returns 4-check organic certification scorecard (synthetic inputs free, SOC trend positive, cover crop >= 90 days) with overall_pct. Pure service from existing data \u2014 no new ORM. Answers 'will cultivOS lead to certified organic farms?' with live farm data.",
     "files": [
       "src/cultivos/api/certification.py",
       "src/cultivos/models/certification.py",
@@ -5063,7 +5063,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "API-only endpoint — no new frontend page"
+      "notes": "API-only endpoint \u2014 no new frontend page"
     }
   },
   {
@@ -5071,7 +5071,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added per-farm executive summary endpoint so single-farm grant reviewers can see a one-page KPI dashboard with fields, health, treatments, CO2e and 30-day activity — recovered from ghost session where all code was pre-written but not committed",
+    "summary": "Added per-farm executive summary endpoint so single-farm grant reviewers can see a one-page KPI dashboard with fields, health, treatments, CO2e and 30-day activity \u2014 recovered from ghost session where all code was pre-written but not committed",
     "files": [
       "src/cultivos/api/farms.py",
       "src/cultivos/models/intel.py",
@@ -5087,7 +5087,7 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "API-only endpoint — no new frontend page"
+      "notes": "API-only endpoint \u2014 no new frontend page"
     }
   },
   {
@@ -5095,7 +5095,7 @@
     "date": "2026-04-11",
     "time": "00:00",
     "type": "meta",
-    "summary": "Added TDD gate to PROMPT.md — after writing tests, must run them to confirm failure before writing implementation. Backfilled current_task.md for ghost harvest records session (#127). Third consecutive ghost session caught and documented.",
+    "summary": "Added TDD gate to PROMPT.md \u2014 after writing tests, must run them to confirm failure before writing implementation. Backfilled current_task.md for ghost harvest records session (#127). Third consecutive ghost session caught and documented.",
     "files": [
       "autoagent/PROMPT.md",
       "autoagent/memory/current_task.md",
@@ -5112,7 +5112,53 @@
       "status": "skip",
       "checks": 0,
       "failures": 0,
-      "notes": "META session — no code changes"
+      "notes": "META session \u2014 no code changes"
+    }
+  },
+  {
+    "session": 273,
+    "date": "2026-04-10",
+    "time": "23:30",
+    "type": "fix",
+    "summary": "Fixed duplicate harvest route registration \u2014 routes were in both farms.py and harvests.py causing OpenAPI operation ID collisions and a failing test. Removed the farms.py copy, leaving the canonical harvests.py router. All 2646 tests now pass.",
+    "files": [
+      "src/cultivos/api/farms.py"
+    ],
+    "tests": {
+      "before": 2645,
+      "after": 2646,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No UI changes"
+    }
+  },
+  {
+    "session": 274,
+    "date": "2026-04-11",
+    "time": "04:00",
+    "type": "work",
+    "summary": "Added water use efficiency endpoint so farmers can see exactly how much water their field is wasting and get a Spanish recommendation to fix it \u2014 key FODECIJAL water conservation metric",
+    "files": [
+      "src/cultivos/services/intelligence/water_efficiency.py",
+      "src/cultivos/models/water_efficiency.py",
+      "src/cultivos/api/water_efficiency.py",
+      "src/cultivos/api/__init__.py",
+      "tests/test_water_efficiency.py"
+    ],
+    "tests": {
+      "before": 2646,
+      "after": 2655,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No UI changes \u2014 pure API endpoint"
     }
   }
 ]

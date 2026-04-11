@@ -8,19 +8,6 @@
 
 ---
 
-### 127. Harvest record tracking
-- NEW ORM: HarvestRecord (field_id, crop_type, harvest_date, actual_yield_kg, notes)
-- NEW endpoints: POST /api/farms/{farm_id}/fields/{field_id}/harvests, GET /api/farms/{farm_id}/fields/{field_id}/harvests
-- Add yield_accuracy comparison to existing PredictionSnapshot: if HarvestRecord exists for field+date range, compute predicted_vs_actual delta
-- Tests: create harvest record, list by field, unknown field 404, predicted_vs_actual computed correctly
-- WHY: Actual yield data closes the prediction accuracy loop — FODECIJAL scientific rigor. Shows AI learns from real outcomes.
-
-### 129. Water use efficiency report
-- NEW endpoint: GET /api/farms/{farm_id}/fields/{field_id}/water-efficiency — combines weather forecast + ThermalResult + field hectares → estimates liters_wasted, optimal_irrigation_mm, water_stress_index (0-1), recommendation (Spanish)
-- Pure service, no new ORM needed
-- Tests: high thermal + low rain = high stress, cooler conditions = lower waste estimate
-- WHY: 57% water wasted by inefficiency in Jalisco (CONAGUA data). Water use efficiency is a core FODECIJAL metric for regenerative agriculture.
-
 ### 130. Agronomist tips knowledge base
 - NEW ORM: AgronomistTip (crop, problem, tip_text_es, source, region, season)
 - Seed 15+ tips for Jalisco (maiz, agave, frijol, chile) covering drought, disease, nutrient deficiency, water stress
@@ -75,4 +62,5 @@
 - #128 completed (session #269): Organic certification readiness check at GET /api/farms/{id}/certification-readiness. 10 tests, 2632 total.
 - #124 completed (session #270): Per-farm executive summary at GET /api/farms/{id}/executive-summary. 5 tests, 2637 total.
 - #125 completed in treatment_cost_effectiveness.py — removed.
+- #129 completed (session #274): Water use efficiency at GET /api/farms/{id}/fields/{id}/water-efficiency. 9 tests, 2655 total.
 - #114, #116, #119 removed — already implemented.

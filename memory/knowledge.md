@@ -335,6 +335,8 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-10 | 2622 | WhatsApp query simulator (#268) |
 | 2026-04-11 | 2632 | Organic certification readiness (#269) |
 | 2026-04-11 | 2637 | Per-farm executive summary (#270) |
+| 2026-04-11 | 2646 | Harvest records + duplicate route fix (#273) |
+| 2026-04-11 | 2655 | Water use efficiency report (#274) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -351,3 +353,12 @@ RULE: [2026-04-10] PROJECT.md and PROMPT.md must stay in sync on autoagent branc
 ACCOMPLISHED: Added TDD gate to PROMPT.md step 6 — mandates marking step 2 [x] and running tests (confirming red) before writing any implementation. Backfilled current_task.md for ghost harvest records session.
 FAILED: Harvest records WORK session wrote all code (219-line test file, 132-line route, 26-line models, modified ORM + __init__ + app) without ever marking steps done in current_task.md or running tests between test-writing and implementation. 3rd consecutive ghost pattern.
 RULE: [2026-04-11] TDD means tests-run-red before implementation, not tests-written before implementation. "Write tests + write implementation in one pass without a test run between" is the ghost anti-pattern. The checkpoint MUST be: write tests → mark step 2 [x] → run tests → see red → THEN implement.
+
+### Session #273 Reflexion — 2026-04-10 (FIX)
+ACCOMPLISHED: Fixed duplicate harvest route registration — farms.py had full POST/GET /harvests route implementations that duplicated the canonical harvests.py router. Removing the farms.py copy eliminated the FastAPI duplicate operation ID warnings and fixed the failing test_openapi_docs test. 2646 tests pass.
+FAILED: Previous session created routes in both farms.py (as a modification in the working tree) AND in harvests.py (committed). The committed version was correct; the working tree farms.py had surplus code.
+RULE: [2026-04-10] When a new router module (harvests.py) is created for a resource, ensure the old parent module (farms.py) does NOT also define the same routes. Ghost sessions that add routes to a parent router while also creating a dedicated router file will produce duplicate operation IDs that only fail in the full test suite (not in isolation), making them hard to spot.
+
+### Session #274 Reflexion — 2026-04-11 (FEATURE)
+ACCOMPLISHED: Added GET /api/farms/{farm_id}/fields/{field_id}/water-efficiency — pure service computing water_stress_index (0-1), optimal_irrigation_mm, liters_wasted from thermal + weather data. 9 tests. Full suite: 2655 total.
+RULE: [2026-04-11] When seeding WeatherRecord in test fixtures, always include all NOT NULL columns: wind_kmh AND description are both NOT NULL. Check ORM schema (grep nullable=False) before writing fixtures to avoid IntegrityError test failures.

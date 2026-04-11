@@ -1,6 +1,8 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #273] Harvest record tracking fix** — Removed duplicate harvest routes from farms.py (were registered in both farms.py and harvests.py causing OpenAPI operation ID collision). All 2646 tests pass.
+- **[SESSION #271] Harvest record tracking (#127)** — POST/GET /api/farms/{id}/fields/{id}/harvests records actual yield, auto-resolves open yield PredictionSnapshot (actual_value + resolved_at), returns predicted_vs_actual_kg delta. 9 tests, 2646 total.
 - **[SESSION #270] Per-farm executive summary (#124)** — GET /api/farms/{id}/executive-summary returns fields, hectares, avg health, treatments, alerts, CO2e, 30-day activity scoped to one farm. Ghost session recovery: all code was pre-written. 5 tests, 2637 total.
 - **[SESSION #269] Organic certification readiness check (#128)** — GET /api/farms/{id}/certification-readiness returns 4-check scorecard: synthetic_inputs_free, treatment_organic_only, soc_trend_positive, cover_crop_days_gte_90, overall_pct. Pure service from existing data. 10 tests, 2632 total.
 
@@ -215,3 +217,5 @@
 - **[SESSION #55] Rainfall tracking in weather records** — Added rainfall_mm to WeatherRecord ORM + Pydantic schemas, weather client captures OpenWeather rain data, irrigation and alerts use real rainfall instead of hardcoded 0.0, 5 new tests (350 total)
 - **[SESSION #56] Disease-weather risk assessment** — Pure function assess_disease_weather_risk() detects fungal risk from humidity >80% + rainfall + warm temps, API endpoint now includes weather context, 8 new tests (358 total)
 - **[SESSION #88] Carbon sequestration dashboard on intel page** — Aggregate carbon card showing total CO2e, SOC avg, per-field breakdown with trend/classification, 8 new tests (575 total)
+
+- **[SESSION #274] Water use efficiency report (#129)** — GET /api/farms/{id}/fields/{id}/water-efficiency computes water_stress_index (0-1), optimal irrigation mm, and liters wasted per day from thermal + weather data. 9 tests, 2655 total.

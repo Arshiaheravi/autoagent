@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-10 23:30 — SESSION #273 — FIX
+DONE: Removed duplicate harvest route registration — POST/GET /api/farms/{id}/fields/{id}/harvests were defined in both farms.py and harvests.py, causing FastAPI duplicate operation ID warnings and a failing test_openapi_docs test. Removed farms.py copy, leaving canonical harvests.py router. 2646 tests pass.
+IMPACT: Test suite fully green — no commit-blocking failures.
+FILES: src/cultivos/api/farms.py
+
 ## 2026-04-11 — SESSION #272 — META
 IMPROVED: Added TDD gate rule to PROMPT.md step 6 — after writing tests (step 2), MUST mark [x] and run tests once to confirm failure BEFORE writing implementation. Backfilled current_task.md for harvest records task (#127) — steps 2-5 marked done based on untracked files found, step 6 left for next WORK session (run tests → commit).
 PATTERNS FOUND: Session for harvest records (#127) wrote all code (tests + ORM + models + routes) without marking steps done or running tests between writing tests and implementation — another ghost. This is the 3rd consecutive ghost (sessions #267, #268, current). Root cause: TDD gate not enforced — sessions treat "tests written" and "implementation written" as a single atomic pass, skipping the red-test confirmation checkpoint.
@@ -159,3 +164,8 @@ FILES: frontend/trayectoria.html, frontend/trayectoria.js, tests/test_trayectori
 
 
 > **Archive note**: Sessions #0-241 archived on 2026-04-09. Sessions #179-241 covered the FODECIJAL demo sprint: regenerative scorecard, carbon report, anomaly detection, microbiome, disease risk, sensor fusion, TEK, yield prediction, seasonal comparison, intervention scoring, rotation planner, regional intelligence, and 22 ghost-backfilled pages (whatsapp demo, flota, export center, api-status, demo-fodecijal, reporte-fodecijal, comparar, multi-year rotation, confianza-tratamientos, alert analytics, plataforma, etc.). Test count: 1770 → 2330. Sessions #0-178 archive: 178 sessions built cultivOS from zero to 1540 tests, 100+ API endpoints, 35+ frontend pages. All records preserved in done.md and sessions.json.
+
+## 2026-04-11 04:00 — SESSION #274 — FEATURE
+DONE: Added GET /api/farms/{farm_id}/fields/{field_id}/water-efficiency — pure service computing water_stress_index (0-1), optimal_irrigation_mm, liters_wasted/day, and Spanish recommendation from latest ThermalResult + WeatherRecord. Degrades gracefully when data is missing.
+IMPACT: 57% of Jalisco water is wasted by inefficiency (CONAGUA). This endpoint quantifies water stress per field so farmers get a concrete irrigation target instead of guessing. Core FODECIJAL water conservation metric.
+FILES: src/cultivos/services/intelligence/water_efficiency.py, src/cultivos/models/water_efficiency.py, src/cultivos/api/water_efficiency.py, src/cultivos/api/__init__.py, tests/test_water_efficiency.py

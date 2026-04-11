@@ -1,0 +1,292 @@
+# Knowledge Base
+
+## Consolidated Rules — Failure Prevention
+
+RULE: [2026-03-28] When enhancing existing frontend forms, check the ORM model columns with grep BEFORE writing test fixtures — Farm uses `state`/`total_hectares`, not `location`/`size_hectares`. (Source: session #161)
+
+RULE: [2026-03-28] When writing tests for health-related endpoints, seed the actual data sources (NDVIResult, SoilAnalysis, ThermalResult) — NOT HealthScore records. The compute_batch_health and similar endpoints recompute scores from raw data, they don't read pre-computed HealthScore rows. (Source: session #160 test fix)
+
+RULE: [2026-03-28] Before writing frontend code that renders API response data, READ the actual Pydantic response model or curl the endpoint — never guess property names from memory. One grep saves a full debug cycle. (Source: session #129)
+
+RULE: [2026-03-28] Before starting a backlog task, check if the widget is already implemented (grep for key IDs/function names in frontend files). (Source: session #126)
+
+RULE: [2026-03-28] When creating ORM test fixtures, grep db/models.py for nullable=False columns BEFORE writing tests. (Source: sessions #114, #44)
+
+RULE: [2026-03-27] In test fixtures that create data via API calls, ALWAYS assert the POST status code — with `raise_server_exceptions=False`, validation errors are silently swallowed. (Source: session #40)
+
+RULE: [2026-03-27] When renaming an ORM column, grep the entire codebase for the old column name before committing. (Source: session #30)
+
+RULE: [2026-03-28] When adding a new tagged route, check test_openapi_docs.py for tag description enforcement — add the tag to app.py's openapi_tags at the same time. (Source: session #116)
+
+## Consolidated Rules — Architecture Patterns
+
+RULE: [2026-03-29] When resuming a crashed session: (1) check git diff + untracked files FIRST, (2) read existing files to assess what's done, (3) for frontend JS: grep all getElementById/querySelector targets and verify each exists in HTML, (4) if all code is written, run tests immediately → audit → commit. Never re-implement. (Consolidated from sessions #108, #110, #132, #171, #172, #176)
+
+RULE: [2026-03-28] Farm dashboard widgets: hidden div in index.html, `loadX(farmId)` in selectFarm Promise.all, hide in closeFarmDetail, fetchJSON with null check. Field detail widgets: HTML section with id, fetchJSON in field page Promise.all, renderX with null guard + placeholder. (Consolidated)
+
+RULE: [2026-03-28] For frontend download buttons (PDF/CSV): use fetch + blob + createObjectURL pattern (not window.location). Disable during generation, show "Generando...". (Consolidated)
+
+RULE: [2026-03-27] **FastAPI route ordering**: Place ALL named routes BEFORE dynamic path parameter routes. (Consolidated)
+
+RULE: [2026-03-27] When adding a field-level endpoint to a cross-farm router, create a separate router with its own prefix — register both in app.py. (Source: sessions #36, #39)
+
+RULE: [2026-03-28] cultivOS error envelope: `{"error": {"code": "...", "message": "..."}}` not `{"detail": "..."}`. (Source: session #42)
+
+RULE: [2026-03-26] cultivOS conftest.py uses `lambda: db` for dependency override (not a generator). (Source: session #0)
+
+RULE: [2026-03-26] For nested resources, extract `_get_field()` helper (validates both parents). For farm-level, use `_get_farm()` helper. (Consolidated)
+
+RULE: [2026-03-29] When testing role-based access (403), create own app with AUTH_ENABLED=true and cache_clear settings — default conftest has auth disabled. (Source: sessions #19, #135)
+
+RULE: [2026-03-27] When adding a new input source to health scoring, redistribute weights proportionally — sum must stay 1.0. (Source: session #22)
+
+RULE: [2026-03-28] When extending a pure function with additional input signals, compose by calling the base function first and appending. (Source: session #56)
+
+RULE: [2026-03-28] For aggregate endpoints combining two data sources, query primary entity first, collect IDs, then batch-fetch with `.in_()`. (Source: session #65)
+
+RULE: [2026-03-28] Batch endpoints should return null entries for invalid/missing IDs instead of 404. (Source: session #67)
+
+RULE: [2026-03-28] For idempotent seed scripts, use a marker string ("[DEMO]") in a searchable field. (Source: session #69)
+
+RULE: [2026-03-28] When enhancing an existing render function, add new content below the existing layout — don't interleave. (Source: session #149)
+
+RULE: [2026-03-31] For "latest per group" queries in SQLAlchemy: subquery with func.max + group_by, then join main query on both group key AND max value. Reusable for any "latest record per entity" need. (Source: session #214)
+
+RULE: [2026-03-31] Cross-farm aggregate pages (no farm/field selector) use state filter + auto-load pattern: IIFE with allData cache, populateFilter on load, filterByX as window function, renderCards with stats update. (Source: session #217)
+
+## Consolidated Rules — Domain Knowledge
+
+RULE: [2026-03-26] Jalisco agricultural seasons: temporal (Jun-Oct, rainy), secas (Nov-May, dry), transicion. Secas spans year boundaries — Jan-May dates use year-1 for start_year. (Source: sessions #15, #36)
+
+RULE: [2026-03-29] CO2e from SOC: factor 3.67 (CO2/C molecular weight ratio). Formula: total_co2e = soc_tonnes_per_ha * hectares * 3.67. (Source: session #88)
+
+RULE: [2026-03-27] Anomaly detection in time series: sort ascending, iterate consecutive pairs. Threshold: >15 for health scores, >20% for NDVI. (Source: session #45)
+
+RULE: [2026-03-27] NDVI-anomaly risk: high std = patchy = pest; low std + no thermal = nutrient deficiency; low NDVI + high thermal = disease. (Source: session #39)
+
+RULE: [2026-03-27] Yield prediction: linear multiplier with non-zero floor (0.20 + score/100 * 0.80). ±20% uncertainty band. (Source: session #34)
+
+RULE: [2026-03-27] Trend computation: linear regression slope (robust to noise). Slope threshold 3.0 per observation for health scores. (Source: session #26)
+
+RULE: [2026-03-27] Composite scoring with cost: normalize to 0-1 factor capped at max (5000 MXN/ha), floor `max(1.0 - cost/cap, 0.1)`. (Source: session #53)
+
+RULE: [2026-03-27] Weather-dependent optimizers: classify forecast days "good" vs "avoid" first, then pick best among good. (Source: session #58)
+
+RULE: [2026-03-27] Cross-sensor validation: classify each sensor independently, then check contradiction rules between category pairs. (Source: session #57)
+
+RULE: [2026-03-27] Calendar/phenology year-wrapping: use `start <= month or month <= end` when `start > end`. (Source: session #51)
+
+RULE: [2026-03-27] Phenology growth stages: per-crop cumulative day thresholds in static dict. Co-locate water/nutrient multipliers. (Source: session #52)
+
+RULE: [2026-03-27] Matching reference data to recommendations: filter by problem_type first, then crop compatibility (intersection). (Source: session #47)
+
+RULE: [2026-03-26] NumPy: `np.errstate(divide="ignore", invalid="ignore")` with `np.where` — evaluates both branches. (Source: session #3)
+
+RULE: [2026-03-26] Multi-source composition: raw score → trend → fold trend into weighted score. (Source: session #5)
+
+RULE: [2026-03-26] Recommendation engines: threshold early return → accumulate from checks → catch-all fallback. (Source: session #7)
+
+RULE: [2026-03-27] GPS polygon area: project lon/lat to local meters using cos(avg_latitude). At ~20N: 1deg lon ≈ 104.5km, 1deg lat ≈ 110.6km. (Source: session #30)
+
+## Consolidated Rules — Testing & Quality
+
+RULE: [2026-03-27] Multi-component scoring tests: fixtures must have enough variety to max the diversity score. (Source: session #75)
+
+RULE: [2026-03-27] Effectiveness before/after comparison: find closest score BEFORE (<=) and AFTER (>) event date. ±5 points threshold. (Source: session #35)
+
+RULE: [2026-03-26] Frontend tests: API-shape tests (page loads, JSON structure, Spanish labels). Use textContent-based esc() for innerHTML escaping. (Source: session #10)
+
+RULE: [2026-03-27] Aggregation endpoints joining two tables: explicit `.join()` — SQLAlchemy returns tuples. (Source: session #48)
+
+RULE: [2026-03-31] TreatmentRecord fixtures require `prevencion` (NOT NULL). FarmerFeedback uses `field_id` + `treatment_id` + `farmer_notes` (not `farmer_name`/`comments`). Always grep ORM model before writing fixture. (Source: session #213)
+
+## Consolidated Rules — Agent/Meta
+
+RULE: [2026-03-28] Knowledge.md pruning: strip ACCOMPLISHED/FAILED lines first, delete hyper-specific frontend rules frozen in code. Keep: domain formulas, composition patterns, failure recovery, SKILLs, competitor intel. (Source: session #105)
+
+RULE: [2026-03-26] Subagents do NOT have WebSearch/WebFetch — do web research in main thread. (Source: session #9)
+
+RULE: [2026-03-26] The autoagent branch is `V2` (not master). (Source: session #9)
+
+RULE: [2026-03-26] NORTH_STAR.md metrics must be updated after every session that moves a metric. (Source: session #14)
+
+RULE: [2026-03-27] When backlog drops below 5 autonomous tasks, replenish immediately. (Source: session #23)
+
+RULE: [2026-03-27] Post-task logging runs last when context is fullest. Prioritize the RULE line in knowledge.md over full activity log entry. (Source: session #23)
+
+RULE: [2026-03-28] Anthropic skill file limit: 500 lines (hard), aim for <150 (quality target). (Source: session #100)
+
+RULE: [2026-03-28] One self-critique cycle captures ~90% of repair value. Don't re-critique after Step 0. (Source: session #125)
+
+RULE: [2026-03-28] Simple observation masking (M=10 window) matches LLM summarization at 52.7% lower cost. (Source: session #125)
+
+RULE: [2026-03-27] FODECIJAL 2026 requires TRL 4→5/6 maturity and IP/copyright registration. (Source: session #37)
+
+RULE: [2026-03-28] Activity log trimming: keep last 20 sessions, archive older ones with summary header. Activity_log.md was 107KB — #1 context drain at startup. (Source: session #162)
+
+## SKILL Library
+
+SKILL: add-knowledge-base — ORM model + seeds.py + Pydantic schema + API route + autouse fixture.
+  WHEN: new reference data set with seed records needed
+  DONE: GET endpoint returns seeded data, filter params work, 4+ tests pass
+
+SKILL: add-computed-endpoint — pure function + Pydantic schema + API route, no ORM. Default fallback values for graceful degradation.
+  WHEN: new read-only computed/intelligence endpoint needed
+  DONE: pure function returns typed dict, API returns Pydantic model, test with all inputs AND each missing
+
+SKILL: add-auth-rbac — User model + auth.py (hash/verify/JWT/dependencies) + auth routes + require_role dependency factory
+
+SKILL: brain-research — parallel web searches (5+), fetch most actionable results, extract concrete rules, implement in PROMPT.md/skills, log all sources
+
+SKILL: add-analytics-endpoint — analytics service with DB queries + Pydantic response + API route with require_role
+
+SKILL: add-frontend-page — separate HTML + JS files, route in app.py before StaticFiles mount, body class for theme scoping, tests check HTML containers + key text
+
+SKILL: add-error-envelope — exception handlers on app for HTTPException + generic 500, pagination via limit/offset with defaults
+
+SKILL: add-classified-record — ORM model with classification column + Pydantic schema with classify function
+
+SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic), api/X.py (router + 404 on missing key), api/__init__.py (import + all_routers), app.py (openapi_tags entry), tests/test_X.py.
+  WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
+  DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
+
+### Session #259 Reflexion — 2026-04-10
+ACCOMPLISHED: Recovered ghost session — field risk heatmap at /api/farms/{id}/fields/risk-map. All code was pre-written; single failing test (risk_score > 50 but got 44.0). Root cause: ghost session used weighted-average scoring, but the spec called for direct-point addition. Fixed service, added risk-map OpenAPI tag (missed by ghost session). 21 tests, 2560 total.
+FAILED: Ghost session used weighted formula (h*0.40 + w*0.20 + d*0.25 + t*0.15) instead of the direct-point spec (health_pts + weather_pts + disease_pts, capped). Also omitted the OpenAPI tag description causing test_tag_descriptions_exist to fail — caught after full suite run.
+RULE: [2026-04-10] When a scoring formula has a spec with explicit point values (critica=30pts, alto=25pts), implement as direct addition — NOT weighted fractions. Weighted fractions dilute components and make intuitive assertions like "low health + critical weather > 50" unreliable. Map spec language to implementation directly.
+RULE: [2026-04-10] When registering a new router in api/__init__.py, immediately add its tag to app.py openapi_tags in the same edit — test_openapi_docs.py enforces this and will catch the omission in the full suite run.
+
+### Session #258 Reflexion — 2026-04-09
+ACCOMPLISHED: Added per-field prediction accuracy endpoint — pure service function filtering PredictionSnapshot by field_id + FieldPredictionAccuracyOut Pydantic subclass + nested router at /api/farms/{farm_id}/fields/{field_id}/predictions/accuracy. 7 tests, 2539 total. All passed first run.
+FAILED: Picked backlog #119 (onboarding checklist) first, then discovered an equivalent endpoint at /api/farms/{id}/data-completeness already existed. Same for #114 (already at api/soil.py) and #116 (already at /vuelos via flights.html with stats strip). Wasted ~4 tool calls confirming duplicates. Also current_task.md got reset mid-session by external process — didn't block progress.
+RULE: [2026-04-09] Before picking ANY backlog task, grep the codebase for the target endpoint path AND feature keywords (e.g. `onboarding`, `completeness`, `/suelo`, `/vuelos`). Backlog duplicates accumulate when sessions don't cross-check. A 30-second grep upfront saves writing a full task plan for a duplicate.
+RULE: [2026-04-09] Per-field or per-farm scoped variants of global analytics endpoints are high-value low-risk: new pure function filtering by entity_id + Pydantic subclass adding identity fields + nested router with _get_parent validator + 6-7 tests. Don't refactor the global function — duplicate + specialize for zero blast radius.
+
+SKILL: add-nested-scoped-variant — pure function filtering by entity_id + Pydantic subclass adding identity fields + nested router with _get_parent validator
+  WHEN: per-farm/per-field variant of an existing global analytics endpoint needed
+  DONE: unknown parent 404, empty entity returns zero-defaults, populated entity excludes other entities' data, MAPE/metric matches known fixture
+
+### Session #257 Reflexion — 2026-04-09
+ACCOMPLISHED: Added per-crop treatment effectiveness endpoint. 6 tests, 2532 total. Clean TDD: wrote tests first, caught cross-contamination bug before commit.
+FAILED: First test draft put multiple treatments on the SAME field — the "next HealthScore after treatment.created_at" lookup then cross-contaminated (treatment N picked up the health score scheduled for treatment M<N). Also the no-after-score test was polluted by a sibling treatment's post-score. Fixed by isolating each sample to its own Field.
+RULE: [2026-04-09] When testing "next HealthScore after treatment" delta logic, put each treatment sample on its OWN Field — otherwise later treatments on the same field pick up the earlier treatment's post-score and cross-contaminate deltas. Same trap applies to any temporal-next-event query over a shared parent entity. (Source: session #257)
+
+### Session #255 Reflexion — 2026-04-09
+ACCOMPLISHED: Added region profile endpoint — thin Pydantic+route wrapper over existing services/intelligence/regions.py pure resolver. 5 tests, 2526 total. TDD flow clean, no retries.
+FAILED: Running pytest from the wrong cwd ($PWD was Documents not cultivOS) truncated tailed output. Worked anyway because background-task output files are persisted — just read the file directly.
+RULE: [2026-04-09] Exposing an existing pure service over HTTP is the fastest endpoint pattern — no DB fixtures, no ORM. Just wrap the return type in a Pydantic schema, add a 404 branch for unknown keys, and list/detail routes. Template captured as SKILL wrap-pure-service-as-endpoint.
+
+### Session #253 Reflexion — 2026-04-09
+ACCOMPLISHED: Added crop photo analysis at /fotos — recovered ghost session that wrote ALL backend+frontend code (ORM, Pydantic, pure PIL service, API routes, app.py registration, frontend HTML/JS) but no tests. Wrote 21 tests, all passed first run. 2521 total.
+FAILED: Initial git status showed two phantom test files (test_field_photos.py, test_fotos_page.py) with content visible to wc/grep, but they vanished before commit — likely an external hook cleaned untracked tests. Wasted ~3 tool calls verifying. Not a code issue.
+RULE: [2026-04-09] When recovering a ghost session that wrote all production code, the recovery work is usually JUST writing tests + commit. Check git status FIRST, then count gaps: if tests/ has nothing for the feature, that's the work. Don't reimplement what already exists.
+
+### Session #252 Reflexion — 2026-04-09
+ACCOMPLISHED: Added weather alert integration — pure service + API + frontend on /clima. 30 new tests, 2500 total.
+FAILED: Farm fixture used nonexistent `location` column — fixed immediately per existing knowledge.md rule.
+RULE: [2026-04-09] Weather alert pure service pattern: threshold check with severity tiers (moderate/critical) + action recommendations list. Same pattern works for any environmental hazard detection. Keep detection pure, wire through existing CRUD router with /alerts sub-path.
+
+### Session #251 Reflexion — 2026-04-09
+ACCOMPLISHED: Added soil amendment calculator — pure computation + endpoint + frontend. 18 tests, 2470 total.
+FAILED: One test appeared flaky in full suite run (passed in isolation) — pre-existing ordering issue, not caused by changes.
+RULE: [2026-04-09] Pure computation services (no DB) are the fastest to build: write pure function → test → add thin Pydantic+route wrapper → frontend. No fixtures, no DB setup, no ORM complexity. Ideal for calculator/tool features.
+
+### Sessions #246-#250 Reflexions — 2026-04-08/09 (consolidated)
+Ghost-recovery pattern dominated: #246 precision-ia, #249 Ontario expansion, #250 cooperative — all sessions recovering code from crashed predecessors. Consolidated rules:
+- RULE: [2026-04-09] Ghost recovery is FAST when prior session wrote complete code — git status → identify untracked files → run tests → audit → commit. Never re-implement.
+- RULE: [2026-04-09] When adding region-specific data (seeds, calendars), add a `region` parameter with default to existing functions rather than creating parallel functions.
+- RULE: [2026-04-08] For per-farm aggregate endpoints combining fields/treatments/scores, batch-fetch with `field_ids.in_()` first, then loop fields. Avoids N+1.
+Clean wins: #247 farmer impact, #248 executive dashboard — no retries.
+
+### Session #245 Reflexion — 2026-04-08
+ACCOMPLISHED: Brain session — implemented emergency commit rule, failure trajectory detection (#14), collapse prevention thresholds, and test-gating-per-step rule from 3 sources (COLLAPSE.md, arxiv 2604.03515 scaffold taxonomy, Claude Code April changelog).
+FAILED: Nothing — all improvements applied cleanly.
+RULE: [2026-04-08] Sessions that crash before commit/log (ghost sessions) are the #1 reliability problem. The fix is structural: commit code BEFORE logging when context budget is low (<30%). A committed session with missing logs > a session with perfect logs but no commit. Emergency commit rule added to PROMPT.md.
+
+### Session #244 Reflexion — 2026-04-08
+ACCOMPLISHED: Brain session — implemented 3 harness improvements from April 2026 research (reasoning-execution gap, tool necessity gate, checkpoint density target). Updated competitor intel.
+FAILED: Nothing — all improvements applied cleanly.
+RULE: [2026-04-08] Reasoning-execution gap is the #1 long-horizon failure mode: agents write correct plans then ignore them during execution. Invariant #4 (verify action matches plan) prevents this. Source: YC-Bench 2604.01212.
+
+### Session #243 Reflexion — 2026-04-08
+ACCOMPLISHED: Added /cerebro-analytics page — AI decision log with daily chart, accuracy, type breakdown. 20 tests, 2350 total.
+FAILED: Previous session crashed mid-task. Test fixture had db.query(TreatmentRecord).first() before flush — returned None.
+RULE: [2026-04-08] Always db.flush() after db.add() before querying the same model in test fixtures — SQLAlchemy session doesn't auto-flush on query in test context.
+
+### Session #242 Reflexion — 2026-04-08
+ACCOMPLISHED: Added /trayectoria page — health trajectory with treatment correlation, 25 tests, 2330 total.
+FAILED: Previous session crashed before staging. HealthScoreOut.trend was non-optional but ORM records created without trend have None. Fixed by making it `str | None`.
+RULE: [2026-04-08] HealthScoreOut.trend must be `str | None` — ORM records created manually (not via compute endpoint) may have None trend. Always check Pydantic schema optionality vs ORM column nullability when model_validate fails.
+
+### Archived Reflexions (#191-#217)
+All sessions completed successfully. Key rules already consolidated above. Notable:
+- #213: TreatmentRecord/FarmerFeedback fixture gotcha → consolidated rule above
+- #214: "Latest per group" subquery pattern → consolidated rule above  
+- #215: Treatment-health correlation pattern → consolidated rule above
+- #217: Cross-farm aggregate page pattern → consolidated rule above
+
+SKILL: add-history-trend-endpoint — pure trend function (linear regression) + HistoryOut schema + API route ordered before dynamic path params
+
+SKILL: add-pdf-report — pure service (data dicts in, bytes out) + API route Response(media_type="application/pdf") + pageCompression=0 for testability
+
+SKILL: add-geo-utility — pure function in utils/geo.py (coordinates in, hectares out) + Pydantic field_validator
+  WHEN: new spatial/geometric computation needed
+  DONE: unit test with known GPS coordinates passes within tolerance
+
+SKILL: add-nested-crud-with-stats — Pydantic schemas + nested API router with /stats before list route + _get_field helper
+  WHEN: new resource needing CRUD + aggregated stats under parent entity
+  DONE: POST creates, GET lists, /stats aggregates, 404 on missing parent
+
+SKILL: add-csv-import — pure parser (bytes in, records+errors out) + async route with UploadFile + duplicate detection
+  WHEN: bulk data import from CSV file needed
+  DONE: valid CSV creates records, invalid rows return errors, duplicates skipped
+
+SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan TypedDict out) + Pydantic schema
+  WHEN: new drone flight planning feature
+  DONE: pure function returns typed dict with waypoints, tests verify coverage
+
+## Competitor Intelligence (2026-03)
+
+**Key competitors**: Kilimo (Argentina, satellite irrigation, 2K+ farmers), Agrosmart (Brazil, 100K+ farmers, sensor-heavy), xFarm (Europe, €36M, MRV), Madre Tierra (Michoacán, 600 farmers, carbon), Bayer Mexico (Jalisco, corporate-scale, Fieldview).
+**cultivOS differentiation**: Ancestral knowledge (unique), drone-first (vs satellite), organic-only, Jalisco-specific, smallholder-accessible, carbon MRV at zero marginal cost.
+**Market validation**: Regen ag 15.97% CAGR → $5.77B by 2034. Mexico VC surpassed Brazil ($437M, +85% YoY). Regen4Gen confirms "locally-relevant content is the constraining gap." 
+**Funding targets**: Yield Lab LATAM Ignition Fund, Regenera Ventures (Mexico-focused).
+**New competitors (2026-04)**: Puna Bio (Argentina, extremophile microorganisms from Andes, +15% yield boost), FJDynamics/RH TECH (Mexico, smart farming hardware partnership). Heifer International "Milpa for Life" in Yucatán supports Indigenous smallholder farmers — potential partnership reference for FODECIJAL narrative on ancestral knowledge preservation.
+
+## Ancestral Knowledge — Maya Milpa System
+
+**Milpa**: maize + beans + squash polyculture, 3,500+ years on karst soils. Beans fix N, squash retains moisture. 160 species, ~20 indigenous soil types, 16 rain classifications (xok k'iin calendar). 75% of Maya farmers abandoning traditional practices — platform preservation has cultural value. Sources: FAO GIAHS, UC Press Elementa 2025, ScienceDirect.
+
+## Reference Architectures
+
+**AgriRegion** (arxiv 2512.10114): Region-aware RAG with geospatial metadata injection + region-prioritized re-ranking.
+
+**AgriGPT** (arxiv 2508.08632): Tri-RAG (dense + sparse + multi-hop knowledge graph).
+
+**Farmer.Chat** (Digital Green): 1M+ farmers, 16 languages. Voice: Whisper → translate → LLM → translate back → TTS. Key: translate-process-translate-back outperforms direct multilingual generation. Progressive onboarding. $0.35/farmer.
+
+
+## Test Suite History
+
+| Date | Tests | Note |
+|------|-------|------|
+| 2026-03-26 | 22 | First tests |
+| 2026-03-27 | 400 | Heatmap + comparison + intel |
+| 2026-03-28 | 923 | Sensor fusion + auth flow |
+| 2026-03-29 | 1250 | Onboarding wizard (#172) |
+| 2026-03-29 | 1605 | Seasonal comparison (#193) |
+| 2026-03-31 | 1770 | Regional intelligence (#217) |
+| 2026-04-07 | 2305 | Ghost backfill #225-#234 |
+| 2026-04-08 | 2330 | Health trajectory page (#242) |
+| 2026-04-08 | 2350 | Cerebro AI analytics (#243) |
+| 2026-04-09 | 2436 | Executive dashboard (#248) |
+| 2026-04-08 | 2374 | Prediction accuracy (#246) |
+| 2026-04-08 | 2391 | Farmer impact summary (#247) |
+| 2026-04-09 | 2452 | Cooperative management (#250) |
+| 2026-04-09 | 2500 | Weather alerts (#252) |
+| 2026-04-09 | 2521 | Crop photo analysis (#253) |
+| 2026-04-09 | 2526 | Region profile endpoint (#255) |
+| 2026-04-09 | 2532 | Per-crop treatment effectiveness (#257) |
+| 2026-04-09 | 2539 | Per-field prediction accuracy (#258) |
+
+

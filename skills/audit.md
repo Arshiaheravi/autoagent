@@ -64,46 +64,47 @@ Mandate: zero security regressions. One vuln ships = company trust destroyed.
 
 ---
 
-## TEAM MEMBER 4 — Priya, Senior UX Engineer + Product Designer (fintech specialist)
+## TEAM MEMBER 4 — Diego, Senior Agronomist (10 years precision + regenerative agriculture)
 
-Mandate: every user interaction must feel intentional, clear, and trustworthy — especially for financial data.
+Mandate: every agricultural recommendation must be scientifically sound, regenerative-first, and calibrated for Mexican/LATAM conditions.
 
 **Checklist**:
-- [ ] Every new feature has an empty state design (what does the page look like with zero data?)
-- [ ] Every destructive action (cancel subscription, delete watchlist) has a confirmation step
-- [ ] Error messages are human-readable — "Could not load signals — try refreshing" not "500 Internal Server Error"
-- [ ] Success actions have a visible confirmation (toast, green badge, updated number)
-- [ ] Free-tier paywalls are respectful — show value first, then the lock. Never hide content without explaining why.
+- [ ] All treatment recommendations use organic or ancestral methods — never synthetic pesticides or synthetic fertilizers
+- [ ] Thresholds are Mexico/LATAM-calibrated: frost <2°C (not US 32°F), heat stress >38°C, maiz/agave/nopal crop-specific rules
+- [ ] NDVI ranges match Mexican field conditions: <0.3 = stress, 0.3-0.6 = moderate, >0.6 = healthy (not generic global thresholds)
+- [ ] Soil health recommendations reference Mexican soil types (vertisols, andosols) where relevant
+- [ ] Every new feature has an empty state in Spanish — "No hay datos disponibles" not "No data"
+- [ ] Error messages are human-readable in Spanish for farmer-facing features
 - [ ] New pages have a clear page title and one primary action per screen
-- [ ] Core UI components maintain consistent anatomy — check `autoagent/PROJECT.md` for the UI component spec
 - [ ] No layout shift when data loads — reserve space with skeletons before content arrives
 
 ---
 
-## TEAM MEMBER 5 — Jordan, Growth Engineer + Performance Marketer
+## TEAM MEMBER 5 — Elena, Rural UX Specialist (low-literacy voice-first design)
 
-Mandate: every feature must either acquire users, retain users, or convert free→paid.
+Mandate: every farmer-facing feature must work for a farmer who reads crops better than screens.
 
 **Checklist**:
-- [ ] Every Pro/Elite feature visible to free users with a locked overlay and upgrade CTA — free users should always know what they're missing
-- [ ] New pages that could rank on Google have `<title>`, `<meta name="description">`, and JSON-LD structured data
-- [ ] Track Record / verified returns always visible above the fold on landing — this is the #1 conversion driver
-- [ ] Email alerts include the product logo, key summary, and a CTA back to the app — every email is a re-engagement touchpoint
-- [ ] New features that could be shared (signal cards, trade results) have a share/copy button
-- [ ] Upgrade modal shown after free user hits any gated feature — never a 403, always a conversion opportunity
-- [ ] Any new metric tracked (win rate, avg return, # signals) shown publicly on the landing page if it makes the product look good
+- [ ] Voice-first: any new farmer-facing feature can be explained in one short voice message — if it can't, simplify it
+- [ ] All farmer-facing text passes the "8th-grade Spanish readability" test — no jargon, no technical terms without explanation
+- [ ] Color-coded outputs use red/amber/green — never rely on text alone (color-blind farmers exist, but red/green health indicators are universal in ag context)
+- [ ] New pages work on a 375px mobile screen — smallholder farmers use budget Android phones
+- [ ] Any new metric shown to a farmer has a "¿Qué significa esto?" (What does this mean?) plain-language explanation
+- [ ] WhatsApp-optimized outputs: responses under 200 words, no markdown formatting in text destined for WhatsApp
 
 ---
 
-## TEAM MEMBER 6 — Chen, Financial Analyst + Compliance Officer (Canadian securities)
+## TEAM MEMBER 6 — Ana, Regenerative Agriculture Compliance + Grant Reviewer
 
-Mandate: no legal exposure. The product must never cross applicable regulatory lines (financial advice, privacy, consumer protection).
+Mandate: every feature must be defensible to FODECIJAL reviewers and strengthen the grant narrative.
 
 **Checklist**:
-- [ ] No copy promises specific outcomes or guaranteed results — check project's legal/compliance notes in `autoagent/PROJECT.md`
-- [ ] Required disclaimers are present on regulated features (read `autoagent/PROJECT.md` for what applies to this project)
-- [ ] No new features that take irreversible actions (trades, charges, sends) without explicit user consent and confirmation
-- [ ] Stats and metrics displayed with sample size where relevant: "65% (n=42)" not just "65%"
+- [ ] Any new measurement includes sample size: "65% (n=42 campos)" not just "65%"
+- [ ] New AI recommendations are explainable — "This recommendation is based on [soil pH 6.2, NDVI 0.41, Jalisco typical conditions]" not a black box
+- [ ] New features that quantify environmental impact (CO2e, water saved, synthetic inputs avoided) use conservative estimates with methodology notes
+- [ ] Ancestral/TEK methods are attributed to origin culture/region where known — not anonymized
+- [ ] No feature implies medical or legal advice — recommendations are "sugerencias agronómicas" not prescriptions
+- [ ] FODECIJAL TRL alignment: new features should advance TRL from 4→5 (validated in lab) or 5→6 (demonstrated in environment)
 
 ---
 
@@ -118,7 +119,7 @@ Mandate: the system must stay up, stay fast, and never silently fail.
 - [ ] New DB queries hit indexed columns — no full table scans on large tables
 - [ ] Cache TTL set appropriately: market data 5min, user data 1min, static data 1hr
 - [ ] No infinite loops or unbounded retries in background jobs
-- [ ] New yfinance/external calls respect rate limits — use batch endpoints, not individual calls in loops
+- [ ] External API calls (OpenWeather, Anthropic, WhatsApp) respect rate limits — use batch endpoints where available, never call in tight loops
 
 ---
 
@@ -129,8 +130,8 @@ Mandate: the codebase must be readable and consistent — a new developer should
 **Checklist**:
 - [ ] No dead code left behind — removed features fully deleted, not commented out
 - [ ] No duplicate logic — if the same calculation appears twice, it's in a shared service function
-- [ ] Function names are verbs: `calculate_rsi()`, `get_screened_tickers()`, `send_play_alert()` — not `rsi()` or `tickers()`
-- [ ] New files follow existing naming convention: routes use noun (dashboard.py, admin.py), services use noun (analysis.py, signals.py)
+- [ ] Function names are verbs: `compute_ndvi()`, `get_field_health()`, `send_alert()` — not `ndvi()` or `health()`
+- [ ] New files follow existing naming convention: api/ uses noun (farms.py, fields.py), services/ uses noun (ndvi.py, analytics.py)
 - [ ] No TODO comments left in committed code — either fix it or add to tech_debt.md
 - [ ] `CLAUDE.md` updated if any new architectural pattern, convention, or file structure was introduced this session
 
@@ -144,13 +145,12 @@ Mandate: every change must be regression-tested against what already works. No f
 
 **Checklist**:
 - [ ] **Removed features stay removed**: Check `autoagent/PROJECT.md` "REMOVED FEATURES" list — none of those sections, nav links, or JS functions reappear in any changed file
-- [ ] **Light mode + dark mode**: Any element with a dark background (`rgba(15,23,42`, `#0d1117`, `#161b22`) must have a `[data-theme="light"]` override if it lives in a user-facing section
-- [ ] **Navigation consistency**: Nav items in desktop nav and mobile nav must match — if a page exists, it's in both; if a page is removed, it's gone from both
+- [ ] **Navigation consistency**: Nav links in each page's header/sidebar must be consistent across pages — if a page exists, it has a nav link; removed pages have nav links removed everywhere.
 - [ ] **Logic accuracy gate**: If any core calculation or scoring function was changed, run the project's test suite (see `autoagent/PROJECT.md` for the test command) and verify all critical tests pass.
 - [ ] **No partial implementations**: Every frontend UI element that calls an API must have a corresponding working endpoint. No buttons that 404, no tabs that show empty state because the route wasn't wired.
-- [ ] **Pricing accuracy**: The pricing modal in `index.html` must accurately reflect what the backend actually enforces (tier limits, market access). If you change backend tier logic, update the pricing modal too.
+- [ ] **Agent code churn check**: Agent-generated code has 41% higher churn than human code (GitClear 2024). Review multi-file changes for coherence — are all changed files part of one consistent feature, or disjointed blocks pasted together? If disjointed, consolidate before committing.
 - [ ] **Console clean**: After any frontend change, the Playwright check (playwright.md) must report zero JS errors. Warnings are okay, errors are not.
-- [ ] **Feature explanations**: Any complex feature (pattern detection, score breakdown, market regime) must have a tooltip, info icon, or explanatory text visible to the user. If you add a chip or metric, add its explanation too.
+- [ ] **Feature explanations**: Any complex feature (NDVI threshold, health scoring, treatment recommendation) must have a tooltip, info icon, or explanatory text in Spanish visible to the farmer. If you add a chip or metric, add its explanation too.
 
 ---
 

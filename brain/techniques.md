@@ -346,6 +346,36 @@ Where: autoagent/skills/claude_api.md (SURFACE SELECTION + new sections)
 Source: Anthropic Cookbook managed_agents/ (April 8, 2026) + anthropics/skills claude-api SKILL.md update
 Expected impact: When building WhatsApp chatbot or stateful agents, agent has correct architecture tier guidance and code pattern. Prevents using deprecated `budget_tokens` on new models.
 
+## MCE crossover step in BRAIN sessions — implemented 2026-04-10
+What: Added Step 1C to BRAIN_PROMPT.md: before searching the web, scan techniques.md for cross-pollination opportunities between existing techniques. Combines two existing rules into a compound rule where the synthesis is more powerful than either alone.
+Where: autoagent/meta/BRAIN_PROMPT.md (new Step 1C between Step 1 and Step 1B)
+Source: Meta Context Engineering via Agentic Skill Evolution (arxiv 2601.21557) — 5.6-53.8% relative improvement (mean 16.9%) from co-evolving CE skills via agentic crossover
+Expected impact: BRAIN sessions become self-compounding — each session can improve the quality of future BRAIN sessions by synthesizing existing techniques, not just adding new ones.
+
+## Two-tier emergency commit (Tier 2 for untested code) — implemented 2026-04-10
+What: Added Tier 2 emergency commit to PROMPT.md: when budget <20% and tests haven't been run, stage+commit with "PARTIAL:" prefix instead of letting context die. Tier 1 remains for tested code at <30%.
+Where: autoagent/PROMPT.md (EMERGENCY COMMIT section)
+Source: Internal META analysis — sessions #249, #253, #259 all crashed BEFORE test-run step; Tier 1 trigger (<30% budget + tests passing) never fired because tests were never run. Root cause: code writing takes too long without test-gating per step.
+Expected impact: Partial commits are recoverable by next session's ghost detection. Zero ghost sessions where code is completely lost (only untested code gets PARTIAL prefix).
+
+## Skill decontamination (coding.md + audit.md) — implemented 2026-04-10 (second attempt)
+What: Replaced all StockCards/fintech references in coding.md (backend patterns, Alpaca API, 8-step wiring chain) with cultivOS-specific equivalents. Replaced fintech audit personas (Priya/Jordan/Chen) with agriculture personas (Diego agronomist, Elena rural UX, Ana FODECIJAL compliance). Added agent code churn check to Nina checklist.
+Where: autoagent/skills/coding.md (full rewrite), autoagent/skills/audit.md (team members 4-6, Nina churn check)
+Source: Internal knowledge drift check — March 26 decontamination claimed as implemented but files showed stale references. Rest of World 2026 (AI churn data).
+Expected impact: Agent uses correct paths, patterns, and personas when reviewing cultivOS code. Eliminates hallucinated routes/patterns inherited from StockCards project.
+
+## Local agricultural AI FODECIJAL positioning — implemented 2026-04-10
+What: Added hyperlocal agriculture principle and Western AI failure data to knowledge.md competitive intelligence. Added Jalisco crop variety knowledge base task to backlog.
+Where: autoagent/memory/knowledge.md (Competitive Intelligence section), autoagent/memory/backlog.md (task #126)
+Source: Rest of World (Apr 2026) — Western AI models fail because crop recognition data is North American. Rikin Gandhi/FarmerChat: "agriculture is hyperlocal."
+Expected impact: FODECIJAL pitch has stronger differentiation: cultivOS built on Mexican/LATAM data from day one. Task #126 makes this concrete.
+
+## FastAPI async SQLAlchemy production rules — implemented 2026-04-10
+What: Added three critical async production rules to coding.md: expire_on_commit=False, asyncpg URL scheme warning, connection pool sizing (pool_size=20 + max_overflow=10 per worker).
+Where: autoagent/skills/coding.md (new SQLALCHEMY + FASTAPI PATTERNS section)
+Source: FastAPI Best Practices Production 2026 (fastlaunchapi.dev)
+Expected impact: Prevents silent event loop blocking from wrong asyncpg URL scheme. Prevents connection exhaustion from default pool_size=5 under concurrent load.
+
 ## Collapse prevention thresholds — implemented 2026-04-08
 What: Added concrete collapse thresholds to agent-patterns.md context management: 85% = imminent collapse (stop, checkpoint, emergency commit), 70% = build-only mode, >20% output repetition = early collapse signal.
 Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)
