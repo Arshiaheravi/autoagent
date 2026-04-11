@@ -8,13 +8,6 @@
 
 ---
 
-### 147. Field intervention timeline — chronological audit trail
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/timeline
-- Returns all events for a field in chronological order: health score recordings, NDVI measurements, treatments applied, alerts triggered
-- Returns: `{field_id, events: [{event_type, date, summary_es, value}]}` sorted by date ASC
-- Tests: field with all 4 event types → correct order, empty field → empty events list, 404 unknown field, date filtering via start_date/end_date params
-- WHY: FODECIJAL audit trail — certification bodies and grant reviewers can trace every intervention.
-
 ### 152. Per-crop treatment effectiveness summary
 - NEW: GET /api/knowledge/treatment-outcomes?crop_type=&start_date=&end_date=
 - For each crop type, which treatments led to health improvement (treatment created_at → HealthScore in next 30 days)
