@@ -5160,5 +5160,30 @@
       "failures": 0,
       "notes": "No UI changes \u2014 pure API endpoint"
     }
+  },
+  {
+    "session": 275,
+    "date": "2026-04-11",
+    "time": "00:00",
+    "type": "brain",
+    "summary": "BRAIN: 3 techniques implemented — key-schema assertion rule (catch dict key mismatches at TDD stage), budget-aware checkpoint density (more checkpoints when context is low), memory stratification rule (explicit guide for which memory file to use). 5 new sources logged.",
+    "files": [
+      "autoagent/PROMPT.md",
+      "autoagent/brain/techniques.md",
+      "autoagent/brain/sources.md",
+      "autoagent/memory/activity_log.md",
+      "autoagent/memory/knowledge.md"
+    ],
+    "tests": {
+      "before": 2655,
+      "after": 2655,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "BRAIN session — no code changes"
+    }
   }
 ]

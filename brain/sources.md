@@ -471,6 +471,21 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "WhatsApp agricultural chatbot voice farming Mexico Latin America AI 2026" — searched 2026-04-10
 - "AI coding agent churn code quality autonomous contributions 2026" — searched 2026-04-10
 
+## Session #275 Sources — 2026-04-11 (BRAIN)
+
+- https://arxiv.org/abs/2602.16666 — Towards a Science of AI Agent Reliability — read 2026-04-11 — noted (12 metrics across 4 dimensions: consistency, robustness, predictability, safety. Most actionable: resource consistency flag at >20% cost variance, calibrated confidence output, graceful error handling for API failures. Not directly implemented — rules already covered by existing patterns)
+- https://arxiv.org/html/2604.08224v1 — Externalization in LLM Agents: Unified Review (Memory, Skills, Protocols, Harness) — read 2026-04-11 — implemented (memory stratification rule added to PROMPT.md: current_task=working, activity_log=episodic, knowledge.md=semantic, backlog/done=operational. Validates existing architecture.)
+- https://code.claude.com/docs/en/changelog — Claude Code v2.1.101 (April 10, 2026) — read 2026-04-11 — noted (/team-onboarding command generates teammate ramp-up guides, OS CA cert store trust by default, auto-create cloud environments for /ultraplan, SDK query() subprocess cleanup, settings resilience for unknown hook event names, memory leak fix in long sessions, --resume improvements, Perforce mode)
+- https://arxiv.org/abs/2512.08769 — Practical Guide for Designing Production-Grade Agentic AI Workflows — noted 2026-04-11 — noted (9 best practices: tool-first design, pure-function invocation, single-tool single-responsibility agents, externalized prompt management, KISS principle. Already aligned with our architecture.)
+- https://arxiv.org/html/2604.08224 — Externalization review (Harness-level governance section) — noted 2026-04-11 — noted (constraints, observability, feedback loops as first-class infrastructure. Validates our PROMPT.md verification gates + sessions.json audit trail approach.)
+
+## Search Terms — Session #275
+- "autonomous AI agent best practices reliability 2026 arxiv new papers" — searched 2026-04-11
+- "arxiv 2604 LLM coding agent planning verification tool use April 2026 new papers" — searched 2026-04-11
+- "Claude Code changelog new features April 2026" — searched 2026-04-11
+- "arxiv 2604 LLM agent self-improvement memory reliability new papers April 11-30 2026" — searched 2026-04-11
+- "regenerative agriculture AI precision farming voice WhatsApp small farms Mexico 2026" — searched 2026-04-11
+
 ## Search Terms — Session #43
 
 - "autonomous AI coding agent best practices reliability 2026 arxiv new papers march april" — searched 2026-03-27

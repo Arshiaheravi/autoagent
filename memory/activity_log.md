@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #275 — BRAIN
+RESEARCHED: autonomous AI agent reliability (arxiv 2602.16666), LLM agent externalization patterns (arxiv 2604.08224), Claude Code v2.1.101 changelog, agentic memory papers (2604.07269, 2604.04853, 2604.07645), regenerative agriculture AI 2026
+DOWNLOADED: nothing new — no new Anthropic skill files found
+IMPLEMENTED: 3 techniques — (1) key-schema assertion rule in PROMPT.md WHEN BUILDING A FEATURE (MCE crossover: spec-formula + fail-before → dict key presence test before implementation, catches health_delta/delta class of bugs), (2) budget-aware checkpoint density increase in PROMPT.md (MCE crossover: budget-aware + checkpoint density → 8-11/100 at <30% budget), (3) memory stratification rule in PROMPT.md context budget section (explicit guide: current_task=working, activity_log=episodic, knowledge.md=semantic, backlog/done=operational)
+BACKLOGGED: nothing new — existing backlog has 6 strong FODECIJAL tasks remaining
+SOURCES: 5 new sources logged
+
 ## 2026-04-10 23:30 — SESSION #273 — FIX
 DONE: Removed duplicate harvest route registration — POST/GET /api/farms/{id}/fields/{id}/harvests were defined in both farms.py and harvests.py, causing FastAPI duplicate operation ID warnings and a failing test_openapi_docs test. Removed farms.py copy, leaving canonical harvests.py router. 2646 tests pass.
 IMPACT: Test suite fully green — no commit-blocking failures.

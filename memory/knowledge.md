@@ -364,3 +364,8 @@ ACCOMPLISHED: Added GET /api/farms/{farm_id}/fields/{field_id}/water-efficiency 
 RULE: [2026-04-11] When seeding WeatherRecord in test fixtures, always include all NOT NULL columns: wind_kmh AND description are both NOT NULL. Check ORM schema (grep nullable=False) before writing fixtures to avoid IntegrityError test failures.
 
 RULE: [2026-04-11] When creating a new router with a new tag name, IMMEDIATELY add the tag to app.py's openapi_tags list — test_openapi_docs.py enforces that every tag has a description. Do this in the same step as registering the router, not after tests run.
+
+### Session #275 Reflexion — 2026-04-11 (BRAIN)
+ACCOMPLISHED: 3 techniques implemented — (1) key-schema assertion rule (MCE crossover: spec-formula alignment + fail-before → assert dict key names exist before implementing service), (2) budget-aware checkpoint density increase (MCE crossover: budget-aware exploration + checkpoint density → 8-11/100 calls at <30% budget), (3) memory stratification explicit rule (from arxiv 2604.08224 — explicit retention policies for each memory file type). 5 new sources logged.
+FAILED: No failures — clean implementation session.
+RULE: [2026-04-11] When a service function returns a dict, the FIRST test should assert the EXACT key names (not just values) before any implementation. This is the "key-schema assertion" pattern — it catches the route/service key mismatch (e.g. service returns `health_delta`, route reads `delta`) at TDD stage with zero implementation cost. (Source: session #265 incident + MCE crossover)

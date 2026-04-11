@@ -376,6 +376,24 @@ Where: autoagent/skills/coding.md (new SQLALCHEMY + FASTAPI PATTERNS section)
 Source: FastAPI Best Practices Production 2026 (fastlaunchapi.dev)
 Expected impact: Prevents silent event loop blocking from wrong asyncpg URL scheme. Prevents connection exhaustion from default pool_size=5 under concurrent load.
 
+## Key-schema assertion before service implementation — implemented 2026-04-11
+What: Added rule to PROMPT.md WHEN BUILDING A FEATURE: when a service returns a dict, write an assertion for EXACT key names as the first test before implementing. MCE crossover of "spec formula alignment" + "fail-before verification".
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE, after spec formula alignment)
+Source: Session #265 incident (service returned `health_delta`, route read `delta` — undetected until runtime) + MCE crossover
+Expected impact: Catches service/consumer key mismatch at TDD stage, before any implementation is written. Zero cost: one-line key-presence assertion takes 30 seconds to write.
+
+## Budget-aware checkpoint density increase — implemented 2026-04-11
+What: When budget <30%, raise checkpoint density target from 5-11 to 8-11 per 100 calls. Higher density near exhaustion means cleaner compaction recovery. MCE crossover of "budget-aware exploration" + "checkpoint density target".
+Where: autoagent/PROMPT.md (Checkpoint at milestones section)
+Source: MCE crossover (arxiv 2601.21557 + arxiv 2604.01212)
+Expected impact: Sessions near context limit leave better breadcrumbs for next session. The combination makes budget awareness and checkpointing mutually reinforcing.
+
+## Memory stratification rule — implemented 2026-04-11
+What: Added explicit memory stratification rule to PROMPT.md context budget section: current_task.md=working, activity_log=episodic, knowledge.md=semantic, backlog/done=operational. Write to the RIGHT store, not the convenient one.
+Where: autoagent/PROMPT.md (Context budget section, step 7)
+Source: Externalization in LLM Agents: A Unified Review (arxiv 2604.08224) — memory stratification with distinct retention policies
+Expected impact: Prevents rules from being buried in activity_log where they won't be retrieved. Prevents task state from polluting knowledge.md with ephemeral facts.
+
 ## Collapse prevention thresholds — implemented 2026-04-08
 What: Added concrete collapse thresholds to agent-patterns.md context management: 85% = imminent collapse (stop, checkpoint, emergency commit), 70% = build-only mode, >20% output repetition = early collapse signal.
 Where: autoagent/skills/agent-patterns.md (CONTEXT MANAGEMENT section)
