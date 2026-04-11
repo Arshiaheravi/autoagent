@@ -1,4 +1,4 @@
-# Current Task: Cooperative Field Health Leaderboard (#167)
+# Current Task: DONE — Cooperative Field Health Leaderboard (#167)
 Steps: 5 total | 5 remaining
 
 - [ ] Step 1: Write failing tests (tests/test_field_leaderboard.py)

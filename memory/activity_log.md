@@ -1,5 +1,10 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #313 — WORK
+DONE: Ghost-recovered #170 (soil trajectory, already committed 8251787). Built #167 (cooperative field health leaderboard) — GET /api/cooperatives/{coop_id}/field-leaderboard. Flattens all fields across member farms, latest HealthScore per field, ranked DESC nulls-last. 8 tests, committed 21f5231.
+IMPACT: FODECIJAL ecosystem scope — "here are the best and worst performing fields across the entire cooperative."
+FILES: src/cultivos/models/field_leaderboard.py, src/cultivos/services/intelligence/field_leaderboard.py, src/cultivos/api/cooperatives.py, tests/test_field_leaderboard.py
+
 ## 2026-04-11 — SESSION #312 — WORK
 DONE: Built field soil health trajectory (#170) — GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory. Groups SoilAnalysis by month (last 6 months), avg pH + organic_matter_pct per month, trend (improving/stable/declining) via last-2-months vs prior-2-months comparison. Graceful empty when no data. Also: cleaned up ghost sessions for #160, #161, #162, #164, #166 — all already committed by concurrent sessions. 9 tests, committed 8251787.
 IMPACT: FODECIJAL longitudinal soil improvement evidence — "soil health is measurably improving under regenerative management." Month-by-month pH and organic matter trend visible to grant reviewers.
