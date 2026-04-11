@@ -157,6 +157,10 @@ RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Patte
 
 | 2026-04-11 | 2704 | Regen scorecard PDF (#136, session #281) |
 
+| 2026-04-11 | 2765 | Water stress early warning (#149, session #291) |
+| 2026-04-11 | 2757 | Crop growth health report (#143, session #290) |
+| 2026-04-11 | 2749 | Farmer daily briefing (#142, session #289) |
+
 ### Session #288 Reflexion — 2026-04-11 (META)
 ACCOMPLISHED: Updated NORTH_STAR test count (2726→2741). Added #141 completion note to backlog. Replenished backlog with 6 new FODECIJAL tasks (#146-#151). No rule changes needed — recent WORK sessions (#283-#287) were all clean.
 FAILED: Nothing — system running well. Ghost recovery and TDD gate both working.
@@ -286,68 +290,25 @@ ACCOMPLISHED: Added per-crop treatment effectiveness endpoint. 6 tests, 2532 tot
 FAILED: First test draft put multiple treatments on the SAME field — the "next HealthScore after treatment.created_at" lookup then cross-contaminated (treatment N picked up the health score scheduled for treatment M<N). Also the no-after-score test was polluted by a sibling treatment's post-score. Fixed by isolating each sample to its own Field.
 RULE: [2026-04-09] When testing "next HealthScore after treatment" delta logic, put each treatment sample on its OWN Field — otherwise later treatments on the same field pick up the earlier treatment's post-score and cross-contaminate deltas. Same trap applies to any temporal-next-event query over a shared parent entity. (Source: session #257)
 
-### Session #255 Reflexion — 2026-04-09
-ACCOMPLISHED: Added region profile endpoint — thin Pydantic+route wrapper over existing services/intelligence/regions.py pure resolver. 5 tests, 2526 total. TDD flow clean, no retries.
-FAILED: Running pytest from the wrong cwd ($PWD was Documents not cultivOS) truncated tailed output. Worked anyway because background-task output files are persisted — just read the file directly.
-RULE: [2026-04-09] Exposing an existing pure service over HTTP is the fastest endpoint pattern — no DB fixtures, no ORM. Just wrap the return type in a Pydantic schema, add a 404 branch for unknown keys, and list/detail routes. Template captured as SKILL wrap-pure-service-as-endpoint.
-
-### Session #253 Reflexion — 2026-04-09
-ACCOMPLISHED: Added crop photo analysis at /fotos — recovered ghost session that wrote ALL backend+frontend code (ORM, Pydantic, pure PIL service, API routes, app.py registration, frontend HTML/JS) but no tests. Wrote 21 tests, all passed first run. 2521 total.
-FAILED: Initial git status showed two phantom test files (test_field_photos.py, test_fotos_page.py) with content visible to wc/grep, but they vanished before commit — likely an external hook cleaned untracked tests. Wasted ~3 tool calls verifying. Not a code issue.
-RULE: [2026-04-09] When recovering a ghost session that wrote all production code, the recovery work is usually JUST writing tests + commit. Check git status FIRST, then count gaps: if tests/ has nothing for the feature, that's the work. Don't reimplement what already exists.
-
-### Session #252 Reflexion — 2026-04-09
-ACCOMPLISHED: Added weather alert integration — pure service + API + frontend on /clima. 30 new tests, 2500 total.
-FAILED: Farm fixture used nonexistent `location` column — fixed immediately per existing knowledge.md rule.
-RULE: [2026-04-09] Weather alert pure service pattern: threshold check with severity tiers (moderate/critical) + action recommendations list. Same pattern works for any environmental hazard detection. Keep detection pure, wire through existing CRUD router with /alerts sub-path.
-
-### Session #251 Reflexion — 2026-04-09
-ACCOMPLISHED: Added soil amendment calculator — pure computation + endpoint + frontend. 18 tests, 2470 total.
-FAILED: One test appeared flaky in full suite run (passed in isolation) — pre-existing ordering issue, not caused by changes.
-RULE: [2026-04-09] Pure computation services (no DB) are the fastest to build: write pure function → test → add thin Pydantic+route wrapper → frontend. No fixtures, no DB setup, no ORM complexity. Ideal for calculator/tool features.
-
-### Sessions #246-#250 Reflexions — 2026-04-08/09 (consolidated)
-Ghost-recovery pattern dominated: #246 precision-ia, #249 Ontario expansion, #250 cooperative — all sessions recovering code from crashed predecessors. Consolidated rules:
+### Archived Reflexions (#242-#258, 2026-04-08/09)
+All rules extracted below. ACCOMPLISHED/FAILED context removed to save tokens.
+- RULE: [2026-04-09] Exposing an existing pure service over HTTP is the fastest endpoint pattern — no DB fixtures, no ORM. Wrap return type in Pydantic schema, add 404 branch for unknown keys.
+- RULE: [2026-04-09] When recovering a ghost session that wrote all production code, the recovery work is JUST writing tests + commit. Check git status FIRST.
+- RULE: [2026-04-09] Weather alert pure service pattern: threshold check with severity tiers (moderate/critical) + action list. Keep detection pure, wire through existing CRUD router.
+- RULE: [2026-04-09] Pure computation services (no DB) are fastest: write pure function → test → Pydantic+route wrapper. No fixtures, no ORM complexity.
 - RULE: [2026-04-09] Ghost recovery is FAST when prior session wrote complete code — git status → identify untracked files → run tests → audit → commit. Never re-implement.
 - RULE: [2026-04-09] When adding region-specific data (seeds, calendars), add a `region` parameter with default to existing functions rather than creating parallel functions.
 - RULE: [2026-04-08] For per-farm aggregate endpoints combining fields/treatments/scores, batch-fetch with `field_ids.in_()` first, then loop fields. Avoids N+1.
-Clean wins: #247 farmer impact, #248 executive dashboard — no retries.
+- RULE: [2026-04-08] Sessions that crash before commit/log (ghost sessions) are the #1 reliability problem. The fix: commit code BEFORE logging when context budget is low (<30%).
+- RULE: [2026-04-08] Reasoning-execution gap is the #1 long-horizon failure mode: agents write correct plans then ignore them during execution. Invariant #4 (verify action matches plan) prevents this.
+- RULE: [2026-04-08] Always db.flush() after db.add() before querying the same model in test fixtures — SQLAlchemy session doesn't auto-flush on query in test context.
+- RULE: [2026-04-08] HealthScoreOut.trend must be `str | None` — ORM records created manually (not via compute endpoint) may have None trend. Check Pydantic schema optionality vs ORM column nullability when model_validate fails.
 
-### Session #291 Reflexion — 2026-04-11
-ACCOMPLISHED: Recovered ghost #149 (water stress early warning) — full implementation already committed by hook (service + model + route + 8 tests). 2757→2765 total.
-FAILED: Nothing — ghost recovery found complete work already committed.
-RULE: [2026-04-11] When launcher sets current_task.md and tests already pass AND a matching commit exists in git log, the entire task was completed by a ghost session + hook. Skip to logging immediately.
-
-### Session #290 Reflexion — 2026-04-11
-ACCOMPLISHED: Added crop growth health report (#143) — GET /api/farms/{id}/fields/{id}/growth-report. Composes phenology service with HealthScore to produce health_vs_expected ratio, on_track flag, lag_days, and Spanish recommendations. 8 tests, 2749→2757 total.
-FAILED: Nothing — clean TDD pass on first attempt.
-RULE: [2026-04-11] When composing a pure phenology service with health data: expected_stage = phenology stage (time-based), health_vs_expected = actual_score / stage_baseline, lag_days = (1-ratio) × stage_duration. Reusable for any stage-gated health comparison.
-
-### Session #289 Reflexion — 2026-04-11
-ACCOMPLISHED: Recovered ghost session #142 (farmer daily briefing) — all 4 implementation steps already written. 8 tests pass, committed and pushed. 2741→2749 total.
-FAILED: Multiple background test runners returned 0-byte output files — pytest takes 34 minutes to run 2749 tests, exceeding monitor timeouts. Used foreground pytest on specific test file to confirm pass before commit.
-RULE: [2026-04-11] Full pytest suite takes ~34 minutes for 2749 tests. Run targeted `pytest tests/test_<feature>.py -v` to verify new tests before committing — never wait for full suite when validating a specific feature. Run full suite only for baseline health check at session start.
-RULE: [2026-04-11] PostToolUse hook (save_session.sh) auto-commits staged files AND updates sessions.json/activity_log/done.md. After `git add`, the hook may commit and log before you run `git commit`. Always `git log --oneline -3` after `git add` to verify if hook already committed.
-
-### Session #245 Reflexion — 2026-04-08
-ACCOMPLISHED: Brain session — implemented emergency commit rule, failure trajectory detection (#14), collapse prevention thresholds, and test-gating-per-step rule from 3 sources (COLLAPSE.md, arxiv 2604.03515 scaffold taxonomy, Claude Code April changelog).
-FAILED: Nothing — all improvements applied cleanly.
-RULE: [2026-04-08] Sessions that crash before commit/log (ghost sessions) are the #1 reliability problem. The fix is structural: commit code BEFORE logging when context budget is low (<30%). A committed session with missing logs > a session with perfect logs but no commit. Emergency commit rule added to PROMPT.md.
-
-### Session #244 Reflexion — 2026-04-08
-ACCOMPLISHED: Brain session — implemented 3 harness improvements from April 2026 research (reasoning-execution gap, tool necessity gate, checkpoint density target). Updated competitor intel.
-FAILED: Nothing — all improvements applied cleanly.
-RULE: [2026-04-08] Reasoning-execution gap is the #1 long-horizon failure mode: agents write correct plans then ignore them during execution. Invariant #4 (verify action matches plan) prevents this. Source: YC-Bench 2604.01212.
-
-### Session #243 Reflexion — 2026-04-08
-ACCOMPLISHED: Added /cerebro-analytics page — AI decision log with daily chart, accuracy, type breakdown. 20 tests, 2350 total.
-FAILED: Previous session crashed mid-task. Test fixture had db.query(TreatmentRecord).first() before flush — returned None.
-RULE: [2026-04-08] Always db.flush() after db.add() before querying the same model in test fixtures — SQLAlchemy session doesn't auto-flush on query in test context.
-
-### Session #242 Reflexion — 2026-04-08
-ACCOMPLISHED: Added /trayectoria page — health trajectory with treatment correlation, 25 tests, 2330 total.
-FAILED: Previous session crashed before staging. HealthScoreOut.trend was non-optional but ORM records created without trend have None. Fixed by making it `str | None`.
-RULE: [2026-04-08] HealthScoreOut.trend must be `str | None` — ORM records created manually (not via compute endpoint) may have None trend. Always check Pydantic schema optionality vs ORM column nullability when model_validate fails.
+### Sessions #289-#291 Reflexions — 2026-04-11
+RULE: [2026-04-11] When launcher sets current_task.md and tests already pass AND a matching commit exists in git log, the entire task was completed by a ghost session + hook. Skip to logging immediately. (#291)
+RULE: [2026-04-11] When composing a pure phenology service with health data: expected_stage = phenology stage (time-based), health_vs_expected = actual_score / stage_baseline, lag_days = (1-ratio) × stage_duration. (#290)
+RULE: [2026-04-11] Full pytest suite takes ~34 minutes for 2749+ tests. Run targeted `pytest tests/test_<feature>.py -v` to verify new tests — never wait for full suite when validating a specific feature. Run full suite only for session-start baseline health check. (#289)
+RULE: [2026-04-11] PostToolUse hook (save_session.sh) auto-commits staged files AND updates sessions.json/activity_log/done.md. After `git add`, always `git log --oneline -3` to verify if hook already committed. (#289)
 
 ### Archived Reflexions (#191-#217)
 All sessions completed successfully. Key rules already consolidated above. Notable:
@@ -437,6 +398,12 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 2704 | Regen scorecard PDF export (#136, session #281) |
 | 2026-04-11 | 2712 | Farmer vocabulary database (#137, session #283) |
 | 2026-04-11 | 2720 | Crop problem diagnosis endpoint (#138, session #284) |
+| 2026-04-11 | 2726 | Field stress report (#139, session #285) |
+| 2026-04-11 | 2731 | Field prioritization ranking (#140, session #286) |
+| 2026-04-11 | 2741 | Disease outbreak risk assessment (#141, session #287) |
+| 2026-04-11 | 2749 | Farmer daily briefing (#142, session #289) |
+| 2026-04-11 | 2757 | Crop growth health report (#143, session #290) |
+| 2026-04-11 | 2765 | Water stress early warning (#149, session #291) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

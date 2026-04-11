@@ -23,13 +23,6 @@
 - Tests: baseline stored + retrieved, projection math correct (3.67 CO2/C ratio), multiple baselines → uses latest
 - WHY: Carbon finance is Impulsora's key metric. Projects quantify climate impact for grant reviewers.
 
-### 146. Economic impact calculator — farm-level MXN savings and revenue
-- NEW: GET /api/farms/{farm_id}/economic-impact
-- Estimates total economic value: avoided synthetic inputs (MXN saved based on organic treatment count × avg input cost), yield improvement value (projected_yield × crop price), carbon credit potential (CO2e × VERRA spot price ~$20/t → MXN at 17:1)
-- Returns: `{savings_synthetic_inputs_mxn, yield_improvement_mxn, carbon_credit_mxn, total_impact_mxn, methodology_note}`
-- Tests: farm with treatments → non-zero savings, farm with yield data → yield_improvement > 0, farm with no data → zeros not 404, 404 unknown farm
-- WHY: FODECIJAL financial ROI metric — "cultivOS generates measurable economic value for farmers."
-
 ### 147. Field intervention timeline — chronological audit trail
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/timeline
 - Returns all events for a field in chronological order: health score recordings, NDVI measurements, treatments applied, alerts triggered
@@ -50,13 +43,6 @@
 - Returns: `{farm_id, months: [{month, organic_treatment_pct, avg_health_score, treatment_count, regen_score}], trend: improving|stable|declining}`
 - Tests: farm with 3+ months of data → trend computed, single month → stable, empty → empty months list
 - WHY: FODECIJAL "we can show 6-month improvement curves" — time-series evidence is the strongest grant argument.
-
-### 151. Predictive risk alert — 3-day weather-driven forecast
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/forecast-alerts
-- Uses last WeatherRecord + disease risk score + current health score to project risk level 3 days ahead
-- Returns: `{field_id, forecast_date, projected_risk_level: low|medium|high, risk_drivers: [str], preventive_actions_es: [str]}`
-- Tests: high disease risk today → high projected, low current risk + normal weather → low projected, no weather data → low default, 404 unknown field
-- WHY: Predictive capability is FODECIJAL's AI differentiation claim — "system warns 3 days before a problem manifests."
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
@@ -83,6 +69,5 @@
 - #141 completed (session #287): Disease outbreak risk assessment at GET /api/farms/{id}/fields/{id}/disease-risk-assessment. 10 tests, 2741 total.
 - #142 completed (session #289): Farmer daily briefing at GET /api/farms/{id}/daily-briefing. Composes field priority + weather + upcoming treatments. 8 tests, 2749 total.
 - #143 completed (session #290): Crop growth health report at GET /api/farms/{id}/fields/{id}/growth-report. Phenology + HealthScore → health_vs_expected ratio, on_track, lag_days, Spanish recommendations. 8 tests, 2757 total.
-- #149 completed (session #291): Water stress early warning at GET /api/farms/{id}/fields/{id}/water-stress. soil moisture + thermal + weather → urgency_level (none|low|moderate|severe) with Spanish recommended_action. 8 tests, 2765 total.
 - #149 completed (session #291): Water stress early warning at GET /api/farms/{id}/fields/{id}/water-stress. Soil moisture + thermal stress + weather → urgency_level (none/low/moderate/severe). 8 tests, 2765 total.
 - #114, #116, #119 removed — already implemented.
