@@ -362,3 +362,5 @@ RULE: [2026-04-10] When a new router module (harvests.py) is created for a resou
 ### Session #274 Reflexion — 2026-04-11 (FEATURE)
 ACCOMPLISHED: Added GET /api/farms/{farm_id}/fields/{field_id}/water-efficiency — pure service computing water_stress_index (0-1), optimal_irrigation_mm, liters_wasted from thermal + weather data. 9 tests. Full suite: 2655 total.
 RULE: [2026-04-11] When seeding WeatherRecord in test fixtures, always include all NOT NULL columns: wind_kmh AND description are both NOT NULL. Check ORM schema (grep nullable=False) before writing fixtures to avoid IntegrityError test failures.
+
+RULE: [2026-04-11] When creating a new router with a new tag name, IMMEDIATELY add the tag to app.py's openapi_tags list — test_openapi_docs.py enforces that every tag has a description. Do this in the same step as registering the router, not after tests run.
