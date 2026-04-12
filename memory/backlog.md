@@ -119,37 +119,13 @@
 
 - #199 completed (session #354): Cooperative crop diversity score at GET /api/cooperatives/{coop_id}/crop-diversity. Standalone router — composes Farm + Field ORM via cooperative_id FK. Shannon index H = -sum(p*ln(p)) over hectare proportions; single crop → 0.0. Top 3 crops DESC by total hectares with pct. Per-farm distinct_crops + sorted crop_types list. Empty coop graceful (all zeros). 6 tests, 3269→3275 total, commit 68a6681.
 
-### 200. Cooperative annual report aggregate
-- NEW: GET /api/cooperatives/{coop_id}/annual-report?year=
-- When: Grant reviewers need a single-page overview of an entire cooperative's year
-- Composes per-farm annual-report (existing #188) across all member farms. Coop-level: total_fields, avg_health_change, total_co2e_sequestered_t, total_treatments_applied, best_farm (by health delta), farms_improved_count/total.
-- Tests: `test_coop_annual_report_basic`, `test_coop_annual_report_year_param`, `test_coop_annual_report_empty_coop`, `test_coop_annual_report_no_data`, `test_coop_annual_report_best_farm`, `test_coop_annual_report_404`
-- Files: models/coop_annual_report.py, services/intelligence/coop_annual_report.py, api/coop_annual_report.py, tests/test_coop_annual_report.py
-- WHY: FODECIJAL narrative — "the entire cooperative improved by X% this year." Aggregates existing per-farm data, no new models needed.
+- #200 completed (session #355): Cooperative annual report aggregate at GET /api/cooperatives/{coop_id}/annual-report?year=. Standalone router composes per-farm compute_annual_report. Coop-level avg_health_change, total CO2e, total treatments, best_farm by health_delta, farms_improved_count. 6 tests, 3275→3281 total, commit 54e1286.
 
-### 201. Cooperative data completeness aggregate
-- NEW: GET /api/cooperatives/{coop_id}/data-completeness
-- When: Grant reviewers ask "is the monitoring data reliable across the cooperative?"
-- Rolls up per-farm data-completeness (existing #159) to coop level. Coop-level overall_completeness_pct, worst_farm, farms_by_grade (A/B/C/D counts).
-- Tests: `test_coop_completeness_basic`, `test_coop_completeness_all_grades`, `test_coop_completeness_worst_farm`, `test_coop_completeness_empty`, `test_coop_completeness_404`
-- Files: models/coop_data_completeness.py, services/intelligence/coop_data_completeness.py, api/coop_data_completeness.py, tests/test_coop_data_completeness.py
-- WHY: FODECIJAL data quality at ecosystem scale — "92% of farms have grade A or B monitoring coverage."
+- #201 completed (session #357): Cooperative data completeness aggregate at GET /api/cooperatives/{coop_id}/data-completeness. Composes compute_data_completeness per member farm. overall_completeness_pct (avg farm_score), worst_farm (lowest), farms_by_grade {A>=80, B 60-79, C 40-59, D<40}. Empty coop graceful. 5 tests, 3275→3286 total, commit e4b0319.
 
-### 202. Cooperative WhatsApp digest
-- NEW: GET /api/cooperatives/{coop_id}/whatsapp-digest
-- When: Cooperative managers need a single WhatsApp-ready summary for their group chat
-- Composes per-farm whatsapp-status (existing #185) into a cooperative digest. Top 3 farms needing attention, overall alert count, one-line health summary in Spanish.
-- Tests: `test_coop_whatsapp_digest_basic`, `test_coop_whatsapp_digest_no_alerts`, `test_coop_whatsapp_digest_spanish`, `test_coop_whatsapp_digest_top3_ordering`, `test_coop_whatsapp_digest_404`
-- Files: models/coop_whatsapp_digest.py, services/intelligence/coop_whatsapp_digest.py, api/coop_whatsapp_digest.py, tests/test_coop_whatsapp_digest.py
-- WHY: FODECIJAL farmer accessibility — cooperative managers get actionable alerts for their entire group in one message.
+- #202 completed (session #359 orphan adoption from concurrent #358): Cooperative WhatsApp digest at GET /api/cooperatives/{coop_id}/whatsapp-digest. Composes compute_active_alerts_summary (#183) + compute_whatsapp_status (#185) per member farm. Top 3 ranked (critical DESC, high DESC, farm_id ASC). Spanish digest_message_es with empty/safe/alerts branches. 5 tests, 3286→3291 total, commit 7f0e432. Sibling session #358 wrote the files via TDD; #359 adopted them as orphans during #358's full-suite run and shipped first (same race pattern as #348/META #349).
 
-### 203. Farm treatment ROI analysis
-- NEW: GET /api/farms/{farm_id}/treatment-roi?days=90
-- When: Grant reviewers ask "are treatments cost-effective?"
-- Groups TreatmentRecords by treatment_type, links to health_delta 30-day followup. Computes cost_per_health_point (treatment_cost / health_delta). Best/worst ROI treatment types. Spanish recommendation per treatment.
-- Tests: `test_treatment_roi_basic`, `test_treatment_roi_no_cost_data`, `test_treatment_roi_negative_delta`, `test_treatment_roi_best_worst`, `test_treatment_roi_empty`, `test_treatment_roi_404`
-- Files: models/treatment_roi.py, services/intelligence/treatment_roi.py, api/treatment_roi.py, tests/test_treatment_roi.py
-- WHY: FODECIJAL economic evidence — links spending to outcomes. "Composting delivers 3.2 health points per $100 invested."
+- #203 completed (session #360): Farm treatment ROI analysis at GET /api/farms/{farm_id}/treatment-roi?days=90. Standalone router groups TreatmentRecords by tratamiento, computes cost_per_health_point = total_cost / sum_positive_delta via 30-day HealthScore followup. None when cost=0 or delta<=0. best_roi_treatment = lowest positive cost/pt, worst = highest. 4-tier Spanish recommendation (excelente<=50, buena<=150, cuestionable>150, sin mejora for negative). 6 tests, 3291→3297 total, commit 6912836.
 
 ### 204. Field pest/disease history summary
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12

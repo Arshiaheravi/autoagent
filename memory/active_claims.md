@@ -22,4 +22,3 @@ Stale-claim pruning protocol (DEEP/META sessions):
 
 ## Current claims
 (none)
-

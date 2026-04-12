@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #361 — WORK
+DONE: #203 Farm treatment ROI analysis at GET /api/farms/{farm_id}/treatment-roi?days=90. Standalone router (api/treatment_roi.py) composes TreatmentRecord rows grouped by `tratamiento` with 30-day HealthScore followup. cost_per_health_point = total_cost_mxn / sum_positive_delta; None when total_cost=0, sum_positive<=0, or avg_delta<=0. best_roi_treatment = lowest positive cost/pt, worst = highest. 4-tier Spanish recommendation (excelente<=50 MXN/pt, buena<=150, cuestionable>150, sin mejora for negative delta). Sort: positive ROI rows first (ascending cost/pt), None-ROI rows sink last. 6 TDD tests (404, empty, basic, no_cost_data, negative_delta, best_worst) red→green→isolated→commit→full-suite (3291→3297, 326s).
+IMPACT: FODECIJAL economic evidence — grant reviewers can point at a concrete ROI table per farm. "Compostaje delivers 1 health point per $5 MXN, Jabón potásico costs $50/pt — compostaje wins." Links regenerative spending to measurable outcomes, which is the exact question grant panels ask about farmer ROI.
+FILES: src/cultivos/api/treatment_roi.py, src/cultivos/services/intelligence/treatment_roi.py, src/cultivos/models/treatment_roi.py, tests/test_treatment_roi.py, src/cultivos/api/__init__.py
+TESTS: 3291 → 3297 total (+6)
+COMMIT: 6912836
+NOTE: SESSION #360 was taken by a concurrent META entry at log top before I wrote mine; bumped to #361 to avoid clobbering. Commit-order rule applied (isolated green → commit → push → full-suite) so the 5:26 non-regression window didn't create a race gap. Zero concurrent collisions on any file — standalone router pattern paid off again.
+
 ## 2026-04-12 — META SESSION #360
 IMPROVED: Added **Orphan-adoption commit-order rule** to PROMPT.md step 1 orphan sweep. When adopting orphans, the mandatory order is: (1) write active_claims.md entry, (2) run ISOLATED test file only (~5-30s), (3) stage+commit+push, (4) full-suite non-regression LAST. Do NOT run the 5-7 min full suite before pushing — sibling sessions race ahead during that window and commit identical files first.
 PATTERNS FOUND: Concurrent races now dominate (3 of last 5 sessions: #358 lost vs #357, #355 lost vs #353/#354, #348/#349 pruner-vs-runner). Session #358 explicitly identified the lever in its NOTE: "have the orphan-claimant write active_claims.md BEFORE running the full suite, not after." Session #359 applied the fix manually and won a parallel race against #358. Two sessions doing identical orphan-adoption work is the new failure shape — first-to-push wins, second wastes the entire run on a 5-min suite. Single edit per minimalism gate (one rule, two pieces of evidence, one specific failure mode).

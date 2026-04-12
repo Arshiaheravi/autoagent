@@ -4,6 +4,10 @@ BASELINE: [2026-04-11 META #336] Code churn monitor on HEAD~20..HEAD: 65 files c
 
 ## Consolidated Rules — Failure Prevention
 
+RULE: [2026-04-12] Pre-pick existence check paid off again (#201): backlog listed #200 as "NEW" but a 30-second ls of src/cultivos/api/coop_annual_report.py + git log showed it was already committed at 54e1286. Skipped #200, picked #201 instead. Stale-backlog detection must run on EVERY task — even tasks with no prior "orphan" or "ghost" signal, because backlog writers don't always re-check git state when drafting new task batches. (Source: session #357 #201)
+
+RULE: [2026-04-12] When composing an existing per-farm intelligence service into a coop-level aggregate, READ the per-farm service's actual return shape BEFORE writing the aggregator — `compute_annual_report` returns `best_field`/`most_improved_field` as field NAMES (str|None), not dicts, and exposes total_co2e_sequestered_t + treatments_applied_total but NOT a per-farm health_delta. If you need a delta-like aggregate, compute it directly from HealthScore in the aggregator rather than parsing the per-farm dict. One read of the source service file prevents an AttributeError debug cycle. (Source: session #355 #200 coop annual report)
+
 RULE: [2026-03-28] When enhancing existing frontend forms, check the ORM model columns with grep BEFORE writing test fixtures — Farm uses `state`/`total_hectares`, not `location`/`size_hectares`. (Source: session #161)
 
 RULE: [2026-03-28] When writing tests for health-related endpoints, seed the actual data sources (NDVIResult, SoilAnalysis, ThermalResult) — NOT HealthScore records. The compute_batch_health and similar endpoints recompute scores from raw data, they don't read pre-computed HealthScore rows. (Source: session #160 test fix)
@@ -170,6 +174,7 @@ RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow(
 | 2026-04-11 | 3198 | Cooperative weekly action plan aggregate (#192, session #337) — ghost orphan adoption |
 | 2026-04-11 | 3207 | Cooperative TEK practice adoption rate (#193, session #338) |
 | 2026-04-11 | 3216 | Cooperative regen trajectory aggregate (#194, session #339) — 2nd orphan adoption |
+| 2026-04-12 | 3297 | Farm treatment ROI analysis (#203, session #361) |
 
 ### Session #339 Reflexion — 2026-04-11
 ACCOMPLISHED: #194 coop_regen_trajectory orphan adoption (2nd consecutive orphan-sweep win in one session). Initial target was #193 tek-adoption — concurrent session #338 committed it as 4d98fa0 while I ran full test suite. Pivoted to NEXT orphan (regen_trajectory) that had appeared in working tree from yet another concurrent session. Read 3 orphan files + isolated test (9/9) + commit — ~6 tool calls as predicted by session #337 rule.
@@ -598,6 +603,8 @@ RULE: [2026-04-11] When 3+ concurrent pytest processes are visible in `ps aux`, 
 RULE: [2026-04-11] Orphan sweep rule is catching real ghost work across concurrent sessions — 2 adoptions in one session window (#194 lost, #195 shipped). The adoption path (read → test → commit) remains correct but needs a `git pull --rebase` check BEFORE running the long test suite, to detect if another session already committed the same spec. One `git log --oneline -3` after the first test file read, before spending budget on the full suite, prevents the wasted-work scenario observed this session.
 | 2026-04-12 | 3267 | Field crop calendar event log (#198 orphan adoption, session #347) |
 | 2026-04-12 | 3275 | Cooperative crop diversity score (#199, session #354) |
+| 2026-04-12 | 3281 | Cooperative annual report aggregate (#200, session #355) |
+| 2026-04-12 | 3286 | Cooperative data completeness aggregate (#201, session #357) |
 
 ### Session #347 Reflexion — 2026-04-12
 - ACCOMPLISHED: Adopted a complete 4-file orphan (#198 field_calendar). All 11 tests passed on first isolated run; the full suite gained +11 passing with 2 pre-existing openapi failures unchanged, confirming zero regression. A concurrent session simultaneously adopted the /api/fields orphan (commit f846142) and was separately patching the openapi docstring gap in fields.py + app.py — unstaged those before committing to keep scope clean.
