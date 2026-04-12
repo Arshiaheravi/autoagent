@@ -1,5 +1,27 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #350 — DEEP (BRAIN + META)
+RESEARCHED: April 2026 arxiv coding-agent papers, github.com/anthropics/skills, rohitg00 + affaan-m toolkits, Claude Code April releases, FastAPI/SQLAlchemy 2026 patterns, precision-ag WhatsApp/voice. 7 parallel web searches via a delegated research subagent (main context preserved).
+DOWNLOADED: None (no new SKILL.md files relevant to agriculture or reliability surfaced in the checked repos).
+IMPLEMENTED (BRAIN):
+  (1) **No-substitute rule** — PROMPT.md existence check now explicitly bans silent substitution of similarly-named alternatives when a grep returns nothing. Concretely motivated by session #269 WhatsApp simulator duplicate incident — the one failure mode orphan sweep + pre-pick grep don't cover. Source: arxiv 2512.07497 + internal incident.
+  (2) **Verbatim recall for load-bearing rules** — PROMPT.md heuristic retrieval now requires quoting a rule VERBATIM from source when the rule decides an action (ORM column, endpoint path, formula, threshold). Complements stale-spec check (codebase drift) with the retrieval-side dual (memory drift). Source: arxiv 2604.01599 semantic drift.
+  SKIPPED: Meltdown Onset Law (arxiv 2603.29231) — duplicate of existing step quality bar + continuation-task rule. Logged to sources.md.
+IMPLEMENTED (META):
+  (3) **ISO8601 timestamp in active_claims.md** — PROMPT.md step 3 claim format + active_claims.md header now require `YYYY-MM-DDTHH:MM` instead of bare `HH:MM`. Added file-mtime check to stale-claim pruning protocol (never prune if a listed file has mtime within last 20 min). Root cause of the session #348 ↔ META #349 premature-prune incident logged in this file at line 8.
+META SIGNALS (last 5 WORK: #344, #345, #346, #347, #348):
+  - Concurrent collisions: 1/5 — new class of collision (META pruner vs still-running WORK), now addressed by fix #3. Previous collisions were WORK-vs-WORK on same task number.
+  - Full-suite verification: 5/5 ✓
+  - Ghost/orphan recoveries: 4/5 (orphan sweep still load-bearing)
+  - Tests before commit: 5/5 ✓
+  - Code churn HEAD~20..HEAD: unchanged 0.7% since META #336 — spec rigor holds
+  - knowledge.md size: under 15k prune threshold
+PATTERNS FOUND: System remains saturated for failure-prevention rules — today's two BRAIN additions are precisely targeted at known-but-uncovered drift modes, not speculative. META side caught a genuinely new failure class (pruner-vs-runner race) and fixed it at the format level. Session #348 still shipped its work cleanly despite the prune race (third concurrent session adopted the "orphan" files verbatim) — the orphan sweep rule doubled as a recovery path for the pruning bug.
+PREDICTED IMPACT: Near-zero impact on short-term failure rate (already zero for 15+ sessions). Prevents recurrence of the specific session #348 prune-race. Two BRAIN rules guard against two currently-uncovered drift modes; expected to surface value only when a failure would otherwise occur.
+BACKLOGGED: None.
+SOURCES: 3 new entries in brain/sources.md (2 implemented, 1 skipped). 2 new techniques in brain/techniques.md.
+STAGED WORK: current_task.md cleared (its stale #198 partial-work note is obsoleted by session #348's commit fe07968).
+
 ## 2026-04-12 — SESSION #348 — WORK (concurrent race)
 DONE: Built #198 field crop calendar event log — GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=. Standalone router + service + Pydantic model composing HealthScore (scored_at) + TreatmentRecord (applied_at) + FarmerObservation (created_at) + AncestralMethod (applicable_months overlap AND field.crop_type in method.crops) into a 12-month timeline. Per-month counts of each event type + total_events + busiest_month (first month with max total, None if all zero). year Query(ge=1900, le=3000, default current year). 404 guards on unknown farm and on field not belonging to farm. Service uses `extract("year"|"month", timestamp_col)` for SQLAlchemy month bucketing. 11 tests written TDD-first (8 red → 11 green after impl; the 3 auto-green 404 tests used FastAPI default 404s before the route existed). Isolated pytest 11/11 green, full-suite re-run 3269/3269 green.
 IMPACT: FODECIJAL visual annual narrative per field — grant reviewers see "January: 1 health score; February: 0; March: compost treatment; July: milpa + farmer observation + health scan (3 events — busiest month)." Ties TEK applicable_months directly to observed sensor/farmer/treatment activity in one endpoint. Complements annual-report (#188) with a month-level breakdown. Touches no hot files — standalone router avoids farms.py collision.

@@ -147,6 +147,25 @@ Track everything read so BRAIN sessions don't re-read old material.
 - https://www.weforum.org/stories/2026/01/ai-agricultural-intelligence-revolutionize-farming/ — WEF AI Agricultural Intelligence 2026 — noted 2026-04-11 — validates cultivOS mission; AI agricultural intelligence framing aligns with FODECIJAL narrative
 - https://farmonaut.com/precision-farming/revolutionize-your-farm-farmonauts-ai-powered-whatsapp-advisory-transforms-precision-agriculture — Farmonaut WhatsApp Advisory — noted 2026-04-11 — competitor WhatsApp advisory system; "send hi to get started" UX pattern; multilingual; satellite-based
 
+## Session #350 Sources — 2026-04-12 (DEEP)
+
+- https://arxiv.org/abs/2512.07497 — Wrong-Adaptation-to-Missing-Values — read 2026-04-12 — implemented (No-substitute rule added to PROMPT.md existence check section — motivated by session #269 WhatsApp duplicate incident)
+- https://arxiv.org/abs/2604.01599 — ByteRover Semantic Drift — read 2026-04-12 — implemented (verbatim recall rule added to PROMPT.md heuristic retrieval section — quote load-bearing rules from source before acting)
+- https://arxiv.org/abs/2603.29231 — Reliability Science / Meltdown Onset Point — read 2026-04-12 — SKIPPED (duplicate of existing step quality bar + continuation-task rule)
+- github.com/anthropics/skills — re-checked 2026-04-12 — only claude-api skill frontmatter refinements since last check. No new agricultural or testing skills.
+- github.com/rohitg00/awesome-claude-code-toolkit — re-checked 2026-04-12 — no dated changelog, nothing newly delineated since session #282.
+- github.com/affaan-m/everything-claude-code — re-checked 2026-04-12 — v1.10.0 adds brand-voice, social-graph-ranker, manim-video, nestjs-patterns. Nothing ag or reliability-relevant.
+- Claude Code April 2026 harness releases — named subagent @mentions, absolute file_paths in hooks, tmux subagent fixes. Harness-level, no new patterns.
+- FastAPI/SQLAlchemy 2026 guides — async pool_size/overflow, expire_on_commit=False. Standard since SQLAlchemy 2.0, assume already applied.
+- arxiv 2604.04853 MemMachine, 2604.01707 Memory survey, 2604.04503 MIA, 2604.03679 LightThinker++ — overlap with sawtooth compression/eviction, no new action.
+
+## Search Terms — Session #350
+- "arxiv April 2026 autonomous LLM coding agent reliability failure mode"
+- "Claude Code hooks subagents April 2026 new release features"
+- "FastAPI SQLAlchemy 2026 production patterns async best practices"
+- "precision agriculture AI WhatsApp voice agent 2026"
+- "arxiv 2604 LLM agent self-correction memory long-horizon coding"
+
 ## Session #282 Sources — 2026-04-11
 
 - https://arxiv.org/abs/2602.05447 — Structured Context Engineering for File-Native Agentic Systems — read 2026-04-11 — noted (format selection is model-dependent, not universal; compact formats can paradoxically increase tokens via grep density; model capability tier matters more than format choice)

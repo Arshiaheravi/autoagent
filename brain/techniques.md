@@ -4,6 +4,18 @@ Track what was implemented and where, so it's never re-done.
 
 ---
 
+## No-substitute rule — implemented 2026-04-12
+What: PROMPT.md existence check now explicitly bans silent substitution of similarly-named alternatives when a grep returns nothing. Fuzzy substitution masquerading as success is classified as a distinct failure mode from a missing grep.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE — Quick existence check section)
+Source: arxiv 2512.07497 (wrong-adaptation-to-missing-values) + session #269 cultivOS incident (WhatsApp simulator duplicate)
+Expected impact: Catches the one distinct failure mode the orphan sweep + pre-pick grep don't cover — the agent finds nothing, then acts on a nearby lookalike artifact. Cheap rule, concrete precedent.
+
+## Verbatim recall for load-bearing rules — implemented 2026-04-12
+What: PROMPT.md heuristic retrieval now requires quoting a rule VERBATIM from the source file before acting on it when the rule decides an action (ORM column, endpoint path, formula threshold, file path). Paraphrased recall from memory is prohibited for load-bearing claims.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE — after Heuristic retrieval bullet)
+Source: arxiv 2604.01599 (ByteRover semantic drift — curator/reasoner mismatch)
+Expected impact: Complements the stale-spec check (codebase drift) with the retrieval-side counterpart (memory drift). One grep is cheaper than debugging a misremembered threshold.
+
 ## Skill file decontamination — implemented 2026-03-26
 What: Replaced all stockcards/fintech references in coding.md, testing.md, agent-patterns.md, audit.md with cultivOS-specific patterns
 Where: autoagent/skills/coding.md, testing.md, agent-patterns.md, audit.md
