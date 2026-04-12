@@ -60,3 +60,16 @@ Why it matters: a future ghost-recovery session reading `git log --oneline -3` t
 3. Never force push to main / V2
 4. Never commit .env files or API keys
 5. Never skip hooks (`--no-verify`) unless the user explicitly authorizes it
+
+## COMPOUND STAGE+COMMIT — closes the orphan-adoption race window
+When ADOPTING orphan files (ghost recovery, crashed-session pickup), the gap between `git add` and `git commit` is the race window where a sibling session can claim the same orphans. Collapse staging and committing into ONE tool call with `&&`:
+
+```bash
+git -C "$PROJECT" add <paths> && git -C "$PROJECT" commit -m "<msg>" && git -C "$PROJECT" push origin main
+```
+
+**Why**: Session #395 adopted the same #210 orphans as sibling #397; both staged in the same ~5s window, #397 committed first, #395's commit failed "nothing added" and was a wasted no-op. The orphan-adoption commit-order rule (isolated test → commit → full suite) was followed but the `add`/`commit` split left room for the race. A single compound call eliminates the between-tool-calls gap entirely.
+
+**When to use**: ANY orphan adoption, any ghost recovery, any commit where a sibling session might also be targeting the same files. For solo/claimed work the split form is fine — but the compound form is never wrong.
+
+**Do NOT** compound `git add && git commit` with a pre-commit run of the full pytest suite — that re-opens the window AND burns 5 min of context. Ordering stays: isolated test → compound add+commit+push → full suite.

@@ -745,3 +745,18 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "Claude Code changelog April 2026 v2.1 new features subagent hooks" — searched 2026-04-12 (API timeout, no new results)
 - "arxiv LLM agent self-improvement context engineering April 2026 new papers prompt optimization" — searched 2026-04-12 (API timeout)
 - "arxiv 2604 autonomous agent task selection backlog grooming runway April 2026" — searched 2026-04-12 (no direct matches)
+
+## Session #403 Sources — 2026-04-12 (DEEP)
+
+- https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md — Claude Code April 2026 changelog — read 2026-04-12 — noted (v2.1.100: `defer` permission decision for PreToolUse headless pause/resume; PermissionDenied hook retry signal; MCP_CONNECTION_NONBLOCKING=true for -p mode; --mcp-config bounded at 5s; named subagents in @ typeahead; fixed --resume chain recovery when subagent message lands near write gap; fixed subagent silent Bedrock/Vertex model downgrade)
+- https://arxiv.org/abs/2508.00031 — Git Context Controller: Manage Context like Git — read 2026-04-12 — noted (milestone-based checkpointing + isolated exploration branches + hierarchical retrieval as explicit operations. Validates our current_task.md/knowledge.md/activity_log stratification; no actionable edit — we already do milestone checkpoints and the "branch" equivalent is the worktree proposal already backlogged from Citadel #343)
+- https://arxiv.org/html/2604.03070 — Credential Leakage in LLM Agent Skills — read 2026-04-12 — noted (empirical study of credential leakage in skill files; no cultivOS credentials in skill files — we store secrets in .env not in skills/, so no action required. Adding to knowledge.md as a reminder for future skill authors.)
+- https://arxiv.org/html/2604.08407 — Your Agent Is Mine: Malicious Intermediary Attacks — noted 2026-04-12 — skipped (supply-chain attacks via API routers, not applicable to our direct-API harness)
+- https://github.com/VoltAgent/awesome-ai-agent-papers — curated 2026 AI agent paper list — read 2026-04-12 — backlogged as recurring source (check each BRAIN session for new additions)
+- https://arxiv.org/pdf/2508.00083 — re-verified 2026-04-12 — 41.8% spec-failure / 36.9% coordination / 79% non-infrastructure finding already implemented as "specification failures dominate" rule in PROMPT.md (session #328)
+
+## Session #403 Search Terms — 2026-04-12 (DEEP)
+
+- "autonomous LLM coding agent reliability patterns arxiv April 2026 new papers" — searched 2026-04-12
+- "Claude Code changelog April 2026 v2.1.100 new features hooks subagents" — searched 2026-04-12
+- "arxiv 2604 LLM agent ghost session context exhaustion checkpointing 2026" — searched 2026-04-12

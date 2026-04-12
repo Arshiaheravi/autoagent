@@ -649,3 +649,21 @@ What: Added mandatory rule to meta/PROMPT.md STEP 3 (Reorder backlog): at every 
 Where: autoagent/meta/PROMPT.md (STEP 3, after Reorder backlog)
 Source: sessions #375/#376/#378/#379 — four consecutive WORK no-ops blocked on identical api/__init__.py 4-way race. Root cause was backlog composition (100% of autonomous tasks required the same hot file), not coordination protocol. Reactive fix by META #380 shipped tasks #213-#218; this rule makes the check proactive.
 Expected impact: Zero concurrent-wake no-op cascades >2 in a row. META sessions catch the backlog composition problem BEFORE the WORK cascade occurs. Prevents the documented 4-session-wasted pattern from recurring.
+
+## Compound stage+commit for orphan adoption — implemented 2026-04-12 (session #403 DEEP)
+What: Added rule to skills/git.md: for orphan adoption / ghost recovery, collapse `git add`, `git commit`, `git push` into a single `&&`-chained bash call. Closes the sub-5-second race window where a sibling session adopts the same orphan files.
+Where: autoagent/skills/git.md (COMPOUND STAGE+COMMIT section)
+Source: Session #395 activity_log LESSON — session #395 staged #210 orphans and was racing #397 for the same files; split `add`/`commit` tool calls allowed #397 to commit first in the gap, #395's commit failed "nothing added", wasted entire run.
+Expected impact: Orphan-adoption no-op races drop from ~1 per 10 sessions to ~0. Cost: zero — a compound command is cheaper than sequential calls.
+
+## Git Context Controller validation — noted 2026-04-12 (session #403 DEEP)
+What: Validated our current_task.md (working) + knowledge.md (semantic) + activity_log.md (episodic) + done.md + sawtooth compaction + milestone checkpoint density already matches the explicit-operation approach described in arxiv 2508.00031 (Git Context Controller: Manage Context like Git). The paper's three primitives — milestone checkpointing, isolated exploration branches, hierarchical retrieval — map 1:1 to our existing patterns (checkpoints → current_task.md write, branches → the Citadel worktree proposal already backlogged from session #343, retrieval → knowledge.md grep). No new edit required; treat as confirmation that the existing stratification is on the arxiv-state-of-the-art path, and resist speculative restructuring.
+Where: No file edit — noted here to prevent future BRAIN sessions from re-reading and proposing restructure.
+Source: arxiv 2508.00031
+Expected impact: Prevents speculative rewrite of the memory stratification. Future BRAIN sessions reading this paper will see this note and skip it.
+
+## Claude Code v2.1.100 features — noted 2026-04-12 (session #403 DEEP)
+What: Surveyed April 2026 Claude Code changelog. Most relevant for our harness: (a) `MCP_CONNECTION_NONBLOCKING=true` for -p mode skips the MCP connection wait (would help session startup if launcher.py used MCP — verified via grep that launcher.py/run.py do NOT reference MCP, so this is a noop for us). (b) Fixed --resume chain recovery bridging into unrelated subagent conversations (we don't use subagents in autoagent, so noop). (c) `defer` permission decision for PreToolUse headless pause/resume — would let auto-sessions pause on ambiguous decisions but requires launcher refactor, not a minimum-viable change. Conclusion: no actionable changes for this DEEP session; rechecking changelog every BRAIN session remains worthwhile.
+Where: No file edit — noted here for next BRAIN session.
+Source: Claude Code v2.1.100 changelog
+Expected impact: Prevents re-evaluation of the same changelog next BRAIN session. The actionable-when-launched-refactored items (defer, MCP nonblocking) are parked until launcher.py gets a major revision.
