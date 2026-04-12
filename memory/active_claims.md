@@ -25,6 +25,7 @@ Stale-claim pruning protocol (DEEP/META sessions):
 10. **Phantom-task-number ban**: Before claiming a task, the WORK session MUST verify the task number exists as a `### NNN.` heading in `backlog.md`. A claim against a task number not present in backlog.md is invalid and may be PRUNED on sight by any META/DEEP session, regardless of age (hold-off rule 4 waived). Sessions inventing their own task numbers bypass META's replenishment flow and create permanent stale claims that block real backlog tasks. (Source: META #380 — sessions #373 #211 and #378 #212 both claimed task numbers that META had never added; both blocked the only real autonomous tasks #207 and #210 from running.)
 
 ## Current claims
+SESSION #404 | TASK #221 | started 2026-04-12T20:24 | files: frontend/nutrientes-suelo.html, frontend/nutrientes-suelo.js, src/cultivos/app.py, tests/test_soil_nutrients_page.py | hot: src/cultivos/app.py
 
 ## Pruned
 - 2026-04-12 SESSION #363 pruned: "SESSION #362 | TASK #204" — reason: committed (35c8dd1, ghost commit by prior crashed session; backfilled by #363).
@@ -34,4 +35,5 @@ Stale-claim pruning protocol (DEEP/META sessions):
 - 2026-04-12 META #380 pruned: "SESSION #372 | TASK #207 | T13:00" — reason: bogus future-stamped timestamp (T13:00 UTC = 3+ hours in future at prune time 09:53 UTC), zero files on disk after >60 min wall-clock window, four consecutive WORK no-ops (#375/#376/#378/#379) blocked on this entry. Rule 9 violation (no future-stamped times).
 - 2026-04-12 META #380 pruned: "SESSION #373 | TASK #211 | T13:15" — reason: bogus future-stamped timestamp AND TASK #211 does not exist in backlog.md (phantom task number). Rule 9 + Rule 10 violation.
 - 2026-04-12 META #380 pruned: "SESSION #377 | TASK #210 | T08:27" — reason: 86 min old at prune time (>60 min absolute threshold rule 3), zero files on disk for any of the 4 listed paths, four consecutive concurrent-wake exits documented this stale claim.
-SESSION #399 | TASK #219 | started 2026-04-12T17:44 | files: src/cultivos/db/seeds.py, tests/test_ancestral_seeds_batch2.py
+- 2026-04-12 SESSION #399 self-pruned: "SESSION #399 | TASK #219" — reason: committed (4bea0e3, 22→26 ancestral seeds batch 2, full suite 3415→3419). Pruned by owning session post-push.
+- 2026-04-12 SESSION #401 pre-emptively pruned: "SESSION #401 | TASK #219 | started 2026-04-12T18:47 | files: src/cultivos/db/seeds.py, tests/test_ancestral_seeds_batch2.py (orphan adoption from crashed #399)" — reason: invalid orphan adoption attempt. #399 did NOT crash; #219 was already committed by #399 as 4bea0e3 BEFORE #401 wrote their claim. #401 should see clean git status (no orphans) and exit via concurrent-wake rule. Note preserved for #401's session entry traceability.

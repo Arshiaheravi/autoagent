@@ -1,5 +1,15 @@
 [
   {
+    "session": 402,
+    "date": "2026-04-12",
+    "time": "19:52",
+    "type": "work",
+    "summary": "Added NPK + organic-matter trajectory endpoint so farmers and grant reviewers can see the three macronutrient trends over 12 months — the direct justification for any organic fertilizer recommendation.",
+    "files": ["src/cultivos/models/soil_nutrients.py", "src/cultivos/services/intelligence/soil_nutrients.py", "src/cultivos/api/farms.py", "tests/test_soil_nutrients.py"],
+    "tests": {"before": 3419, "after": 3429, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "backend-only task — no UI changes"}
+  },
+  {
     "session": 389,
     "date": "2026-04-12",
     "time": "13:36",
