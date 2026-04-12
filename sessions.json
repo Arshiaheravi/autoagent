@@ -6124,5 +6124,30 @@
       "failures": 0,
       "notes": "backend-only cooperative aggregate endpoint"
     }
+  },
+  {
+    "session": 369,
+    "date": "2026-04-12",
+    "time": "02:55",
+    "type": "work",
+    "summary": "Field intervention effectiveness score (#206) — per-treatment HealthScore baseline/followup classification (effective/neutral/counterproductive) with best/worst attribution at field granularity. FODECIJAL direct treatment-outcome evidence. Ghost commit 2585605 by crashed #369; backfilled by session #371.",
+    "files": [
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/api/field_intervention_effectiveness.py",
+      "src/cultivos/models/field_intervention_effectiveness.py",
+      "src/cultivos/services/intelligence/field_intervention_effectiveness.py",
+      "tests/test_field_intervention_effectiveness.py"
+    ],
+    "tests": {
+      "before": 3313,
+      "after": 3319,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only intelligence endpoint (ghost backfill)"
+    }
   }
 ]

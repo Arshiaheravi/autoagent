@@ -21,8 +21,9 @@ Stale-claim pruning protocol (DEEP/META sessions):
 6. Log every prune to activity_log under the META entry: `PRUNED: SESSION #N claim (reason: committed|crashed|stale)`.
 
 ## Current claims
-(none)
 
 ## Pruned
 - 2026-04-12 SESSION #363 pruned: "SESSION #362 | TASK #204" — reason: committed (35c8dd1, ghost commit by prior crashed session; backfilled by #363).
 - 2026-04-12 SESSION #368 pruned: "SESSION #366 | TASK #208" — reason: crashed (orphan files untracked; adopted and shipped as commit 88f4fde).
+- 2026-04-12 SESSION #369 pruned: prior "SESSION #369 | TASK #206 | started 2026-04-12T00:00" — reason: crashed (12h old, zero files written, no orphans). Re-claimed by this #369.
+- 2026-04-12 SESSION #371 pruned: "SESSION #369 | TASK #206 | started 2026-04-12T12:30" — reason: committed (2585605 #206 field intervention effectiveness; ghost commit by crashed #369, backfilled by #371).

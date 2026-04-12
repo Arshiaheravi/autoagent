@@ -131,13 +131,7 @@
 
 - #205 completed (session #365): Cooperative monthly progress snapshot at GET /api/cooperatives/{coop_id}/monthly-progress?months=6. Aggregates HealthScore + TreatmentRecord + FarmerObservation by YYYY-MM across member fields. Per-month avg_health + regen_score_avg (organic_pct*0.6 + avg_health*0.4) + mom_delta; overall_trend ±5.0. 5 tests, 3303→3308 total, commit 7efd0e6.
 
-### 206. Field intervention effectiveness score
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180
-- For each TreatmentRecord on the field in window: look up HealthScore at applied_at (±3 days) and at applied_at+30d; compute health_delta; classify effective (delta>=5), neutral (-4..4), counterproductive (<=-5).
-- Returns: `{field_id, treatments_evaluated, effective_count, neutral_count, counterproductive_count, effectiveness_rate_pct, best_treatment (name + avg_delta), worst_treatment (name + avg_delta), recommendation_es}`
-- Tests: `test_intervention_effectiveness_basic`, `test_intervention_effectiveness_best_worst`, `test_intervention_effectiveness_no_treatments`, `test_intervention_effectiveness_no_health_data`, `test_intervention_effectiveness_404_farm`, `test_intervention_effectiveness_404_field`
-- Files: models/field_intervention_effectiveness.py, services/intelligence/field_intervention_effectiveness.py, api/field_intervention_effectiveness.py, tests/test_field_intervention_effectiveness.py
-- WHY: FODECIJAL evidence per field — grant reviewers see "compostaje +8 pts on Parcela Norte, poda -3 pts on Parcela Sur" — direct treatment → outcome attribution at the field granularity.
+- #206 completed (session #369 ghost commit 2585605; backfilled by #371): Field intervention effectiveness score at GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180. Per-treatment HealthScore baseline (±3d) + followup (+27..33d) → classification effective/neutral/counterproductive, effectiveness_rate_pct, best/worst_treatment, recommendation_es. 6 tests, commit 2585605.
 
 ### 207. Farm ancestral method adoption log
 - NEW: POST/GET /api/farms/{farm_id}/tek-adoptions
