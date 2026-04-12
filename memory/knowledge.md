@@ -4,6 +4,10 @@ BASELINE: [2026-04-11 META #336] Code churn monitor on HEAD~20..HEAD: 65 files c
 
 ## Consolidated Rules — Failure Prevention
 
+RULE: [2026-04-12] Orphan adoption is not limited to NEW untracked files — `git status` ` M` (modified, unstaged) entries from a crashed session are also adoptable orphans. Session #385 found 3 modified-but-uncommitted fodecijal_report files coherently extending an existing endpoint with a Cooperative section; the 30-second `git diff --stat` + diff scan was enough to verify it was a real feature, not a partial WIP. Adopted via the same isolated-test → commit → push → full-suite ordering as untracked-orphan adoption. Commit cost: ~10 tool calls vs ~25 for re-implementation. Always inspect ` M` entries with `git diff --stat` before picking a new backlog task; modified-orphan recovery is structurally identical to untracked-orphan recovery. (Source: session #385 fodecijal cooperative section adoption)
+
+RULE: [2026-04-12] When a sibling commit (here #216 a62c0b1) seeds new ORM rows with new metadata fields wired through a seed function, the API endpoint reading those rows can 500 even though the seed function tests pass — the existing endpoint's Pydantic response model may not tolerate the new field shapes. Always run the affected reader endpoint's test file alongside any "seed N more rows" task BEFORE committing. Net loss when skipped: 4 broken /api/knowledge/ancestral tests blocking main, requiring a downstream fix session. (Source: session #385 observed #216 regression — see backlog BUG-A1)
+
 RULE: [2026-04-12] Pre-pick existence check paid off again (#201): backlog listed #200 as "NEW" but a 30-second ls of src/cultivos/api/coop_annual_report.py + git log showed it was already committed at 54e1286. Skipped #200, picked #201 instead. Stale-backlog detection must run on EVERY task — even tasks with no prior "orphan" or "ghost" signal, because backlog writers don't always re-check git state when drafting new task batches. (Source: session #357 #201)
 
 RULE: [2026-04-12] When composing an existing per-farm intelligence service into a coop-level aggregate, READ the per-farm service's actual return shape BEFORE writing the aggregator — `compute_annual_report` returns `best_field`/`most_improved_field` as field NAMES (str|None), not dicts, and exposes total_co2e_sequestered_t + treatments_applied_total but NOT a per-farm health_delta. If you need a delta-like aggregate, compute it directly from HealthScore in the aggregator rather than parsing the per-farm dict. One read of the source service file prevents an AttributeError debug cycle. (Source: session #355 #200 coop annual report)
@@ -177,6 +181,7 @@ RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow(
 | 2026-04-12 | 3297 | Farm treatment ROI analysis (#203, session #361) |
 | 2026-04-12 | 3303 | Field pest/disease history (#204, session #363 ghost backfill) |
 | 2026-04-12 | 3308 | Cooperative monthly progress snapshot (#205, session #365) |
+| 2026-04-12 | 3340 | FODECIJAL report cooperative section orphan adoption (session #385) — 4 ancestral test regressions from #216 still red |
 
 ### Session #365 Reflexion — 2026-04-12
 ACCOMPLISHED: #205 coop monthly progress — standalone router, 5 TDD tests red→green→commit→push→full-suite non-regression. Reused regen_trajectory.py formula verbatim (organic_pct*0.6 + avg_health*0.4) so the new endpoint's regen_score is directly comparable to the existing per-farm trajectory series. Full suite 3303→3308 in 339s.

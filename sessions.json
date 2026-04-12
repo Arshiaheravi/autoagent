@@ -6174,5 +6174,29 @@
       "failures": 0,
       "notes": "backend-only intelligence endpoint"
     }
+  },
+  {
+    "session": 385,
+    "date": "2026-04-12",
+    "time": "12:58",
+    "type": "work",
+    "summary": "Added a 'collective impact' cooperative section to the FODECIJAL grant PDF so reviewers see aggregate farms, hectares, average health and CO2e per cooperative \u2014 the 'whole cooperative is improving' narrative the grant funds.",
+    "files": [
+      "src/cultivos/api/fodecijal_report.py",
+      "src/cultivos/services/reports.py",
+      "tests/test_fodecijal_report.py"
+    ],
+    "tests": {
+      "before": 3334,
+      "after": 3340,
+      "status": "pass",
+      "notes": "Adopted orphan from prior crashed session. 4 PRE-EXISTING test_ancestral.py failures from sibling commit a62c0b1 (#216) logged as BUG-A1 in backlog \u2014 not caused by this session."
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "PDF report change \u2014 no frontend page touched"
+    }
   }
 ]
