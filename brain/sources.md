@@ -593,3 +593,28 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "precision agriculture AI WhatsApp small farms 2026" — searched 2026-04-11
 - "FastAPI background tasks ARQ production 2026" — searched 2026-04-11
 - "regenerative agriculture soil health AI Mexico 2026" — searched 2026-04-11
+
+## Session #326 Sources — 2026-04-11 (BRAIN)
+
+- https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents — Anthropic official context engineering guide — read 2026-04-11 — implemented (tool overlap minimization rule added to PROMPT.md skill design; altitude calibration, progressive disclosure, minimal tool set validated existing patterns)
+- https://arxiv.org/abs/2604.07236 — How Much LLM Does a Self-Revising Agent Actually Need? — read 2026-04-11 — implemented (sparse revision validation: ~4.3% of turns optimal for LLM self-critique; structural mechanisms > continuous self-critique; added quantitative backing to verification scaling rule in PROMPT.md)
+- https://arxiv.org/html/2604.04503 — Memory Intelligence Agent (MIA): Manager-Planner-Executor — read 2026-04-11 — noted (compressed trajectory storage, single replanning trigger, hybrid retrieval scoring; validates existing knowledge.md ACCOMPLISHED/FAILED/RULE format)
+- https://arxiv.org/html/2604.01707 — Memory in the LLM Era: Modular Architectures — read 2026-04-11 — noted (4-stage memory framework: extraction→management→storage→retrieval; 5 management operations; validates hierarchical markdown memory approach)
+- https://arxiv.org/html/2505.16067v2 — How Memory Management Impacts LLM Agents: Experience-Following Behavior — read 2026-04-11 — implemented (memory pruning protocol: add-all degrades performance, smaller curated memory > larger noisy; history-based + periodic deletion rules added to PROMPT.md admission gate)
+- https://arxiv.org/abs/2604.04853 — MemMachine: Ground-Truth-Preserving Memory for AI Agents — noted 2026-04-11 — (short-term + long-term episodic + profile memory integration; not directly actionable for file-based harness)
+- https://code.claude.com/docs/en/changelog — Claude Code April 2026 changelog — read 2026-04-11 — noted (v2.1.94-2.1.101: Monitor tool, subprocess sandboxing, default effort=high, team-onboarding, focus mode, memory leak fix for long sessions, Vertex AI wizard)
+- https://github.com/affaan-m/everything-claude-code — re-checked 2026-04-11 — v1.10.0 (38 agents, 156 skills, 72 legacy shims). ECC 2.0 alpha Rust control-plane. No agriculture-specific skills.
+- https://github.com/anthropics/skills/commits/main/ — re-checked 2026-04-11 — April 8-9: 2 commits updating claude-api skill (front-matter + Managed Agents guidance). No new skills added.
+- https://www.agtechnavigator.com/Article/2026/01/05/regenos-ai-powered-platform-aims-to-simplify-farm-assurance-and-compliance/ — Regeno: AI farm assurance/compliance platform — noted 2026-04-11 — competitor reference for regenerative certification
+- https://arxiv.org/abs/2604.00835 — Agentic Tool Use in Large Language Models (survey) — noted 2026-04-11 — 3 paradigms (prompting, supervised, reward-driven); already referenced in PROMPT.md tool necessity gate
+
+## Search Terms Used — Session #326
+- "arxiv LLM autonomous coding agent new techniques April 2026" — searched 2026-04-11
+- "Claude Code new features changelog April 2026" — searched 2026-04-11
+- "agentic AI context engineering prompt optimization techniques 2026 new papers" — searched 2026-04-11
+- "regenerative agriculture AI platform Mexico small farms WhatsApp 2026 new" — searched 2026-04-11
+- "FastAPI production patterns async 2026 best practices new" — searched 2026-04-11
+- "arxiv 2604 2605 LLM agent self-improvement memory planning coding new papers 2026" — searched 2026-04-11
+- "site:github.com anthropics skills new commits April 2026" — searched 2026-04-11
+- "arxiv 2604 autonomous agent tool use efficiency guarded actions confidence gating 2026" — searched 2026-04-11
+- "FODECIJAL COECYTJAL 2026 resultados convocatoria innovacion tecnologica Jalisco abril" — searched 2026-04-11

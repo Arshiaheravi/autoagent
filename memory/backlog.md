@@ -105,17 +105,9 @@
 
 - #185 completed (session #323): WhatsApp-ready farm status at GET /api/farms/{farm_id}/whatsapp-status. 3-line Spanish message composing active alerts. 9 tests, commit 6bfae9a.
 
-### 186. Cooperative FODECIJAL readiness score
-- NEW: GET /api/cooperatives/{coop_id}/fodecijal-readiness
-- Aggregate 5 sub-scores across all member farms: data_completeness_avg (from data-completeness), regen_score_avg (from regen-adoption), tek_alignment_avg (from tek-alignment per field), sensor_freshness_score (days since last reading), treatment_effectiveness_avg (from treatment-impact). overall_score = weighted avg. Returns per-sub-score + evidence bullets.
-- Tests: cooperative with all data → high score; no data → graceful zeros; weights sum to 1.0; 404
-- WHY: Most direct FODECIJAL value — grant reviewers see single composite score + evidence for each pillar.
+- #186 completed (session #324): Cooperative FODECIJAL readiness score at GET /api/cooperatives/{coop_id}/fodecijal-readiness. Composes 5 intelligence services: data_completeness (20%) + regen_score (20%) + tek_alignment (25%) + sensor_freshness (15%) + treatment_effectiveness (20%). 10 tests, commit 718b9c3.
 
-### 187. Field 30-day health prediction
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/health-prediction
-- Given last 60 days HealthScores → fit linear trend → project score at +30 days. Confidence: "high" if ≥10 data points, "medium" if 5-9, "low" if <5. predicted_score clamped 0-100. trend_direction: improving/stable/declining. risk_flag: True if predicted < 40.
-- Tests: 10 ascending scores → predicted > current; declining trend → risk_flag=True; <5 data → confidence=low; 404
-- WHY: FODECIJAL predictive AI — "this field will reach 72% health in 30 days if current trend continues." Forward-looking intelligence.
+- #187 completed (session #325): Field 30-day health prediction at GET /api/farms/{farm_id}/fields/{field_id}/health-prediction. Linear trend on last 60 days HealthScore → project +30 days. Confidence tiers, risk_flag. 10 tests, commit f01ed0a.
 
 ### 188. Annual farm performance summary
 - NEW: GET /api/farms/{farm_id}/annual-report?year=

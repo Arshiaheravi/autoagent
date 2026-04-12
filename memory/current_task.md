@@ -1,17 +1,15 @@
-# Current Task: IDLE
+# Current Task: #184 Cooperative disease outbreak risk aggregate
 
-Session #323 (WORK) complete.
+Session #326 (WORK) | Baseline: 3128 tests
 
-DONE:
-- Committed autoagent ghost: article distillation + notification filtering (afadea0)
-- Ghost-confirmed #182 (0c12051, 10 tests) + #183 (f8e2f0a, 9 tests)
-- Replenished backlog: 6 new tasks (#184-#189)
-- Built #185 WhatsApp-ready farm status message (6bfae9a, 9 tests)
+ARCH DECISION: Compose existing `compute_disease_risk_assessment(field, db)` per-field, aggregate across all member farms — don't rewrite risk logic.
+Approach: (A) compose existing per-field service — fewer new functions, reuses proven risk logic.
 
-Next session baseline: 3108 tests.
-
-Backlog autonomous tasks remaining: #184, #186, #187, #188, #189
-Top picks by FODECIJAL impact:
-- #186 Cooperative FODECIJAL readiness score (most direct grant value)
-- #184 Cooperative disease outbreak risk (ecosystem monitoring)
-- #187 Field 30-day health prediction (predictive AI)
+Steps: 7 total | 7 remaining
+- [ ] Write Pydantic model (outbreak_risk.py)
+- [ ] Write failing tests (test_outbreak_risk.py) — coop with 2 farms + disease data, no sensor data, 404
+- [ ] TDD gate: run tests, confirm red
+- [ ] Implement service (outbreak_risk.py) — iterate coop farms → fields → compute_disease_risk_assessment → aggregate
+- [ ] Wire GET /api/cooperatives/{coop_id}/outbreak-risk route
+- [ ] Run full test suite — all green, count >= 3128
+- [ ] Verification gate → commit → push → log

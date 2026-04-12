@@ -145,9 +145,9 @@ Do NOT retry the same call. Instead:
 - **Result-interpretation**: output was correct but you misread it → re-read the raw output
 - **Re-entrant failure**: fix for step N caused step N+1 to fail, which cascaded further → STOP fixing forward, trace back to first divergence (see Error Cascade pattern #8 in agent-patterns.md)
 
-**Step 1.5 — Classify recoverability**:
-- **RETRYABLE**: timeout, rate limit, transient network error, stale file state → retry once with backoff or re-read
-- **TERMINAL**: auth failure, missing resource/file, schema mismatch, dependency not installed → do NOT retry, fix the root cause first
+**Step 1.5 — Classify recoverability** (linked to ERR early-step recovery):
+- **RETRYABLE**: timeout, rate limit, transient network error, stale file state → retry with 2-attempt max. If both miss, your mental model is wrong — re-read from scratch (ERR geometric cascade: 80% recovery at attempt 2 → 30% at attempt 4 → collapse)
+- **TERMINAL**: auth failure, missing resource/file, schema mismatch, dependency not installed → zero retries, fix the root cause immediately
 Only retry RETRYABLE failures. TERMINAL failures that are retried waste 2+ tool calls for guaranteed re-failure.
 
 **Step 2 — Recover with the right approach for the category**:
@@ -233,15 +233,16 @@ Example: if you hit a tricky database migration pattern, write `skills/database.
 - Only create skills for genuine capability gaps (specialized domain formulas, niche API patterns).
 - Keep SKILL.md under 500 lines. Read only ONE skill per task. Never load multiple simultaneously.
 - Match specificity to fragility — high freedom for context-dependent tasks, low freedom for fragile operations.
+- **Minimize functional overlap** between skill files. If a human can't definitively choose between two skills for a task, neither can the agent. Overlapping skills create ambiguous decision points and waste context loading both. When two skills cover similar ground, merge them or sharpen their WHEN conditions until they're non-overlapping. (Source: Anthropic context engineering guide — "curating a minimal viable set improves context management")
 
 ## AFTER COMPLETING ANY TASK — GATE: DO NOT COMMIT UNTIL BOTH PASS
 
 ### STEP 0 — Self-critique + draft reflexion RULE (before running tests)
-**Scaling rule**:
+**Scaling rule** (validated by arxiv 2604.07236 — structural mechanisms yield more than continuous self-critique; conditional revision at ~5% of turns is optimal):
 - **Full self-critique**: Multi-file changes, new services, composition — all 4 checks below
 - **Light self-critique**: Single-file, <20 lines — checks 1 and 3 only
 - **Skip**: Config-only, documentation, backlog/log updates
-Use exactly ONE self-correction strategy per pass. For already-optimized code, skip self-correction and trust the tests.
+Use exactly ONE self-correction strategy per pass. For already-optimized code, skip self-correction and trust the tests. Checklists, gates, and file-based checkpoints carry more weight than continuous LLM self-critique — invest in structural verification, not more critique rounds.
 
 Re-read the 3 most-changed functions/sections you just wrote. Ask:
 1. Does this match what was intended? (compare to current_task.md step description)
@@ -370,6 +371,7 @@ These two writes (30 seconds total) prevent the activity_log gap. Evidence: sess
    4. **Content type**: Rules/procedures > anecdotes/observations. Prefer actionable rules with clear WHEN conditions.
    5. **Temporal stability**: Will this still be true in 10 sessions? (If ephemeral → skip, log in activity_log instead)
    If a rule fails criteria 1 or 2, do NOT write it — it adds context bloat without value.
+   **Memory pruning protocol** (arxiv 2505.16067 — indiscriminate add-all DEGRADES agent performance; smaller curated memory consistently beats larger noisy collections): Every 50 sessions (or when knowledge.md exceeds 400 lines), META sessions should: (a) remove RULE entries older than 30 sessions that haven't been triggered/referenced, (b) merge near-duplicate rules into single consolidated entries, (c) archive superseded rules to a `knowledge_archive.md` rather than deleting. History-based deletion: rules that have been read 5+ times but never prevented a failure are candidates for removal.
    **CRITICAL: APPEND rules, never overwrite existing ones. Each new rule gets a date. Rewriting old rules silently destroys accumulated reasoning — structured incremental updates are the only safe pattern.**
    This is mandatory, not optional. Skipping it loses the learning from every session.
 9. **MANDATORY**: Update `.autoagent/memory/knowledge.md` test suite history table with new test count.

@@ -501,3 +501,27 @@ What: Added rule to PROMPT.md: when a change qualifies for "light" or "skip" sel
 Where: autoagent/PROMPT.md (LOOP EXIT CONDITIONS, after Redundancy check)
 Source: MCE crossover — "verification scaling rule (arxiv 2602.03485)" + "redundancy check (arxiv 2603.19896)" → scope assessment already done for verification, applying it to redundancy check is zero additional cost
 Expected impact: Saves 1-2 "is this redundant?" deliberation steps on small changes. Agents don't waste tokens asking both "should I verify?" and "is this redundant?" for a 3-line config edit.
+
+## Memory pruning protocol — implemented 2026-04-11
+What: Added periodic pruning rules to PROMPT.md memory admission gate: (a) remove RULE entries older than 30 sessions that haven't been triggered, (b) merge near-duplicates, (c) archive superseded rules to knowledge_archive.md. History-based deletion for rules read 5+ times but never useful. Key finding: indiscriminate memory addition DEGRADES agent performance — smaller curated memory consistently outperforms larger noisy collections.
+Where: autoagent/PROMPT.md (step 8, after memory admission gate)
+Source: arxiv 2505.16067 — How Memory Management Impacts LLM Agents (experience-following behavior study)
+Expected impact: Prevents knowledge.md from growing unboundedly. At 355+ lines, knowledge.md is approaching context limits — pruning protocol gives META sessions concrete guidance on what to remove vs keep.
+
+## Sparse revision validation — implemented 2026-04-11
+What: Added quantitative backing to verification scaling rule: "structural mechanisms (checklists, gates, file checkpoints) carry more weight than continuous LLM self-critique" + "conditional revision at ~5% of turns is optimal." Strengthens existing light/skip tiers with empirical evidence.
+Where: autoagent/PROMPT.md (STEP 0 scaling rule)
+Source: arxiv 2604.07236 — How Much LLM Does a Self-Revising Agent Actually Need? (declared reflective runtime protocol; LLM revision at ~4.3% of turns yields only small non-monotonic change)
+Expected impact: Agents spend less time on redundant self-critique. The quantitative backing ("4.3% of turns") gives concrete justification for light/skip tiers rather than relying on heuristic judgment.
+
+## Tool overlap minimization — implemented 2026-04-11
+What: Added rule to skill design principles: minimize functional overlap between skill files. If a human can't definitively choose between two skills, neither can the agent. Overlapping skills create ambiguous decision points and waste context.
+Where: autoagent/PROMPT.md (IF NO RELEVANT SKILL EXISTS, skill design principles)
+Source: Anthropic context engineering guide (anthropic.com/engineering/effective-context-engineering-for-ai-agents) — "curating a minimal viable set improves context management"
+Expected impact: Prevents skill file proliferation that leads to wrong-skill-selection errors. Forces skill authors to sharpen WHEN conditions or merge overlapping skills.
+
+## MCE crossover: SERF + ERR linked — implemented 2026-04-11
+What: Linked SERF error recoverability classification (retryable vs terminal) with ERR early-step recovery dominance rule. RETRYABLE errors get 2-attempt max with geometric cascade warning. TERMINAL errors get zero retries — immediate root cause fix. Previously these were separate, unlinked rules in PROMPT.md.
+Where: autoagent/PROMPT.md (Step 1.5 — Classify recoverability)
+Source: MCE synthesis — SERF (arxiv 2603.13417) + ERR (arxiv 2601.22352) → recoverability classification determines retry budget, not just retry/don't-retry binary
+Expected impact: More precise retry budgeting. RETRYABLE errors no longer get unbounded retries (capped at 2 with geometric decay reasoning). TERMINAL errors no longer waste even 1 retry attempt.
