@@ -4,6 +4,17 @@ Track everything read so BRAIN sessions don't re-read old material.
 
 ---
 
+## 2026-04-12 BRAIN session #367
+
+- https://arxiv.org/abs/2510.18893 — CodeCRDT: Observation-Driven Coordination for Multi-Agent LLM Code Generation — read 2026-04-12 — **implemented** (optimistic write-verify claim protocol in PROMPT.md step 3; 4-step scan→write→wait→re-read pattern closes TOCTOU gap on active_claims.md)
+- https://arxiv.org/html/2601.08815 — Agent Contracts: A Formal Framework for Resource-Bounded Autonomous AI Systems (COINE 2026) — read 2026-04-12 — noted (tuple C=(I,O,S,R,T,Φ,Ψ) for hierarchical budget delegation; too abstract for single-session harness, but interesting for future multi-agent orchestration)
+- https://arxiv.org/pdf/2603.25928 — Self-Organizing Multi-Agent Systems for Continuous Software Development — read 2026-04-12 — noted (per-project SQLite coordination DB for concurrent agents — backlog candidate for replacing active_claims.md if file-based bookkeeping keeps missing edge cases)
+- https://futureagi.substack.com/p/why-do-multi-agent-llm-systems-fail — Why do multi agent LLM systems fail 2026 guide — read 2026-04-12 — skipped (recycled MAST taxonomy, no new patterns)
+- https://www.roborhythms.com/how-to-stop-ai-agents-repeating-work-2026/ — Shared memory layer pattern — read 2026-04-12 — noted (partial-completion status metadata flag; not yet a documented failure mode in activity_log, minimalism gate holds)
+- https://github.com/anthropics/skills — re-checked 2026-04-12 — 17 skills listed; frontend-design is the only new/updated one since 2026-03-27; no agriculture-relevant additions. Skipped.
+
+---
+
 ## Repos Checked
 
 - https://github.com/anthropics/skills — Anthropic official skills — checked 2026-03-26 — skipped (mostly creative/design skills, no agriculture-specific ones)

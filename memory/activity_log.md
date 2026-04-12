@@ -1,5 +1,22 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #367 — BRAIN
+RESEARCHED: 3 web searches — (1) "autonomous coding agent concurrent session coordination lease protocol 2026 arxiv" surfaced CodeCRDT (2510.18893), Agent Contracts (2601.08815), Self-Organizing MAS (2603.25928); (2) "LLM agent orphan work recovery resume crashed session pattern 2026" — recycled MAST content + shared memory layer articles; (3) "FastAPI regenerative agriculture multi-tenant 2026 patterns scaling" — no new actionable content (cultivOS is single-tenant).
+DOWNLOADED: None. Anthropic/skills re-checked — 17 skills, frontend-design is the only non-duplicate since last scan, not agriculture-relevant.
+IMPLEMENTED:
+  (1) **Optimistic write-verify claim protocol** added to PROMPT.md step 3 concurrent session guard. After appending to active_claims.md, mandatory re-read + `git fetch` scan for sibling claims touching same task_id/files or fresh contest commits. Later-timestamp session exits via concurrent-wake rule. Closes the time-of-check/time-of-use hole where two sessions could append claims within ~1s of each other and both proceed to edit. Source: CodeCRDT arxiv 2510.18893 4-step protocol (scan→optimistic write→wait→re-read verify).
+META SIGNALS (last 5 sessions: #362 no-op, #363 ghost backfill, #364 META, #365 WORK, #366 no-op):
+  - Concurrent races: 2 of 5 (#362, #366 both exited cleanly — concurrent-wake rule is working as designed)
+  - Ghost/orphan recoveries: 2 of 5 (#363 ghost backfill, #366 orphan-adoption lost race to #365)
+  - Real feature builds: 1 of 5 (#365 #205 coop monthly progress)
+  - Pattern: concurrent-wake exit is firing correctly but we still see 2/5 wasted runs. The TOCTOU gap in active_claims.md is the next tier of contention — two sessions write their claims within milliseconds, neither re-reads, both start work. CodeCRDT rule closes that window at zero additional cost (one `cat` + one `git fetch`).
+SKIPPED: Agent Contracts framework (tuple formalism too abstract for single-session harness); SQLite coordination DB (bigger architectural change than file-based bookkeeping justifies yet); partial-work status metadata (no documented failure evidence — minimalism gate); FastAPI multi-tenancy patterns (cultivOS single-tenant, irrelevant).
+BACKLOGGED: None. Single-rule edit; no new feature work surfaced.
+SOURCES: 6 new entries in brain/sources.md.
+TECHNIQUES: 1 new entry in brain/techniques.md.
+STAGED WORK: cultivOS untouched. autoagent commit only.
+NOTE: Single implemented rule. Minimalism gate held — did not add a partial-work marker, did not elaborate the concurrent guard beyond the TOCTOU fix. The rule has exactly one concrete mechanism (re-read after write) and one source (CodeCRDT). Session-number chosen via new collision rule: max(#366 in log top, none in active_claims) + 1 = #367.
+
 ## 2026-04-12 — SESSION #366 — NO-OP (concurrent-wake exit)
 NO-OP: Woke into current_task.md #205 with orphan files untracked (models/coop_monthly_progress.py, tests/test_coop_monthly_progress.py) matching the task. Started orphan-adoption path: read test file, read model, ran isolated pytest — came back 5/5 GREEN. Re-checked git status and found api/coop_monthly_progress.py + services/intelligence/coop_monthly_progress.py + api/__init__.py ALREADY tracked; git log showed 7efd0e6 already pushed by winning session #365. Ran full suite as non-regression confirmation (3308 passed, 341s, clean). All log surfaces (activity_log, knowledge.md test table, knowledge.md reflexion, done.md, sessions.json, NORTH_STAR, backlog, current_task.md, active_claims) had already been backfilled by #365. Per concurrent-wake exit rule: no second task picked, no new code, brief log + exit.
 WINNING SESSION: #365 (commit 7efd0e6)

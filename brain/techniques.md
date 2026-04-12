@@ -4,6 +4,14 @@ Track what was implemented and where, so it's never re-done.
 
 ---
 
+## Optimistic write-verify claim (TOCTOU closure) — implemented 2026-04-12 (BRAIN session #367)
+What: PROMPT.md step 3 concurrent session guard now mandates a post-write re-read + `git fetch`/recent-commit scan before starting any file edits. After appending to active_claims.md: re-read the file, fetch, check for sibling claims touching the same task_id/files or fresh contest commits. Later-timestamp sibling (you) exits via concurrent-wake rule. Closes the TOCTOU hole in the previous "append-then-proceed" flow where two sessions could both believe they owned the same task if they appended milliseconds apart.
+Where: autoagent/PROMPT.md (STEP 3 concurrent session guard, after the existing remove-line-after-commit rule)
+Source: CodeCRDT (arxiv 2510.18893) — 4-step claim protocol: scan → optimistic write → wait for convergence → re-read verify. Validated lock-free "at most one agent per task" mechanism.
+Expected impact: Eliminates the claim-race window between active_claims.md append and first edit. Current concurrent-wake exit rule handles the case where current_task.md is overwritten; this rule handles the more subtle case where two sessions both wrote claims in the same ~1-second window and neither exits because neither re-read. Evidence precedent: sessions #337-#340 4/5 collisions (guard wasn't added yet), #348/#355/#358 races all happened because claim was trusted without post-write verification.
+
+---
+
 ## Concurrent-wake exit rule — implemented 2026-04-12 (BRAIN session #356)
 What: PROMPT.md step 3 now requires an EXIT (not pivot) when current_task.md was idle on read but has been overwritten by another concurrent session before the claim, OR HEAD has gained a commit covering the planned task. current_task.md is treated as a single-slot resource: when N>1 sessions race, only one wins; the others must exit, not pick a third task.
 Where: autoagent/PROMPT.md (STEP 3, immediately after SESSION STOP after commit rule)
