@@ -161,6 +161,15 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 
 - #218 completed (session #398): Regen_score formula extracted to src/cultivos/services/intelligence/regen_score_util.py as compute_regen_score(organic_pct, avg_health). 3 call sites wired (regen_trajectory.py:78, farm_regen_milestones.py:214, coop_monthly_progress.py:120). 4 golden-value tests (all-organic-high-health, no-organic-low-health, mixed, 0/0 edge). 3411→3415 total, commit e454435.
 
+### 220. Field soil nutrient trajectory (N/P/K + organic matter, 12 months)
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/soil-nutrients?months=12 (range 1-24, default 12)
+- Single-table aggregation from SoilAnalysis rows (nitrogen_ppm, phosphorus_ppm, potassium_ppm, organic_matter_pct columns all exist).
+- Group by YYYY-MM, sorted oldest→newest. Each month: avg per nutrient (None when no samples).
+- Independent trend per nutrient (improving/stable/declining): last-2-months-avg vs prior-2-months-avg, same algorithm as #170 soil_trajectory.
+- Returns: `{field_id, window_months, months: [{month_label, avg_nitrogen_ppm, avg_phosphorus_ppm, avg_potassium_ppm, avg_organic_matter_pct}], nitrogen_trend, phosphorus_trend, potassium_trend, organic_matter_trend}`
+- Tests: 404 unknown farm, 404 unknown field, empty data → stable trends + empty months, schema keys, 3 months averaged values, nitrogen trend=improving when N increasing, potassium trend=declining when K decreasing, records outside window excluded, default months=12.
+- WHY: FODECIJAL Cerebro pillar + regenerative evidence. #170 soil_trajectory only surfaces pH + organic matter. Grant reviewers need NPK balance visibility — the three macronutrients that directly justify organic fertilizer recommendations. Completes the soil-analysis data loop (columns existed but were invisible to the API). Router-disjoint from #399's ancestral-seeds work.
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.
