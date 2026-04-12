@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #389 — WORK
+DONE: #217 Seed 8 more Jalisco landrace crop varieties (16→24 total). Added Maíz Cónico Norteño, Maíz Tabloncillo, Frijol Garbancillo, Frijol Mayocoba, Chile Manzano, Chile de Árbol Yahualica (DO 2018), Tomate Riñón, Calabaza Pipiana to CROP_VARIETY_SEEDS. Each has crop_name/name/region/altitude_m/water_mm/diseases/adaptation_notes matching ORM schema (task spec mentioned altitude_range_m tuple + days_to_maturity but ORM only has altitude_m int — followed the actual schema). 7 TDD tests red→green→commit→push→full-suite non-regression.
+IMPACT: FODECIJAL knowledge-base pillar — hyperlocal Jalisco landrace data (Altos, Sierra Occidental, Yahualica DO, Tapalpa, Ciénega de Chapala) that generic LLMs lack. Router-disjoint per META #380 quota — zero edits to api/__init__.py or hot files. Consumer-regression gate (#216 BUG-A1 prevention) verified: ran tests/test_crop_variety_search.py + test_knowledge_search.py + test_knowledge_diseases.py + test_knowledge_page.py alongside new tests BEFORE commit — all 54 passed, no Pydantic 500 on new rows.
+FILES: src/cultivos/db/seeds.py, tests/test_crop_variety_seeds_extended.py
+TESTS: 3353 → 3360 (+7).
+COMMIT: da3d9b9
+NOTE: Session number = max(#388 in log top, no current claims at start) + 1 = #389. Pre-pick integrity scan ran as single compound bash block (backlog-existence + codebase-grep + file-ls + recent-commits); #217 confirmed in backlog, no existing implementation, no concurrent claims, no recent commits on seeds.py. Wrote claim line with wall-clock UTC T13:36. WAL marker (new PROMPT.md step 3.0 from BRAIN #388) written BEFORE commit and finalized with SHA AFTER commit — first real use of the mechanism on a non-BRAIN session. Ghost-detection fast-path cost would now be ~2 tool calls if this session had crashed between marker and commit. Pruned my own #389 claim post-push.
+
 ## 2026-04-12T13:34 — SESSION #388 — BRAIN
 RESEARCHED: 5 web searches — autonomous LLM agent commit logging failure recovery (arxiv 2508.13143 + 2506.17900 noted), FastAPI async ARQ/Celery production 2026 (confirms existing backlog note), smallholder farmer WhatsApp voice Spanish 2026 (Gates/GIZ report backlogged), LLM agent atomic commit-log WAL crash recovery (classic PostgreSQL WAL ref), Claude Code skills new release April 2026 (Claude Managed Agents public beta 2026-04-08 noted).
 DOWNLOADED: None. Claude Managed Agents noted as future obsolescence candidate for our file-based harness but not implemented — managed checkpointing would replace active_claims.md + WAL marker entirely, too infrastructure-heavy for current setup.
@@ -1047,3 +1055,8 @@ TESTS: 3325 → 3334 (+9). Commit 9f2eb3b.
 DONE: BUG-A1 fix — /api/knowledge/ancestral was returning 500 because AncestralMethodOut.problems was non-nullable list but ORM rows had NULL. Added field_validator coercing problems/crops None→[]. 4 regressed tests restored.
 IMPACT: Unblocks baseline health check for every future WORK session — ancestral knowledge endpoint green again, 3340→3344 tests.
 FILES: src/cultivos/models/ancestral.py
+
+## 2026-04-12 — SESSION #390 — WORK — PENDING
+DONE: #213 Frontend page /coop-evidencia for cooperative FODECIJAL evidence pack — 14 tests.
+FILES: frontend/coop-evidencia.html, frontend/coop-evidencia.js, tests/test_coop_evidence_page.py, src/cultivos/app.py
+COMMIT: (pending)

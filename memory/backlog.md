@@ -185,13 +185,7 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 
 - #216 completed (session #384 orphan adoption from crashed #383): Seed 10 more ancestral TEK methods. ANCESTRAL_METHOD_SEEDS 12→22 with Mesoamerica/Jalisco methods (terrazas mayas, calendario lunar, 4-hermanas, zanjas infiltracion, cobertura paja, Crotalaria, Trichogramma, captura niebla, Bocashi, lombricomposta) + applicable_months/timing_rationale/ecological_benefit/problems wired through seed_ancestral_methods(). 5 tests, commit a62c0b1.
 
-### 217. Seed 8 more crop varieties to CropVariety ORM
-- EXTEND: src/cultivos/db/seeds.py seed_crop_varieties() — append 8 Jalisco-specific landrace varieties: Maíz Cónico Norteño, Maíz Tabloncillo, Frijol Garbancillo, Frijol Mayocoba, Chile Manzano, Chile de Árbol Yahualica, Tomate Riñón, Calabaza Pipiana
-- Each: variety_name, region, altitude_range_m (tuple), water_needs_mm, days_to_maturity, key_diseases (list), notes_es
-- Test: tests/test_crop_variety_seeds_extended.py — count for each crop, schema fields present, altitude tuple valid
-- **MANDATORY consumer-endpoint regression check before commit** (BUG-A1 prevention): also run `pytest tests/test_crop_variety_search.py tests/test_knowledge*.py -q` before staging — any test reading CropVariety rows must stay green. If a Pydantic response model 500s on the new rows, fix the model (e.g. coerce None→[] for list/dict fields) BEFORE commit. Source: #216 broke /api/knowledge/ancestral with the same pattern; caught 2 sessions later.
-- Files: src/cultivos/db/seeds.py, tests/test_crop_variety_seeds_extended.py
-- WHY: Hyperlocal crop knowledge that generic AI models lack. FODECIJAL differentiator. ZERO router edits.
+- #217 completed (session #389): Seed 8 Jalisco landrace crop varieties (16→24). Maíz Cónico Norteño, Maíz Tabloncillo, Frijol Garbancillo, Frijol Mayocoba, Chile Manzano, Chile de Árbol Yahualica (DO 2018), Tomate Riñón, Calabaza Pipiana. Router-disjoint. Consumer-regression gate verified (test_crop_variety_search + test_knowledge_*). 7 tests, 3353→3360, commit da3d9b9.
 
 ### 218. Pure service refactor: extract regen_score formula to shared util
 - REFACTOR: regen_score formula `organic_pct * 0.6 + avg_health * 0.4` is duplicated across regen_trajectory.py, coop_monthly_progress.py, and at least 2 others. Extract to src/cultivos/services/intelligence/regen_score_util.py as `compute_regen_score(organic_pct: float, avg_health: float) -> float`.

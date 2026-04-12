@@ -4,6 +4,8 @@ BASELINE: [2026-04-11 META #336] Code churn monitor on HEAD~20..HEAD: 65 files c
 
 ## Consolidated Rules — Failure Prevention
 
+RULE: [2026-04-12] When a backlog task spec lists field names that do not match the actual ORM schema (e.g. #217 spec said `altitude_range_m (tuple)` + `days_to_maturity` but CropVariety ORM has flat `altitude_m int` + no maturity column), ALWAYS follow the ORM schema — the spec is guidance, the ORM is ground truth. Writing fields the ORM can't persist is a guaranteed test failure. Grep the ORM class at task-start for load-bearing column names BEFORE writing any seed row. (Source: session #389 #217 — spec drift caught at test-write time, 0 extra tool calls because ORM was grepped first. Cost of skipping: 8 broken seed rows + a re-edit cycle.)
+
 RULE: [2026-04-12] Orphan adoption is not limited to NEW untracked files — `git status` ` M` (modified, unstaged) entries from a crashed session are also adoptable orphans. Session #385 found 3 modified-but-uncommitted fodecijal_report files coherently extending an existing endpoint with a Cooperative section; the 30-second `git diff --stat` + diff scan was enough to verify it was a real feature, not a partial WIP. Adopted via the same isolated-test → commit → push → full-suite ordering as untracked-orphan adoption. Commit cost: ~10 tool calls vs ~25 for re-implementation. Always inspect ` M` entries with `git diff --stat` before picking a new backlog task; modified-orphan recovery is structurally identical to untracked-orphan recovery. (Source: session #385 fodecijal cooperative section adoption)
 
 RULE: [2026-04-12] When a sibling commit (here #216 a62c0b1) seeds new ORM rows with new metadata fields wired through a seed function, the API endpoint reading those rows can 500 even though the seed function tests pass — the existing endpoint's Pydantic response model may not tolerate the new field shapes. Always run the affected reader endpoint's test file alongside any "seed N more rows" task BEFORE committing. Net loss when skipped: 4 broken /api/knowledge/ancestral tests blocking main, requiring a downstream fix session. (Source: session #385 observed #216 regression — see backlog BUG-A1)
@@ -182,6 +184,7 @@ RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow(
 | 2026-04-12 | 3303 | Field pest/disease history (#204, session #363 ghost backfill) |
 | 2026-04-12 | 3308 | Cooperative monthly progress snapshot (#205, session #365) |
 | 2026-04-12 | 3340 | FODECIJAL report cooperative section orphan adoption (session #385) — 4 ancestral test regressions from #216 still red |
+| 2026-04-12 | 3360 | #217 seed 8 Jalisco landrace crop varieties (session #389) — consumer-regression gate verified before commit |
 
 ### Session #365 Reflexion — 2026-04-12
 ACCOMPLISHED: #205 coop monthly progress — standalone router, 5 TDD tests red→green→commit→push→full-suite non-regression. Reused regen_trajectory.py formula verbatim (organic_pct*0.6 + avg_health*0.4) so the new endpoint's regen_score is directly comparable to the existing per-farm trajectory series. Full suite 3303→3308 in 339s.

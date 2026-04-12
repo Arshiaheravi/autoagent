@@ -1,5 +1,15 @@
 [
   {
+    "session": 389,
+    "date": "2026-04-12",
+    "time": "13:36",
+    "type": "work",
+    "summary": "Added 8 Jalisco landrace crop varieties to the seed library (Maíz Cónico Norteño, Tabloncillo, Frijol Garbancillo and Mayocoba, Chile Manzano, Chile de Árbol Yahualica DO, Tomate Riñón, Calabaza Pipiana) so FODECIJAL grant reviewers see hyperlocal crop knowledge generic AI models lack",
+    "files": ["src/cultivos/db/seeds.py", "tests/test_crop_variety_seeds_extended.py"],
+    "tests": {"before": 3353, "after": 3360, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "backend seed data only — no UI"}
+  },
+  {
     "session": 384,
     "date": "2026-04-12",
     "time": "12:52",
