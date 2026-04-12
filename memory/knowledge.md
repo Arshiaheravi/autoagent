@@ -167,6 +167,13 @@ RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow(
 | 2026-04-11 | 2942 | Field soil health trajectory (#170, session #312) |
 | 2026-04-11 | 2962 | Cooperative field health leaderboard + farm treatment impact (#167/#169, session #313-#314) |
 | 2026-04-11 | ~2972 | Crop variety search + farmer feedback trend (#166/#167b, session #314) |
+| 2026-04-11 | 3198 | Cooperative weekly action plan aggregate (#192, session #337) — ghost orphan adoption |
+
+### Session #337 Reflexion — 2026-04-11
+ACCOMPLISHED: #192 coop_action_plan orphan adoption — 4 files (model, service, api diff, tests) sat untracked from prior crashed session, matched current_task.md spec verbatim. Read all files → ran isolated test (10/10 green) → ran full suite (3188 → 3198) → committed without re-implementation. Zero tool calls wasted on TDD rewrite.
+FAILED: Nothing. Orphan adoption path (session #336 META rule) worked exactly as intended — ~10 fewer tool calls than re-implementation.
+RULE: [2026-04-11] When orphan intelligence files match current_task.md spec exactly (same function signatures, same test cases, same ARCH DECISION), the read-files → run-tests → commit path takes ~6 tool calls vs ~25 for TDD rewrite. First action MUST be parallel Read on all 3 orphan files + git diff on the modified api file — confirms match in one turn.
+NOTE: Concurrent session rewrote current_task.md mid-session with a DIFFERENT #192 task (Cooperative TEK adoption rate). Two concurrent sessions claimed the same backlog number. Detection: re-read current_task.md at commit time showed unfamiliar spec. Mitigation: earliest commit wins #192; other session should renumber.
 
 ### Session #304 Reflexion — 2026-04-11
 RULE: [2026-04-11] When building composite scores from existing services: call the service functions and map their output fields (urgency_level, risk_score) to inverse sub-scores. Never re-implement. Urgency → score: none=100, low=75, moderate=50, severe=25.

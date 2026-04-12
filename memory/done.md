@@ -1,6 +1,8 @@
 # Done
 
 ## 2026-04-11
+- **[SESSION #337] Cooperative weekly action plan (#192)** — GET /api/cooperatives/{coop_id}/action-plan composes compose_action_plan across all member farm fields, flattens + enriches with farm/field context, sorts high→medium→low, caps at limit. Ghost orphan adoption from prior crashed session. FODECIJAL cooperative-scale actionability. 10 tests, 3198 total. Commit e2d3cd8.
+- **[SESSION #332] Farmer observation insights (#190)** — GET /api/farms/{farm_id}/observation-insights?days=30 aggregates FarmerObservation by type (problem/success/neutral), returns counts + pct + last_observed_at. FODECIJAL farmer-engagement evidence. 9 tests, 3170 total. Commit 9f39a64.
 - **[SESSION #312] Field soil health trajectory (#170)** — GET /api/farms/{farm_id}/fields/{field_id}/soil-trajectory: monthly avg pH + organic_matter_pct for last 6 months, trend per metric. 9 tests, 2942 total.
 - **[SESSION #306] Alert frequency analysis (#158)** — GET /api/farms/{farm_id}/alert-frequency: per-field monthly_avg, dominant_type, trend (last 2 vs prior 2 months) over 6-month window. 9 tests, 2891 total.
 - **[SESSION #305] Seasonal performance benchmark (#157)** — GET /api/farms/{farm_id}/seasonal-benchmark compares current vs prior Jalisco season avg HealthScore per field. Per-field delta, improved flag, overall_trend (improving/stable/declining). 7 tests, 2882 total.

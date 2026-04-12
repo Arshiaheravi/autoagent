@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #337 — WORK
+DONE: Built #192 cooperative weekly action plan aggregate — GET /api/cooperatives/{coop_id}/action-plan?days=7&limit=20. Ghost recovery: orphan files (model + service + tests + api diff) already present from prior crashed session, matched current_task.md spec exactly. Read + verified + ran tests (10/10 pass) + committed without re-implementation per orphan adoption rule. Composes compose_action_plan per field across all member farms, flattens + enriches with farm/field context, sorts high→medium→low, caps at limit. 10 tests (404, empty coop, unaffiliated excluded, other coop excluded, high-priority severe thermal, sort order, limit cap, limit 422, days pass-through, multi-farm enrichment). Commit e2d3cd8.
+IMPACT: FODECIJAL cooperative-scale actionability — "this week across all member farms, 12 high-priority stress actions need attention." Links per-field Cerebro intelligence into one aggregate ready for WhatsApp/dashboard.
+FILES: src/cultivos/models/coop_action_plan.py, src/cultivos/services/intelligence/coop_action_plan.py, src/cultivos/api/cooperatives.py, tests/test_coop_action_plan.py
+TESTS: 3188 → 3198 total (+10)
+NOTE: Concurrent session rewrote current_task.md mid-session re-using #192 for a different task (Cooperative TEK adoption rate). Backlog number collision — my task keeps #192 since it was committed first; other session should renumber.
+
 ## 2026-04-11 — SESSION #336 — META
 IMPROVED: (1) Strengthened orphan sweep rule in PROMPT.md step 19 — explicit ban on re-implementing from spec when orphan files already cover the task, even when TDD would produce "functionally identical" output. Reading orphan files + running tests is now the mandatory first action. (2) Added churn-monitor BASELINE to knowledge.md: HEAD~20..HEAD shows 0.7% churn (46 deletions / 6370 insertions) — backlog spec rigor is working, no template tightening needed.
 QUANTITATIVE SIGNALS (last 5 WORK: #329, #330, #332, #333, #335):
