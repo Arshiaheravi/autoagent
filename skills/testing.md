@@ -4,7 +4,8 @@
 - Write tests ALONGSIDE the feature — not after
 - One test per branch (if/elif/else) minimum
 - Run `PYTHONPATH="$PWD/src" pytest tests/ --collect-only -q` first — catches import errors before full run
-- Test command: `cd /Users/SebSan/Documents/cultivOS && PYTHONPATH="$PWD/src" pytest tests/ -q`
+- Test command: `cd /Users/SebSan/Documents/cultivOS && PYTHONPATH="$PWD/src" pytest tests/ -q --basetemp=/tmp/pytest-$$`
+- **Per-session basetemp isolation** (MANDATORY when concurrent sessions may be running): append `--basetemp=/tmp/pytest-$$` (or `/tmp/pytest-<session-num>`) so concurrent pytest runs don't thrash a shared tmpdir. Session #340 skipped the full suite because two other pytests were competing for `.pytest_cache` / default tmp, and session #342 fixed it with per-session basetemp. Without this, concurrent sessions cascade into flaky fixtures and sessions skip the non-regression gate citing "pytest thrashing" — which silently disables one of the two mandatory commit checks. (Source: sessions #340 + #341 META + #342 follow-up)
 
 ## TEST-FIRST SPECIFICATION (evals-as-specs pattern)
 Before writing any feature code, write out in plain English what the tests will verify:

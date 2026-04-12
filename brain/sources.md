@@ -651,3 +651,17 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "Claude Code skills github new release April 2026" — searched 2026-04-11
 - "LLM agent context engineering ghost session prevention arxiv 2604" — searched 2026-04-11
 - "regenerative agriculture FODECIJAL AI WhatsApp small farms Mexico April 2026" — searched 2026-04-11
+
+## Session #343 (DEEP) Sources — 2026-04-11
+
+- https://github.com/SethGammon/Citadel — Citadel harness: parallel agents in isolated worktrees + campaign persistence + circuit breaker + discovery relay between waves — read 2026-04-11 — backlogged (worktree isolation directly addresses our concurrent-collision problem; current active_claims.md bookkeeping is a weaker proxy. Backlog candidate: migrate cultivOS WORK sessions to `git worktree add` per session, eliminating shared working tree races entirely.)
+- https://arxiv.org/html/2510.09907 — Agentic Property-Based Testing: 20 concurrent agent instances with isolated working dirs executing pytest — read 2026-04-11 — validates (concurrent isolation via working directory separation is a known pattern at scale; reinforces the Citadel worktree direction)
+- https://arxiv.org/html/2604.05150 — Compiled AI: Deterministic Code Generation for LLM Workflow Automation — read 2026-04-11 — skipped (removes LLM from execution loop via compile-once approach; too invasive for our iterative agent model)
+- https://github.com/Chachamaru127/claude-code-harness — v3 unified 42 skills into 5 verb skills — read 2026-04-11 — noted (skill consolidation pattern; validates our INDEX.md routing approach. Interesting minimalism: if we have >30 skill files, consider grouping by verb [plan, build, verify, ship, learn])
+- https://github.com/harness/harness-skills — Harness CI/CD skills pack — read 2026-04-11 — skipped (CI/CD domain-specific, not relevant to cultivOS)
+
+## Session #343 Search Terms — 2026-04-11
+- "arxiv 2604 LLM autonomous coding agent reliability concurrent sessions April 2026" — searched 2026-04-11
+- "Claude Code skills github new release April 2026 agent harness" — searched 2026-04-11
+- "arxiv LLM agent pytest parallel isolation basetemp concurrent test runs April 2026" — searched 2026-04-11
+- "regenerative agriculture WhatsApp voice AI Jalisco Mexico TEK 2026 grant" — searched 2026-04-11

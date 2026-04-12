@@ -10,6 +10,13 @@ Rules:
 - If another session claims your target task_id OR your planned backlog keyword OR any file listed as `hot:` — pivot to a disjoint task.
 - Stale claims (>45 min old, no matching commit) can be pruned by any META session.
 
-## Current claims
+Stale-claim pruning protocol (DEEP/META sessions):
+1. For each claim line, run `git -C <project> log --since="60 minutes ago" --all --pretty=format:"%s"` and grep for the claim's task number.
+2. If a matching commit exists → the claim session committed but forgot to clear. PRUNE the line.
+3. If no matching commit AND `started HH:MM` is >60 min old → the session crashed. PRUNE the line AND run the orphan intelligence sweep on the files listed (they may be untracked and adoptable by the next WORK session).
+4. Never prune claims started <45 min ago without evidence of crash — the session may still be running.
+5. Log every prune to activity_log under the META entry: `PRUNED: SESSION #N claim (reason: committed|crashed|stale)`.
 
-_(none)_
+## Current claims
+SESSION #343 | TASK #200 | started 23:25 | files: src/cultivos/api/irrigation_efficiency.py, src/cultivos/models/farm_irrigation_efficiency.py, src/cultivos/api/__init__.py, tests/test_farm_irrigation_efficiency.py
+

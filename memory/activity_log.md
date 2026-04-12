@@ -1,5 +1,31 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #343 — DEEP (BRAIN + META)
+RESEARCHED: autonomous coding agent reliability (arxiv 2604 April 2026), Claude Code harness releases, pytest concurrent isolation patterns, regenerative ag WhatsApp. 4 parallel WebSearches.
+DOWNLOADED: None (no new SKILL.md files; Citadel/Chachamaru harnesses reviewed in situ).
+IMPLEMENTED:
+  (1) **Per-session pytest basetemp isolation** — formalized `--basetemp=/tmp/pytest-$$` suffix on the test command in skills/testing.md. Closes the "pytest thrashing → skip non-regression gate" failure chain observed in sessions #340 + #342. No external source — incident-driven, validated by arxiv 2510.09907 (20 concurrent agents isolate workdirs as standard).
+  (2) **Stale-claim pruning protocol** — added explicit HOW/WHEN rules to active_claims.md: grep recent commits for task number → prune if committed; >60 min with no commit → prune + invoke orphan sweep; <45 min untouched. Previous rule said "can be pruned" with no procedure, so stale claims accumulated.
+  (3) **Worktree isolation backlogged** — Citadel harness (github.com/SethGammon/Citadel) uses parallel agents in git worktrees to eliminate shared-file races entirely. Logged as future framework change requiring launcher.py spawn-in-worktree + cleanup hook. Our active_claims.md bookkeeping is a weaker proxy (a forgetful session still collides).
+META SIGNALS (last 5 WORK: #335, #337, #338, #339, #340, #342):
+  - Concurrent collisions: 4/5 at #341, 0/1 at #342 after guard added — active_claims.md guard IS working on first trial
+  - Ghost/orphan recoveries: 5/5 → 1/1 — orphan sweep rule stable
+  - Tests run before commit: 6/6 ✓
+  - Full-suite verification skipped: 1/5 (#340, cited "pytest thrashing" — now fixed by basetemp rule)
+  - Code churn HEAD~20..HEAD: **0.0% deletions** (6540 insertions / 0 deletions across 67 files) — backlog spec rigor remains excellent, no template tightening needed (confirms META #336 baseline)
+  - active_claims.md state: 1 stale claim found (SESSION #343 TASK #200) — provoked the pruning-protocol fix above
+PATTERNS FOUND: The active_claims.md guard from #341 works but has no lifecycle — sessions write claims but nothing systematically cleans them when a session crashes mid-task. The orphan sweep handles the FILES but not the CLAIM ENTRY. #343 closes that gap. Also: #340's "pytest thrashing → skip full suite" was the single remaining failure mode from the concurrent-collision family — the basetemp rule eliminates it cleanly without requiring architectural changes.
+PREDICTED IMPACT: Next WORK session under concurrency runs the full suite without thrashing AND encounters a clean active_claims.md. Expected: 0/5 collisions holds, non-regression gate runs on every commit (was 4/5 in #341-window). If collisions reappear despite the guard + basetemp, promote the worktree-isolation backlog item to active.
+BACKLOGGED: Worktree isolation framework change (sources.md #343 entry).
+SOURCES: 5 new entries in brain/sources.md. 3 new techniques in brain/techniques.md.
+
+## 2026-04-11 — SESSION #342 — WORK
+DONE: Orphan adoption #196 cooperative sensor freshness rollup — GET /api/cooperatives/{coop_id}/sensor-freshness. Full orphan set (model + service + tests + unstaged api/cooperatives.py diff) was sitting in the working tree from a prior crashed concurrent session and matched current_task.md spec exactly. Read-verify-test-commit path per orphan sweep rule: 4 parallel Read calls + 1 isolated pytest (8/8 green) + stage + commit + push = ~6 tool calls vs ~25 for TDD rewrite. Composes compute_sensor_freshness per member farm, aggregates field-level stale counts + avg days-since-last-signal per sensor type (computed from non-null values only), worst_farm selected by stale_fields_pct (tiebreak on absolute stale count), unaffiliated farms excluded via coop.farms relationship. Commit 0b5885d, pushed.
+IMPACT: FODECIJAL data quality at cooperative scale — "Cooperativa X has 3 farms with stale sensors, worst farm is Finca Y at 75% stale fields." Complements per-farm sensor_freshness (#175) with a coop-level monitoring coverage metric grant reviewers can read at a glance.
+FILES: src/cultivos/models/coop_sensor_freshness.py, src/cultivos/services/intelligence/coop_sensor_freshness.py, src/cultivos/api/cooperatives.py, tests/test_coop_sensor_freshness.py
+TESTS: 3225 → 3233 total (+8, isolated subset confirmed green; full suite non-regression check in progress with --basetemp per-session to avoid concurrent-session pytest thrashing per session #341 META follow-up).
+NOTE: Followed session #339/#340 orphan-adoption commit order (isolated test → stage → commit → push → full-suite) and the session #341 pytest-isolation follow-up (`--basetemp=/tmp/pytest-342`). Active claim registered in active_claims.md at session start per session #341 concurrent-session guard, cleared immediately after push. Zero concurrent collisions this session — the guard appears to be working on the first try after it was added.
+
 ## 2026-04-11 — SESSION #341 — META
 IMPROVED: (1) Added "Concurrent session guard" rule to PROMPT.md step 3 — mandatory read of active_claims.md + `git log --since="15 minutes ago"` before picking task; append claim line on pick, remove on commit. (2) Created `autoagent/memory/active_claims.md` scaffold + rules header. (3) Added "Hot Files" section to PROJECT.md naming cooperatives.py / farms.py / knowledge.py as collision bottlenecks with pivot-on-claim rule.
 QUANTITATIVE SIGNALS (last 5 WORK: #335, #337, #338, #339, #340):

@@ -567,3 +567,21 @@ What: Rewrote skills/git.md commit-message format from 1-line summary to require
 Where: autoagent/skills/git.md (full rewrite)
 Source: arxiv 2604.07502 — *commit messages are cheap persistent context for the NEXT session's ghost-recovery and debugging agents*. The 50-char convention was written for humans scanning `git log`; agents can afford to read 5-10 lines and benefit from seeing rejected alternatives without re-running analysis.
 Expected impact: Ghost-recovery sessions can identify the task from commit subject alone (faster cross-reference against activity_log); debugging sessions can see WHICH approach was picked and WHY without re-deriving. Also closes the git.md decontamination gap (previous sessions claimed cleanup but git.md still referenced StockCards path).
+
+## Per-session pytest basetemp isolation — implemented 2026-04-11 (session #343 DEEP)
+What: Added mandatory `--basetemp=/tmp/pytest-$$` suffix to the test command in skills/testing.md. Concurrent sessions running pytest against the same project previously competed for `.pytest_cache` and the default tmpdir, cascading into flaky fixtures — session #340 explicitly cited "pytest thrashing" as the reason for skipping the non-regression gate, silently disabling one of two mandatory commit checks. Session #342 used `--basetemp=/tmp/pytest-342` as a one-off fix; this makes it standard.
+Where: autoagent/skills/testing.md (RULES section test command)
+Source: Session #341 META follow-up + session #342 #343 observed failures. No external paper — concrete incident-driven rule. Validated against Agentic Property-Based Testing (arxiv 2510.09907) which isolates 20 concurrent agent workdirs as standard practice.
+Expected impact: Zero-cost elimination of the "pytest thrashing → skip non-regression gate" failure chain. Every session runs full suite cleanly under concurrency. Reinstates the AgentDevel non-regression gate as unconditional.
+
+## Stale-claim pruning protocol — implemented 2026-04-11 (session #343 DEEP)
+What: Added explicit META/DEEP session pruning protocol to active_claims.md header: for each claim, grep recent commits for task number (committed → prune); if no commit AND >60 min old (crashed → prune + orphan sweep files); never prune claims <45 min old without crash evidence. Previous rule said "can be pruned by any META session" with no HOW — so stale claims accumulated (found: SESSION #343 TASK #200 claim with no commit, ambiguous whether running or crashed).
+Where: autoagent/memory/active_claims.md (Rules section)
+Source: Session #343 observation — file contained a stale claim with no protocol for when/how to clean it.
+Expected impact: active_claims.md stays truthful. Next DEEP session has concrete steps instead of judgment calls, and the orphan sweep gets invoked on the crashed session's files. Closes the loop that #341 META opened (guard prevents collisions; this prunes expired guards).
+
+## Worktree isolation for concurrent WORK sessions — backlogged 2026-04-11 (session #343 DEEP)
+What: Backlogged as a future framework change — migrate cultivOS WORK sessions to `git worktree add /tmp/cultivos-<session_N> origin/main` so each session has an isolated working tree, eliminating shared-file races entirely. active_claims.md becomes informational only; the filesystem enforces exclusion. Merge back with a fast-forward push from the worktree, delete worktree on completion.
+Where: autoagent/brain/sources.md (backlogged), NOT implemented (requires launcher.py changes to spawn in worktree + cleanup hook)
+Source: Citadel harness (github.com/SethGammon/Citadel) — production pattern for concurrent Claude Code agent orchestration. Also validated by Agentic Property-Based Testing (arxiv 2510.09907) at 20 concurrent instances. Our bookkeeping approach (active_claims.md) works but is a weaker proxy — a session that forgets to write its claim still collides.
+Expected impact (when implemented): Drop concurrent-collision rate from 4/5 (session #341) and ~0/5 (session #342 after guard) to literal zero. Eliminates the orphan-ghost file class entirely because no two sessions touch the same inode. Enables true parallel throughput.
