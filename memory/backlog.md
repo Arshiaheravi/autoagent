@@ -97,11 +97,7 @@
 
 ## New Tasks — FODECIJAL Sprint Continuation (deadline May 14, 2026)
 
-### 184. Cooperative disease outbreak risk aggregate
-- NEW: GET /api/cooperatives/{coop_id}/outbreak-risk
-- For each member farm, run compute_disease_risk_assessment per field. Aggregate: total_high_risk_fields, total_medium_risk_fields, top_risk_crop (most affected crop type), affected_farms_count, overall_risk_level (high/medium/low).
-- Tests: cooperative with 2 farms + disease data → correct counts; no sensor data → overall_risk_level=low; 404
-- WHY: FODECIJAL ecosystem-scale monitoring — "3 fields across 2 farms have high disease risk this week." Shows cooperative-level intelligence.
+- #184 completed (session #327): Cooperative disease outbreak risk aggregate at GET /api/cooperatives/{coop_id}/outbreak-risk. Composes compute_disease_risk_assessment per field across member farms. total_high/medium/low counts, top_risk_crop, affected_farms_count, overall_risk_level. 9 tests, commit 8aeb07f.
 
 - #185 completed (session #323): WhatsApp-ready farm status at GET /api/farms/{farm_id}/whatsapp-status. 3-line Spanish message composing active alerts. 9 tests, commit 6bfae9a.
 

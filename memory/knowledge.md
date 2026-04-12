@@ -100,6 +100,8 @@ RULE: [2026-03-27] Aggregation endpoints joining two tables: explicit `.join()` 
 
 RULE: [2026-03-31] TreatmentRecord fixtures require `prevencion` (NOT NULL). FarmerFeedback uses `field_id` + `treatment_id` + `farmer_notes` (not `farmer_name`/`comments`). Always grep ORM model before writing fixture. (Source: session #213)
 
+RULE: [2026-04-11] NDVIResult requires `ndvi_std` (NOT NULL), SoilAnalysis requires `sampled_at` (NOT NULL) — not `created_at` alone. When writing test fixtures, grep `nullable=False` on the ORM model before inserting. Disease risk triggers: humidity>70 → +20 (alone=low), humidity+temp>35 → +30 (medium). humidity alone is NOT enough to reach medium. (Source: session #327 ghost recovery #184)
+
 ## Consolidated Rules — Agent/Meta
 
 RULE: [2026-03-28] Knowledge.md pruning: strip ACCOMPLISHED/FAILED lines first, delete hyper-specific frontend rules frozen in code. Keep: domain formulas, composition patterns, failure recovery, SKILLs, competitor intel. (Source: session #105)
@@ -445,6 +447,10 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 3054 | Cooperative carbon summary (#179, session #319) |
 | 2026-04-11 | 3063 | Risk-weighted field priority (#180, session #319/321 background) |
 | 2026-04-11 | 3072 | Fertilizer recommendation for stress (#181, session #319 background) |
+| 2026-04-11 | 3108 | WhatsApp-ready farm status (#185, session #323) |
+| 2026-04-11 | 3118 | Cooperative FODECIJAL readiness score (#186, session #324) |
+| 2026-04-11 | 3128 | Field 30-day health prediction (#187, session #325) |
+| 2026-04-11 | 3137 | Cooperative disease outbreak risk aggregate (#184, session #327) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -525,6 +531,12 @@ RULE: [2026-04-11] Ghost recovery with pre-checked steps in current_task.md: run
 RULE: [2026-04-11] "Vibe architecting" (arxiv 2604.04990): prompt wording alone produces structurally different systems. Before any new ORM model, route shape, or service boundary: add `ARCH DECISION: [what] — [why]` to current_task.md.
 RULE: [2026-04-11] At budget <20%, if a test fails AND single retry also fails: Stage+commit as PARTIAL with failing test name in commit message. Debugging with <20% budget produces high-confidence wrong hypotheses.
 | 2026-04-11 | 2891 | Alert frequency analysis ghost recovery (#306) |
+| 2026-04-11 | 3137 | Cooperative disease outbreak risk (#184, session #327) |
+
+### Session #327 Reflexion — 2026-04-11 (WORK)
+ACCOMPLISHED: Built #184 cooperative disease outbreak risk aggregate (GET /api/cooperatives/{coop_id}/outbreak-risk). Composes existing compute_disease_risk_assessment per field across all member farms, aggregates high/medium/low counts, top_risk_crop via Counter, affected_farms_count (>= medium), overall_risk_level. 9 tests, 3128 → 3137 total, commit 8aeb07f.
+FAILED: First test run had 2 failures: (1) NDVIResult fixture missing required ndvi_std — linter auto-fixed by adding it. (2) SoilAnalysis fixture missing required sampled_at column. Both NOT NULL columns not obvious from Python type annotations alone.
+RULE: [2026-04-11] When creating test fixtures for NDVIResult, include ndvi_std (nullable=False). When creating SoilAnalysis fixtures, include sampled_at (nullable=False). Previous fixtures in test_outbreak_risk.py broke both.
 
 ### Session #315 Reflexion — 2026-04-11 (META)
 RULE: [2026-04-11] Post-commit logging consistently fails when placed as the LAST step. Fix: write the activity_log entry IMMEDIATELY after clearing current_task.md (step 4.6). Sessions #307-#314 all had complete code + passing tests + commits but zero log entries.
