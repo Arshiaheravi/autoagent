@@ -1,5 +1,7 @@
 # Knowledge Base
 
+BASELINE: [2026-04-11 META #336] Code churn monitor on HEAD~20..HEAD: 65 files changed, 6370 insertions / 46 deletions = **0.7% churn**. Backlog spec rigor is EXCELLENT — agent-committed files are not being re-modified. No need to tighten backlog template. Re-run churn monitor in next META; flag only if >10% or trending up.
+
 ## Consolidated Rules — Failure Prevention
 
 RULE: [2026-03-28] When enhancing existing frontend forms, check the ORM model columns with grep BEFORE writing test fixtures — Farm uses `state`/`total_hectares`, not `location`/`size_hectares`. (Source: session #161)

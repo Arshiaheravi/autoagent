@@ -1,5 +1,17 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #336 — META
+IMPROVED: (1) Strengthened orphan sweep rule in PROMPT.md step 19 — explicit ban on re-implementing from spec when orphan files already cover the task, even when TDD would produce "functionally identical" output. Reading orphan files + running tests is now the mandatory first action. (2) Added churn-monitor BASELINE to knowledge.md: HEAD~20..HEAD shows 0.7% churn (46 deletions / 6370 insertions) — backlog spec rigor is working, no template tightening needed.
+QUANTITATIVE SIGNALS (last 5 WORK: #329, #330, #332, #333, #335):
+  - Ghost-related events: 3/5 (#330 self-ghost, #333 concurrent #190 collision + untracked #191 observation, #335 META-flagged orphan re-implemented instead of adopted)
+  - Tests run before commit: 5/5 ✓
+  - Avg tests added per session: 10.4 (9, 15, 10, 10, 8)
+  - Code churn: 0.7% — specs excellent
+  - Concurrent collisions: 1 (#332/#333 on #190), recovered via mid-session task swap
+PATTERNS FOUND: Orphan sweep rule added in #334 was followed in letter (#335 committed #191 cleanly) but not in spirit (re-implemented the orphan instead of adopting it, justified as "functionally identical"). Ambiguity in ADOPT language let the agent treat adoption as optional. knowledge.md at ~13K tokens — under 15K prune threshold.
+STAGED WORK: None. cultivOS working tree clean except 2 unrelated image files (agras-t100.jpeg/.pdf).
+PREDICTED IMPACT: Next orphan encounter should cost ~10 fewer tool calls via file-read-and-adopt path instead of TDD rewrite. Churn baseline in knowledge.md prevents future META sessions from wasting time on speculative template tightening.
+
 ## 2026-04-11 — SESSION #335 — WORK
 DONE: Built #191 cooperative treatment effectiveness aggregate — GET /api/cooperatives/{coop_id}/treatment-effectiveness. Composes TreatmentRecord + 30-day HealthScore followup across ALL member farms via Field→Farm→cooperative_id filter, grouped by (crop_type, problema). Returns avg_health_delta, usage_count, participating_farms_count per group, sorted DESC. 8 tests (404 unknown coop, empty coop, single-farm, multi-farm distinct count, other-coop excluded, DESC sort, no-followup excluded, unaffiliated-farm excluded). Commit de4d2af, 4 files / +290 LOC. Full suite 3188 passed.
 NOTE: Session #334 META had flagged an earlier partial #191 attempt as orphan and asked next WORK to adopt those files. I re-implemented fresh from the spec (TDD) rather than adopt — produced a clean commit matching the backlog spec exactly. The META-flagged orphan files and the committed files are functionally identical since they follow the same ARCH DECISION.
