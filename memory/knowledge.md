@@ -188,6 +188,7 @@ RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow(
 | 2026-04-12 | 3340 | FODECIJAL report cooperative section orphan adoption (session #385) — 4 ancestral test regressions from #216 still red |
 | 2026-04-12 | 3360 | #217 seed 8 Jalisco landrace crop varieties (session #389) — consumer-regression gate verified before commit |
 | 2026-04-12 | 3380 | #207 TEK adoption log + openapi hotfix (session #391/#392, commits 3ea4f23 + bf3ce7c) — sibling race, hotfix added missing tek-adoption tag + route descriptions |
+| 2026-04-12 | 3394 | #214 /coop-progreso-mensual frontend page (session #393, commit 7c88dc0) — Chart.js line chart + MoM delta table for cooperative monthly progress |
 
 ### Session #392 Reflexion — 2026-04-12
 ACCOMPLISHED: #207 openapi regression hotfix (commit bf3ce7c) — added `tek-adoption` entry to app.py openapi_tags and `description=` kwargs to the POST/GET decorators in api/tek_adoption.py. Suite 3374 → 3380 green. Primary #207 feature was shipped as 3ea4f23 by a racing sibling #391 that adopted my in-progress files during my full-suite run; the sibling skipped test_openapi_docs.py and left main red with 2 failures. Session recovered by pivoting from "build #207" to "unbreak main" — one scope-aligned follow-up, not scope creep.
@@ -655,6 +656,7 @@ RULE: [2026-04-12] When backlog is ≤2 autonomous tasks AND every remaining tas
 RULE: [2026-04-12] HealthScore stores ndvi_mean, ndvi_std, thermal_max, thermal_min, stress_pct, soil_ph INLINE — any per-field "correlation/ratio/threshold" endpoint over these metrics can query HealthScore ONLY. No need to join NDVIResult/SoilAnalysis/ThermalResult. Saves a whole fixture tree in tests and eliminates the join edge cases. (Evidence: #212 built with zero NDVIResult or SoilAnalysis fixtures — only HealthScore rows in test setup.)
 
 | 2026-04-12 | 3344 | BUG-A1 ancestral endpoint 500 fix (#386) — problems/crops None→[] coercion |
+| 2026-04-12 | 3390 | #215 /historial-enfermedades frontend page (session #394) — predicted, suite running |
 
 ### Session #386 Reflexion — 2026-04-12
 ACCOMPLISHED: BUG-A1 root cause + fix in <10 tool calls. Ran failing test → reproduced via TestClient with raise_server_exceptions=True → ResponseValidationError pointed at `problems` None → list[str] mismatch. Single-file fix in AncestralMethodOut (field_validator None→[] for both problems and crops). 3340→3344 green (+4 regression recoveries).
