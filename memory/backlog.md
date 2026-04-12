@@ -137,6 +137,48 @@
 - Files: models/coop_monthly_progress.py, services/intelligence/coop_monthly_progress.py, api/coop_monthly_progress.py, tests/test_coop_monthly_progress.py
 - WHY: FODECIJAL grant reporting — "the cooperative has improved 12% month-over-month for 4 consecutive months."
 
+### 206. Field intervention effectiveness score
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180
+- For each TreatmentRecord on the field in window: look up HealthScore at applied_at (±3 days) and at applied_at+30d; compute health_delta; classify effective (delta>=5), neutral (-4..4), counterproductive (<=-5).
+- Returns: `{field_id, treatments_evaluated, effective_count, neutral_count, counterproductive_count, effectiveness_rate_pct, best_treatment (name + avg_delta), worst_treatment (name + avg_delta), recommendation_es}`
+- Tests: `test_intervention_effectiveness_basic`, `test_intervention_effectiveness_best_worst`, `test_intervention_effectiveness_no_treatments`, `test_intervention_effectiveness_no_health_data`, `test_intervention_effectiveness_404_farm`, `test_intervention_effectiveness_404_field`
+- Files: models/field_intervention_effectiveness.py, services/intelligence/field_intervention_effectiveness.py, api/field_intervention_effectiveness.py, tests/test_field_intervention_effectiveness.py
+- WHY: FODECIJAL evidence per field — grant reviewers see "compostaje +8 pts on Parcela Norte, poda -3 pts on Parcela Sur" — direct treatment → outcome attribution at the field granularity.
+
+### 207. Farm ancestral method adoption log
+- NEW: POST/GET /api/farms/{farm_id}/tek-adoptions
+- POST body: `{method_name, adopted_at, fields_applied: [field_id], farmer_notes_es}`. Service validates method_name exists in AncestralMethod seeds.
+- GET returns: `{farm_id, adoptions: [{id, method_name, adopted_at, fields_count, farmer_notes_es, ecological_benefit}], adoption_count, most_recent_adoption_at}`
+- Standalone router (do NOT edit hot farms.py). New ORM model TEKAdoption.
+- Tests: `test_tek_adoption_post_basic`, `test_tek_adoption_post_invalid_method`, `test_tek_adoption_get_empty`, `test_tek_adoption_get_sorted`, `test_tek_adoption_404_farm`, `test_tek_adoption_post_404_field`
+- Files: models/tek_adoption.py (+ ORM in db/models.py), services/intelligence/tek_adoption.py, api/tek_adoption.py, tests/test_tek_adoption.py
+- WHY: FODECIJAL TEK pillar — currently TEK data flows FROM AncestralMethod seeds TO fields but there's no record of which farmers have actually adopted which practices. Closes the feedback loop.
+
+### 208. Cooperative FODECIJAL evidence pack
+- NEW: GET /api/cooperatives/{coop_id}/evidence-pack
+- Composes 6 existing services into one grant-ready rollup: fodecijal_readiness (#186) + portfolio_health (#144) + carbon_summary (#179) + outbreak_risk (#184) + regen_adoption (#176) + crop_diversity (#199).
+- Returns: `{coop_id, cooperative_name, readiness_score, portfolio_health_avg, total_co2e_sequestered_t, outbreak_risk_level, regen_adoption_pct, shannon_diversity_index, top_strength_es, top_weakness_es, generated_at}`. top_strength/weakness identified by highest/lowest pillar score.
+- Standalone router. Zero new ORM models — pure composition.
+- Tests: `test_evidence_pack_basic`, `test_evidence_pack_strength_identified`, `test_evidence_pack_weakness_identified`, `test_evidence_pack_empty_coop`, `test_evidence_pack_404`
+- Files: models/coop_evidence_pack.py, services/intelligence/coop_evidence_pack.py, api/coop_evidence_pack.py, tests/test_coop_evidence_pack.py
+- WHY: FODECIJAL grant submission — reviewers get a single endpoint they can hit for a whole-cooperative narrative. Replaces 6 separate calls with one. The strongest possible demo endpoint for the May 14 deadline.
+
+### 209. Field weather alert history trend
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/weather-alert-history?days=90
+- Aggregate WeatherAlert records for the field over window. Group by alert_type (frost/drought/excessive_rain/heat). Per-type: count, last_alert_at, severity_distribution.
+- Returns: `{field_id, period_days, total_alerts, by_type: [{alert_type, count, last_alert_at, dominant_severity}], most_frequent_type, alerts_per_month_avg, trend (rising/falling/stable based on first-half vs second-half count)}`
+- Tests: `test_weather_alert_history_basic`, `test_weather_alert_history_trend_rising`, `test_weather_alert_history_empty`, `test_weather_alert_history_most_frequent`, `test_weather_alert_history_404_farm`, `test_weather_alert_history_404_field`
+- Files: models/field_weather_alert_history.py, services/intelligence/field_weather_alert_history.py, api/field_weather_alert_history.py, tests/test_field_weather_alert_history.py
+- WHY: FODECIJAL micro-climate longitudinal evidence — "this field had 7 frost alerts in the last 90 days, trending upward." Helps target climate resilience interventions.
+
+### 210. Farm regenerative milestone tracker
+- NEW: GET /api/farms/{farm_id}/regen-milestones
+- Computes milestones achieved over farm history: first_organic_treatment, first_compost_application, first_cover_crop (via TEKAdoption), first_carbon_baseline, reached_regen_score_60, reached_regen_score_80, maintained_regen_score_70_for_6_months.
+- Returns: `{farm_id, milestones: [{name, achieved, achieved_at, description_es}], milestones_achieved_count, next_milestone_es, progress_to_next_pct}`
+- Tests: `test_regen_milestones_basic`, `test_regen_milestones_none_achieved`, `test_regen_milestones_next_suggested`, `test_regen_milestones_score_threshold`, `test_regen_milestones_404`
+- Files: models/farm_regen_milestones.py, services/intelligence/farm_regen_milestones.py, api/farm_regen_milestones.py, tests/test_farm_regen_milestones.py
+- WHY: FODECIJAL farmer motivation + grant narrative — gamifies regen progress. Grant reviewers see "Finca Miguel: 5/8 milestones, last achieved 2026-03-15, next: reach 80 regen score (currently 72)." Turns abstract metrics into a concrete ladder.
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.
