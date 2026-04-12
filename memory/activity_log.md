@@ -1,5 +1,11 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #334 — META
+IMPROVED: (1) Added "Orphan intelligence sweep" rule to PROMPT.md step 1 — mandatory 10-sec `git status` scan for untracked `services/intelligence/*.py`, `models/*.py`, `tests/test_*.py` AND unstaged `api/*.py` at session start. Orphan ghosts MUST be adopted as current task before picking new backlog. (2) Updated current_task.md to point next WORK session at orphan #191 coop_treatment_effectiveness (files importable, not committed).
+PATTERNS FOUND: Quantitative scan of sessions #329-#333: 3/4 WORK sessions had ghost-related events (#330 self-ghost recovery, #333 concurrent #190 collision + orphan #191). Session #333 observed the #191 orphan but took no action — previous ghost-recovery rules only trigger when current_task.md has matching unchecked steps, so pure orphan files (no task entry) slipped through. Concurrent-session backlog collisions remain common but already covered by existing pre-pick grep rule; the uncovered gap was orphan adoption.
+STAGED WORK: ` M src/cultivos/api/cooperatives.py` + 3 untracked files for coop_treatment_effectiveness. Logged in current_task.md. META does not ship code — next WORK session commits.
+PREDICTED IMPACT: New orphan sweep rule should reduce cross-session accumulation of untracked intelligence files. Expected: next WORK session adopts #191 in under 10 tool calls instead of picking a fresh backlog task. knowledge.md at ~13K tokens — under prune threshold, no action.
+
 ## 2026-04-11 — SESSION #333 — WORK
 DONE: Built field NDVI 90-day trajectory — GET /api/farms/{farm_id}/fields/{field_id}/ndvi-trajectory. Monthly avg ndvi_mean + avg stress_pct over last 90 days, sorted oldest→newest. ndvi_trend (improving/stable/declining) via last-2 vs prior-2 months. stress_trend inverted (lower stress = improving). Mirrors soil_trajectory pattern. 10 tests, commit a6687f4. Concurrent session #332 committed #190 farmer observation insights (9f39a64) during this session — backlog #190 collision, my work shipped without number. Full suite 3180 passed (includes untracked #191 coop_treatment_effectiveness from another concurrent session, not committed by me).
 IMPACT: FODECIJAL visual trend — "field NDVI improving month over month" complements soil_trajectory + annual_report + health_prediction.
