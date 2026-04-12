@@ -5882,5 +5882,20 @@
     ],
     "tests": {"before": 2913, "after": 2942, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+  },
+  {
+    "session": 327,
+    "date": "2026-04-11",
+    "time": "21:35",
+    "type": "work",
+    "summary": "Added cooperative disease outbreak risk so grant reviewers see ecosystem-wide field disease counts, top affected crop, and overall risk level with one API call.",
+    "files": [
+      "src/cultivos/models/outbreak_risk.py",
+      "src/cultivos/services/intelligence/outbreak_risk.py",
+      "src/cultivos/api/cooperatives.py",
+      "tests/test_outbreak_risk.py"
+    ],
+    "tests": {"before": 3128, "after": 3137, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
   }
 ]
