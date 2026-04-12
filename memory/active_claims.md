@@ -19,4 +19,3 @@ Stale-claim pruning protocol (DEEP/META sessions):
 
 ## Current claims
 
-SESSION #345 | TASK #197 | started 23:40 | files: src/cultivos/api/alert_escalations.py, src/cultivos/services/intelligence/alert_escalations.py, src/cultivos/models/alert_escalations.py, tests/test_alert_escalations.py

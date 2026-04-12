@@ -113,20 +113,63 @@
 
 - #196 completed (session #342): Cooperative sensor freshness rollup at GET /api/cooperatives/{coop_id}/sensor-freshness. Composes compute_sensor_freshness per member farm. fields_with_stale_sensors count, avg_days_since_last_signal per sensor type (ndvi/soil/health/weather) computed from non-null values only, worst_farm by stale_fields_pct. Orphan adoption (model+service+tests+unstaged api diff present, matched spec exactly). 8 tests, 3225→3233 total, commit 0b5885d.
 
-### 197. Farm alert escalation backlog
-- NEW: GET /api/farms/{farm_id}/alert-escalations?days=30
-- List alerts that have been active >=3 days without a treatment response. Returns alert_id, field_name, days_pending, severity, recommended_action_es. Sorted days_pending DESC.
-- WHY: FODECIJAL actionability gap — "these 4 alerts have been ignored 5+ days." Closes the loop on alert effectiveness.
-
-### 198. Field crop calendar event log
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=
-- Composes HealthScore + TreatmentRecord + FarmerObservation + AncestralMethod (applicable_months for crop) into a single monthly timeline. Returns 12 months with event counts per month.
-- WHY: FODECIJAL visual annual narrative per field — "January: drought, February: compost, March: planting."
+- #197 completed (session #345): Farm alert escalation backlog at GET /api/farms/{farm_id}/alert-escalations?days=30. Orphan adoption — files (model+service+route+tests+api/__init__.py diff) sat untracked from prior crashed #345 attempt, matched spec exactly. Read-verify-test-commit path. Composes Alert + TreatmentRecord; days_pending>=3 and no treatment after sent_at. severity_by_type map (low_health/anomaly_health_drop→critical, pest/disease/anomaly_ndvi_drop→high, irrigation/weather→medium). recommended_action_es Spanish static per type. Sorted days_pending DESC tiebreak alert_id ASC. 9 tests, 3239→3248 total, commit 62f33d6.
 
 ### 199. Cooperative crop diversity score
 - NEW: GET /api/cooperatives/{coop_id}/crop-diversity
+- When: Grant reviewers ask "how diverse is this cooperative's agriculture?"
 - Counts distinct crop_types per farm and across the coop. Shannon diversity index on crop distribution. Top 3 crops by hectares.
+- Tests: `test_crop_diversity_single_crop`, `test_crop_diversity_multiple`, `test_crop_diversity_shannon_index`, `test_crop_diversity_top3`, `test_crop_diversity_empty_coop`, `test_crop_diversity_404`
+- Files: models/coop_crop_diversity.py, services/intelligence/coop_crop_diversity.py, api/crop_diversity.py, tests/test_coop_crop_diversity.py (≤4 files + api/__init__.py wiring)
 - WHY: FODECIJAL regenerative scope — higher crop diversity = stronger ecosystem. Easy metric, clear narrative.
+
+### 200. Cooperative annual report aggregate
+- NEW: GET /api/cooperatives/{coop_id}/annual-report?year=
+- When: Grant reviewers need a single-page overview of an entire cooperative's year
+- Composes per-farm annual-report (existing #188) across all member farms. Coop-level: total_fields, avg_health_change, total_co2e_sequestered_t, total_treatments_applied, best_farm (by health delta), farms_improved_count/total.
+- Tests: `test_coop_annual_report_basic`, `test_coop_annual_report_year_param`, `test_coop_annual_report_empty_coop`, `test_coop_annual_report_no_data`, `test_coop_annual_report_best_farm`, `test_coop_annual_report_404`
+- Files: models/coop_annual_report.py, services/intelligence/coop_annual_report.py, api/coop_annual_report.py, tests/test_coop_annual_report.py
+- WHY: FODECIJAL narrative — "the entire cooperative improved by X% this year." Aggregates existing per-farm data, no new models needed.
+
+### 201. Cooperative data completeness aggregate
+- NEW: GET /api/cooperatives/{coop_id}/data-completeness
+- When: Grant reviewers ask "is the monitoring data reliable across the cooperative?"
+- Rolls up per-farm data-completeness (existing #159) to coop level. Coop-level overall_completeness_pct, worst_farm, farms_by_grade (A/B/C/D counts).
+- Tests: `test_coop_completeness_basic`, `test_coop_completeness_all_grades`, `test_coop_completeness_worst_farm`, `test_coop_completeness_empty`, `test_coop_completeness_404`
+- Files: models/coop_data_completeness.py, services/intelligence/coop_data_completeness.py, api/coop_data_completeness.py, tests/test_coop_data_completeness.py
+- WHY: FODECIJAL data quality at ecosystem scale — "92% of farms have grade A or B monitoring coverage."
+
+### 202. Cooperative WhatsApp digest
+- NEW: GET /api/cooperatives/{coop_id}/whatsapp-digest
+- When: Cooperative managers need a single WhatsApp-ready summary for their group chat
+- Composes per-farm whatsapp-status (existing #185) into a cooperative digest. Top 3 farms needing attention, overall alert count, one-line health summary in Spanish.
+- Tests: `test_coop_whatsapp_digest_basic`, `test_coop_whatsapp_digest_no_alerts`, `test_coop_whatsapp_digest_spanish`, `test_coop_whatsapp_digest_top3_ordering`, `test_coop_whatsapp_digest_404`
+- Files: models/coop_whatsapp_digest.py, services/intelligence/coop_whatsapp_digest.py, api/coop_whatsapp_digest.py, tests/test_coop_whatsapp_digest.py
+- WHY: FODECIJAL farmer accessibility — cooperative managers get actionable alerts for their entire group in one message.
+
+### 203. Farm treatment ROI analysis
+- NEW: GET /api/farms/{farm_id}/treatment-roi?days=90
+- When: Grant reviewers ask "are treatments cost-effective?"
+- Groups TreatmentRecords by treatment_type, links to health_delta 30-day followup. Computes cost_per_health_point (treatment_cost / health_delta). Best/worst ROI treatment types. Spanish recommendation per treatment.
+- Tests: `test_treatment_roi_basic`, `test_treatment_roi_no_cost_data`, `test_treatment_roi_negative_delta`, `test_treatment_roi_best_worst`, `test_treatment_roi_empty`, `test_treatment_roi_404`
+- Files: models/treatment_roi.py, services/intelligence/treatment_roi.py, api/treatment_roi.py, tests/test_treatment_roi.py
+- WHY: FODECIJAL economic evidence — links spending to outcomes. "Composting delivers 3.2 health points per $100 invested."
+
+### 204. Field pest/disease history summary
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12
+- When: Agronomists need a field's disease track record for diagnosis
+- Aggregates disease-risk-assessment entries by month. Counts per disease type, recurrence flag (same disease 2+ months), most_common_disease, months_disease_free.
+- Tests: `test_disease_history_basic`, `test_disease_history_recurrence`, `test_disease_history_clean_field`, `test_disease_history_months_param`, `test_disease_history_404`
+- Files: models/field_disease_history.py, services/intelligence/field_disease_history.py, api/field_disease_history.py, tests/test_field_disease_history.py
+- WHY: FODECIJAL evidence — "this field had recurring rust in temporal season but zero incidents after composting." Historical patterns inform future treatment plans.
+
+### 205. Cooperative monthly progress snapshot
+- NEW: GET /api/cooperatives/{coop_id}/monthly-progress?months=6
+- When: Grant progress reports need month-over-month cooperative improvement data
+- Per-month: avg_health across all fields, total_treatments, new_observations, regen_score_avg. Month-over-month delta. Overall trend (improving/stable/declining).
+- Tests: `test_monthly_progress_basic`, `test_monthly_progress_trend_improving`, `test_monthly_progress_trend_declining`, `test_monthly_progress_empty_months`, `test_monthly_progress_404`
+- Files: models/coop_monthly_progress.py, services/intelligence/coop_monthly_progress.py, api/coop_monthly_progress.py, tests/test_coop_monthly_progress.py
+- WHY: FODECIJAL grant reporting — "the cooperative has improved 12% month-over-month for 4 consecutive months."
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
