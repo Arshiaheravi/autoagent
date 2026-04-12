@@ -965,3 +965,9 @@ DONE: #208 Cooperative FODECIJAL evidence pack at GET /api/cooperatives/{coop_id
 IMPACT: FODECIJAL grant submission — reviewers get a single endpoint for a whole-cooperative narrative. Replaces 6 separate calls with one. Strongest demo endpoint for the May 14 deadline.
 FILES: src/cultivos/models/coop_evidence_pack.py, src/cultivos/services/intelligence/coop_evidence_pack.py, src/cultivos/api/coop_evidence_pack.py, src/cultivos/api/__init__.py, tests/test_coop_evidence_pack.py
 TESTS: 3308 → 3313 (5 new)
+
+## 2026-04-12 09:56 — SESSION #378 — WORK
+DONE: #212 field NDVI-health correlation at GET /api/farms/{farm_id}/fields/{field_id}/ndvi-health-correlation?days=90. Pearson r over HealthScore.ndvi_mean vs HealthScore.score window. Strength tiers strong/moderate/weak/none; insufficient_data when <5 valid pairs; skips null ndvi_mean rows. Spanish interpretation per tier.
+IMPACT: FODECIJAL Cerebro evidence — quantifies whether NDVI is a trustworthy health proxy per-field. Lets reviewers see "this field: r=0.94 strong, NDVI is reliable" vs "r=0.12 none, need other sensors" as concrete per-field model confidence.
+FILES: src/cultivos/api/ndvi_health_correlation.py, src/cultivos/services/intelligence/ndvi_health_correlation.py, src/cultivos/models/ndvi_health_correlation.py, tests/test_ndvi_health_correlation.py, src/cultivos/api/__init__.py
+TESTS: 3325 → 3334 (+9). Commit 9f2eb3b.

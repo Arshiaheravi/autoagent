@@ -6080,7 +6080,7 @@
     "date": "2026-04-12",
     "time": "02:15",
     "type": "work",
-    "summary": "Field pest/disease history aggregate (#204) — ghost commit backfilled. GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12 buckets WeatherRecord/NDVIResult/SoilAnalysis triggers into monthly canonical disease counts with recurrence detection.",
+    "summary": "Field pest/disease history aggregate (#204) \u2014 ghost commit backfilled. GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12 buckets WeatherRecord/NDVIResult/SoilAnalysis triggers into monthly canonical disease counts with recurrence detection.",
     "files": [
       "src/cultivos/api/__init__.py",
       "src/cultivos/api/field_disease_history.py",
@@ -6105,7 +6105,7 @@
     "date": "2026-04-12",
     "time": "03:00",
     "type": "work",
-    "summary": "Cooperative monthly progress snapshot (#205) — grant reviewers can see month-over-month cooperative improvement at a glance. Aggregates health scores, treatments, and farmer observations by month across every member farm.",
+    "summary": "Cooperative monthly progress snapshot (#205) \u2014 grant reviewers can see month-over-month cooperative improvement at a glance. Aggregates health scores, treatments, and farmer observations by month across every member farm.",
     "files": [
       "src/cultivos/api/__init__.py",
       "src/cultivos/api/coop_monthly_progress.py",
@@ -6130,7 +6130,7 @@
     "date": "2026-04-12",
     "time": "02:55",
     "type": "work",
-    "summary": "Field intervention effectiveness score (#206) — per-treatment HealthScore baseline/followup classification (effective/neutral/counterproductive) with best/worst attribution at field granularity. FODECIJAL direct treatment-outcome evidence. Ghost commit 2585605 by crashed #369; backfilled by session #371.",
+    "summary": "Field intervention effectiveness score (#206) \u2014 per-treatment HealthScore baseline/followup classification (effective/neutral/counterproductive) with best/worst attribution at field granularity. FODECIJAL direct treatment-outcome evidence. Ghost commit 2585605 by crashed #369; backfilled by session #371.",
     "files": [
       "src/cultivos/api/__init__.py",
       "src/cultivos/api/field_intervention_effectiveness.py",
@@ -6148,6 +6148,31 @@
       "checks": 0,
       "failures": 0,
       "notes": "backend-only intelligence endpoint (ghost backfill)"
+    }
+  },
+  {
+    "session": 378,
+    "date": "2026-04-12",
+    "time": "09:56",
+    "type": "work",
+    "summary": "Added a NDVI-vs-health correlation endpoint so farmers and FODECIJAL reviewers can see, per field, whether NDVI is actually tracking crop health \u2014 strong correlation means NDVI alone is trustworthy; weak means the field needs other sensors.",
+    "files": [
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/api/ndvi_health_correlation.py",
+      "src/cultivos/models/ndvi_health_correlation.py",
+      "src/cultivos/services/intelligence/ndvi_health_correlation.py",
+      "tests/test_ndvi_health_correlation.py"
+    ],
+    "tests": {
+      "before": 3325,
+      "after": 3334,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only intelligence endpoint"
     }
   }
 ]
