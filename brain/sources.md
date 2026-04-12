@@ -618,3 +618,18 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "site:github.com anthropics skills new commits April 2026" — searched 2026-04-11
 - "arxiv 2604 autonomous agent tool use efficiency guarded actions confidence gating 2026" — searched 2026-04-11
 - "FODECIJAL COECYTJAL 2026 resultados convocatoria innovacion tecnologica Jalisco abril" — searched 2026-04-11
+
+## Session #328 Sources — 2026-04-11
+
+- https://arxiv.org/abs/2512.09108 — ARTEMIS: Evolving Excellence / automated LLM agent optimization — read 2026-04-11 — implemented (quantitative signal extraction rule added to meta/PROMPT.md STEP 1; joint-optimization principle informs backlog spec tightening)
+- https://arxiv.org/html/2604.00917 — Investigating Autonomous Agent Contributions in the Wild (GitHub activity patterns) — read 2026-04-11 — implemented (code churn monitor + >60% re-modification trigger added to meta/PROMPT.md STEP 1)
+- https://arxiv.org/pdf/2508.00083 — Survey on Code Generation with LLM-based Agents — read 2026-04-11 — implemented (spec failures 41.8% dominance rule elevated in PROMPT.md; tightens ARCH DECISION priority)
+- https://www.croplife.com/management/sustainability/advancing-eco-agriculture-launches-first-ai-chatbot-for-regenerative-agronomy/ — FieldLark regenerative AI chatbot — read 2026-04-11 — implemented (added to knowledge.md competitor intel, differentiator gap analysis)
+- https://bisresearchreports.medium.com/darli-the-chatbot-transforming-smart-farming-with-ai-to-support-small-scale-farmers-1a59a01a98cd — Darli multi-language chatbot — read 2026-04-11 — implemented (added to knowledge.md competitor intel)
+
+## Session #328 Search Terms — 2026-04-11
+
+- "autonomous LLM coding agent reliability patterns arxiv April 2026" — searched 2026-04-11
+- "Claude Code skills new release April 2026 github" — searched 2026-04-11
+- "LLM agent context engineering self-improvement prompt optimization April 2026" — searched 2026-04-11
+- "FastAPI regenerative agriculture soil health platform WhatsApp chatbot 2026" — searched 2026-04-11

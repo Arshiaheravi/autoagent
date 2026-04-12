@@ -26,6 +26,10 @@ Look for:
 - Steps that wasted the most turns
 - Anything that happened more than once (repeated = systemic)
 
+**Quantitative signal extraction** (arxiv 2512.09108 ARTEMIS): Don't just narrate failures — extract numbers. For the last 5 sessions count: (a) ghost recoveries, (b) tests-run-before-commit vs not, (c) average tool calls per committed task, (d) repeated grep/read of the same file. A trend you can NUMBER is a trend you can fix; a trend you can only describe is noise.
+
+**Code churn monitor** (arxiv 2604.00917 Agents in the Wild): Run `git -C <project> log --since="7 days ago" --pretty=format:"%h %s" | head -20`, then `git -C <project> diff --stat HEAD~20 HEAD` on the features the agent shipped. If >60% of agent-committed files have been re-modified within 7 days, agent spec specificity is too low — tighten the backlog template (add explicit return shape, key names, edge cases) before next WORK session. Agent code that survives = good specs; agent code that gets rewritten = missing specs.
+
 ## STEP 2 — DIAGNOSE
 For each failure pattern, ask:
 - Is there a rule missing from `autoagent/PROMPT.md`?

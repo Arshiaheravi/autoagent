@@ -525,3 +525,27 @@ What: Linked SERF error recoverability classification (retryable vs terminal) wi
 Where: autoagent/PROMPT.md (Step 1.5 — Classify recoverability)
 Source: MCE synthesis — SERF (arxiv 2603.13417) + ERR (arxiv 2601.22352) → recoverability classification determines retry budget, not just retry/don't-retry binary
 Expected impact: More precise retry budgeting. RETRYABLE errors no longer get unbounded retries (capped at 2 with geometric decay reasoning). TERMINAL errors no longer waste even 1 retry attempt.
+
+## Specification failure dominance rule — implemented 2026-04-11 (session #328)
+What: Added rule to PROMPT.md spec-formula section noting that 41.8% of autonomous coding agent failures are specification failures (wrong understanding of what to build). Elevates ARCH DECISION + literal-value tests from "nice to have" to #1 failure-prevention lever.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE section, after spec formula alignment rule)
+Source: arxiv 2508.00083 — Survey on Code Generation with LLM-based Agents (306 practitioner study)
+Expected impact: Reduces the single largest failure class. Forces agent to copy backlog spec verbatim + extract literal assertions BEFORE coding, not after spec drift.
+
+## Quantitative signal extraction for META sessions — implemented 2026-04-11 (session #328)
+What: META sessions now extract NUMBERS from activity_log, not just narrative (count of ghost recoveries, tests-run-before-commit ratio, tool calls per task, repeated file reads). A trend you can number is a trend you can fix.
+Where: autoagent/meta/PROMPT.md (STEP 1)
+Source: ARTEMIS (arxiv 2512.09108) — execution log signal extraction principle
+Expected impact: META diagnosis moves from subjective ("repeated failures") to measurable thresholds. Future sessions can compare session N against session N-5 quantitatively.
+
+## Code churn monitor for META sessions — implemented 2026-04-11 (session #328)
+What: META sessions run `git log --since=7days` + `diff --stat HEAD~20 HEAD` on agent commits. If >60% of agent-committed files have been re-modified within 7 days, spec specificity is too low → tighten backlog task template (return shape, key names, edge cases) before next WORK session.
+Where: autoagent/meta/PROMPT.md (STEP 1)
+Source: Investigating Autonomous Agent Contributions in the Wild (arxiv 2604.00917) — agent survival rate < human baseline at 3 days, >60% churn = reassess prompts
+Expected impact: Detects the "agent writes code nobody keeps" failure mode early, turns it into a backlog quality signal.
+
+## Regenerative chatbot competitor update — implemented 2026-04-11 (session #328)
+What: Added FieldLark (Advancing Eco Agriculture, 19 years of soil-biology data, regenerative-first AI) and Darli (multi-language small-farmer chatbot) to competitor intelligence section. Refined cultivOS differentiator claim: Jalisco-specific TEK + sensor validation is the unique edge, not generic "regenerative AI chatbot".
+Where: autoagent/memory/knowledge.md (Competitor Intelligence section)
+Source: CropLife (FieldLark announcement 2026), BIS Research (Darli profile)
+Expected impact: Audit sessions review recommendations against "what would FieldLark/Darli also ship?" — forces TEK-sensor fusion and Jalisco specificity into feature design instead of generic organic advice.

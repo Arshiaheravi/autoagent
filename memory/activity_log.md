@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #328 — BRAIN
+RESEARCHED: autonomous LLM agent reliability (arxiv April 2026), Claude Code April 2026 releases, agentic context engineering / prompt optimization, FastAPI + regenerative ag WhatsApp chatbots. 4 parallel web searches + 2 deep arxiv fetches.
+DOWNLOADED: None (no new SKILL.md files found — surveyed repos already tracked in sources.md).
+IMPLEMENTED: (1) Specification failure dominance rule — 41.8% of agent failures are spec failures (arxiv 2508.00083); elevated ARCH DECISION + literal-value tests in PROMPT.md. (2) Quantitative signal extraction for META sessions — extract numbers from activity_log, not narrative (arxiv 2512.09108 ARTEMIS). (3) Code churn monitor for META — git log+diff HEAD~20 check; >60% re-modification = tighten backlog specs (arxiv 2604.00917). (4) FieldLark + Darli competitor intel added to knowledge.md with Jalisco-TEK differentiator refinement.
+BACKLOGGED: None — existing backlog (#188, #189) remains autonomous-ready.
+SOURCES: 5 new sources + 4 new search terms logged in brain/sources.md. 4 new technique entries in brain/techniques.md.
+PATTERN NOTED: Recent WORK sessions (#318-327) show heavy ghost-recovery overhead but no spec-failure incidents → current spec-rigor rules are working; the churn monitor (new) will validate this quantitatively next META session.
+
 ## 2026-04-11 — SESSION #327 — WORK
 DONE: Built #184 cooperative disease outbreak risk aggregate — GET /api/cooperatives/{coop_id}/outbreak-risk. Composes compute_disease_risk_assessment per field across all member farms. Aggregates total_high/medium/low_risk_fields, top_risk_crop (Counter most_common across high+medium), affected_farms_count (>=medium), overall_risk_level (high if any high, else medium if any medium, else low). Per-farm detail breakdown. 9 tests, commit 8aeb07f.
 IMPACT: FODECIJAL ecosystem-scale intelligence — "3 fields across 2 farms have high disease risk this week." Cooperative-level disease monitoring for grant demo.

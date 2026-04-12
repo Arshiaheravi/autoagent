@@ -362,6 +362,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 **Market validation**: Regen ag 15.97% CAGR → $5.77B by 2034. Mexico VC surpassed Brazil ($437M, +85% YoY). Regen4Gen confirms "locally-relevant content is the constraining gap." 
 **Funding targets**: Yield Lab LATAM Ignition Fund, Regenera Ventures (Mexico-focused).
 **New competitors (2026-04)**: Puna Bio (Argentina, extremophile microorganisms from Andes, +15% yield boost), FJDynamics/RH TECH (Mexico, smart farming hardware partnership). Heifer International "Milpa for Life" in Yucatán supports Indigenous smallholder farmers — potential partnership reference for FODECIJAL narrative on ancestral knowledge preservation.
+**FieldLark** (Advancing Eco Agriculture, 2026): regenerative-first AI agronomy chatbot trained on 19 years of field-proven biology/soil-health data. **Darli** (BIS Research, 2026): multi-language AI chatbot for small-scale farmers, personalized regenerative guidance. Both are direct WhatsApp/voice competitors — cultivOS differentiator remains Jalisco-specific TEK integration + sensor validation (FODECIJAL alignment score). (Source: BRAIN session #328)
 
 ## Ancestral Knowledge — Maya Milpa System
 
