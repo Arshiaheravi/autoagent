@@ -1,5 +1,11 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #366 — NO-OP (concurrent-wake exit)
+NO-OP: Woke into current_task.md #205 with orphan files untracked (models/coop_monthly_progress.py, tests/test_coop_monthly_progress.py) matching the task. Started orphan-adoption path: read test file, read model, ran isolated pytest — came back 5/5 GREEN. Re-checked git status and found api/coop_monthly_progress.py + services/intelligence/coop_monthly_progress.py + api/__init__.py ALREADY tracked; git log showed 7efd0e6 already pushed by winning session #365. Ran full suite as non-regression confirmation (3308 passed, 341s, clean). All log surfaces (activity_log, knowledge.md test table, knowledge.md reflexion, done.md, sessions.json, NORTH_STAR, backlog, current_task.md, active_claims) had already been backfilled by #365. Per concurrent-wake exit rule: no second task picked, no new code, brief log + exit.
+WINNING SESSION: #365 (commit 7efd0e6)
+FILES TOUCHED: none (all surfaces already current)
+NOTE: Session number bumped from nominal next to #366 via collision rule — max(#365 in activity_log, META #364) + 1 = #366.
+
 ## 2026-04-12 — SESSION #365 — WORK
 DONE: #205 Cooperative monthly progress snapshot at GET /api/cooperatives/{coop_id}/monthly-progress?months=6 (1-24). Standalone router (api/coop_monthly_progress.py) aggregates HealthScore + TreatmentRecord + FarmerObservation across all member-farm fields by YYYY-MM over last N months. Per-month: avg_health, total_treatments, new_observations, regen_score_avg (organic_pct*0.6 + avg_health*0.4 — matches regen_trajectory.py formula), mom_delta (regen delta vs prior month, 0.0 for first). overall_trend via last-half vs first-half regen avg with ±5.0 threshold (improving/declining/stable). Empty coop + no-data both return stable + []. 5 TDD tests (basic 2-month, improving 6-month, declining 6-month, empty_months, 404). Red → green → commit → full suite.
 IMPACT: FODECIJAL grant-reporting endpoint — reviewers can point at "cooperative avg regen improved X points month-over-month for N consecutive months" without having to run a narrative by hand. Closes the per-cooperative temporal-progress story that fodecijal-readiness lacked.
