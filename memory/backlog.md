@@ -189,6 +189,7 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 - EXTEND: src/cultivos/db/seeds.py seed_crop_varieties() — append 8 Jalisco-specific landrace varieties: Maíz Cónico Norteño, Maíz Tabloncillo, Frijol Garbancillo, Frijol Mayocoba, Chile Manzano, Chile de Árbol Yahualica, Tomate Riñón, Calabaza Pipiana
 - Each: variety_name, region, altitude_range_m (tuple), water_needs_mm, days_to_maturity, key_diseases (list), notes_es
 - Test: tests/test_crop_variety_seeds_extended.py — count for each crop, schema fields present, altitude tuple valid
+- **MANDATORY consumer-endpoint regression check before commit** (BUG-A1 prevention): also run `pytest tests/test_crop_variety_search.py tests/test_knowledge*.py -q` before staging — any test reading CropVariety rows must stay green. If a Pydantic response model 500s on the new rows, fix the model (e.g. coerce None→[] for list/dict fields) BEFORE commit. Source: #216 broke /api/knowledge/ancestral with the same pattern; caught 2 sessions later.
 - Files: src/cultivos/db/seeds.py, tests/test_crop_variety_seeds_extended.py
 - WHY: Hyperlocal crop knowledge that generic AI models lack. FODECIJAL differentiator. ZERO router edits.
 
