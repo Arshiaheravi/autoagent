@@ -170,12 +170,7 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 
 All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py), seed extensions in db/seeds.py, or extensions of existing routers. Meets META #382 quota (≥2 of top-5).
 
-### 222. Frontend /roi-tratamientos for treatment ROI (#203)
-- NEW: frontend/roi-tratamientos.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/treatment-roi?days=90
-- Display: farm selector → KPI strip (best_roi_treatment, worst_roi_treatment, recommendation pill) → table of treatments with cost_per_health_point, health_delta, positive_followup_count columns. Tier the recommendation pill Spanish (excelente/buena/cuestionable/sin mejora) into 4 colors.
-- Tests: 10 (route 200, HTML containers, Spanish labels, Chart.js NOT required — pure table, JS wires fetchJSON → table rows, farm selector id, calls /treatment-roi endpoint, recommendation pill class logic, empty-farm graceful)
-- WHY: FODECIJAL evidence of cost-effectiveness — grant reviewers see "which treatments actually paid for themselves". Router-disjoint mirror of #214/#215.
+- #222 completed (session #405 ghost backfill): Frontend page /roi-tratamientos for treatment ROI (#203). Standalone FileResponse route in app.py — router-disjoint. Farm selector → KPI strip (best/worst ROI + recommendation pill) → treatments table with cost_per_health_point + 4-tier Spanish recommendation pill (excelente/buena/cuestionable/sin-mejora). 10 tests, 3439→3449, commit 3aea817.
 
 ### 223. Frontend /hitos-regenerativos for farm regen milestones (#210)
 - NEW: frontend/hitos-regenerativos.html + .js + FileResponse route in src/cultivos/app.py

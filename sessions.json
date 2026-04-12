@@ -6351,5 +6351,16 @@
       "failures": 0,
       "notes": "pure service refactor"
     }
+  },
+  {
+    "session": 405,
+    "date": "2026-04-12",
+    "time": "22:23",
+    "type": "work",
+    "summary": "Built a treatment-ROI page so farmers and grant reviewers can see which organic treatments paid for themselves per peso, with a color-coded recommendation pill (excelente/buena/cuestionable/sin-mejora) for each treatment type — ghost-backfilled after a prior session crashed mid-log.",
+    "files": ["frontend/roi-tratamientos.html", "frontend/roi-tratamientos.js", "src/cultivos/app.py", "tests/test_roi_tratamientos_page.py"],
+    "tests": {"before": 3439, "after": 3449, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Ghost-commit backfill — frontend already shipped in commit 3aea817 by prior session shell; Playwright check not re-run (tests passed on isolated route)"},
+    "notes": "Ghost-commit backfill of 3aea817. Prior session committed but crashed before logging; #405 verified by re-running isolated test (10/10 green) then backfilled all log surfaces."
   }
 ]
