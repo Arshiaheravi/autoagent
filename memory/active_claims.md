@@ -25,3 +25,4 @@ Stale-claim pruning protocol (DEEP/META sessions):
 
 ## Pruned
 - 2026-04-12 SESSION #363 pruned: "SESSION #362 | TASK #204" — reason: committed (35c8dd1, ghost commit by prior crashed session; backfilled by #363).
+- 2026-04-12 SESSION #368 pruned: "SESSION #366 | TASK #208" — reason: crashed (orphan files untracked; adopted and shipped as commit 88f4fde).

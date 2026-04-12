@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #368 — WORK (orphan adoption)
+DONE: #208 Cooperative FODECIJAL evidence pack at GET /api/cooperatives/{coop_id}/evidence-pack. Orphan adoption — prior crashed session (#366 nominal) left models/services/api/tests untracked with api/__init__.py unstaged. Read-verify-test-commit path: read 3 files confirmed spec match (6-service composition: fodecijal_readiness + portfolio_health + coop_carbon_summary + outbreak_risk + regen_adoption + coop_crop_diversity), ran isolated pytest 5/5 GREEN in 1.38s, committed + pushed BEFORE full-suite non-regression (orphan commit-order rule). Full suite 3313 passed in 336s clean.
+IMPACT: FODECIJAL grant narrative endpoint — reviewers get one-call rollup replacing 6 separate endpoint calls. Strength/weakness auto-identified from 3 normalized-0-100 pillars (readiness, portfolio_health, regen_adoption) with Spanish evidence strings. Strongest possible demo endpoint for May 14 deadline.
+FILES: src/cultivos/api/coop_evidence_pack.py, src/cultivos/services/intelligence/coop_evidence_pack.py, src/cultivos/models/coop_evidence_pack.py, tests/test_coop_evidence_pack.py, src/cultivos/api/__init__.py
+TESTS: 3308 → 3313 total (+5)
+COMMIT: 88f4fde
+NOTE: Session number bumped from nominal via collision rule — max(#367 BRAIN in log top, #366 in active_claims) + 1 = #368. Orphan-commit-order rule held: isolated test → commit+push (<30s) → full suite in that order. active_claims #366 entry pruned after commit.
+
 ## 2026-04-12 — SESSION #367 — BRAIN
 RESEARCHED: 3 web searches — (1) "autonomous coding agent concurrent session coordination lease protocol 2026 arxiv" surfaced CodeCRDT (2510.18893), Agent Contracts (2601.08815), Self-Organizing MAS (2603.25928); (2) "LLM agent orphan work recovery resume crashed session pattern 2026" — recycled MAST content + shared memory layer articles; (3) "FastAPI regenerative agriculture multi-tenant 2026 patterns scaling" — no new actionable content (cultivOS is single-tenant).
 DOWNLOADED: None. Anthropic/skills re-checked — 17 skills, frontend-design is the only non-duplicate since last scan, not agriculture-relevant.
@@ -883,3 +891,9 @@ FILES: src/cultivos/api/__init__.py, src/cultivos/api/field_calendar.py, src/cul
 DONE: No work completed — concurrent-wake exit. Woke into idle current_task.md, saw SESSION #362 already claimed #204 in active_claims.md, pivoted to #205 (disjoint task files), then session #362 overwrote current_task.md with their #204 plan while I was prepping. Both sessions needed api/__init__.py router wiring — hot-file collision. Applied concurrent-wake exit rule (PROMPT.md): removed my claim, stopped before any file edits. #205 remains in backlog for next session.
 IMPACT: Avoided a router-registration race on api/__init__.py — the exact failure mode documented in sessions #337-#340 and #355.
 FILES: autoagent/memory/active_claims.md (removed #363 entry), autoagent/memory/activity_log.md
+
+## 2026-04-12 15:45 — SESSION #366 — WORK
+DONE: #208 Cooperative FODECIJAL evidence pack at GET /api/cooperatives/{coop_id}/evidence-pack. Pure composition — 6 existing services (fodecijal_readiness + portfolio_health + carbon_summary + outbreak_risk + regen_adoption + coop_crop_diversity) rolled into one grant-ready endpoint. Strength/weakness selected from 3 normalized 0-100 pillars (readiness, portfolio_health_avg, regen_adoption). Zero new ORM. 5 tests using monkeypatched composition, 3308→3313 total, commit 88f4fde.
+IMPACT: FODECIJAL grant submission — reviewers get a single endpoint for a whole-cooperative narrative. Replaces 6 separate calls with one. Strongest demo endpoint for the May 14 deadline.
+FILES: src/cultivos/models/coop_evidence_pack.py, src/cultivos/services/intelligence/coop_evidence_pack.py, src/cultivos/api/coop_evidence_pack.py, src/cultivos/api/__init__.py, tests/test_coop_evidence_pack.py
+TESTS: 3308 → 3313 (5 new)

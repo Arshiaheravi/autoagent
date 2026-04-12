@@ -148,14 +148,7 @@
 - Files: models/tek_adoption.py (+ ORM in db/models.py), services/intelligence/tek_adoption.py, api/tek_adoption.py, tests/test_tek_adoption.py
 - WHY: FODECIJAL TEK pillar — currently TEK data flows FROM AncestralMethod seeds TO fields but there's no record of which farmers have actually adopted which practices. Closes the feedback loop.
 
-### 208. Cooperative FODECIJAL evidence pack
-- NEW: GET /api/cooperatives/{coop_id}/evidence-pack
-- Composes 6 existing services into one grant-ready rollup: fodecijal_readiness (#186) + portfolio_health (#144) + carbon_summary (#179) + outbreak_risk (#184) + regen_adoption (#176) + crop_diversity (#199).
-- Returns: `{coop_id, cooperative_name, readiness_score, portfolio_health_avg, total_co2e_sequestered_t, outbreak_risk_level, regen_adoption_pct, shannon_diversity_index, top_strength_es, top_weakness_es, generated_at}`. top_strength/weakness identified by highest/lowest pillar score.
-- Standalone router. Zero new ORM models — pure composition.
-- Tests: `test_evidence_pack_basic`, `test_evidence_pack_strength_identified`, `test_evidence_pack_weakness_identified`, `test_evidence_pack_empty_coop`, `test_evidence_pack_404`
-- Files: models/coop_evidence_pack.py, services/intelligence/coop_evidence_pack.py, api/coop_evidence_pack.py, tests/test_coop_evidence_pack.py
-- WHY: FODECIJAL grant submission — reviewers get a single endpoint they can hit for a whole-cooperative narrative. Replaces 6 separate calls with one. The strongest possible demo endpoint for the May 14 deadline.
+- #208 completed (session #368 orphan adoption): Cooperative FODECIJAL evidence pack at GET /api/cooperatives/{coop_id}/evidence-pack. Standalone router composing 6 services (fodecijal_readiness + portfolio_health + carbon_summary + outbreak_risk + regen_adoption + coop_crop_diversity). Strength/weakness selected from 3 normalized 0-100 pillars. 5 monkeypatch tests, 3308→3313 total, commit 88f4fde.
 
 ### 209. Field weather alert history trend
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/weather-alert-history?days=90
