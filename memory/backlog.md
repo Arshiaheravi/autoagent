@@ -89,13 +89,45 @@
 
 - #181 completed (session #319): Fertilizer recommendation for field stress at POST /api/intel/fertilizer-for-stress. Stress composite → top 3 organic fertilizers with why_now_es + application_es. Returns message_es when stress=none/low. 9 tests, commit e63de51.
 
-### 182. Farmer observation log
-- NEW: POST/GET /api/farms/{farm_id}/fields/{field_id}/observations
-- POST body: {observation_es, observation_type: problem|success|neutral, crop_stage?}. ORM: FarmerObservation (text, type, crop_stage, timestamp). GET: paginated list, optional type filter.
-- Tests: POST creates; GET lists all; GET filter by type; 404 on unknown field; invalid type → 422
-- WHY: Captures farmer ground-truth observations — completes the data loop (drone + sensor + farmer eyes). Required for WhatsApp integration.
+- #182 completed (session #323): Farmer observation log at POST/GET /api/farms/.../fields/.../observations. FarmerObservation ORM. Type filter + newest-first pagination. 10 tests, commit 0c12051.
 
 - #183 completed (session #322): Active alert summary at GET /api/farms/{farm_id}/active-alerts-summary. Composes weather alerts + disease risk + water stress per field. critical_count, high_count, top_action_es, next_check_date, safe. 9 tests, commit f8e2f0a.
+
+---
+
+## New Tasks — FODECIJAL Sprint Continuation (deadline May 14, 2026)
+
+### 184. Cooperative disease outbreak risk aggregate
+- NEW: GET /api/cooperatives/{coop_id}/outbreak-risk
+- For each member farm, run compute_disease_risk_assessment per field. Aggregate: total_high_risk_fields, total_medium_risk_fields, top_risk_crop (most affected crop type), affected_farms_count, overall_risk_level (high/medium/low).
+- Tests: cooperative with 2 farms + disease data → correct counts; no sensor data → overall_risk_level=low; 404
+- WHY: FODECIJAL ecosystem-scale monitoring — "3 fields across 2 farms have high disease risk this week." Shows cooperative-level intelligence.
+
+- #185 completed (session #323): WhatsApp-ready farm status at GET /api/farms/{farm_id}/whatsapp-status. 3-line Spanish message composing active alerts. 9 tests, commit 6bfae9a.
+
+### 186. Cooperative FODECIJAL readiness score
+- NEW: GET /api/cooperatives/{coop_id}/fodecijal-readiness
+- Aggregate 5 sub-scores across all member farms: data_completeness_avg (from data-completeness), regen_score_avg (from regen-adoption), tek_alignment_avg (from tek-alignment per field), sensor_freshness_score (days since last reading), treatment_effectiveness_avg (from treatment-impact). overall_score = weighted avg. Returns per-sub-score + evidence bullets.
+- Tests: cooperative with all data → high score; no data → graceful zeros; weights sum to 1.0; 404
+- WHY: Most direct FODECIJAL value — grant reviewers see single composite score + evidence for each pillar.
+
+### 187. Field 30-day health prediction
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/health-prediction
+- Given last 60 days HealthScores → fit linear trend → project score at +30 days. Confidence: "high" if ≥10 data points, "medium" if 5-9, "low" if <5. predicted_score clamped 0-100. trend_direction: improving/stable/declining. risk_flag: True if predicted < 40.
+- Tests: 10 ascending scores → predicted > current; declining trend → risk_flag=True; <5 data → confidence=low; 404
+- WHY: FODECIJAL predictive AI — "this field will reach 72% health in 30 days if current trend continues." Forward-looking intelligence.
+
+### 188. Annual farm performance summary
+- NEW: GET /api/farms/{farm_id}/annual-report?year=
+- Per field: avg/min/max HealthScore, NDVI trend, soil_pH delta, total treatments applied, regen_score (% organic). Farm level: best_field, most_improved_field, total_co2e_sequestered, treatments_applied_total. year defaults to current year.
+- Tests: year with data → all fields populated; no data for year → graceful empty; 404
+- WHY: FODECIJAL longitudinal evidence — "in 2025, Farm X improved health by 23% using 100% organic treatments."
+
+### 189. Organic treatment success rate by crop type
+- NEW: GET /api/knowledge/treatment-success-rates?crop_type=
+- Aggregate TreatmentRecord + 30-day HealthScore followup per (crop_type, problema). Returns: [{crop_type, problema, avg_health_delta, success_rate_pct (% with positive delta), treatment_count}] sorted by success_rate DESC.
+- Tests: crop with positive delta treatments → success_rate > 50%; no treatments → empty list; unknown crop → empty list
+- WHY: FODECIJAL evidence base — "organic compost tea has 87% success rate on maiz fungal issues." Proves the knowledge base works.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)

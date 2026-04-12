@@ -1,5 +1,11 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #323 — WORK
+DONE: (1) Committed autoagent ghost — article distillation + notification filtering (afadea0). (2) Ghost-confirmed #182 (0c12051, 10 tests) + #183 (f8e2f0a, 9 tests). (3) Replenished backlog with 6 new tasks (#184-#189). (4) Built #185 WhatsApp-ready farm status message — GET /api/farms/{farm_id}/whatsapp-status. Composes compute_active_alerts_summary into 3-line Spanish message (farm identity, alert/no-alert, recommended action). 9 tests, commit 6bfae9a.
+IMPACT: #185 FODECIJAL voice-first pillar — "this is what the farmer receives on WhatsApp." Bridges Cerebro intelligence into deliverable format.
+FILES: src/cultivos/models/whatsapp_status.py, src/cultivos/services/intelligence/whatsapp_status.py, tests/test_whatsapp_status.py, src/cultivos/api/farms.py
+TESTS: 3099 → 3108 total (+9)
+
 ## 2026-04-11 — SESSION #322 — WORK
 DONE: Ghost-detected #181 (e63de51) + #182 (0c12051) already committed. Built #183 active alert summary — GET /api/farms/{farm_id}/active-alerts-summary. Composes weather alerts (detect_weather_alerts on latest WeatherRecord) + disease risk (compute_disease_risk_assessment) + water stress (compute_water_stress) per field. Severity mapping: critica/severe → critical; moderada/moderate/medium → high. top_action_es from most urgent signal. next_check_date: +1 day critical, +3 days high, +7 days safe. 9 tests, commit f8e2f0a.
 IMPACT: FODECIJAL demo endpoint — single call showing AI monitoring layer composing all intelligence signals. "Your farm has 2 critical alerts — irrigate immediately." Direct farmer actionability.

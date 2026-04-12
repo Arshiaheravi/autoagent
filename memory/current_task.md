@@ -1,32 +1,17 @@
-# Current Task: #183 — Active alert summary with top action
-Steps: 5 total | 5 remaining
+# Current Task: IDLE
 
-- [x] Step 1: Write failing tests (tests/test_active_alerts_summary.py) — TDD gate (RED)
-- [x] Step 2: Pydantic model (src/cultivos/models/active_alerts_summary.py)
-- [x] Step 3: Service (src/cultivos/services/intelligence/active_alerts_summary.py)
-- [x] Step 4: Wire GET route into src/cultivos/api/farms.py + run tests green
-- [x] Step 5: Commit and update memory
+Session #323 (WORK) complete.
 
-ARCH DECISION: GET /api/farms/{farm_id}/active-alerts-summary
-Composes per-field: detect_weather_alerts(latest WeatherRecord) + compute_disease_risk_assessment + compute_water_stress
-Severity mapping:
-  - weather critica → critical; weather moderada → high
-  - disease risk "high" → critical; "medium" → high
-  - water stress "severe" → critical; "moderate" → high
-top_action_es: from most urgent signal (critical first, then high)
-next_check_date: today + 1 day if critical, + 3 days if high only, + 7 days if safe
-safe: True if critical_count + high_count == 0
+DONE:
+- Committed autoagent ghost: article distillation + notification filtering (afadea0)
+- Ghost-confirmed #182 (0c12051, 10 tests) + #183 (f8e2f0a, 9 tests)
+- Replenished backlog: 6 new tasks (#184-#189)
+- Built #185 WhatsApp-ready farm status message (6bfae9a, 9 tests)
 
-Approach: compose existing service functions (compute_water_stress, compute_disease_risk_assessment, detect_weather_alerts)
+Next session baseline: 3108 tests.
 
-Files to create:
-- src/cultivos/models/active_alerts_summary.py
-- src/cultivos/services/intelligence/active_alerts_summary.py
-- tests/test_active_alerts_summary.py
-
-Files to modify:
-- src/cultivos/api/farms.py
-
-Baseline: 3080 tests (from full suite run 2026-04-11).
-
-NOTE: Ghost-detected: #181 (e63de51) + #182 (0c12051) already committed. Backlog already updated.
+Backlog autonomous tasks remaining: #184, #186, #187, #188, #189
+Top picks by FODECIJAL impact:
+- #186 Cooperative FODECIJAL readiness score (most direct grant value)
+- #184 Cooperative disease outbreak risk (ecosystem monitoring)
+- #187 Field 30-day health prediction (predictive AI)
