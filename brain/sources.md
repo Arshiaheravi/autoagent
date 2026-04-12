@@ -98,6 +98,9 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "arXiv agent memory retrieval augmented generation coding 2026 new" — searched 2026-03-27
 - "disease detection pest identification AI drone crop image classification deep learning 2026" — searched 2026-03-27
 - "claude code CLAUDE.md best practices project instructions optimization 2026" — searched 2026-03-27
+- "autonomous coding agent concurrent session race condition exit strategy 2026 arxiv" — searched 2026-04-12 — surfaced arxiv 2603.05344 OpenDev (write tool serialization), arxiv 2603.25928 self-organizing multi-agent, arxiv 2512.23880 CASCADE — implemented one (concurrent-wake exit rule), CASCADE noted (skill auto-creation; out-of-scope for current harness which already does brain-driven skill addition)
+- "Claude Code agent skills new releases April 2026 github" — searched 2026-04-12 — repos surveyed (alirezarezvani/claude-skills 232+, jeremylongshore/claude-code-plugins-plus-skills 340 plugins / 1367 skills, anthropics/claude-code releases). New /reload-plugins + /agents tabbed layout noted; no agriculture-relevant SKILL.md to download.
+- "FastAPI SQLAlchemy 2.0 async best practices 2026 production" — searched 2026-04-12 — confirmed our existing patterns (selectinload, expire_on_commit=False, pool_pre_ping=True, asyncpg<0.29.0 pin) are still 2026 best practice. No changes needed for cultivOS sync session pattern. Backlogged: "asyncpg pin guard in requirements" if we move to async.
 - "autonomous AI coding agent best practices reliability 2026 arxiv new papers march" — searched 2026-03-27
 - "Claude Code agent skills SKILL.md github new 2026 march april" — searched 2026-03-27
 - "precision agriculture AI drone soil health WhatsApp small farms Mexico Latin America 2026" — searched 2026-03-27

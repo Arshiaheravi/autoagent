@@ -1,5 +1,30 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #356 — BRAIN
+RESEARCHED: 3 web searches — (1) "autonomous coding agent concurrent session race condition exit strategy 2026 arxiv" surfaced arxiv 2603.05344 OpenDev (write-tool serialization), 2603.25928 self-organizing multi-agent, 2512.23880 CASCADE; (2) "Claude Code agent skills new releases April 2026 github" — repo survey (alirezarezvani/claude-skills 232+, jeremylongshore/claude-code-plugins-plus-skills 340/1367, anthropics/claude-code releases for /reload-plugins + /agents tabs); (3) "FastAPI SQLAlchemy 2.0 async best practices 2026 production" — confirmed existing patterns still current.
+DOWNLOADED: None (no new agriculture-relevant SKILL.md surfaced; CASCADE is out-of-scope for current harness).
+IMPLEMENTED:
+  (1) **Concurrent-wake exit rule** — PROMPT.md STEP 3 now requires EXIT (not pivot) when current_task.md was idle on read but has been overwritten by a concurrent session before claim, OR HEAD has gained a commit covering the planned task. current_task.md treated as single-slot; pivoting to a third backlog task while another session is mid-flight on api/__init__.py wiring is a guaranteed collision. Source: session #355 incident (3 sessions raced same idle state, ~5 min wasted) + arxiv 2603.05344 OpenDev write-tool serialization. The dominant new failure class after orphan adoptions per #355's own NOTE.
+META SIGNALS (last 5 sessions: #350 DEEP, #351 META, #353-#355 WORK):
+  - Concurrent races: 3 of 5 (#348/#349, #354/#355, plus the #353/#354/#355 triple wake-race today)
+  - Orphan adoptions / micro-cleanups: 4 of 5 (#353, #347, #344 ghost backfill, #355 was no-op)
+  - Real new feature builds: 1 of 5 (#354 #199 crop diversity)
+  - Backlog runway: 5 tasks (#201-#205) — replenished by META #349, still healthy
+  - Pattern: concurrent launching is now the dominant failure mode rather than ghost crashes (per #355 NOTE) — addressed at the rule level today, but the launcher has no stagger so multi-session wakes will keep occurring. Each one is now cheap (exit) instead of expensive (pivot).
+SKIPPED: CASCADE skill auto-evolution (out-of-scope — BRAIN already serves this role); FastAPI async pool tuning (cultivOS uses sync sessions, no benefit yet); /reload-plugins + /agents tabbed layout (Claude Code feature, not agent-relevant).
+BACKLOGGED: None (the one impactful BRAIN finding became an immediate PROMPT.md edit).
+SOURCES: 3 new entries in brain/sources.md.
+TECHNIQUES: 1 new entry in brain/techniques.md.
+STAGED WORK: cultivOS untouched. autoagent commit only.
+NOTE: Did NOT touch current_task.md (held by another concurrent WORK session for #201 per #355 race). Did NOT run cultivOS pytest (BRAIN session). Did NOT delegate to subagents (3 web searches + 1 PROMPT.md edit fits in main context).
+
+## 2026-04-12 — SESSION #355 — WORK
+DONE: #200 Cooperative annual report aggregate — GET /api/cooperatives/{coop_id}/annual-report?year=. Standalone router composes per-farm compute_annual_report across coop members. Coop-level: total_farms, total_fields, avg_health_change (mean of per-farm health_delta), total_co2e_sequestered_t, total_treatments_applied, best_farm by health_delta, farms_improved_count. year defaults to current. Empty coop → all zeros + best_farm None. 404 unknown coop. 6 TDD tests, isolated green 6/6, full suite 3275 → 3281 (+6).
+IMPACT: FODECIJAL grant-narrative endpoint — reviewers get a single-page cooperative-year overview ("avg +20 health pts across 2 farms, both improved, best farm Mejor +50") composed entirely from existing per-farm intelligence with zero new ORM models.
+FILES: src/cultivos/api/coop_annual_report.py, src/cultivos/services/intelligence/coop_annual_report.py, src/cultivos/models/coop_annual_report.py, tests/test_coop_annual_report.py, src/cultivos/api/__init__.py
+TESTS: 3275 → 3281 total (+6)
+COMMIT: 54e1286
+
 ## 2026-04-12 — SESSION #354 — WORK
 DONE: #199 Cooperative crop diversity score — GET /api/cooperatives/{coop_id}/crop-diversity. Standalone router (api/crop_diversity.py) avoiding hot-file api/cooperatives.py. Service composes Farm + Field via cooperative_id FK. Shannon diversity index H = -sum(p*ln(p)) on hectare-weighted crop proportions (single crop → 0.0). Top 3 crops DESC by total hectares with pct. Per-farm distinct_crops + sorted crop_types list. Fields with zero/None hectares still contribute to distinct-crop counts but are excluded from Shannon/top_crops. 404 on unknown coop. Empty coop → all zeros + empty lists. 6 TDD tests (all 6 in spec), isolated green 6/6, full suite 3269 → 3275 (+6) non-regression verified.
 IMPACT: FODECIJAL regenerative-scope metric — grant reviewers get a quantitative diversity number + top-crop narrative per cooperative ("3 distinct crops, Shannon 0.69, led by maíz 52% + aguacate 29% + frijol 19%"). Higher diversity = stronger ecosystem resilience, directly supports the regenerative-impact pillar without any new ORM columns — pure composition over existing Farm/Field tables.

@@ -4,6 +4,14 @@ Track what was implemented and where, so it's never re-done.
 
 ---
 
+## Concurrent-wake exit rule — implemented 2026-04-12 (BRAIN session #356)
+What: PROMPT.md step 3 now requires an EXIT (not pivot) when current_task.md was idle on read but has been overwritten by another concurrent session before the claim, OR HEAD has gained a commit covering the planned task. current_task.md is treated as a single-slot resource: when N>1 sessions race, only one wins; the others must exit, not pick a third task.
+Where: autoagent/PROMPT.md (STEP 3, immediately after SESSION STOP after commit rule)
+Source: session #355 cultivOS incident (three sessions raced into the same idle state, #355 burned ~5 min before exiting correctly) + arxiv 2603.05344 OpenDev (write tools serialized; only one mutator per shared resource at a time)
+Expected impact: Eliminates the second-most-common waste pattern of the day after orphan sweeps. Saves ~5 min / 25 tool calls per concurrent-race no-op session. The launcher currently has no stagger so multi-session wakes will keep occurring; this rule keeps each one cheap.
+
+---
+
 ## No-substitute rule — implemented 2026-04-12
 What: PROMPT.md existence check now explicitly bans silent substitution of similarly-named alternatives when a grep returns nothing. Fuzzy substitution masquerading as success is classified as a distinct failure mode from a missing grep.
 Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE — Quick existence check section)
