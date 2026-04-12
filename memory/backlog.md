@@ -117,13 +117,7 @@
 
 - #198 completed (session #348 concurrent race): Field crop calendar event log at GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=. Standalone router + service composing HealthScore + TreatmentRecord + FarmerObservation + AncestralMethod (applicable_months overlap + field.crop_type in method.crops) into 12-month timeline with per-month counts, total_events, busiest_month. year defaults to current, 404 farm/field guards. 11 tests, 3258→3269 total, commit fe07968.
 
-### 199. Cooperative crop diversity score
-- NEW: GET /api/cooperatives/{coop_id}/crop-diversity
-- When: Grant reviewers ask "how diverse is this cooperative's agriculture?"
-- Counts distinct crop_types per farm and across the coop. Shannon diversity index on crop distribution. Top 3 crops by hectares.
-- Tests: `test_crop_diversity_single_crop`, `test_crop_diversity_multiple`, `test_crop_diversity_shannon_index`, `test_crop_diversity_top3`, `test_crop_diversity_empty_coop`, `test_crop_diversity_404`
-- Files: models/coop_crop_diversity.py, services/intelligence/coop_crop_diversity.py, api/crop_diversity.py, tests/test_coop_crop_diversity.py (≤4 files + api/__init__.py wiring)
-- WHY: FODECIJAL regenerative scope — higher crop diversity = stronger ecosystem. Easy metric, clear narrative.
+- #199 completed (session #354): Cooperative crop diversity score at GET /api/cooperatives/{coop_id}/crop-diversity. Standalone router — composes Farm + Field ORM via cooperative_id FK. Shannon index H = -sum(p*ln(p)) over hectare proportions; single crop → 0.0. Top 3 crops DESC by total hectares with pct. Per-farm distinct_crops + sorted crop_types list. Empty coop graceful (all zeros). 6 tests, 3269→3275 total, commit 68a6681.
 
 ### 200. Cooperative annual report aggregate
 - NEW: GET /api/cooperatives/{coop_id}/annual-report?year=

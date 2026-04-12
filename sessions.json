@@ -5820,68 +5820,113 @@
       "autoagent/memory/knowledge.md",
       "autoagent/NORTH_STAR.md"
     ],
-    "tests": {"before": 2865, "after": 2865, "status": "skip"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "DEEP session — no code changes"}
+    "tests": {
+      "before": 2865,
+      "after": 2865,
+      "status": "skip"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "DEEP session \u2014 no code changes"
+    }
   },
   {
     "session": 304,
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added crop resilience score endpoint — farmers and grant reviewers can now see a single 0-100 score showing how well a field can withstand climate stress, combining health, soil quality, water stress, and disease risk",
+    "summary": "Added crop resilience score endpoint \u2014 farmers and grant reviewers can now see a single 0-100 score showing how well a field can withstand climate stress, combining health, soil quality, water stress, and disease risk",
     "files": [
       "src/cultivos/models/resilience_score.py",
       "src/cultivos/services/intelligence/resilience_score.py",
       "src/cultivos/api/farms.py",
       "tests/test_resilience_score.py"
     ],
-    "tests": {"before": 2865, "after": 2875, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+    "tests": {
+      "before": 2865,
+      "after": 2875,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only change"
+    }
   },
   {
     "session": 305,
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added seasonal performance benchmark — shows farmers and grant reviewers how each field's health compared this season vs last season, with an overall farm trend of improving, stable, or declining",
+    "summary": "Added seasonal performance benchmark \u2014 shows farmers and grant reviewers how each field's health compared this season vs last season, with an overall farm trend of improving, stable, or declining",
     "files": [
       "src/cultivos/models/seasonal_benchmark.py",
       "src/cultivos/services/intelligence/seasonal_benchmark.py",
       "src/cultivos/api/farms.py",
       "tests/test_seasonal_benchmark.py"
     ],
-    "tests": {"before": 2875, "after": 2882, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+    "tests": {
+      "before": 2875,
+      "after": 2882,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only change"
+    }
   },
   {
     "session": 306,
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added alert frequency analysis — shows which farm fields generate the most alerts, what type dominates, and whether alert volume is increasing or decreasing over the last 6 months",
+    "summary": "Added alert frequency analysis \u2014 shows which farm fields generate the most alerts, what type dominates, and whether alert volume is increasing or decreasing over the last 6 months",
     "files": [
       "src/cultivos/models/alert_frequency.py",
       "src/cultivos/services/intelligence/alert_frequency.py",
       "src/cultivos/api/farms.py",
       "tests/test_alert_frequency.py"
     ],
-    "tests": {"before": 2882, "after": 2891, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+    "tests": {
+      "before": 2882,
+      "after": 2891,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only change"
+    }
   },
   {
     "session": 312,
     "date": "2026-04-11",
     "time": "00:00",
     "type": "work",
-    "summary": "Added field soil health trajectory — shows how soil pH and organic matter change month by month for each field, with trend direction for grant reviewers proving regenerative practices are improving soil health",
+    "summary": "Added field soil health trajectory \u2014 shows how soil pH and organic matter change month by month for each field, with trend direction for grant reviewers proving regenerative practices are improving soil health",
     "files": [
       "src/cultivos/models/soil_trajectory.py",
       "src/cultivos/services/intelligence/soil_trajectory.py",
       "src/cultivos/api/farms.py",
       "tests/test_soil_trajectory.py"
     ],
-    "tests": {"before": 2913, "after": 2942, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+    "tests": {
+      "before": 2913,
+      "after": 2942,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only change"
+    }
   },
   {
     "session": 327,
@@ -5895,8 +5940,17 @@
       "src/cultivos/api/cooperatives.py",
       "tests/test_outbreak_risk.py"
     ],
-    "tests": {"before": 3128, "after": 3137, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+    "tests": {
+      "before": 3128,
+      "after": 3137,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only change"
+    }
   },
   {
     "session": 330,
@@ -5910,22 +5964,90 @@
       "src/cultivos/api/farms.py",
       "tests/test_annual_report.py"
     ],
-    "tests": {"before": 3146, "after": 3161, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+    "tests": {
+      "before": 3146,
+      "after": 3161,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "API-only change"
+    }
   },
   {
     "session": 337,
     "date": "2026-04-11",
     "time": "12:00",
     "type": "work",
-    "summary": "Cooperatives now have a single weekly action plan endpoint that rolls up every member farm's to-do list into one priority-sorted list — farm managers can see the top actions across their entire cooperative in one call.",
+    "summary": "Cooperatives now have a single weekly action plan endpoint that rolls up every member farm's to-do list into one priority-sorted list \u2014 farm managers can see the top actions across their entire cooperative in one call.",
     "files": [
       "src/cultivos/models/coop_action_plan.py",
       "src/cultivos/services/intelligence/coop_action_plan.py",
       "src/cultivos/api/cooperatives.py",
       "tests/test_coop_action_plan.py"
     ],
-    "tests": {"before": 3188, "after": 3198, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend-only aggregate endpoint; ghost orphan adoption from prior crashed session"}
+    "tests": {
+      "before": 3188,
+      "after": 3198,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Backend-only aggregate endpoint; ghost orphan adoption from prior crashed session"
+    }
+  },
+  {
+    "session": 347,
+    "date": "2026-04-12",
+    "time": "00:15",
+    "type": "work",
+    "summary": "Added a per-field crop calendar so farmers and FODECIJAL reviewers can see a 12-month timeline of health checks, treatments, observations, and ancestral TEK practices for any field.",
+    "files": [
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/api/field_calendar.py",
+      "src/cultivos/models/field_calendar.py",
+      "src/cultivos/services/intelligence/field_calendar.py",
+      "tests/test_field_calendar.py"
+    ],
+    "tests": {
+      "before": 3256,
+      "after": 3267,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only endpoint"
+    }
+  },
+  {
+    "session": 354,
+    "date": "2026-04-12",
+    "time": "01:00",
+    "type": "work",
+    "summary": "Added a cooperative crop diversity score so grant reviewers see how many different crops each cooperative grows, with a Shannon index and the top 3 crops by hectares.",
+    "files": [
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/api/crop_diversity.py",
+      "src/cultivos/models/coop_crop_diversity.py",
+      "src/cultivos/services/intelligence/coop_crop_diversity.py",
+      "tests/test_coop_crop_diversity.py"
+    ],
+    "tests": {
+      "before": 3269,
+      "after": 3275,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only cooperative aggregate endpoint"
+    }
   }
 ]
