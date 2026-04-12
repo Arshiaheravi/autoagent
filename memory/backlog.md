@@ -157,12 +157,7 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 
 - #213 completed (session #390): Frontend page /coop-evidencia for cooperative FODECIJAL evidence pack. Standalone FileResponse route in app.py (not api/__init__.py hot file). 5 KPI cards + 3 pillar bars + strength/weakness Spanish + outbreak risk pill, calling /api/cooperatives/{coop_id}/evidence-pack (#208). 14 tests, 3374 total, commit dcf1582.
 
-### 214. Frontend page for /api/cooperatives/{id}/monthly-progress (#205)
-- NEW: frontend/coop-progreso-mensual.html + .js — Chart.js line chart (avg_health + regen_score_avg per month), MoM delta badges, overall_trend pill
-- Calls existing /api/cooperatives/{coop_id}/monthly-progress?months=12
-- Test: tests/test_coop_monthly_progress_page.py — HTML element checks
-- Files: frontend/coop-progreso-mensual.html, frontend/coop-progreso-mensual.js, tests/test_coop_monthly_progress_page.py
-- WHY: Visualizes the longitudinal cooperative-progress endpoint that grant reviewers need for "the entire cooperative is improving" narrative.
+- #214 completed (session #393): Frontend page /coop-progreso-mensual for cooperative monthly progress (#205). Chart.js line chart (avg_health + regen_score_avg per month), MoM delta table with up/down/flat badges, Spanish improving/stable/declining trend pill. Standalone FileResponse route in app.py — router-disjoint. 14 tests, commit 7c88dc0.
 
 ### 215. Frontend page for /api/farms/{id}/fields/{id}/disease-history (#204)
 - NEW: frontend/historial-enfermedades.html + .js — farm + field selector, 12-month disease bar chart (Chart.js), recurring_diseases list, months_disease_free counter

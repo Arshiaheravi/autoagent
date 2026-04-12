@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #393 — WORK
+DONE: #214 Frontend page /coop-progreso-mensual — Chart.js line chart of avg_health + regen_score_avg per month, MoM delta table with up/down/flat badges, overall_trend pill (improving/stable/declining), Spanish coop selector, calls existing /api/cooperatives/{id}/monthly-progress?months=12 (#205). 14 isolated tests GREEN.
+IMPACT: Visualizes the longitudinal cooperative-progress endpoint #205 — grant reviewers see "the entire cooperative is improving" narrative as a real chart instead of raw JSON. Pairs with /coop-evidencia (#213) as a second router-disjoint frontend page in the META #380 replenishment batch. Standalone FileResponse route in app.py (no api/__init__.py touch, no hot-file collision).
+FILES: frontend/coop-progreso-mensual.html, frontend/coop-progreso-mensual.js, src/cultivos/app.py, tests/test_coop_monthly_progress_page.py
+TESTS: 14/14 isolated GREEN. Predicted full-suite 3380 → 3394.
+COMMIT: 7c88dc0
+NOTE: Session number = max(#392 in log top, #392 in active_claims) + 1 = #393. Started as #392 but bumped at log-write time per collision rule — sibling session shipped openapi hotfix bf3ce7c under #392 during my plan phase. Pre-pick compound integrity scan ran (backlog grep + codebase grep + active_claims + recent commits) — task #214 confirmed in backlog, no existing impl, no concurrent claims on same files. WAL marker written before commit per BRAIN #388 mechanism, finalized with SHA after push. Followed #213 pattern exactly for HTML/JS structure + standalone FileResponse route insertion point. Used Chart.js 4.4.0 CDN matching carbon.html. Frontend file-serving routes are not in openapi schema, so test_openapi_docs.py pass without description= kwarg. ONE TASK SESSION.
+
 ## 2026-04-12 — SESSION #392 — WORK (hotfix)
 DONE: #207 openapi regression hotfix — added `tek-adoption` tag to app.py openapi_tags + `description=` kwargs to POST/GET routes in api/tek_adoption.py. Sibling #391 shipped 3ea4f23 without running test_openapi_docs.py and left main suite red with 2 failures. Fix restores green.
 IMPACT: Unblocks main. Without the hotfix, every subsequent WORK session would fail their baseline health check and either re-fix blindly or refuse to pick a task. Preserves cross-session velocity.

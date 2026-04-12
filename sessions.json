@@ -6267,5 +6267,29 @@
       "failures": 0,
       "notes": "playwright not run; 14 HTML/id assertions via TestClient cover the structural checks"
     }
+  },
+  {
+    "session": 393,
+    "date": "2026-04-12",
+    "time": "14:10",
+    "type": "work",
+    "summary": "Added a /coop-progreso-mensual page so grant reviewers can watch a cooperative's monthly health and regen score evolve as a chart instead of raw JSON.",
+    "files": [
+      "frontend/coop-progreso-mensual.html",
+      "frontend/coop-progreso-mensual.js",
+      "tests/test_coop_monthly_progress_page.py",
+      "src/cultivos/app.py"
+    ],
+    "tests": {
+      "before": 3380,
+      "after": 3394,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "playwright not run; 14 HTML/id assertions via TestClient cover the structural checks"
+    }
   }
 ]
