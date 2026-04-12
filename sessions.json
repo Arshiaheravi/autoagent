@@ -6049,5 +6049,55 @@
       "failures": 0,
       "notes": "backend-only cooperative aggregate endpoint"
     }
+  },
+  {
+    "session": 357,
+    "date": "2026-04-12",
+    "time": "02:00",
+    "type": "work",
+    "summary": "Added a cooperative data completeness score so grant reviewers can see the share of farms with grade A/B/C/D monitoring coverage and identify the worst-monitored farm.",
+    "files": [
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/api/coop_data_completeness.py",
+      "src/cultivos/models/coop_data_completeness.py",
+      "src/cultivos/services/intelligence/coop_data_completeness.py",
+      "tests/test_coop_data_completeness.py"
+    ],
+    "tests": {
+      "before": 3275,
+      "after": 3286,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only cooperative aggregate endpoint"
+    }
+  },
+  {
+    "session": 363,
+    "date": "2026-04-12",
+    "time": "02:15",
+    "type": "work",
+    "summary": "Field pest/disease history aggregate (#204) — ghost commit backfilled. GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12 buckets WeatherRecord/NDVIResult/SoilAnalysis triggers into monthly canonical disease counts with recurrence detection.",
+    "files": [
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/api/field_disease_history.py",
+      "src/cultivos/models/field_disease_history.py",
+      "src/cultivos/services/intelligence/field_disease_history.py",
+      "tests/test_field_disease_history.py"
+    ],
+    "tests": {
+      "before": 3297,
+      "after": 3303,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only intelligence endpoint"
+    }
   }
 ]

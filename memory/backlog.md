@@ -127,13 +127,7 @@
 
 - #203 completed (session #360): Farm treatment ROI analysis at GET /api/farms/{farm_id}/treatment-roi?days=90. Standalone router groups TreatmentRecords by tratamiento, computes cost_per_health_point = total_cost / sum_positive_delta via 30-day HealthScore followup. None when cost=0 or delta<=0. best_roi_treatment = lowest positive cost/pt, worst = highest. 4-tier Spanish recommendation (excelente<=50, buena<=150, cuestionable>150, sin mejora for negative). 6 tests, 3291→3297 total, commit 6912836.
 
-### 204. Field pest/disease history summary
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12
-- When: Agronomists need a field's disease track record for diagnosis
-- Aggregates disease-risk-assessment entries by month. Counts per disease type, recurrence flag (same disease 2+ months), most_common_disease, months_disease_free.
-- Tests: `test_disease_history_basic`, `test_disease_history_recurrence`, `test_disease_history_clean_field`, `test_disease_history_months_param`, `test_disease_history_404`
-- Files: models/field_disease_history.py, services/intelligence/field_disease_history.py, api/field_disease_history.py, tests/test_field_disease_history.py
-- WHY: FODECIJAL evidence — "this field had recurring rust in temporal season but zero incidents after composting." Historical patterns inform future treatment plans.
+- #204 completed (session #363 ghost backfill): Field pest/disease history summary at GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12. Standalone router + service composing WeatherRecord/NDVIResult/SoilAnalysis triggers per month → canonical disease names (Tizón tardío, Estrés por calor, Cogollero del maíz, Marchitez por Fusarium). Returns monthly entries, disease_counts, most_common_disease, recurring_diseases (count>=2), recurrence_detected, months_disease_free. 6 tests, 3297→3303 total, commit 35c8dd1. Ghost commit by prior crashed session — backfilled by #363.
 
 ### 205. Cooperative monthly progress snapshot
 - NEW: GET /api/cooperatives/{coop_id}/monthly-progress?months=6

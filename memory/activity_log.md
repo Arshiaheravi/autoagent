@@ -1,5 +1,19 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #363 — WORK (ghost backfill)
+DONE: #204 Field pest/disease history summary at GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12. Standalone router + service composing WeatherRecord (farm) + NDVIResult (field) + SoilAnalysis (field) → bucketed by month over last N months. Each trigger maps to ONE canonical disease per month (humidity>70→Tizón tardío, temp>35→Estrés por calor, ndvi MoM drop>20%→Cogollero del maíz, pH<5.5→Marchitez por Fusarium). Returns monthly entries (triggers/diseases/disease_count), disease_counts dict, most_common_disease, recurring_diseases (count>=2), recurrence_detected, months_disease_free, total_months_analyzed. 6 TDD tests (404 farm, 404 field, clean_field, basic, recurrence, months_param, multi_trigger). 3297 → 3303 total (+6). Commit 35c8dd1.
+GHOST DETAIL: HEAD on cultivOS shows commit 35c8dd1 with the agent: prefix and full implementation, but NO matching activity_log/done/sessions.json entry for #204 — the prior session built, tested, committed and pushed cleanly but crashed before logging. current_task.md still showed the original 5-step plan for #204 with all steps unchecked. Per PROMPT.md step 1.5 (ghost commit detection), I backfilled all four log surfaces, pruned the stale active_claims line for "SESSION #362 | TASK #204", removed #204 from backlog, updated NORTH_STAR test count, cleared current_task.md, then ran the isolated test file (6/6 green) followed by the full suite for non-regression confirmation.
+IMPACT: FODECIJAL evidence — agronomists can pull a per-field 12-month disease ledger and see "this field had Tizón tardío in 3 of 12 months but zero incidents after composting." Historical recurrence patterns drive future treatment plans and grant-ready longitudinal evidence.
+FILES: src/cultivos/api/field_disease_history.py, src/cultivos/services/intelligence/field_disease_history.py, src/cultivos/models/field_disease_history.py, tests/test_field_disease_history.py, src/cultivos/api/__init__.py
+TESTS: 3297 → 3303 total (+6)
+COMMIT: 35c8dd1
+NOTE: Pure backfill session — no new code, only log/state cleanup. Concurrent-wake exit rule applied: did NOT pick a second backlog task after backfill; this housekeeping IS the session's one task (the original implementer's session crashed mid-flight).
+
+## 2026-04-12 — SESSION #362 — NO-OP (concurrent-wake exit)
+NO-OP: Woke into current_task.md #203 with orphan files untracked at session start. Began orphan-adoption path (read files → full suite). Between my initial `git status` and my file reads, concurrent session #360/#361 staged+committed 6912836 and pushed; working tree went clean mid-session. Full suite ran green (3297, 326s) confirming non-regression. Backlog + activity_log already backfilled by winning session; only NORTH_STAR test count (3291→3297) was stale — patched. Per concurrent-wake exit rule: no new task pick, brief log + exit.
+WINNING SESSION: #360/#361 (commit 6912836)
+FILES TOUCHED: autoagent/NORTH_STAR.md (test count + last-updated line only)
+
 ## 2026-04-12 — SESSION #361 — WORK
 DONE: #203 Farm treatment ROI analysis at GET /api/farms/{farm_id}/treatment-roi?days=90. Standalone router (api/treatment_roi.py) composes TreatmentRecord rows grouped by `tratamiento` with 30-day HealthScore followup. cost_per_health_point = total_cost_mxn / sum_positive_delta; None when total_cost=0, sum_positive<=0, or avg_delta<=0. best_roi_treatment = lowest positive cost/pt, worst = highest. 4-tier Spanish recommendation (excelente<=50 MXN/pt, buena<=150, cuestionable>150, sin mejora for negative delta). Sort: positive ROI rows first (ascending cost/pt), None-ROI rows sink last. 6 TDD tests (404, empty, basic, no_cost_data, negative_delta, best_worst) red→green→isolated→commit→full-suite (3291→3297, 326s).
 IMPACT: FODECIJAL economic evidence — grant reviewers can point at a concrete ROI table per farm. "Compostaje delivers 1 health point per $5 MXN, Jabón potásico costs $50/pt — compostaje wins." Links regenerative spending to measurable outcomes, which is the exact question grant panels ask about farmer ROI.
@@ -827,3 +841,8 @@ PREDICTED IMPACT: Next WORK sessions will see SESSION COMPLETE GATE at step 4.6 
 DONE: #198 Field crop calendar event log — GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=. 12-month timeline composing HealthScore + TreatmentRecord + FarmerObservation + AncestralMethod (crop-matched applicable_months). Files sat untracked from a crashed prior session; adopted verbatim (models/services/api/tests + __init__.py) — 11 tests passed isolated and in full suite. Commit fe07968.
 IMPACT: FODECIJAL — visual annual narrative per field ("January: drought, February: compost, March: planting"). Closes #198 from backlog.
 FILES: src/cultivos/api/__init__.py, src/cultivos/api/field_calendar.py, src/cultivos/models/field_calendar.py, src/cultivos/services/intelligence/field_calendar.py, tests/test_field_calendar.py
+
+## 2026-04-12 15:10 — SESSION #363 — WORK
+DONE: No work completed — concurrent-wake exit. Woke into idle current_task.md, saw SESSION #362 already claimed #204 in active_claims.md, pivoted to #205 (disjoint task files), then session #362 overwrote current_task.md with their #204 plan while I was prepping. Both sessions needed api/__init__.py router wiring — hot-file collision. Applied concurrent-wake exit rule (PROMPT.md): removed my claim, stopped before any file edits. #205 remains in backlog for next session.
+IMPACT: Avoided a router-registration race on api/__init__.py — the exact failure mode documented in sessions #337-#340 and #355.
+FILES: autoagent/memory/active_claims.md (removed #363 entry), autoagent/memory/activity_log.md
