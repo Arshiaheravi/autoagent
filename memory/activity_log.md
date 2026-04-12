@@ -1,5 +1,14 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #358 — WORK
+NO-OP: Concurrent race on #201. Woke into orphan files for #201 (untracked coop_data_completeness model/service/api/test + unstaged api/__init__.py diff). Read all files, verified spec match, ran orphan tests (5/5 green), kicked off full suite (3286/3286, 5:16). While suite ran, concurrent session #357 staged identical files and committed e4b0319 + pushed first. My subsequent `git add` had nothing new to stage. Per concurrent-wake exit rule (PROMPT.md step 3): writing brief log + exiting rather than pivoting to a third backlog task. Winning session: #357. No code changes left behind.
+NOTE: The orphan-adoption path was correct under the rules but lost the race because the full pytest suite was the long-running window (~5 min) during which #357 raced ahead with the same file contents. Two sessions doing identical orphan-adoption work is the new failure shape. Rule lever: have the orphan-claimant write the active_claims.md entry BEFORE running the full suite, not after, so a second session pivots away during the long pytest window.
+
+## 2026-04-12 — SESSION #357 — WORK
+DONE: Cooperative data completeness aggregate (#201) at GET /api/cooperatives/{coop_id}/data-completeness. Composes compute_data_completeness per member farm. Returns overall_completeness_pct (avg), worst_farm (lowest farm_score), farms_by_grade (A>=80/B 60-79/C 40-59/D<40). Empty coop graceful (zeros + null). 5 tests, 3275→3286 total, commit e4b0319. Also detected stale backlog: #200 coop_annual_report was already committed (54e1286) in a prior session, picked #201 instead.
+IMPACT: FODECIJAL data-quality at ecosystem scale — grant reviewers can see "N% of farms have grade A or B monitoring coverage" across a whole cooperative.
+FILES: src/cultivos/api/__init__.py, src/cultivos/api/coop_data_completeness.py, src/cultivos/models/coop_data_completeness.py, src/cultivos/services/intelligence/coop_data_completeness.py, tests/test_coop_data_completeness.py
+
 ## 2026-04-12 — SESSION #356 — BRAIN
 RESEARCHED: 3 web searches — (1) "autonomous coding agent concurrent session race condition exit strategy 2026 arxiv" surfaced arxiv 2603.05344 OpenDev (write-tool serialization), 2603.25928 self-organizing multi-agent, 2512.23880 CASCADE; (2) "Claude Code agent skills new releases April 2026 github" — repo survey (alirezarezvani/claude-skills 232+, jeremylongshore/claude-code-plugins-plus-skills 340/1367, anthropics/claude-code releases for /reload-plugins + /agents tabs); (3) "FastAPI SQLAlchemy 2.0 async best practices 2026 production" — confirmed existing patterns still current.
 DOWNLOADED: None (no new agriculture-relevant SKILL.md surfaced; CASCADE is out-of-scope for current harness).
