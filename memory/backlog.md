@@ -109,6 +109,34 @@
 
 - #190 completed (session #332): Farmer observation insights at GET /api/farms/{farm_id}/observation-insights?days=30. Aggregates FarmerObservation via Field→Farm join, counts by type (problem/success/neutral), pct, last_observed_at. 9 tests, 3161→3170 total, commit 9f39a64.
 
+- #195 completed (session #340): Cooperative 30-day health prediction aggregate at GET /api/cooperatives/{coop_id}/health-prediction. Composes compute_health_prediction per field across member farms. Per-farm avg_current/predicted_30d + fields_at_risk + majority trend. Coop-level projected_delta, trend_distribution, top_declining_farm (only when delta<0). Ghost orphan adoption. 9 tests, 3216→3225 total, commit 500a0d0.
+
+### 196. Cooperative sensor freshness rollup
+- NEW: GET /api/cooperatives/{coop_id}/sensor-freshness
+- Aggregates per-field sensor_freshness (#175) across member farms. Returns fields_with_stale_sensors count, avg_days_since_last_signal per sensor type (ndvi/soil/health/weather), worst_farm. Per-farm counts.
+- WHY: FODECIJAL data quality at coop scale — shows monitoring coverage gaps grant reviewers can see.
+
+### 197. Farm alert escalation backlog
+- NEW: GET /api/farms/{farm_id}/alert-escalations?days=30
+- List alerts that have been active >=3 days without a treatment response. Returns alert_id, field_name, days_pending, severity, recommended_action_es. Sorted days_pending DESC.
+- WHY: FODECIJAL actionability gap — "these 4 alerts have been ignored 5+ days." Closes the loop on alert effectiveness.
+
+### 198. Field crop calendar event log
+- NEW: GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=
+- Composes HealthScore + TreatmentRecord + FarmerObservation + AncestralMethod (applicable_months for crop) into a single monthly timeline. Returns 12 months with event counts per month.
+- WHY: FODECIJAL visual annual narrative per field — "January: drought, February: compost, March: planting."
+
+### 199. Cooperative crop diversity score
+- NEW: GET /api/cooperatives/{coop_id}/crop-diversity
+- Counts distinct crop_types per farm and across the coop. Shannon diversity index on crop distribution. Top 3 crops by hectares.
+- WHY: FODECIJAL regenerative scope — higher crop diversity = stronger ecosystem. Easy metric, clear narrative.
+
+### 200. Farm irrigation efficiency aggregate
+- NEW: GET /api/farms/{farm_id}/irrigation-efficiency
+- Composes water_efficiency service across all fields. Returns avg_water_efficiency_pct, total_fields, fields_below_70pct, worst_field.
+- WHY: FODECIJAL water pillar — addresses CONAGUA 57% inefficiency metric directly.
+
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.
