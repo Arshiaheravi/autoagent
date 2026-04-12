@@ -1,5 +1,19 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #341 — META
+IMPROVED: (1) Added "Concurrent session guard" rule to PROMPT.md step 3 — mandatory read of active_claims.md + `git log --since="15 minutes ago"` before picking task; append claim line on pick, remove on commit. (2) Created `autoagent/memory/active_claims.md` scaffold + rules header. (3) Added "Hot Files" section to PROJECT.md naming cooperatives.py / farms.py / knowledge.py as collision bottlenecks with pivot-on-claim rule.
+QUANTITATIVE SIGNALS (last 5 WORK: #335, #337, #338, #339, #340):
+  - Concurrent-session collisions: 4/5 (#337 co-edit cooperatives.py, #338 imports staged into other session's commit, #339 lost race on #193, #340 lost race on #194 then skipped full suite due to "pytest thrashing")
+  - Ghost/orphan recoveries: 5/5 (orphan sweep rule is firing correctly)
+  - Tests run before commit: 5/5 (#340 new-subset only, not full suite)
+  - Full-suite verification skipped: 1/5 (#340, justified as concurrent thrashing)
+  - Hot-file churn: cooperatives.py edited by 4 different sessions in ~30 minutes
+  - Code churn HEAD~20..HEAD: 6474 insertions / 0 deletions — backlog specs still excellent, pure additive
+PATTERNS FOUND: The orphan sweep rule added in #334 addresses the SYMPTOM (orphans accumulating after crashes). The ROOT CAUSE is concurrent sessions racing on adjacent backlog items and the same router file. Two sessions pick #192 and #193, both edit cooperatives.py simultaneously, one stages the other's imports unknowingly. Neither pre-pick grep nor orphan sweep prevents this — they need a shared-state lock. Also: #340 justified skipping full-suite pytest citing "pytest thrashing" — concurrent sessions competing for the same pytest-cache/tmp. Isolating pytest runs (per-session `--basetemp`) would eliminate this but was not investigated.
+PREDICTED IMPACT: Next concurrent WORK session reads active_claims.md, sees the collision target, pivots to a disjoint backlog task. Expected reduction: 4/5 collisions → ≤1/5. Hot-file rule gives an explicit "do not edit" signal when active_claims shows another session on cooperatives.py. If collisions persist next META, split cooperatives.py into `routes/coop_<feature>.py` submodules.
+STAGED WORK: None in cultivOS (only 2 unrelated images agras-t100.jpeg/.pdf, untracked).
+FOLLOW-UP for next META: (a) verify active_claims.md is being written+cleared (grep session history), (b) investigate per-session pytest isolation so full-suite run isn't skipped under concurrency, (c) if cooperatives.py still hot, split it.
+
 ## 2026-04-11 — SESSION #340 — WORK
 DONE: Ghost recovery #195 cooperative 30-day health prediction aggregate — GET /api/cooperatives/{coop_id}/health-prediction. Adopted 3 orphan files (model + service + 9 tests) from prior crashed session; wired the route in api/cooperatives.py (route was missing from orphan set). Composes compute_health_prediction per field across all member farms. Returns per-farm avg_current_health, avg_predicted_30d, fields_at_risk, majority trend. Coop-level: projected_delta, trend_distribution counts, top_declining_farm (only surfaced when delta < 0). Unaffiliated farms excluded via coop.farms relationship. New-test subset 9/9 green. Commit 500a0d0, pushed.
 IMPACT: FODECIJAL ecosystem forecast — "Cooperativa X projects +4.2 avg health by day 30 across 47 fields, 3 fields at risk, Farm Cayendo declining." Links per-field health_prediction into a coop-level forward-looking view for grant reviewers.
