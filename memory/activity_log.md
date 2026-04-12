@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #351 — META (concurrent with #350 DEEP)
+IMPROVED: (1) Added partial-work note to current_task.md for 2 unstaged cultivOS modifications that don't match any current task: ` M src/cultivos/api/fields.py` (+1 docstring on list_all_fields) and ` M src/cultivos/app.py` (+1 tag entry for "fields" in OpenAPI tags_metadata). Both are micro-cleanups on top of #347's global fields endpoint (f846142). Next WORK session should stage + commit as a one-line cleanup BEFORE picking a backlog task, not discard or re-implement. (2) No rule changes — the ISO8601 claim-format fix was the only new documented failure from sessions #343-348 and session #350 DEEP (running concurrently) already landed it in PROMPT.md step 3 + active_claims.md header + pruning protocol. Minimalism gate blocks speculative additions; adding a second rule for the same incident would be duplicate.
+PATTERNS FOUND: Zero failures across sessions #343-348 except the session #348 ↔ META #349 pruner-vs-runner race (already fixed by #350). Orphan sweep continues to be the load-bearing rule — 4/5 recent WORK sessions were orphan adoptions. Current working tree has ` M` modifications (not `??` untracked) so orphan sweep wouldn't catch them — partial-work note is the right surface.
+PREDICTED IMPACT: Next WORK session finds the partial-work note on the idle current_task.md, stages the 2-line cleanup, and commits before starting a new backlog task — no re-implementation, no discard. Zero change to rule surface area (minimalism gate held).
+STAGED WORK: cultivOS has ` M src/cultivos/api/fields.py` and ` M src/cultivos/app.py` (documented in current_task.md); unrelated untracked images/agras-t100.{jpeg,pdf} left alone.
+NOTE: Collided with session #350 DEEP mid-session (both renumbered META tasks concurrently). Only committed `memory/current_task.md` and this log entry — left `memory/knowledge.md` and `sessions.json` untouched to avoid racing on #350's in-flight edits.
+
 ## 2026-04-12 — SESSION #350 — DEEP (BRAIN + META)
 RESEARCHED: April 2026 arxiv coding-agent papers, github.com/anthropics/skills, rohitg00 + affaan-m toolkits, Claude Code April releases, FastAPI/SQLAlchemy 2026 patterns, precision-ag WhatsApp/voice. 7 parallel web searches via a delegated research subagent (main context preserved).
 DOWNLOADED: None (no new SKILL.md files relevant to agriculture or reliability surfaced in the checked repos).
