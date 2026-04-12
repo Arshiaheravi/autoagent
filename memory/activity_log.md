@@ -1,5 +1,17 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #333 — WORK
+DONE: Built field NDVI 90-day trajectory — GET /api/farms/{farm_id}/fields/{field_id}/ndvi-trajectory. Monthly avg ndvi_mean + avg stress_pct over last 90 days, sorted oldest→newest. ndvi_trend (improving/stable/declining) via last-2 vs prior-2 months. stress_trend inverted (lower stress = improving). Mirrors soil_trajectory pattern. 10 tests, commit a6687f4. Concurrent session #332 committed #190 farmer observation insights (9f39a64) during this session — backlog #190 collision, my work shipped without number. Full suite 3180 passed (includes untracked #191 coop_treatment_effectiveness from another concurrent session, not committed by me).
+IMPACT: FODECIJAL visual trend — "field NDVI improving month over month" complements soil_trajectory + annual_report + health_prediction.
+FILES: src/cultivos/models/ndvi_trajectory.py, src/cultivos/services/intelligence/ndvi_trajectory.py, src/cultivos/api/farms.py, tests/test_ndvi_trajectory.py
+TESTS: 3170 → 3180 total (+10). Baseline was 3161; concurrent #190 added 9; mine added 10.
+
+## 2026-04-11 — SESSION #332 — WORK
+DONE: Built #190 farmer observation insights — GET /api/farms/{farm_id}/observation-insights?days=30. Aggregates FarmerObservation rows via Field→Farm join, counts by observation_type (problem/success/neutral), computes pct, returns top-sorted list + last_observed_at. 9 tests (empty farm, counts+pct, sort DESC, cross-field aggregation, days filter, last_observed, farm isolation, invalid days=0 → 422, 404 unknown farm). Commit 9f39a64.
+IMPACT: FODECIJAL farmer-engagement evidence — "farmers are actively documenting field conditions themselves." Bottom-up data collection metric for grant reviewers.
+FILES: src/cultivos/models/observation_insights.py, src/cultivos/services/intelligence/observation_insights.py, src/cultivos/api/farms.py, tests/test_observation_insights.py
+TESTS: 3161 → 3170 total (+9)
+
 ## 2026-04-11 — SESSION #331 — BRAIN
 RESEARCHED: autonomous LLM coding agent reliability (arxiv April 2026 / 2604), Claude Code skills April 2026 releases, LLM agent context engineering / ghost session prevention, regenerative agriculture WhatsApp/Mexico. 4 parallel web searches + 3 arxiv deep fetches (2604.07502, 2604.07487, 2604.05400).
 DOWNLOADED: None (no new agriculture-specific SKILL.md files found in anthropics/skills, alirezarezvani/claude-skills 232-skill repo).
