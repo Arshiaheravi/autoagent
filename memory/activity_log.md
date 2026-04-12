@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #392 — WORK (hotfix)
+DONE: #207 openapi regression hotfix — added `tek-adoption` tag to app.py openapi_tags + `description=` kwargs to POST/GET routes in api/tek_adoption.py. Sibling #391 shipped 3ea4f23 without running test_openapi_docs.py and left main suite red with 2 failures. Fix restores green.
+IMPACT: Unblocks main. Without the hotfix, every subsequent WORK session would fail their baseline health check and either re-fix blindly or refuse to pick a task. Preserves cross-session velocity.
+FILES: src/cultivos/app.py, src/cultivos/api/tek_adoption.py
+TESTS: 3374 → 3380 full-suite green (361s).
+COMMIT: bf3ce7c
+NOTE: Session started as #391 WORK for backlog #207. Built the feature from scratch (6 TDD tests + TEKAdoption ORM + router + service + __init__ wiring) and launched full suite non-regression. During the 6-min suite window a sibling session grepped my untracked files, adopted them as "orphans", and shipped 3ea4f23 under their own SESSION #391 log entry BEFORE I could commit. Bumped to #392 at log-write time per collision rule. Pivoted scope from "build #207" (already shipped by sibling) to "unbreak main" (suite was red because sibling skipped openapi_docs). One-scope pivot, not scope creep — same feature, completing the incomplete sibling commit. Captured RULE in knowledge.md: for new-tagged-router sessions, run test_openapi_docs.py BEFORE commit. Also captured the new-work analogue of the orphan-adoption commit-order rule: commit as soon as isolated tests go green, run full suite as non-regression after.
+
 ## 2026-04-12 — SESSION #391 — WORK (orphan adoption)
 DONE: #207 Farm ancestral method adoption log. Adopted full orphan from prior crashed session — TEKAdoption ORM, Pydantic schemas, service, router, api/__init__ wiring, and 6 TDD tests all sat untracked + 2 modified files (models.py, api/__init__.py). Per orphan-adoption rule: read all files to verify they matched current_task.md spec, ran isolated tests (6/6 green), did NOT re-implement, then committed and pushed in <30s before launching full suite non-regression.
 IMPACT: FODECIJAL Cerebro pillar — closes the TEK feedback loop. Endpoint records which farmers actually adopted which ancestral practices on which fields, with farmer notes in Spanish + ecological_benefit from the method. Pairs with #161 TEK calendar (what to do when) and #172 TEK alignment (what sensors say) — now we also know what farmers DID. Standalone router (`/api/farms/{farm_id}/tek-adoptions`), no hot-file collision risk.
