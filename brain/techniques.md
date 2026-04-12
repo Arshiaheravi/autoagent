@@ -4,6 +4,14 @@ Track what was implemented and where, so it's never re-done.
 
 ---
 
+## Claim-pruning safety: 15-min hold-off + banned placeholder timestamps — implemented 2026-04-12 (DEEP session #374)
+What: Strengthened the `active_claims.md` stale-claim pruning protocol with three new rules. (1) Minimum 15-minute hold-off — no claim may be pruned until it is at least 15 min old, regardless of other signals, because a session legitimately has zero files written during its read/plan phase. "Zero files written" is NOT independent crash evidence inside that window. (2) `T00:00` and placeholder timestamps are banned at claim-write time; PROMPT.md step 3 now mandates `date -u +%Y-%m-%dT%H:%M` wall-clock capture. When encountering legacy `T00:00` claims, prune protocol forbids interpreting them as "12h old" — use file mtime of `active_claims.md` itself instead. (3) Explicit prune-decision hierarchy: when signals conflict, bias toward NOT pruning (asymmetric downside — missed prune costs zero, wrong prune costs an entire session).
+Where: autoagent/memory/active_claims.md (rules 4-7 of pruning protocol) + autoagent/PROMPT.md (STEP 3 claim-write "Wall-clock capture" paragraph)
+Source: session #370 incident 2026-04-12 — a racing sibling pruned a <2-min-old claim with reason "12h old, zero files written, no orphans". The claim was a fresh one whose author used `T00:00` as a placeholder; the sibling misread it as a 12-hour-old leftover and invoked the stale-crash rule. The claimer's plan was clobbered mid-session and the session exited as no-op. #367's optimistic write-verify rule handles self-race detection but does not prevent being pruned by a sibling's bad heuristic.
+Expected impact: Eliminates the sibling-pruning misjudgment failure mode. Two concrete mechanisms: prevention (wall-clock capture at write time — ambiguous placeholder never exists) + defense (hold-off + hierarchy — even if a legacy placeholder appears, the pruner has hard rules). Combined cost: one `date -u` call at claim time + ~4 extra lines read by DEEP/META sessions during prune decisions. Saves ~25 tool calls per clobbered session per incident (session #370 burned that much).
+
+---
+
 ## Optimistic write-verify claim (TOCTOU closure) — implemented 2026-04-12 (BRAIN session #367)
 What: PROMPT.md step 3 concurrent session guard now mandates a post-write re-read + `git fetch`/recent-commit scan before starting any file edits. After appending to active_claims.md: re-read the file, fetch, check for sibling claims touching the same task_id/files or fresh contest commits. Later-timestamp sibling (you) exits via concurrent-wake rule. Closes the TOCTOU hole in the previous "append-then-proceed" flow where two sessions could both believe they owned the same task if they appended milliseconds apart.
 Where: autoagent/PROMPT.md (STEP 3 concurrent session guard, after the existing remove-line-after-commit rule)

@@ -4,6 +4,13 @@ Track everything read so BRAIN sessions don't re-read old material.
 
 ---
 
+## 2026-04-12 DEEP session #374 (BRAIN half)
+
+- https://arxiv.org/pdf/2510.17149 — "Which LLM Multi-Agent Protocol to Choose?" — read 2026-04-12 — noted (protocol selection taxonomy; relevant for future multi-agent orchestration but not our single-session-per-task harness)
+- https://docs.openclaw.ai/gateway/heartbeat — OpenClaw heartbeat pattern — read 2026-04-12 — backlogged (sessions write periodic liveness touches; would replace file-mtime check with explicit heartbeat line in active_claims.md — deferred until file-mtime heuristic proves insufficient)
+- https://medium.com/@chen.yang_50796/autonomous-ai-dev-teams-heartbeats-work-queues-and-self-managing-agents-0fad942580e9 — Autonomous AI Dev Teams 2026 — read 2026-04-12 — noted (heartbeat+work-queue architecture; cultivOS launcher already has per-session cadence, no new pattern to import)
+- https://arxiv.org/html/2604.05289 — FLARE: Agentic Coverage-Guided Fuzzing for LLM-Based Multi-Agent Systems — read 2026-04-12 — skipped (testing framework for multi-agent systems; out of scope — we are a single-executor harness)
+
 ## 2026-04-12 BRAIN session #367
 
 - https://arxiv.org/abs/2510.18893 — CodeCRDT: Observation-Driven Coordination for Multi-Agent LLM Code Generation — read 2026-04-12 — **implemented** (optimistic write-verify claim protocol in PROMPT.md step 3; 4-step scan→write→wait→re-read pattern closes TOCTOU gap on active_claims.md)
