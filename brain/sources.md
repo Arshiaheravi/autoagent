@@ -4,6 +4,17 @@ Track everything read so BRAIN sessions don't re-read old material.
 
 ---
 
+## 2026-04-12 BRAIN session (post-#387)
+
+- https://en.wikipedia.org/wiki/Write-ahead_logging + https://www.postgresql.org/docs/current/wal-intro.html — Write-Ahead Logging classic reference — read 2026-04-12 — **implemented** (adapted as PROMPT.md step 3.0 WAL marker for two-repo ghost-commit prevention; see techniques.md entry)
+- https://www.helpnetsecurity.com/2026/04/09/claude-managed-agents-bring-execution-and-control-to-ai-agent-workflows/ + https://platform.claude.com/docs/en/managed-agents/overview — Claude Managed Agents public beta 2026-04-08 — read 2026-04-12 — noted (cloud-hosted runtime with built-in checkpointing, credential management, end-to-end tracing; structurally similar to what autoagent+launcher.py does locally; not implementing — our file-based harness is simpler and we control the primitives. Flag for future consideration if concurrent coordination cost keeps rising — managed checkpointing would obsolete active_claims.md + WAL marker entirely)
+- https://arxiv.org/html/2508.13143v1 — Exploring Autonomous Agents: Why They Fail — read 2026-04-12 — noted (three-tier failure taxonomy: planning / execution / response; aligns with our existing failure-mode doc in agent-patterns.md; no new actionable pattern)
+- https://arxiv.org/html/2506.17900 — LLM for Log Processing & Autonomous Debugging (LLM-ID framework: Structuring Encoder + Semantic Reasoning LLM + Policy-guided Recovery Planner) — read 2026-04-12 — noted (16.2% fault location accuracy improvement — cloud ops domain, too infra-heavy for file-based harness)
+- https://github.com/ipakeev/fastapi-async-tasks + https://davidmuraya.com/blog/fastapi-background-tasks-arq-vs-built-in/ — FastAPI async tasks comparison (ARQ / SAQ / FastStream / Celery + Prometheus) — read 2026-04-12 — confirms existing backlog note: ARQ is the right choice for cultivOS voice pipeline when WhatsApp unblocks. No rule change.
+- https://www.bmz-digital.global/wp-content/uploads/2025/12/Gates-Foundation-GIZ-and-CLEAR-Global-2025.-Disrupting-agricultrual-advisory-utilizing-generative-AI.pdf — Gates/GIZ/CLEAR Global 2025 Agricultural Advisory GenAI report — read 2026-04-12 — backlogged-noted (pattern validation for Farmer.Chat approach; no new architecture — existing WhatsApp task note covers it)
+
+---
+
 ## 2026-04-12 DEEP session #374 (BRAIN half)
 
 - https://arxiv.org/pdf/2510.17149 — "Which LLM Multi-Agent Protocol to Choose?" — read 2026-04-12 — noted (protocol selection taxonomy; relevant for future multi-agent orchestration but not our single-session-per-task harness)

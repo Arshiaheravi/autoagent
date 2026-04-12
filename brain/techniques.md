@@ -4,6 +4,14 @@ Track what was implemented and where, so it's never re-done.
 
 ---
 
+## Write-ahead log (WAL) marker for ghost-commit prevention — implemented 2026-04-12 (BRAIN session)
+What: New step 3.0 in PROMPT.md — sessions now append a `SESSION #N — PENDING` entry to `activity_log.md` BEFORE running `git commit` on the project repo, with task name, files, and test count pre-filled. Step 4.55 finalizes the entry (replacing PENDING with session type, writing the commit SHA) immediately after push. Step 1.5 ghost-detection gains a WAL fast-path: grep for PENDING, cross-reference with `git log`; if commit exists → finalize marker in 2 tool calls; if no commit → delete the PENDING line (abandoned attempt).
+Where: autoagent/PROMPT.md (STEP 3 new sub-step 0, new sub-step 4.55, STEP 1.5 WAL fast-path paragraph)
+Source: Classic database write-ahead logging (PostgreSQL WAL, ARIES) — adapted from two-phase commit recovery to the two-repo (cultivos + autoagent) transactionality gap. Ghost commits happen because `git commit` lands in cultivos but the log-update target is autoagent — a crash between the two steps leaves a commit with no log. A local-file marker written BEFORE the commit eliminates the window.
+Expected impact: Ghost-commit incidents go to zero-cost recovery. Prior cost per ghost: ~15 tool calls backfilling from `git show --stat` + guessing test counts. New cost: ~2 tool calls (finalize the pre-existing marker). Evidence of need: 6+ incidents in activity_log (#294, #296, #297, #363, #369, #371, #386-24d548d). The marker also makes "crash before commit" vs "crash after commit" trivially distinguishable, which the current ghost-detection rule cannot do. Zero extra calls on the happy path — step 4.55 is one Edit.
+
+---
+
 ## Claim-pruning safety: 15-min hold-off + banned placeholder timestamps — implemented 2026-04-12 (DEEP session #374)
 What: Strengthened the `active_claims.md` stale-claim pruning protocol with three new rules. (1) Minimum 15-minute hold-off — no claim may be pruned until it is at least 15 min old, regardless of other signals, because a session legitimately has zero files written during its read/plan phase. "Zero files written" is NOT independent crash evidence inside that window. (2) `T00:00` and placeholder timestamps are banned at claim-write time; PROMPT.md step 3 now mandates `date -u +%Y-%m-%dT%H:%M` wall-clock capture. When encountering legacy `T00:00` claims, prune protocol forbids interpreting them as "12h old" — use file mtime of `active_claims.md` itself instead. (3) Explicit prune-decision hierarchy: when signals conflict, bias toward NOT pruning (asymmetric downside — missed prune costs zero, wrong prune costs an entire session).
 Where: autoagent/memory/active_claims.md (rules 4-7 of pruning protocol) + autoagent/PROMPT.md (STEP 3 claim-write "Wall-clock capture" paragraph)
