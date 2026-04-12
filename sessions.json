@@ -5912,5 +5912,20 @@
     ],
     "tests": {"before": 3146, "after": 3161, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+  },
+  {
+    "session": 337,
+    "date": "2026-04-11",
+    "time": "12:00",
+    "type": "work",
+    "summary": "Cooperatives now have a single weekly action plan endpoint that rolls up every member farm's to-do list into one priority-sorted list — farm managers can see the top actions across their entire cooperative in one call.",
+    "files": [
+      "src/cultivos/models/coop_action_plan.py",
+      "src/cultivos/services/intelligence/coop_action_plan.py",
+      "src/cultivos/api/cooperatives.py",
+      "tests/test_coop_action_plan.py"
+    ],
+    "tests": {"before": 3188, "after": 3198, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Backend-only aggregate endpoint; ghost orphan adoption from prior crashed session"}
   }
 ]
