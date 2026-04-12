@@ -1,1 +1,1 @@
-# Current Task: idle
+# No current task

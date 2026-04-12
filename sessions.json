@@ -6291,5 +6291,30 @@
       "failures": 0,
       "notes": "playwright not run; 14 HTML/id assertions via TestClient cover the structural checks"
     }
+  },
+  {
+    "session": 397,
+    "date": "2026-04-12",
+    "time": "14:17",
+    "type": "work",
+    "summary": "Added a regenerative milestone tracker so farmers and grant reviewers can see a concrete achievement ladder (first organic treatment, first compost, first cover crop, first carbon baseline, hitting regen score 60/80, maintaining 70 for six months) plus the Spanish description of the next goal.",
+    "files": [
+      "src/cultivos/models/farm_regen_milestones.py",
+      "src/cultivos/services/intelligence/farm_regen_milestones.py",
+      "src/cultivos/api/farm_regen_milestones.py",
+      "src/cultivos/api/__init__.py",
+      "tests/test_farm_regen_milestones.py"
+    ],
+    "tests": {
+      "before": 3404,
+      "after": 3411,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only endpoint; no UI in this task"
+    }
   }
 ]

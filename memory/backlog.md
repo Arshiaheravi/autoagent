@@ -141,13 +141,7 @@
 
 - #212 completed (session #378 + #381 orphan follow-up): Field NDVI-health correlation at GET /api/farms/{farm_id}/fields/{field_id}/ndvi-health-correlation?days=90. Pearson r between HealthScore.ndvi_mean and HealthScore.score over window. Strength tiers strong/moderate/weak/none/insufficient_data. Single-table query — HealthScore already stores ndvi_mean inline. Skips null ndvi_mean rows. Spanish interpretation per tier. 9 tests, 3325→3334. Commit 9f2eb3b by PostToolUse hook during #378 work; #381 adopted untracked files, re-committed (no-op due to hook-race), ran non-regression. META #380 had pruned #378's claim as phantom task (#212 was never in backlog), so #381 also retroactively added this done entry to prevent future phantom misflags.
 
-### 210. Farm regenerative milestone tracker
-- NEW: GET /api/farms/{farm_id}/regen-milestones
-- Computes milestones achieved over farm history: first_organic_treatment, first_compost_application, first_cover_crop (via TEKAdoption), first_carbon_baseline, reached_regen_score_60, reached_regen_score_80, maintained_regen_score_70_for_6_months.
-- Returns: `{farm_id, milestones: [{name, achieved, achieved_at, description_es}], milestones_achieved_count, next_milestone_es, progress_to_next_pct}`
-- Tests: `test_regen_milestones_basic`, `test_regen_milestones_none_achieved`, `test_regen_milestones_next_suggested`, `test_regen_milestones_score_threshold`, `test_regen_milestones_404`
-- Files: models/farm_regen_milestones.py, services/intelligence/farm_regen_milestones.py, api/farm_regen_milestones.py, tests/test_farm_regen_milestones.py
-- WHY: FODECIJAL farmer motivation + grant narrative — gamifies regen progress. Grant reviewers see "Finca Miguel: 5/8 milestones, last achieved 2026-03-15, next: reach 80 regen score (currently 72)." Turns abstract metrics into a concrete ladder.
+- #210 completed (session #397): Farm regenerative milestone tracker at GET /api/farms/{farm_id}/regen-milestones. 7 ordered milestones (organic/compost/cover_crop/carbon_baseline/score_60/score_80/score_70_sustained_6mo) with ordered progression, next_milestone_es, progress_to_next_pct. Monthly regen_score only counts months with health data (prevents single-organic-treatment instant 60-threshold achievement). 7 tests, 3404→3411 total, commit 31d5032.
 
 ---
 
@@ -159,12 +153,7 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 
 - #214 completed (session #393): Frontend page /coop-progreso-mensual for cooperative monthly progress (#205). Chart.js line chart (avg_health + regen_score_avg per month), MoM delta table with up/down/flat badges, Spanish improving/stable/declining trend pill. Standalone FileResponse route in app.py — router-disjoint. 14 tests, commit 7c88dc0.
 
-### 215. Frontend page for /api/farms/{id}/fields/{id}/disease-history (#204)
-- NEW: frontend/historial-enfermedades.html + .js — farm + field selector, 12-month disease bar chart (Chart.js), recurring_diseases list, months_disease_free counter
-- Calls existing /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12
-- Test: tests/test_disease_history_page.py
-- Files: frontend/historial-enfermedades.html, frontend/historial-enfermedades.js, tests/test_disease_history_page.py
-- WHY: Closes the visual loop on the disease-history endpoint. Shows agronomists which fields recur with which diseases.
+- #215 completed (session #394): Frontend page /historial-enfermedades for field disease history (#204). Farm+field cascade selector, Chart.js bar chart of monthly disease_count (color-graded), recurring diseases list, months_disease_free counter + most_common_disease + recurrence_detected KPIs. Standalone FileResponse route in app.py — router-disjoint. 10 tests + 7 openapi_docs verified, commit cbca31c.
 
 - #216 completed (session #384 orphan adoption from crashed #383): Seed 10 more ancestral TEK methods. ANCESTRAL_METHOD_SEEDS 12→22 with Mesoamerica/Jalisco methods (terrazas mayas, calendario lunar, 4-hermanas, zanjas infiltracion, cobertura paja, Crotalaria, Trichogramma, captura niebla, Bocashi, lombricomposta) + applicable_months/timing_rationale/ecological_benefit/problems wired through seed_ancestral_methods(). 5 tests, commit a62c0b1.
 

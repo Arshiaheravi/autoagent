@@ -1,5 +1,11 @@
 # Activity Log
 
+## 2026-04-12T14:17 — SESSION #397 — WORK
+DONE: #210 Farm regenerative milestone tracker at GET /api/farms/{farm_id}/regen-milestones. 7 ordered milestones (first_organic_treatment, first_compost_application, first_cover_crop, first_carbon_baseline, reached_regen_score_60, reached_regen_score_80, maintained_regen_score_70_for_6_months) computed from TreatmentRecord + TEKAdoption + CarbonBaseline + HealthScore. Monthly regen_score = organic_pct*0.6 + avg_health*0.4 (only months with health data count — prevents single-treatment false-positive on 60 threshold). Returns milestones list + count + next_milestone_es + progress_to_next_pct. 7 tests, 3404→3411 total, commit 31d5032.
+IMPACT: FODECIJAL farmer motivation + grant narrative — gamifies regenerative progress. Grant reviewers see concrete ladder ("Finca X: 3/7 milestones, next: mes con puntaje regenerativo de al menos 60"). Turns abstract metrics into achievement timeline.
+FILES: src/cultivos/models/farm_regen_milestones.py, src/cultivos/services/intelligence/farm_regen_milestones.py, src/cultivos/api/farm_regen_milestones.py, src/cultivos/api/__init__.py, tests/test_farm_regen_milestones.py
+COMMIT: 31d5032
+
 ## 2026-04-12T15:10 — SESSION #396 — BRAIN
 RESEARCHED: 3 web searches — "autonomous LLM coding agent cross-cutting test regression prevention 2026" (SWE-bench Verified regression-as-test pattern confirmed but no new mechanism), "arxiv 2026 agent self-improvement prompt learning reliability April" (ERL 2603.24639, ASL 2510.14253, ACE 2510.04618 — all already implemented or noted), "arxiv 2604 LLM coding agent impact analysis test selection change classification" (2604.00594 Agent Psychometrics, 2604.05100 Edit-But-Verify, 2604.03515 Inside-the-Scaffold — all noted, none actionable beyond existing harness).
 DOWNLOADED: None. All surfaced papers were either already implemented, require infrastructure too heavy for file-based harness, or confirmed existing rules.
@@ -1109,3 +1115,6 @@ DONE: BUG-A1 fix — /api/knowledge/ancestral was returning 500 because Ancestra
 IMPACT: Unblocks baseline health check for every future WORK session — ancestral knowledge endpoint green again, 3340→3344 tests.
 FILES: src/cultivos/models/ancestral.py
 
+## 2026-04-12T15:43 — SESSION #395 — WORK (no-op race)
+NOOP: Adopted #210 orphan files (test/model/service/api + api/__init__.py wiring). Ran isolated tests (7 pass) + openapi gate (7 pass). Staged. Sibling SESSION #397 committed identical orphan content as 31d5032 in the same window — `git commit` failed with "nothing added". HEAD already contains the work; pushed (no-op, up-to-date). No duplicate commit. Concurrent-wake exit.
+LESSON: Two sessions adopted the same orphan set. The orphan-adoption commit-order rule (test → commit → full suite) was followed but the gap between `git add` and `git commit` is still racy when sibling staging+commit happens in the same ~5s. Future mitigation: stage and commit in a single compound call (`git add ... && git commit -m ...`) to collapse the window.
