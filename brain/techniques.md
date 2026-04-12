@@ -4,6 +4,14 @@ Track what was implemented and where, so it's never re-done.
 
 ---
 
+## Cross-cutting assertion gate — generalized consumer-test rule — implemented 2026-04-12 (BRAIN session post-#394)
+What: Promoted knowledge.md:196 into PROMPT.md "WHEN BUILDING A FEATURE" as a sibling bullet to the seed consumer-test gate. Rule: whenever a task introduces a NEW tagged APIRouter, Pydantic response model, or ORM+route pair, run `pytest tests/test_openapi_docs.py` (+ any `test_*docs*`/`test_*openapi*`/`test_*routes*`) alongside the feature's own test file BEFORE commit. Frontend FileResponse routes are exempt (knowledge.md:7). MCE crossover: same shape as seed consumer-test gate (#386) — classify your change and run the cross-cutting test files that exercise it from a dimension the feature test doesn't.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE, new bullet right after the seed gate)
+Source: session #391 (3ea4f23 shipped red) + session #392 (bf3ce7c hotfix). Rule previously sat in knowledge.md:196 + knowledge.md:522 — long-file low-visibility. Meta-prompt analysis (STEP 1B): the rule EXISTED but was not prominent enough — PROMPT.md is read every session, knowledge.md rules are retrieved by grep. Promotion fixes the visibility gap.
+Expected impact: Eliminates the new-router openapi-regression window (one-off 5-min red main per incident). The BRAIN-session MCE synthesis here is that the seed gate and the new-router gate have the SAME STRUCTURE — both are "run the cross-cutting test file that exercises your change from a dimension your isolated test doesn't." Encoding both in PROMPT.md establishes the general pattern so future change classes (new migrations, new middleware, new settings keys) can adopt the same gate shape without a bespoke META fix each time.
+
+---
+
 ## Write-ahead log (WAL) marker for ghost-commit prevention — implemented 2026-04-12 (BRAIN session)
 What: New step 3.0 in PROMPT.md — sessions now append a `SESSION #N — PENDING` entry to `activity_log.md` BEFORE running `git commit` on the project repo, with task name, files, and test count pre-filled. Step 4.55 finalizes the entry (replacing PENDING with session type, writing the commit SHA) immediately after push. Step 1.5 ghost-detection gains a WAL fast-path: grep for PENDING, cross-reference with `git log`; if commit exists → finalize marker in 2 tool calls; if no commit → delete the PENDING line (abandoned attempt).
 Where: autoagent/PROMPT.md (STEP 3 new sub-step 0, new sub-step 4.55, STEP 1.5 WAL fast-path paragraph)

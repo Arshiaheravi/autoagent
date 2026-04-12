@@ -4,6 +4,20 @@ Track everything read so BRAIN sessions don't re-read old material.
 
 ---
 
+## 2026-04-12 BRAIN session (post-#394)
+
+- https://arxiv.org/abs/2604.00594 — Agent Psychometrics: Task-Level Performance Prediction in Agentic Coding Benchmarks — read 2026-04-12 — noted (IRT-based task difficulty prediction; interesting but requires labeled training runs, not actionable for single-executor harness)
+- https://arxiv.org/abs/2604.05100 — Edit, But Verify: Empirical Audit of Instructed Code-Editing Benchmarks — read 2026-04-12 — noted (19% of real coding interactions are instructed edits; confirms existing TDD pattern is the right default)
+- https://arxiv.org/abs/2604.03515 — Inside the Scaffold: Source-Code Taxonomy of Coding Agent Architectures — read 2026-04-12 — noted (12-dimension architecture taxonomy; autoagent already sits in the "file-based control + subprocess tool" quadrant, no rearchitecting warranted)
+- https://arxiv.org/abs/2603.24639 — Experiential Reflective Learning (ERL) — re-checked 2026-04-12 — already implemented via knowledge.md + heuristic retrieval (noted +7.8% Gaia2; our existing setup mirrors the pattern)
+- https://arxiv.org/abs/2602.16666 — Towards a Science of AI Agent Reliability — re-checked 2026-04-12 — already implemented 2026-03-27 in agent-patterns.md; re-read confirms "reliability lagging capability" is the dominant 2026 theme
+- https://arxiv.org/abs/2510.07841 — Self-Improving LLM Agents at Test-Time — read 2026-04-12 — noted (test-time self-improvement via in-context learning; our BRAIN/META cadence already captures session-to-session improvement — no new mechanism)
+- Morph LLM "We Tested 15 AI Coding Agents (2026)" — read 2026-04-12 — skipped (product review, no actionable techniques)
+- Addy Osmani "My LLM coding workflow going into 2026" — skimmed 2026-04-12 — skipped (individual workflow, aligns with existing TDD/plan-first patterns)
+- **Meta-prompt analysis finding**: skim of activity_log last 15 entries surfaced #391/#392 openapi regression — rule existed in knowledge.md:196 but not in PROMPT.md. Implemented as "cross-cutting assertion gate" promotion (see techniques.md). This is an MCE synthesis — same STRUCTURE as the existing seed consumer-test gate, so PROMPT.md now encodes the general form.
+
+---
+
 ## 2026-04-12 BRAIN session (post-#387)
 
 - https://en.wikipedia.org/wiki/Write-ahead_logging + https://www.postgresql.org/docs/current/wal-intro.html — Write-Ahead Logging classic reference — read 2026-04-12 — **implemented** (adapted as PROMPT.md step 3.0 WAL marker for two-repo ghost-commit prevention; see techniques.md entry)
