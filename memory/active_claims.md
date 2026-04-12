@@ -18,5 +18,5 @@ Stale-claim pruning protocol (DEEP/META sessions):
 5. Log every prune to activity_log under the META entry: `PRUNED: SESSION #N claim (reason: committed|crashed|stale)`.
 
 ## Current claims
-SESSION #343 | TASK #200 | started 23:25 | files: src/cultivos/api/irrigation_efficiency.py, src/cultivos/models/farm_irrigation_efficiency.py, src/cultivos/api/__init__.py, tests/test_farm_irrigation_efficiency.py
 
+SESSION #345 | TASK #197 | started 23:40 | files: src/cultivos/api/alert_escalations.py, src/cultivos/services/intelligence/alert_escalations.py, src/cultivos/models/alert_escalations.py, tests/test_alert_escalations.py

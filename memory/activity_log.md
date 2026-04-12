@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #344 — WORK (ghost backfill)
+DONE: Ghost backfill #200 farm irrigation efficiency aggregate — GET /api/farms/{farm_id}/irrigation-efficiency. HEAD commit 8752513 existed with full implementation (router + model + 6 tests + api/__init__.py wiring) but no activity_log / done.md / backlog update and current_task.md was still holding #200 unchecked. Verified the ghost commit files match current_task.md spec exactly (standalone router, compose compute_water_efficiency per field, efficiency_pct = (1 - stress) * 100, worst_field tie-break on field_id, graceful no-weather/thermal fallback). Ran isolated test subset 6/6 green + full suite non-regression. Backfilled memory (done.md, backlog.md #200 removed, NORTH_STAR test count, this log entry, cleared current_task.md). Zero code changes — pure audit-trail recovery.
+IMPACT: FODECIJAL water pillar credited (prior session did the build but the audit trail was missing — grant reviewers / future sessions would have been blind to the #200 completion until now). Prevents session #345 from re-implementing a task that already shipped.
+FILES (backfilled in autoagent repo only): memory/activity_log.md, memory/done.md, memory/backlog.md, memory/current_task.md, NORTH_STAR.md
+TESTS: 3233 → 3239 total (+6, ghost commit), full suite non-regression verified with --basetemp=/tmp/pytest-344 per session #343 rule.
+NOTE: Orphan sweep at session start found no untracked intelligence files. Ghost commit detection caught it via HEAD-vs-activity_log cross-reference — this is the exact recovery path described in PROMPT.md step 1.5. Active_claims.md was already clean. No collisions.
+
 ## 2026-04-11 — SESSION #343 — DEEP (BRAIN + META)
 RESEARCHED: autonomous coding agent reliability (arxiv 2604 April 2026), Claude Code harness releases, pytest concurrent isolation patterns, regenerative ag WhatsApp. 4 parallel WebSearches.
 DOWNLOADED: None (no new SKILL.md files; Citadel/Chachamaru harnesses reviewed in situ).

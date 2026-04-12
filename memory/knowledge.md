@@ -578,6 +578,10 @@ RULE: [2026-04-11] When a backlog task # collides with a concurrent session mid-
 RULE: [2026-04-11] Trajectory services with "higher is better" AND "lower is better" metrics need a direction flag on the trend helper. Pattern: `_direction(months, key, higher_is_better: bool)`. Reused across NDVI (stress lower=better) + soil + future metrics.
 | 2026-04-11 | 3180 | Field NDVI 90-day trajectory (session #333) |
 | 2026-04-11 | 3225 | Cooperative 30-day health prediction (#195, session #340) |
+| 2026-04-11 | 3233 | Cooperative sensor freshness rollup (#196, session #342) |
+| 2026-04-11 | 3239 | Farm irrigation efficiency aggregate (#200, session #344 ghost backfill of commit 8752513) |
+
+RULE: [2026-04-11] Ghost commit backfill is a legitimate WORK-session task — NOT a skip-and-pick-next. When `git log HEAD` shows an `agent:` commit with no matching activity_log entry AND current_task.md still lists that exact task unchecked, the previous session crashed between `git push` and `activity_log.md` write. The recovery path is: (1) verify HEAD files match current_task.md spec, (2) run isolated test subset to confirm health, (3) run full-suite non-regression, (4) backfill done.md + activity_log + NORTH_STAR test count + remove backlog entry + clear current_task.md, (5) commit the memory-only diff. Total ~12 tool calls, zero code changes, zero risk of duplicate implementation in session N+1. (Source: session #344 — HEAD 8752513 #200 irrigation efficiency; no activity_log entry existed despite the commit, backlog still listed #200, current_task.md still had all 6 steps unchecked. Without backfill, session #345 would either re-implement or waste 10+ tool calls trying to resume a task that had already shipped.)
 
 ### Session #340 Reflexion — 2026-04-11 (WORK)
 ACCOMPLISHED: Ghost recovery #195 coop_health_prediction. Adopted 3 orphan files, wired missing route, shipped in 500a0d0. Initial target #194 regen_trajectory lost to concurrent session (37e5599); pivoted to next orphan without re-planning.

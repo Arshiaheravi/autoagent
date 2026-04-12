@@ -111,10 +111,7 @@
 
 - #195 completed (session #340): Cooperative 30-day health prediction aggregate at GET /api/cooperatives/{coop_id}/health-prediction. Composes compute_health_prediction per field across member farms. Per-farm avg_current/predicted_30d + fields_at_risk + majority trend. Coop-level projected_delta, trend_distribution, top_declining_farm (only when delta<0). Ghost orphan adoption. 9 tests, 3216→3225 total, commit 500a0d0.
 
-### 196. Cooperative sensor freshness rollup
-- NEW: GET /api/cooperatives/{coop_id}/sensor-freshness
-- Aggregates per-field sensor_freshness (#175) across member farms. Returns fields_with_stale_sensors count, avg_days_since_last_signal per sensor type (ndvi/soil/health/weather), worst_farm. Per-farm counts.
-- WHY: FODECIJAL data quality at coop scale — shows monitoring coverage gaps grant reviewers can see.
+- #196 completed (session #342): Cooperative sensor freshness rollup at GET /api/cooperatives/{coop_id}/sensor-freshness. Composes compute_sensor_freshness per member farm. fields_with_stale_sensors count, avg_days_since_last_signal per sensor type (ndvi/soil/health/weather) computed from non-null values only, worst_farm by stale_fields_pct. Orphan adoption (model+service+tests+unstaged api diff present, matched spec exactly). 8 tests, 3225→3233 total, commit 0b5885d.
 
 ### 197. Farm alert escalation backlog
 - NEW: GET /api/farms/{farm_id}/alert-escalations?days=30
@@ -130,12 +127,6 @@
 - NEW: GET /api/cooperatives/{coop_id}/crop-diversity
 - Counts distinct crop_types per farm and across the coop. Shannon diversity index on crop distribution. Top 3 crops by hectares.
 - WHY: FODECIJAL regenerative scope — higher crop diversity = stronger ecosystem. Easy metric, clear narrative.
-
-### 200. Farm irrigation efficiency aggregate
-- NEW: GET /api/farms/{farm_id}/irrigation-efficiency
-- Composes water_efficiency service across all fields. Returns avg_water_efficiency_pct, total_fields, fields_below_70pct, worst_field.
-- WHY: FODECIJAL water pillar — addresses CONAGUA 57% inefficiency metric directly.
-
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
