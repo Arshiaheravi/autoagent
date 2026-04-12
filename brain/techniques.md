@@ -621,3 +621,15 @@ What: Backlogged as a future framework change — migrate cultivOS WORK sessions
 Where: autoagent/brain/sources.md (backlogged), NOT implemented (requires launcher.py changes to spawn in worktree + cleanup hook)
 Source: Citadel harness (github.com/SethGammon/Citadel) — production pattern for concurrent Claude Code agent orchestration. Also validated by Agentic Property-Based Testing (arxiv 2510.09907) at 20 concurrent instances. Our bookkeeping approach (active_claims.md) works but is a weaker proxy — a session that forgets to write its claim still collides.
 Expected impact (when implemented): Drop concurrent-collision rate from 4/5 (session #341) and ~0/5 (session #342 after guard) to literal zero. Eliminates the orphan-ghost file class entirely because no two sessions touch the same inode. Enables true parallel throughput.
+
+## MCE crossover: compound pre-claim integrity scan — implemented 2026-04-12 (session #382 DEEP)
+What: Collapsed 4 separate sequential claim-time checks (backlog-existence, pre-pick codebase existence, concurrent session guard, recent-commit contest) into ONE compound bash block at PROMPT.md step 3. Template uses `{ ... }` grouping with `---` delimiters so output is one tool call. Structurally prevents the "I skipped the inconvenient check" failure mode that produced sessions #373/#378 phantom task claims, #269 no-substitute, and the #366/#370 TOCTOU incidents.
+Where: autoagent/PROMPT.md (step 3, after Backlog-existence check rule)
+Source: MCE synthesis — four pre-existing rules were logically adjacent but implemented as separate steps, allowing partial execution. Collapsing eliminates the skip path.
+Expected impact: Phantom task claims and stale-task re-implementation go to zero at zero additional cost. One compound tool call replaces 4 sequential calls, cutting pre-claim cost from ~4 calls to 1.
+
+## Router-disjoint replenishment quota — implemented 2026-04-12 (session #382 DEEP)
+What: Added mandatory rule to meta/PROMPT.md STEP 3 (Reorder backlog): at every backlog replenishment, verify ≥2 of top-5 unclaimed tasks do NOT touch hot files (api/__init__.py, api/farms.py, api/cooperatives.py, db/models.py). If fewer than 2 router-disjoint tasks exist, META MUST add standalone-router/frontend-only/data-seed/pure-service-refactor tasks before finishing the session. Tag cohort with `REPLENISHMENT-CHECKED [DATE]`.
+Where: autoagent/meta/PROMPT.md (STEP 3, after Reorder backlog)
+Source: sessions #375/#376/#378/#379 — four consecutive WORK no-ops blocked on identical api/__init__.py 4-way race. Root cause was backlog composition (100% of autonomous tasks required the same hot file), not coordination protocol. Reactive fix by META #380 shipped tasks #213-#218; this rule makes the check proactive.
+Expected impact: Zero concurrent-wake no-op cascades >2 in a row. META sessions catch the backlog composition problem BEFORE the WORK cascade occurs. Prevents the documented 4-session-wasted pattern from recurring.

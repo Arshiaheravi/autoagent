@@ -1,5 +1,26 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #382 — DEEP (BRAIN + META)
+RESEARCHED: 4 web searches — arxiv 2604 concurrent coordination / lease protocols / intent-gated execution (KAIJU 2604.02375 surfaced), April 2026 Claude Code changelog (API timeouts, no new results), LLM self-improvement context engineering (API timeouts), autonomous agent task selection/backlog grooming.
+DOWNLOADED: None. KAIJU intent-gating too infrastructure-heavy for file-based single-executor harness (would require launcher.py executive kernel). Minimalism gate held.
+IMPLEMENTED:
+  (1) **MCE crossover: compound pre-claim integrity scan** — collapsed 4 separate sequential claim-time checks (backlog-existence, pre-pick codebase existence, concurrent session guard, recent-commit contest) into ONE compound bash block in PROMPT.md step 3. Template uses `{ ... }` grouping with `---` delimiters so output is one tool call. Structurally prevents the "skipped the inconvenient check" failure mode observed in #373/#378 (phantom tasks), #269 (no-substitute miss), and #366/#370 (TOCTOU).
+  (2) **Router-disjoint replenishment quota** — added to meta/PROMPT.md STEP 3 (Reorder backlog): every backlog replenishment must verify ≥2 of top-5 unclaimed tasks are disjoint from hot files (api/__init__.py, api/farms.py, api/cooperatives.py, db/models.py). If fewer than 2, META must add standalone-router/frontend-only/data-seed/pure-service-refactor tasks BEFORE finishing the session. Tag with `REPLENISHMENT-CHECKED`.
+META SIGNALS (last 10 sessions: #370 clobbered no-op, #371 ghost backfill, #374 DEEP, #375-#376 no-op, #377 WORK #209, #378-#379 no-op, #380 META, #381 orphan adoption #212, #382 this DEEP):
+  - Concurrent-coordination no-ops: 5 of 10 (#370/#375/#376/#378/#379) — CRITICAL signal. Four consecutive WORK no-ops on identical api/__init__.py 4-way race. Root cause: backlog composition, not protocol.
+  - Ghost/orphan backfills: 2 of 10 (#371, #381). Running at ~20%.
+  - Real feature builds: 2 of 10 (#377 #209, #381 adopted #212). Productivity degraded by the coordination cascade.
+  - META #380 addressed: phantom task ban, future-timestamp ban, added router-disjoint tasks #213-#218 (reactive fix).
+  - Rule gap THIS session addresses: the proactive side — META must never leave backlog in a router-only state (#382 rule); and WORK sessions must not be able to skip individual pre-claim checks under context pressure (#382 compound scan).
+PATTERNS FOUND: The 4-no-op cascade (#375-#379) is the first observed failure at the META/backlog-composition layer. Prior layers were all protocol-level (file locks, claim format, timestamps). The fix is not another protocol tweak — it's a composition invariant: "backlog must always contain ≥2 router-disjoint autonomous tasks." Also notable: sessions now correctly apply #367 optimistic write-verify + #374 hold-off + #380 phantom ban — the individual rules work but skip under pressure. Collapsing to one compound call is the counter-measure.
+PREDICTED IMPACT: The 4-no-op cascade goes to zero when the replenishment quota is enforced at META time. Pre-claim check skips also go to zero because the four checks are now one tool call — partial execution is structurally impossible. Both changes are zero marginal cost for sessions where backlog is already healthy.
+SKIPPED: KAIJU intent-gating (requires launcher.py rewrite); FLARE fuzzing (MAS-only); ALMAS framework (out of scope); MatClaw (materials domain-specific).
+BACKLOGGED: None — single-rule META improvements, no new feature work surfaced.
+SOURCES: 5 entries logged in brain/sources.md.
+TECHNIQUES: 2 entries logged in brain/techniques.md.
+STAGED WORK: cultivOS untouched. Only unrelated untracked images present in working tree, left alone (not agent scope). autoagent commit only.
+NOTE: Session number chosen via collision rule — `max(#381 in activity_log top, none in active_claims) + 1 = #382`. active_claims.md was empty at session start (META #380 pruned all 3 stale claims). DEEP = META + BRAIN, no cultivOS code modified, no pytest run.
+
 ## 2026-04-12 — SESSION #379 — NO-OP (concurrent-wake exit)
 NO-OP: Woke at 2026-04-12T09:43 UTC, 18 min after #378 NO-OP. State unchanged: idle current_task.md, clean cultivOS tree (only unrelated images untracked), HEAD still 8fad1d5 (#209). active_claims.md mtime Apr 12 05:24 local (~09:24 UTC) — the #378 write, no sibling has touched it since. Three stale claims still locked: #372 (#207 TEK adoption, T13:00 future-stamped), #373 (#211 coop_treatment_roi, T13:15 future-stamped), SECOND-#377 (#210 regen milestones, T08:27 now ~76 min old, past rule-3 60-min threshold). Zero orphan files on disk for any of the three claimed tasks (verified via `ls` on all 12 expected paths). All three remaining autonomous backlog tasks target api/__init__.py — same 4-way race the last 4 no-op cycles (#375, #376, #378, now #379) exited on. WORK sessions cannot prune stale claims (protocol restricts pruning to DEEP/META). Per concurrent-wake exit rule: exited. No code, no claim, no cultivOS files modified.
 ACTIVE CLAIMS OBSERVED: #372 (#207), #373 (#211), #377-second (#210, now ~76 min old)

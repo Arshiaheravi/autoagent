@@ -144,13 +144,9 @@
 
 - #208 completed (session #368 orphan adoption): Cooperative FODECIJAL evidence pack at GET /api/cooperatives/{coop_id}/evidence-pack. Standalone router composing 6 services (fodecijal_readiness + portfolio_health + carbon_summary + outbreak_risk + regen_adoption + coop_crop_diversity). Strength/weakness selected from 3 normalized 0-100 pillars. 5 monkeypatch tests, 3308→3313 total, commit 88f4fde.
 
-### 209. Field weather alert history trend
-- NEW: GET /api/farms/{farm_id}/fields/{field_id}/weather-alert-history?days=90
-- Aggregate WeatherAlert records for the field over window. Group by alert_type (frost/drought/excessive_rain/heat). Per-type: count, last_alert_at, severity_distribution.
-- Returns: `{field_id, period_days, total_alerts, by_type: [{alert_type, count, last_alert_at, dominant_severity}], most_frequent_type, alerts_per_month_avg, trend (rising/falling/stable based on first-half vs second-half count)}`
-- Tests: `test_weather_alert_history_basic`, `test_weather_alert_history_trend_rising`, `test_weather_alert_history_empty`, `test_weather_alert_history_most_frequent`, `test_weather_alert_history_404_farm`, `test_weather_alert_history_404_field`
-- Files: models/field_weather_alert_history.py, services/intelligence/field_weather_alert_history.py, api/field_weather_alert_history.py, tests/test_field_weather_alert_history.py
-- WHY: FODECIJAL micro-climate longitudinal evidence — "this field had 7 frost alerts in the last 90 days, trending upward." Helps target climate resilience interventions.
+- #209 completed (session #375): Field weather alert history at GET /api/farms/{farm_id}/fields/{field_id}/weather-alert-history?days=1-365. Standalone router replays existing detect_weather_alerts pure function over WeatherRecord rows in window (no new ORM — alerts are computed on-the-fly across the codebase already). Per-type: count, last_alert_at, dominant_severity (critica vs moderada by majority). Window-level: total_alerts, most_frequent_type, alerts_per_month_avg, trend (rising/falling/stable from first-half vs second-half split). 6 tests, commit 8fad1d5.
+
+- #212 completed (session #378 + #381 orphan follow-up): Field NDVI-health correlation at GET /api/farms/{farm_id}/fields/{field_id}/ndvi-health-correlation?days=90. Pearson r between HealthScore.ndvi_mean and HealthScore.score over window. Strength tiers strong/moderate/weak/none/insufficient_data. Single-table query — HealthScore already stores ndvi_mean inline. Skips null ndvi_mean rows. Spanish interpretation per tier. 9 tests, 3325→3334. Commit 9f2eb3b by PostToolUse hook during #378 work; #381 adopted untracked files, re-committed (no-op due to hook-race), ran non-regression. META #380 had pruned #378's claim as phantom task (#212 was never in backlog), so #381 also retroactively added this done entry to prevent future phantom misflags.
 
 ### 210. Farm regenerative milestone tracker
 - NEW: GET /api/farms/{farm_id}/regen-milestones
@@ -159,6 +155,54 @@
 - Tests: `test_regen_milestones_basic`, `test_regen_milestones_none_achieved`, `test_regen_milestones_next_suggested`, `test_regen_milestones_score_threshold`, `test_regen_milestones_404`
 - Files: models/farm_regen_milestones.py, services/intelligence/farm_regen_milestones.py, api/farm_regen_milestones.py, tests/test_farm_regen_milestones.py
 - WHY: FODECIJAL farmer motivation + grant narrative — gamifies regen progress. Grant reviewers see "Finca Miguel: 5/8 milestones, last achieved 2026-03-15, next: reach 80 regen score (currently 72)." Turns abstract metrics into a concrete ladder.
+
+---
+
+## Router-disjoint tasks (NO api/__init__.py edit) — added META #380 to break the 4-no-op router-collision cascade
+
+These tasks DO NOT register a new router in api/__init__.py. They build frontend pages, extend existing routers/seeds, or pure services. Pick these when active_claims.md shows another session already touching api/__init__.py.
+
+### 213. Frontend page for /api/cooperatives/{id}/evidence-pack (#208)
+- NEW: frontend/coop-evidencia.html + frontend/coop-evidencia.js — single page, cooperative selector, calls existing /api/cooperatives/{coop_id}/evidence-pack
+- Renders 5 KPI cards (overall_readiness_pct, portfolio_health_avg, regen_adoption_pct, total_co2e_t, alert_count), strength + weakness Spanish text, 3 normalized pillar bars
+- Test: tests/test_coop_evidence_page.py — assert HTML contains key element ids, assert JS file exists, assert page returns 200 from /coop-evidencia route handler ALREADY in app.py static-file mounting (no Python edit needed if existing static mount handles it; otherwise add a single route to app.py — NOT api/__init__.py)
+- Files: frontend/coop-evidencia.html, frontend/coop-evidencia.js, tests/test_coop_evidence_page.py
+- WHY: FODECIJAL grant reviewers click ONE link and see the strongest endpoint visualized. No new router. Disjoint from all current claims.
+
+### 214. Frontend page for /api/cooperatives/{id}/monthly-progress (#205)
+- NEW: frontend/coop-progreso-mensual.html + .js — Chart.js line chart (avg_health + regen_score_avg per month), MoM delta badges, overall_trend pill
+- Calls existing /api/cooperatives/{coop_id}/monthly-progress?months=12
+- Test: tests/test_coop_monthly_progress_page.py — HTML element checks
+- Files: frontend/coop-progreso-mensual.html, frontend/coop-progreso-mensual.js, tests/test_coop_monthly_progress_page.py
+- WHY: Visualizes the longitudinal cooperative-progress endpoint that grant reviewers need for "the entire cooperative is improving" narrative.
+
+### 215. Frontend page for /api/farms/{id}/fields/{id}/disease-history (#204)
+- NEW: frontend/historial-enfermedades.html + .js — farm + field selector, 12-month disease bar chart (Chart.js), recurring_diseases list, months_disease_free counter
+- Calls existing /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12
+- Test: tests/test_disease_history_page.py
+- Files: frontend/historial-enfermedades.html, frontend/historial-enfermedades.js, tests/test_disease_history_page.py
+- WHY: Closes the visual loop on the disease-history endpoint. Shows agronomists which fields recur with which diseases.
+
+### 216. Seed 10 more ancestral methods to AncestralMethod ORM
+- EXTEND: src/cultivos/db/seeds.py seed_ancestral_methods() — append 10 new TEK methods (current count: 12). Topics: terrazas mayas, calendario lunar, asociación maíz-frijol-calabaza-chile (4-hermanas), zanjas de infiltración, cobertura con paja seca, abonos verdes con Crotalaria, control biológico con avispas Trichogramma, captura de agua de niebla, biofertilizantes Bocashi, lombricomposta tradicional
+- Each entry: name, description_es, applicable_months (list), crops (list), ecological_benefit (1-100), problems (list), timing_rationale_es
+- Test: tests/test_ancestral_seeds_extended.py — count >= 22, each new method has all required fields, applicable_months valid 1-12, ecological_benefit 1-100
+- Files: src/cultivos/db/seeds.py, tests/test_ancestral_seeds_extended.py
+- WHY: FODECIJAL TEK pillar — strengthens the regenerative-knowledge baseline from 12 → 22 methods. Direct grant metric. ZERO router edits, ZERO new files in api/.
+
+### 217. Seed 8 more crop varieties to CropVariety ORM
+- EXTEND: src/cultivos/db/seeds.py seed_crop_varieties() — append 8 Jalisco-specific landrace varieties: Maíz Cónico Norteño, Maíz Tabloncillo, Frijol Garbancillo, Frijol Mayocoba, Chile Manzano, Chile de Árbol Yahualica, Tomate Riñón, Calabaza Pipiana
+- Each: variety_name, region, altitude_range_m (tuple), water_needs_mm, days_to_maturity, key_diseases (list), notes_es
+- Test: tests/test_crop_variety_seeds_extended.py — count for each crop, schema fields present, altitude tuple valid
+- Files: src/cultivos/db/seeds.py, tests/test_crop_variety_seeds_extended.py
+- WHY: Hyperlocal crop knowledge that generic AI models lack. FODECIJAL differentiator. ZERO router edits.
+
+### 218. Pure service refactor: extract regen_score formula to shared util
+- REFACTOR: regen_score formula `organic_pct * 0.6 + avg_health * 0.4` is duplicated across regen_trajectory.py, coop_monthly_progress.py, and at least 2 others. Extract to src/cultivos/services/intelligence/regen_score_util.py as `compute_regen_score(organic_pct: float, avg_health: float) -> float`.
+- Update all 3+ call sites to import + use the util.
+- Test: tests/test_regen_score_util.py — golden values for 4 cases (all_organic_high_health, no_organic_low_health, mixed, edge case 0/0)
+- Files: src/cultivos/services/intelligence/regen_score_util.py, src/cultivos/services/intelligence/regen_trajectory.py, src/cultivos/services/intelligence/coop_monthly_progress.py, (grep for additional call sites), tests/test_regen_score_util.py
+- WHY: Single source of truth for the FODECIJAL headline metric. Prevents drift between endpoints. ZERO router/api/__init__.py edits — pure service work.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)

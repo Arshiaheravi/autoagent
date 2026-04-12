@@ -58,6 +58,8 @@ Move highest value unchecked tasks to the top.
 Remove tasks that are no longer relevant.
 Add tasks you noticed are missing but should be done.
 
+**Router-disjoint replenishment quota (MANDATORY when adding new tasks)**: At every backlog replenishment, verify that AT LEAST 2 of the top-5 unclaimed autonomous tasks do NOT require editing a hot file (`api/__init__.py`, `api/farms.py`, `api/cooperatives.py`, `db/models.py`, or any file listed under "Hot Files" in PROJECT.md). If fewer than 2 router-disjoint tasks exist in the top 5, you MUST add 2+ router-disjoint tasks (standalone router file + frontend-only + data-seed + pure-service-refactor are all valid types) BEFORE finishing the META session. Tag the replenishment cohort with `REPLENISHMENT-CHECKED [DATE]` in a comment at the new tasks' section. This prevents the N-consecutive-no-op cascade pattern where every autonomous task funnels through the same router-registration file and concurrent sessions starve. (Source: sessions #375/#376/#378/#379 — four consecutive WORK-session no-ops blocked on identical `api/__init__.py` 4-way race; root cause was backlog composition, not coordination protocol; META #380 added tasks #213-#218 reactively after the damage.)
+
 ### Update knowledge.md
 If you found a pattern about the codebase that isn't in `autoagent/memory/knowledge.md`, add it.
 

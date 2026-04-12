@@ -705,3 +705,18 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "Claude Code skills github new release April 2026 agent harness" — searched 2026-04-11
 - "arxiv LLM agent pytest parallel isolation basetemp concurrent test runs April 2026" — searched 2026-04-11
 - "regenerative agriculture WhatsApp voice AI Jalisco Mexico TEK 2026 grant" — searched 2026-04-11
+
+## Session #382 Sources — 2026-04-12 (DEEP)
+
+- https://arxiv.org/abs/2604.02375 — KAIJU: Executive Kernel for Intent-Gated Execution of LLM Agents — read 2026-04-12 — noted (scope/intent/impact/clearance 4-variable auth; decouples planning from enforcement. Too infrastructure-heavy for single-executor file-based harness — we don't have an interposed executive kernel and adding one would require launcher.py rewrite. Minimalism gate: skip.)
+- https://arxiv.org/abs/2604.02688 — MatClaw: Autonomous Code-First LLM Agent for Materials Exploration — noted 2026-04-12 — skipped (domain-specific to materials science, no reusable patterns for cultivOS)
+- https://arxiv.org/html/2604.05289 — FLARE: Agentic Coverage-Guided Fuzzing for LLM-Based Multi-Agent Systems — noted 2026-04-12 — skipped (testing/fuzzing framework for MAS, our harness is single-agent per session)
+- https://arxiv.org/html/2510.03463v1 — ALMAS: Autonomous LLM-based Multi-Agent Software Engineering Framework — noted 2026-04-12 — skipped (multi-agent orchestration, out of scope)
+- https://arxiv.org/html/2604.06788 — Multi-agent structured output for computational modeling — noted 2026-04-12 — already logged in #310
+
+## Session #382 Search Terms — 2026-04-12 (DEEP)
+
+- "arxiv 2604 LLM autonomous coding agent concurrent coordination lease claim protocol April 2026" — searched 2026-04-12
+- "Claude Code changelog April 2026 v2.1 new features subagent hooks" — searched 2026-04-12 (API timeout, no new results)
+- "arxiv LLM agent self-improvement context engineering April 2026 new papers prompt optimization" — searched 2026-04-12 (API timeout)
+- "arxiv 2604 autonomous agent task selection backlog grooming runway April 2026" — searched 2026-04-12 (no direct matches)
