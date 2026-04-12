@@ -133,14 +133,7 @@
 
 - #206 completed (session #369 ghost commit 2585605; backfilled by #371): Field intervention effectiveness score at GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180. Per-treatment HealthScore baseline (±3d) + followup (+27..33d) → classification effective/neutral/counterproductive, effectiveness_rate_pct, best/worst_treatment, recommendation_es. 6 tests, commit 2585605.
 
-### 207. Farm ancestral method adoption log
-- NEW: POST/GET /api/farms/{farm_id}/tek-adoptions
-- POST body: `{method_name, adopted_at, fields_applied: [field_id], farmer_notes_es}`. Service validates method_name exists in AncestralMethod seeds.
-- GET returns: `{farm_id, adoptions: [{id, method_name, adopted_at, fields_count, farmer_notes_es, ecological_benefit}], adoption_count, most_recent_adoption_at}`
-- Standalone router (do NOT edit hot farms.py). New ORM model TEKAdoption.
-- Tests: `test_tek_adoption_post_basic`, `test_tek_adoption_post_invalid_method`, `test_tek_adoption_get_empty`, `test_tek_adoption_get_sorted`, `test_tek_adoption_404_farm`, `test_tek_adoption_post_404_field`
-- Files: models/tek_adoption.py (+ ORM in db/models.py), services/intelligence/tek_adoption.py, api/tek_adoption.py, tests/test_tek_adoption.py
-- WHY: FODECIJAL TEK pillar — currently TEK data flows FROM AncestralMethod seeds TO fields but there's no record of which farmers have actually adopted which practices. Closes the feedback loop.
+- #207 completed (session #391 orphan adoption): Farm ancestral method adoption log at POST/GET /api/farms/{farm_id}/tek-adoptions. New TEKAdoption ORM, standalone router, validates method_name against AncestralMethod seeds + field ownership. 6 tests, commit 3ea4f23.
 
 - #208 completed (session #368 orphan adoption): Cooperative FODECIJAL evidence pack at GET /api/cooperatives/{coop_id}/evidence-pack. Standalone router composing 6 services (fodecijal_readiness + portfolio_health + carbon_summary + outbreak_risk + regen_adoption + coop_crop_diversity). Strength/weakness selected from 3 normalized 0-100 pillars. 5 monkeypatch tests, 3308→3313 total, commit 88f4fde.
 
