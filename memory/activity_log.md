@@ -1,5 +1,11 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #329 — WORK
+DONE: Built #189 organic treatment success rate by crop type — GET /api/knowledge/treatment-success-rates?crop_type=. Aggregates TreatmentRecord + 30-day HealthScore followup per (crop_type, problema). success_rate_pct = % strictly positive deltas (zero delta NOT counted as success). Returns avg_health_delta + treatment_count. Sorted success_rate_pct DESC. 9 tests, commit 6249d5f.
+IMPACT: FODECIJAL evidence base — "organic compost has 87% success rate on maiz plagas." Proves knowledge base delivers measurable outcomes per crop+problem. Complements existing /treatment-outcomes (avg_delta) with a success-rate lens.
+FILES: src/cultivos/models/treatment_success_rates.py, src/cultivos/services/intelligence/treatment_success_rates.py, src/cultivos/api/knowledge.py, tests/test_treatment_success_rates.py
+TESTS: 3137 → 3146 total (+9)
+
 ## 2026-04-11 — SESSION #328 — BRAIN
 RESEARCHED: autonomous LLM agent reliability (arxiv April 2026), Claude Code April 2026 releases, agentic context engineering / prompt optimization, FastAPI + regenerative ag WhatsApp chatbots. 4 parallel web searches + 2 deep arxiv fetches.
 DOWNLOADED: None (no new SKILL.md files found — surveyed repos already tracked in sources.md).
@@ -542,4 +548,9 @@ TESTS: 3042 → 3072 (30 new across 3 tasks)
 ## 2026-04-11 — SESSION #322 — META
 IMPROVED: (1) PROMPT.md — added SESSION COMPLETE GATE after step 4.6: explicit block preventing opening backlog.md after writing minimum viable log. (2) knowledge.md — added test table entries for sessions #317-#321 (3014→3072). (3) activity_log.md — backfilled missing sessions #317 and #318. (4) knowledge.md — added META #322 reflexion with root cause analysis of multi-task session logging failures.
 PATTERNS FOUND: Sessions #317-#321 all picked a second task after first commit, exhausted remaining context on it, and had no logging budget left. The SESSION STOP rule existed at line 32 (task-selection time) but was invisible at commit time — the temptation arises after the first commit, not during task selection.
+
+## 2026-04-11 — SESSION #330 — WORK
+DONE: Annual farm performance summary (#188) at GET /api/farms/{farm_id}/annual-report?year=. Per-field avg/min/max health, ndvi_trend, soil_ph_delta, treatments_applied, regen_score (% organic). Farm-level: best_field, most_improved_field, total_co2e_sequestered_t (via carbon_audit), treatments_applied_total. year defaults to current. 15 tests, 3146→3161, commit 640dca8.
+IMPACT: FODECIJAL longitudinal evidence — grant reviewers see year-over-year health + regen improvement per farm in one endpoint.
+FILES: src/cultivos/models/annual_report.py, src/cultivos/services/intelligence/annual_report.py, src/cultivos/api/farms.py, tests/test_annual_report.py
 PREDICTED IMPACT: Next WORK sessions will see SESSION COMPLETE GATE at step 4.6 — exactly when they've just committed and have remaining context. This enforces the stop at the point of temptation rather than hours earlier during task setup.

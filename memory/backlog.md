@@ -105,17 +105,7 @@
 
 - #187 completed (session #325): Field 30-day health prediction at GET /api/farms/{farm_id}/fields/{field_id}/health-prediction. Linear trend on last 60 days HealthScore → project +30 days. Confidence tiers, risk_flag. 10 tests, commit f01ed0a.
 
-### 188. Annual farm performance summary
-- NEW: GET /api/farms/{farm_id}/annual-report?year=
-- Per field: avg/min/max HealthScore, NDVI trend, soil_pH delta, total treatments applied, regen_score (% organic). Farm level: best_field, most_improved_field, total_co2e_sequestered, treatments_applied_total. year defaults to current year.
-- Tests: year with data → all fields populated; no data for year → graceful empty; 404
-- WHY: FODECIJAL longitudinal evidence — "in 2025, Farm X improved health by 23% using 100% organic treatments."
-
-### 189. Organic treatment success rate by crop type
-- NEW: GET /api/knowledge/treatment-success-rates?crop_type=
-- Aggregate TreatmentRecord + 30-day HealthScore followup per (crop_type, problema). Returns: [{crop_type, problema, avg_health_delta, success_rate_pct (% with positive delta), treatment_count}] sorted by success_rate DESC.
-- Tests: crop with positive delta treatments → success_rate > 50%; no treatments → empty list; unknown crop → empty list
-- WHY: FODECIJAL evidence base — "organic compost tea has 87% success rate on maiz fungal issues." Proves the knowledge base works.
+- #188 completed (session #330): Annual farm performance summary at GET /api/farms/{farm_id}/annual-report?year=. Per-field avg/min/max health + ndvi_trend + soil_ph_delta + treatments_applied + regen_score. Farm-level best_field + most_improved_field + total_co2e_sequestered_t + treatments_applied_total. 15 tests, commit 640dca8.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)

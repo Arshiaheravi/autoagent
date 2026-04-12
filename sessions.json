@@ -5897,5 +5897,20 @@
     ],
     "tests": {"before": 3128, "after": 3137, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
+  },
+  {
+    "session": 330,
+    "date": "2026-04-11",
+    "time": "06:00",
+    "type": "work",
+    "summary": "Added an annual farm performance report so FODECIJAL reviewers can see year-over-year health, organic treatment adoption, and CO2e sequestration per farm in a single endpoint.",
+    "files": [
+      "src/cultivos/models/annual_report.py",
+      "src/cultivos/services/intelligence/annual_report.py",
+      "src/cultivos/api/farms.py",
+      "tests/test_annual_report.py"
+    ],
+    "tests": {"before": 3146, "after": 3161, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "API-only change"}
   }
 ]

@@ -452,6 +452,8 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 3118 | Cooperative FODECIJAL readiness score (#186, session #324) |
 | 2026-04-11 | 3128 | Field 30-day health prediction (#187, session #325) |
 | 2026-04-11 | 3137 | Cooperative disease outbreak risk aggregate (#184, session #327) |
+| 2026-04-11 | 3146 | Organic treatment success rate by crop type (#189, session #329) |
+| 2026-04-11 | 3161 | Annual farm performance summary (#188, session #330) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -548,3 +550,7 @@ RULE: [2026-04-11] Untracked files ≠ committed ≠ done. A task with untracked
 ### Session #322 Reflexion — 2026-04-11 (META)
 RULE: [2026-04-11] Multi-task sessions (doing 2+ tasks) are the primary cause of activity_log gaps. Sessions #317-#321 all picked a second task after first commit, exhausted remaining context on it, and had no budget left for logging. Fix: SESSION COMPLETE GATE added to PROMPT.md step 4.6 — after writing minimum viable log, do NOT open backlog.md. The second task always steals the logging budget.
 RULE: [2026-04-11] The SESSION STOP rule (step 3, line 32 of PROMPT.md) is read at task-selection time but forgotten by commit time. Enforce it at the point of action: the SESSION COMPLETE GATE appears at step 4.6 (after commit + log), exactly when the temptation to pick a new task arises.
+
+### Session #330 Reflexion — 2026-04-11 (WORK)
+ACCOMPLISHED: Built #188 annual farm performance summary. GET /api/farms/{farm_id}/annual-report?year=. Per-field avg/min/max health + ndvi_trend + soil_ph_delta + treatments_applied + regen_score (% organic). Farm-level best_field (highest avg health) + most_improved_field (biggest first→last health delta) + total_co2e_sequestered_t (via compute_carbon_audit) + treatments_applied_total. year defaults to current. Composes existing carbon_audit service — no duplication of SOC math. 15 tests, 3146→3161, commit 640dca8 on first test run.
+RULE: [2026-04-11] When a new aggregate endpoint needs CO2e totals, reuse compute_carbon_audit(farm, db) which already handles latest-baseline-per-field + projection — never re-implement SOC math in the new service.
