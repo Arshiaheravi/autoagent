@@ -21,4 +21,5 @@ Stale-claim pruning protocol (DEEP/META sessions):
 6. Log every prune to activity_log under the META entry: `PRUNED: SESSION #N claim (reason: committed|crashed|stale)`.
 
 ## Current claims
+(none)
 
