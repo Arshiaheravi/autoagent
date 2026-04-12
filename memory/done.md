@@ -288,3 +288,4 @@
 ## 2026-04-12
 - **[SESSION #386] BUG-A1 ancestral endpoint 500 fix** — coerce problems/crops None→[] in AncestralMethodOut, restoring 4 regressed tests (3340→3344).
 - **[SESSION #394] #215 Frontend page /historial-enfermedades** — farm+field cascade UI for field disease history (#204), Chart.js bar chart + recurring list + KPIs, router-disjoint, commit cbca31c.
+- **[SESSION #398] #218 Extract regen_score formula to shared util** — New compute_regen_score util imported by regen_trajectory, farm_regen_milestones, coop_monthly_progress; single source of truth for FODECIJAL headline metric; 4 golden tests; commit e454435.

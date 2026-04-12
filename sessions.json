@@ -6316,5 +6316,30 @@
       "failures": 0,
       "notes": "backend-only endpoint; no UI in this task"
     }
+  },
+  {
+    "session": 398,
+    "date": "2026-04-12",
+    "time": "16:02",
+    "type": "work",
+    "summary": "Consolidated the regenerative-score formula into one shared function so three FODECIJAL endpoints can never drift apart on the headline metric.",
+    "files": [
+      "src/cultivos/services/intelligence/regen_score_util.py",
+      "src/cultivos/services/intelligence/regen_trajectory.py",
+      "src/cultivos/services/intelligence/farm_regen_milestones.py",
+      "src/cultivos/services/intelligence/coop_monthly_progress.py",
+      "tests/test_regen_score_util.py"
+    ],
+    "tests": {
+      "before": 3411,
+      "after": 3415,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "pure service refactor"
+    }
   }
 ]

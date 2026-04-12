@@ -159,12 +159,7 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 
 - #217 completed (session #389): Seed 8 Jalisco landrace crop varieties (16→24). Maíz Cónico Norteño, Maíz Tabloncillo, Frijol Garbancillo, Frijol Mayocoba, Chile Manzano, Chile de Árbol Yahualica (DO 2018), Tomate Riñón, Calabaza Pipiana. Router-disjoint. Consumer-regression gate verified (test_crop_variety_search + test_knowledge_*). 7 tests, 3353→3360, commit da3d9b9.
 
-### 218. Pure service refactor: extract regen_score formula to shared util
-- REFACTOR: regen_score formula `organic_pct * 0.6 + avg_health * 0.4` is duplicated across regen_trajectory.py, coop_monthly_progress.py, and at least 2 others. Extract to src/cultivos/services/intelligence/regen_score_util.py as `compute_regen_score(organic_pct: float, avg_health: float) -> float`.
-- Update all 3+ call sites to import + use the util.
-- Test: tests/test_regen_score_util.py — golden values for 4 cases (all_organic_high_health, no_organic_low_health, mixed, edge case 0/0)
-- Files: src/cultivos/services/intelligence/regen_score_util.py, src/cultivos/services/intelligence/regen_trajectory.py, src/cultivos/services/intelligence/coop_monthly_progress.py, (grep for additional call sites), tests/test_regen_score_util.py
-- WHY: Single source of truth for the FODECIJAL headline metric. Prevents drift between endpoints. ZERO router/api/__init__.py edits — pure service work.
+- #218 completed (session #398): Regen_score formula extracted to src/cultivos/services/intelligence/regen_score_util.py as compute_regen_score(organic_pct, avg_health). 3 call sites wired (regen_trajectory.py:78, farm_regen_milestones.py:214, coop_monthly_progress.py:120). 4 golden-value tests (all-organic-high-health, no-organic-low-health, mixed, 0/0 edge). 3411→3415 total, commit e454435.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
