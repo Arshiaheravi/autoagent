@@ -115,6 +115,8 @@
 
 - #197 completed (session #345): Farm alert escalation backlog at GET /api/farms/{farm_id}/alert-escalations?days=30. Orphan adoption — files (model+service+route+tests+api/__init__.py diff) sat untracked from prior crashed #345 attempt, matched spec exactly. Read-verify-test-commit path. Composes Alert + TreatmentRecord; days_pending>=3 and no treatment after sent_at. severity_by_type map (low_health/anomaly_health_drop→critical, pest/disease/anomaly_ndvi_drop→high, irrigation/weather→medium). recommended_action_es Spanish static per type. Sorted days_pending DESC tiebreak alert_id ASC. 9 tests, 3239→3248 total, commit 62f33d6.
 
+- #198 completed (session #348 concurrent race): Field crop calendar event log at GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=. Standalone router + service composing HealthScore + TreatmentRecord + FarmerObservation + AncestralMethod (applicable_months overlap + field.crop_type in method.crops) into 12-month timeline with per-month counts, total_events, busiest_month. year defaults to current, 404 farm/field guards. 11 tests, 3258→3269 total, commit fe07968.
+
 ### 199. Cooperative crop diversity score
 - NEW: GET /api/cooperatives/{coop_id}/crop-diversity
 - When: Grant reviewers ask "how diverse is this cooperative's agriculture?"
