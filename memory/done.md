@@ -278,3 +278,6 @@
 - **[SESSION #347] #198 Field crop calendar event log** — GET /api/farms/{farm_id}/fields/{field_id}/calendar composes health+treatment+observation+TEK into 12-month timeline. Orphan adoption, commit fe07968.
 - **[SESSION #366] #208 Cooperative FODECIJAL evidence pack** — standalone router composing 6 services into single grant-ready rollup; zero new ORM; 5 tests (3308→3313); commit 88f4fde.
 - **[SESSION #378] #212 Field NDVI-health correlation** — Pearson r between HealthScore.ndvi_mean and HealthScore.score over configurable window; strength tiers + Spanish interpretation; single-table query; 9 tests; commit 9f2eb3b.
+
+## 2026-04-12
+- **[SESSION #386] BUG-A1 ancestral endpoint 500 fix** — coerce problems/crops None→[] in AncestralMethodOut, restoring 4 regressed tests (3340→3344).

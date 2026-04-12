@@ -158,15 +158,6 @@
 
 ---
 
-## URGENT BUGS — fix before next feature task
-
-### BUG-A1. /api/knowledge/ancestral returns 500 after #216 seed expansion
-- 4 tests in tests/test_ancestral.py failing as of commit a62c0b1 (#216 — seeded 10 more methods, 12→22): test_list_ancestral_methods, test_filter_by_region, test_filter_by_practice_type, test_seed_data_loads. All return 500 instead of 200.
-- Root cause hypothesis: #216 added new fields (applicable_months, timing_rationale, ecological_benefit) to AncestralMethod ORM and seed_ancestral_methods(). The /api/knowledge/ancestral endpoint's Pydantic response model probably doesn't include these new fields, causing serialization to fail. OR the new seed entries have field shapes (list vs str, None vs default) that fail validation.
-- Fix path: (1) reproduce with `pytest tests/test_ancestral.py -q`, (2) capture the actual exception by either disabling raise_server_exceptions=False in the test fixture or running uvicorn manually + curl, (3) compare AncestralMethod ORM model fields to the Pydantic response schema in api/knowledge*.py — add missing fields to the schema OR drop them from seed shape mismatch, (4) re-run test_ancestral.py + test_ancestral_seeds_extended.py BOTH green before commit.
-- Files (likely): src/cultivos/api/knowledge*.py (response schema), src/cultivos/db/seeds.py (seed shape), src/cultivos/db/models.py (ORM definition)
-- WHY URGENT: 4 tests red on main blocks every WORK session's baseline health check (Step 1 of PROMPT.md says "if tests are red, fix them before starting anything new"). Until this is fixed, every session has to either skip the check or fix this as their first action — multiplying the cost across N sessions. (Source: session #385 full-suite non-regression run discovered the regression after committing the unrelated fodecijal cooperative section orphan)
-
 ## Router-disjoint tasks (NO api/__init__.py edit) — added META #380 to break the 4-no-op router-collision cascade
 
 These tasks DO NOT register a new router in api/__init__.py. They build frontend pages, extend existing routers/seeds, or pure services. Pick these when active_claims.md shows another session already touching api/__init__.py.

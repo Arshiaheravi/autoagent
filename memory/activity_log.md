@@ -1008,3 +1008,8 @@ DONE: #212 field NDVI-health correlation at GET /api/farms/{farm_id}/fields/{fie
 IMPACT: FODECIJAL Cerebro evidence — quantifies whether NDVI is a trustworthy health proxy per-field. Lets reviewers see "this field: r=0.94 strong, NDVI is reliable" vs "r=0.12 none, need other sensors" as concrete per-field model confidence.
 FILES: src/cultivos/api/ndvi_health_correlation.py, src/cultivos/services/intelligence/ndvi_health_correlation.py, src/cultivos/models/ndvi_health_correlation.py, tests/test_ndvi_health_correlation.py, src/cultivos/api/__init__.py
 TESTS: 3325 → 3334 (+9). Commit 9f2eb3b.
+
+## 2026-04-12 13:20 — SESSION #386 — WORK
+DONE: BUG-A1 fix — /api/knowledge/ancestral was returning 500 because AncestralMethodOut.problems was non-nullable list but ORM rows had NULL. Added field_validator coercing problems/crops None→[]. 4 regressed tests restored.
+IMPACT: Unblocks baseline health check for every future WORK session — ancestral knowledge endpoint green again, 3340→3344 tests.
+FILES: src/cultivos/models/ancestral.py
