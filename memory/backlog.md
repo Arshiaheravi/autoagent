@@ -162,6 +162,54 @@ These tasks DO NOT register a new router in api/__init__.py. They build frontend
 - #218 completed (session #398): Regen_score formula extracted to src/cultivos/services/intelligence/regen_score_util.py as compute_regen_score(organic_pct, avg_health). 3 call sites wired (regen_trajectory.py:78, farm_regen_milestones.py:214, coop_monthly_progress.py:120). 4 golden-value tests (all-organic-high-health, no-organic-low-health, mixed, 0/0 edge). 3411→3415 total, commit e454435.
 - #220 completed (session #402): Field soil nutrient trajectory at GET /api/farms/{farm_id}/fields/{field_id}/soil-nutrients?months=1-24 (default 12). Monthly N/P/K + organic_matter averages with independent trend per nutrient. Mirrors #170 soil_trajectory pattern. 10 tests, commit cab1bb5.
 
+- #221 completed (session #404): Frontend page /nutrientes-suelo for field N/P/K/OM trajectory (#220). Standalone FileResponse route in app.py — router-disjoint. Chart.js multi-line (N/P/K ppm dual-axis with OM%) + farm/field cascade + 4 Spanish trend pills. 10 tests, 3429→3439 total. Commit aa5a0fe.
+
+---
+
+## Router-disjoint replenishment — added session #403 DEEP (REPLENISHMENT-CHECKED 2026-04-12)
+
+All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py), seed extensions in db/seeds.py, or extensions of existing routers. Meets META #382 quota (≥2 of top-5).
+
+### 222. Frontend /roi-tratamientos for treatment ROI (#203)
+- NEW: frontend/roi-tratamientos.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/treatment-roi?days=90
+- Display: farm selector → KPI strip (best_roi_treatment, worst_roi_treatment, recommendation pill) → table of treatments with cost_per_health_point, health_delta, positive_followup_count columns. Tier the recommendation pill Spanish (excelente/buena/cuestionable/sin mejora) into 4 colors.
+- Tests: 10 (route 200, HTML containers, Spanish labels, Chart.js NOT required — pure table, JS wires fetchJSON → table rows, farm selector id, calls /treatment-roi endpoint, recommendation pill class logic, empty-farm graceful)
+- WHY: FODECIJAL evidence of cost-effectiveness — grant reviewers see "which treatments actually paid for themselves". Router-disjoint mirror of #214/#215.
+
+### 223. Frontend /hitos-regenerativos for farm regen milestones (#210)
+- NEW: frontend/hitos-regenerativos.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/regen-milestones
+- Display: farm selector → 7 milestone cards ordered (organic / compost / cover_crop / carbon_baseline / score_60 / score_80 / score_70_sustained_6mo), each with achieved/locked visual state + progress_to_next bar for the current milestone. Spanish milestone names + next_milestone_es hint.
+- Tests: 10 (route 200, Spanish labels, 7 milestone containers in HTML, progress bar element, JS cascade selector, calls /regen-milestones, achieved vs locked class toggle, empty-farm graceful)
+- WHY: FODECIJAL regenerative progression narrative — visual proof of "farmer X went from organic trial to carbon-baseline to score_60".
+
+### 224. Frontend /correlacion-ndvi for field NDVI-health correlation (#212)
+- NEW: frontend/correlacion-ndvi.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/ndvi-health-correlation?days=90
+- Display: farm+field cascade → r value big number + strength pill (strong/moderate/weak/none/insufficient_data) + Spanish interpretation text + scatter plot (Chart.js scatter type: x=ndvi_mean, y=score) if n>=5
+- Tests: 10 (route 200, Spanish labels, strength pill element, scatter canvas, farm+field cascade, calls /ndvi-health-correlation, insufficient_data branch, pill class per tier)
+- WHY: FODECIJAL Cerebro validation — shows per-field sensor trustworthiness. One of the few pages that visualizes a statistical confidence.
+
+### 225. Frontend /efectividad-intervenciones for field intervention effectiveness (#206)
+- NEW: frontend/efectividad-intervenciones.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180
+- Display: farm+field cascade → effectiveness_rate_pct KPI + classification donut (effective / neutral / counterproductive) + best_treatment + worst_treatment cards + Spanish recommendation. Chart.js doughnut type.
+- Tests: 10 (route 200, Spanish labels, donut canvas, farm+field cascade, calls /intervention-effectiveness, best/worst card elements, empty-data branch)
+- WHY: FODECIJAL treatment validation — directly answers "do my organic interventions actually work per field?".
+
+### 226. Seed 6 more Jalisco agronomist tips (knowledge base extension)
+- EXTEND: src/cultivos/db/seeds.py `AGRONOMIST_TIP_SEEDS` list (16 → 22)
+- Add 6 Jalisco-specific regenerative tips covering: temporal planting windows, secas drought survival, nopal-maíz intercropping, agave soil amendment, river-valley frost mitigation, coffee-under-shade microclimate. Each with topic/crop_type/tip_es/source fields populated (no None — mirrors #219 batch-2 safety pattern against the #216 Pydantic None regression).
+- Tests: 6 (seed count ≥22 via `>=`, each new tip retrievable by topic filter, consumer-regression gate: test_agronomist_tips + test_knowledge_search must stay green)
+- WHY: FODECIJAL knowledge base breadth — more Jalisco-specific regenerative agronomy in the queryable KB. Router-disjoint (no api/__init__.py touch). Consumer-test gate mandatory per PROMPT.md:103.
+
+### 227. Extend stress-index with trend_vs_prior_week
+- EXTEND: existing GET /api/farms/{farm_id}/fields/{field_id}/stress-index — add optional `days` query param (default 7) + returns `trend_vs_prior_week` field ("rising" / "falling" / "stable" / "insufficient_data") computed from comparing the current window composite to the prior window of the same length.
+- EXTEND: src/cultivos/services/intelligence/stress_index.py + route in existing api/farms.py (touches farms.py — hot file — check active_claims.md before starting; if concurrent claim on farms.py, skip to #222-#226 instead).
+- Tests: 5 new (rising case, falling case, stable case, insufficient_data case, backward compat: old call without days still works)
+- WHY: Adds temporal dimension to stress — "worse than last week" is more actionable than absolute. Touches farms.py (hot file), so this is the LEAST disjoint of the batch — pick only if #222-#226 are all claimed.
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.
