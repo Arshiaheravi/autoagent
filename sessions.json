@@ -6099,5 +6099,30 @@
       "failures": 0,
       "notes": "backend-only intelligence endpoint"
     }
+  },
+  {
+    "session": 365,
+    "date": "2026-04-12",
+    "time": "03:00",
+    "type": "work",
+    "summary": "Cooperative monthly progress snapshot (#205) — grant reviewers can see month-over-month cooperative improvement at a glance. Aggregates health scores, treatments, and farmer observations by month across every member farm.",
+    "files": [
+      "src/cultivos/api/__init__.py",
+      "src/cultivos/api/coop_monthly_progress.py",
+      "src/cultivos/models/coop_monthly_progress.py",
+      "src/cultivos/services/intelligence/coop_monthly_progress.py",
+      "tests/test_coop_monthly_progress.py"
+    ],
+    "tests": {
+      "before": 3303,
+      "after": 3308,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only cooperative aggregate endpoint"
+    }
   }
 ]

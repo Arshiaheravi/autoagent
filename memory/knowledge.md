@@ -175,6 +175,13 @@ RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow(
 | 2026-04-11 | 3207 | Cooperative TEK practice adoption rate (#193, session #338) |
 | 2026-04-11 | 3216 | Cooperative regen trajectory aggregate (#194, session #339) — 2nd orphan adoption |
 | 2026-04-12 | 3297 | Farm treatment ROI analysis (#203, session #361) |
+| 2026-04-12 | 3303 | Field pest/disease history (#204, session #363 ghost backfill) |
+| 2026-04-12 | 3308 | Cooperative monthly progress snapshot (#205, session #365) |
+
+### Session #365 Reflexion — 2026-04-12
+ACCOMPLISHED: #205 coop monthly progress — standalone router, 5 TDD tests red→green→commit→push→full-suite non-regression. Reused regen_trajectory.py formula verbatim (organic_pct*0.6 + avg_health*0.4) so the new endpoint's regen_score is directly comparable to the existing per-farm trajectory series. Full suite 3303→3308 in 339s.
+RULE: [2026-04-12] When multiple intelligence endpoints compute the same domain metric (e.g. regen_score), READ the existing formula from the first service file and reuse EXACT constants + weights — do not re-derive. Divergent formulas for the same concept are a slow-burn bug: two endpoints showing different regen numbers for the same data will look like a data-integrity issue to grant reviewers. One-line import/copy saves weeks of debugging. (Source: session #365 #205 — copied 0.6/0.4 weights from regen_trajectory.py)
+RULE: [2026-04-12] Session-number collision rule (PROMPT.md step 3) fired mechanically for the first time: started session expecting #364, concurrent META #364 claimed the slot mid-session, bumped to #365 at log-write time and prefixed the activity_log NOTE. Cost: ~2 tool calls (re-read last 10 lines + Edit). Compare to session #361 which handled the same case manually with an explicit NOTE. Mechanism works — next META should remove the manual-bump language from the rule since it's now automatic. (Source: session #365)
 
 ### Session #339 Reflexion — 2026-04-11
 ACCOMPLISHED: #194 coop_regen_trajectory orphan adoption (2nd consecutive orphan-sweep win in one session). Initial target was #193 tek-adoption — concurrent session #338 committed it as 4d98fa0 while I ran full test suite. Pivoted to NEXT orphan (regen_trajectory) that had appeared in working tree from yet another concurrent session. Read 3 orphan files + isolated test (9/9) + commit — ~6 tool calls as predicted by session #337 rule.

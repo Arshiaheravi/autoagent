@@ -129,13 +129,7 @@
 
 - #204 completed (session #363 ghost backfill): Field pest/disease history summary at GET /api/farms/{farm_id}/fields/{field_id}/disease-history?months=12. Standalone router + service composing WeatherRecord/NDVIResult/SoilAnalysis triggers per month → canonical disease names (Tizón tardío, Estrés por calor, Cogollero del maíz, Marchitez por Fusarium). Returns monthly entries, disease_counts, most_common_disease, recurring_diseases (count>=2), recurrence_detected, months_disease_free. 6 tests, 3297→3303 total, commit 35c8dd1. Ghost commit by prior crashed session — backfilled by #363.
 
-### 205. Cooperative monthly progress snapshot
-- NEW: GET /api/cooperatives/{coop_id}/monthly-progress?months=6
-- When: Grant progress reports need month-over-month cooperative improvement data
-- Per-month: avg_health across all fields, total_treatments, new_observations, regen_score_avg. Month-over-month delta. Overall trend (improving/stable/declining).
-- Tests: `test_monthly_progress_basic`, `test_monthly_progress_trend_improving`, `test_monthly_progress_trend_declining`, `test_monthly_progress_empty_months`, `test_monthly_progress_404`
-- Files: models/coop_monthly_progress.py, services/intelligence/coop_monthly_progress.py, api/coop_monthly_progress.py, tests/test_coop_monthly_progress.py
-- WHY: FODECIJAL grant reporting — "the cooperative has improved 12% month-over-month for 4 consecutive months."
+- #205 completed (session #365): Cooperative monthly progress snapshot at GET /api/cooperatives/{coop_id}/monthly-progress?months=6. Aggregates HealthScore + TreatmentRecord + FarmerObservation by YYYY-MM across member fields. Per-month avg_health + regen_score_avg (organic_pct*0.6 + avg_health*0.4) + mom_delta; overall_trend ±5.0. 5 tests, 3303→3308 total, commit 7efd0e6.
 
 ### 206. Field intervention effectiveness score
 - NEW: GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180
