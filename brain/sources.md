@@ -633,3 +633,21 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "Claude Code skills new release April 2026 github" — searched 2026-04-11
 - "LLM agent context engineering self-improvement prompt optimization April 2026" — searched 2026-04-11
 - "FastAPI regenerative agriculture soil health platform WhatsApp chatbot 2026" — searched 2026-04-11
+
+## Session #331 Sources — 2026-04-11 (BRAIN)
+
+- https://arxiv.org/html/2604.07502 — Beyond Human-Readable: Rethinking SE Conventions for the Agentic Development Era — read 2026-04-11 — implemented (COMPRESSION PARADOX rule added to PROMPT.md step 7: compression = eviction, not abbreviation; 17.1% input reduction → 67.2% cost increase; expanded commit-message format added to git.md)
+- https://arxiv.org/html/2604.07487 — CLEAR: Context Augmentation from Contrastive Learning of Experience — read 2026-04-11 — implemented (contrastive retrieval rule added to PROMPT.md WHEN BUILDING A FEATURE — scan knowledge.md + activity_log for BOTH success and failure on the same task type; +8.53pp AppWorld, +8.9% WebShop)
+- https://arxiv.org/html/2604.05400 — HYVE: Hybrid Views for LLM Context Engineering over Machine Data — read 2026-04-11 — noted (50-90% token reduction via schema+DuckDB; not directly actionable for file-native harness but informs future tool-output handling)
+- https://arxiv.org/abs/2604.07223 — TraceSafe: Guardrails on Multi-Step Tool-Calling Trajectories — noted 2026-04-11 (mid-trajectory safety benchmark, reference for future audit passes)
+- https://arxiv.org/abs/2604.02688 — MatClaw: four-layer memory for multi-day HPC workflows — noted 2026-04-11 (99% per-step API accuracy, too domain-specific for cultivOS)
+- https://arxiv.org/html/2604.06132v1 — Claw-Eval: trustworthy evaluation of autonomous agents — noted 2026-04-11 (benchmark, not a technique)
+- https://releasebot.io/updates/anthropic/claude-code — Claude Code April 2026 release notes — read 2026-04-11 — noted (/powerup lessons, Write tool diff 60% faster on files with tabs, claude-api skill updates for tool surface decisions)
+- https://github.com/alirezarezvani/claude-skills — 232+ skills across multiple agents — re-checked 2026-04-11 (still no agriculture-specific skills)
+
+## Session #331 Search Terms — 2026-04-11
+
+- "autonomous LLM coding agent reliability arxiv April 2026 new papers 2604" — searched 2026-04-11
+- "Claude Code skills github new release April 2026" — searched 2026-04-11
+- "LLM agent context engineering ghost session prevention arxiv 2604" — searched 2026-04-11
+- "regenerative agriculture FODECIJAL AI WhatsApp small farms Mexico April 2026" — searched 2026-04-11

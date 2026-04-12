@@ -549,3 +549,21 @@ What: Added FieldLark (Advancing Eco Agriculture, 19 years of soil-biology data,
 Where: autoagent/memory/knowledge.md (Competitor Intelligence section)
 Source: CropLife (FieldLark announcement 2026), BIS Research (Darli profile)
 Expected impact: Audit sessions review recommendations against "what would FieldLark/Darli also ship?" — forces TEK-sensor fusion and Jalisco specificity into feature design instead of generic organic advice.
+
+## Compression paradox — implemented 2026-04-11 (session #331)
+What: Added rule to PROMPT.md step 7 (memory stratification block) declaring compression = EVICTION (drop + pin 1-2 line checkpoint), never ABBREVIATION (paraphrase into shorter-but-obscure form). Contradicts the intuitive "shrink to keep" approach. MCE crossover: strengthens sawtooth compression by defining the LEGAL compaction operation.
+Where: autoagent/PROMPT.md (step 7, after Structural waste)
+Source: arxiv 2604.07502 — Beyond Human-Readable: Rethinking SE Conventions for the Agentic Development Era. Measured: 17.1% input-token reduction via log compression produced a 67.2% net session cost INCREASE because session-to-file ratio grew from 2.3× to 4.7× (model spends reasoning tokens decoding abbreviations on every turn).
+Expected impact: Prevents the anti-pattern where agents "save context" by rewriting tool outputs into terse codes that inflate every subsequent turn's reasoning budget. Shifts the optimization target from input-token count to total session cost.
+
+## CLEAR contrastive retrieval — implemented 2026-04-11 (session #331)
+What: Added contrastive retrieval rule to PROMPT.md WHEN BUILDING A FEATURE: when scanning knowledge.md / activity_log for a task type, retrieve BOTH the last success AND the last failure on the same task type. The delta is the actionable guidance — a RULE alone is weaker than "what worked vs what failed." Falls back to success-only if no failure example exists.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE, after Heuristic retrieval)
+Source: arxiv 2604.07487 — CLEAR: Context Augmentation from Contrastive Learning of Experience via Agentic Reflection. Measured: +8.53pp on AppWorld (72.62% → 81.15%), +8.9% reward on WebShop-40k, via contrastive analysis across m=6 trajectories per task.
+Expected impact: Proactively surfaces the specific pitfalls that previously killed similar task types, instead of discovering them mid-session. Strongest on task types with both a prior success and a prior ghost/failure in activity_log (e.g. cooperative endpoints, ghost recovery, seeded knowledge bases).
+
+## Expanded commit message format — implemented 2026-04-11 (session #331)
+What: Rewrote skills/git.md commit-message format from 1-line summary to required structure (what+why subject line, 1-2 sentences on decision + rejected alternatives, 1 sentence on constraints/assumptions, test count delta). Also decontaminated git.md stale StockCards references (project path, V2 branch, prefix).
+Where: autoagent/skills/git.md (full rewrite)
+Source: arxiv 2604.07502 — *commit messages are cheap persistent context for the NEXT session's ghost-recovery and debugging agents*. The 50-char convention was written for humans scanning `git log`; agents can afford to read 5-10 lines and benefit from seeing rejected alternatives without re-running analysis.
+Expected impact: Ghost-recovery sessions can identify the task from commit subject alone (faster cross-reference against activity_log); debugging sessions can see WHICH approach was picked and WHY without re-deriving. Also closes the git.md decontamination gap (previous sessions claimed cleanup but git.md still referenced StockCards path).

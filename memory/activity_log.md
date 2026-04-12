@@ -1,5 +1,20 @@
 # Activity Log
 
+## 2026-04-11 — SESSION #331 — BRAIN
+RESEARCHED: autonomous LLM coding agent reliability (arxiv April 2026 / 2604), Claude Code skills April 2026 releases, LLM agent context engineering / ghost session prevention, regenerative agriculture WhatsApp/Mexico. 4 parallel web searches + 3 arxiv deep fetches (2604.07502, 2604.07487, 2604.05400).
+DOWNLOADED: None (no new agriculture-specific SKILL.md files found in anthropics/skills, alirezarezvani/claude-skills 232-skill repo).
+IMPLEMENTED:
+  (1) **Compression paradox rule** — added to PROMPT.md step 7: compression = EVICTION, not ABBREVIATION. Source: arxiv 2604.07502 measured 17.1% input reduction → 67.2% session cost INCREASE. MCE crossover strengthens sawtooth compression by defining the legal compaction operation (drop + pin checkpoint, never paraphrase into codes).
+  (2) **CLEAR contrastive retrieval** — added to PROMPT.md WHEN BUILDING A FEATURE after Heuristic retrieval: scan knowledge.md + activity_log for BOTH success AND failure on the same task type. Source: arxiv 2604.07487 (+8.53pp AppWorld, +8.9% WebShop-40k).
+  (3) **Expanded commit message format + git.md decontamination** — rewrote skills/git.md with required structure (what+why, decision+rejected alternatives, constraints, test delta) and fixed stale StockCards path/branch references. Source: arxiv 2604.07502 (commit messages are cheap persistent context for ghost-recovery agents).
+BACKLOGGED: None — all 3 findings were immediately actionable.
+SOURCES: 8 new entries + 4 new search terms logged in brain/sources.md. 3 new technique entries in brain/techniques.md.
+PATTERN NOTED: git.md was already claimed as "decontaminated 2026-03-26" in techniques.md but still held StockCards paths → META-class issue: claimed-implemented ≠ actually-implemented. Future BRAIN sessions should spot-check ≥1 file from a prior "decontamination" claim.
+
+## 2026-04-11 — SESSION #330 — WORK
+DONE: Built #188 annual farm performance summary — GET /api/farms/{farm_id}/annual-report?year=. Per-field: avg/min/max HealthScore, ndvi_trend (last-first), soil_ph_delta (last-first), treatments_applied, regen_score (% organic). Farm-level: best_field (highest avg_health), most_improved_field (highest first→last delta), total_co2e_sequestered_t (via compute_carbon_projection on latest baseline per field), treatments_applied_total. year defaults to current. 15 tests, commit 640dca8. Ghost recovery — service + model + route + tests were already written untracked; ran tests → 15/15 green → committed. Full suite: 3161 passed.
+IMPACT: FODECIJAL longitudinal evidence — annual rollup connects health trend + regen adoption + carbon sequestration into a single grant-ready record per farm.
+
 ## 2026-04-11 — SESSION #329 — WORK
 DONE: Built #189 organic treatment success rate by crop type — GET /api/knowledge/treatment-success-rates?crop_type=. Aggregates TreatmentRecord + 30-day HealthScore followup per (crop_type, problema). success_rate_pct = % strictly positive deltas (zero delta NOT counted as success). Returns avg_health_delta + treatment_count. Sorted success_rate_pct DESC. 9 tests, commit 6249d5f.
 IMPACT: FODECIJAL evidence base — "organic compost has 87% success rate on maiz plagas." Proves knowledge base delivers measurable outcomes per crop+problem. Complements existing /treatment-outcomes (avg_delta) with a success-rate lens.
