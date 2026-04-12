@@ -4,21 +4,45 @@
     "date": "2026-04-12",
     "time": "13:36",
     "type": "work",
-    "summary": "Added 8 Jalisco landrace crop varieties to the seed library (Maíz Cónico Norteño, Tabloncillo, Frijol Garbancillo and Mayocoba, Chile Manzano, Chile de Árbol Yahualica DO, Tomate Riñón, Calabaza Pipiana) so FODECIJAL grant reviewers see hyperlocal crop knowledge generic AI models lack",
-    "files": ["src/cultivos/db/seeds.py", "tests/test_crop_variety_seeds_extended.py"],
-    "tests": {"before": 3353, "after": 3360, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "backend seed data only — no UI"}
+    "summary": "Added 8 Jalisco landrace crop varieties to the seed library (Ma\u00edz C\u00f3nico Norte\u00f1o, Tabloncillo, Frijol Garbancillo and Mayocoba, Chile Manzano, Chile de \u00c1rbol Yahualica DO, Tomate Ri\u00f1\u00f3n, Calabaza Pipiana) so FODECIJAL grant reviewers see hyperlocal crop knowledge generic AI models lack",
+    "files": [
+      "src/cultivos/db/seeds.py",
+      "tests/test_crop_variety_seeds_extended.py"
+    ],
+    "tests": {
+      "before": 3353,
+      "after": 3360,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend seed data only \u2014 no UI"
+    }
   },
   {
     "session": 384,
     "date": "2026-04-12",
     "time": "12:52",
     "type": "work",
-    "summary": "Added 10 more traditional Mexican farming methods to the knowledge base (12 to 22 total) — terraced fields, lunar planting calendar, four-sisters polyculture, infiltration ditches, straw mulch, Crotalaria green manure, Trichogramma biocontrol, fog-water harvesting, Bocashi compost, traditional vermicompost. Each tagged with seasonal months and ecological benefit so the seasonal-recommendation endpoints can return them.",
-    "files": ["src/cultivos/db/seeds.py", "tests/test_ancestral_seeds_extended.py"],
-    "tests": {"before": 3334, "after": 3344, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no frontend changes — pure seed extension"},
-    "notes": "Orphan adoption from crashed session #383 — files were complete on disk; verified, committed, pushed (a62c0b1) without re-implementing. Initial full-suite run flagged 4 test_ancestral.py failures from a stale cultivos.db file lacking the new ORM columns; re-run after cultivos.db got recreated showed clean 3344 passed."
+    "summary": "Added 10 more traditional Mexican farming methods to the knowledge base (12 to 22 total) \u2014 terraced fields, lunar planting calendar, four-sisters polyculture, infiltration ditches, straw mulch, Crotalaria green manure, Trichogramma biocontrol, fog-water harvesting, Bocashi compost, traditional vermicompost. Each tagged with seasonal months and ecological benefit so the seasonal-recommendation endpoints can return them.",
+    "files": [
+      "src/cultivos/db/seeds.py",
+      "tests/test_ancestral_seeds_extended.py"
+    ],
+    "tests": {
+      "before": 3334,
+      "after": 3344,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no frontend changes \u2014 pure seed extension"
+    },
+    "notes": "Orphan adoption from crashed session #383 \u2014 files were complete on disk; verified, committed, pushed (a62c0b1) without re-implementing. Initial full-suite run flagged 4 test_ancestral.py failures from a stale cultivos.db file lacking the new ORM columns; re-run after cultivos.db got recreated showed clean 3344 passed."
   },
   {
     "session": 10,
@@ -6218,6 +6242,30 @@
       "checks": 0,
       "failures": 0,
       "notes": "PDF report change \u2014 no frontend page touched"
+    }
+  },
+  {
+    "session": 390,
+    "date": "2026-04-12",
+    "time": "13:50",
+    "type": "work",
+    "summary": "Added a /coop-evidencia page so grant reviewers can see the full cooperative evidence pack for FODECIJAL on one screen.",
+    "files": [
+      "frontend/coop-evidencia.html",
+      "frontend/coop-evidencia.js",
+      "tests/test_coop_evidence_page.py",
+      "src/cultivos/app.py"
+    ],
+    "tests": {
+      "before": 3360,
+      "after": 3374,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "playwright not run; 14 HTML/id assertions via TestClient cover the structural checks"
     }
   }
 ]

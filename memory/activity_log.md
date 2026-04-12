@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-12 — SESSION #390 — WORK
+DONE: #213 Frontend page /coop-evidencia — coop FODECIJAL evidence pack visualized. 14 tests, 3374 total.
+IMPACT: FODECIJAL grant reviewers open ONE link to see the cooperative evidence pack — 5 KPIs (readiness, portfolio health, regen adoption, CO2e, Shannon diversity), 3 normalized pillar bars, strength/weakness Spanish text, outbreak risk pill. Surfaces the strongest cooperative endpoint (#208) visually for grant narrative.
+FILES: frontend/coop-evidencia.html, frontend/coop-evidencia.js, tests/test_coop_evidence_page.py, src/cultivos/app.py
+COMMIT: dcf1582
+NOTE: Session number = max(#388 log top, #389 active_claims) + 1 = #390. Pre-pick compound integrity scan (one bash block: backlog-grep + codebase-grep + active_claims + recent-commits) confirmed concurrent sibling #389 on disjoint task #217 — pivoted to router-disjoint #213 (META #380 replenishment batch). Sibling #389 shipped #217 as da3d9b9 during my full-suite run; no file conflict (fully disjoint). WAL marker written before commit per BRAIN #388 ghost-prevention rule, finalized with SHA after push — first test of the new mechanism. ONE-TASK session.
+
 ## 2026-04-12 — SESSION #389 — WORK
 DONE: #217 Seed 8 more Jalisco landrace crop varieties (16→24 total). Added Maíz Cónico Norteño, Maíz Tabloncillo, Frijol Garbancillo, Frijol Mayocoba, Chile Manzano, Chile de Árbol Yahualica (DO 2018), Tomate Riñón, Calabaza Pipiana to CROP_VARIETY_SEEDS. Each has crop_name/name/region/altitude_m/water_mm/diseases/adaptation_notes matching ORM schema (task spec mentioned altitude_range_m tuple + days_to_maturity but ORM only has altitude_m int — followed the actual schema). 7 TDD tests red→green→commit→push→full-suite non-regression.
 IMPACT: FODECIJAL knowledge-base pillar — hyperlocal Jalisco landrace data (Altos, Sierra Occidental, Yahualica DO, Tapalpa, Ciénega de Chapala) that generic LLMs lack. Router-disjoint per META #380 quota — zero edits to api/__init__.py or hot files. Consumer-regression gate (#216 BUG-A1 prevention) verified: ran tests/test_crop_variety_search.py + test_knowledge_search.py + test_knowledge_diseases.py + test_knowledge_page.py alongside new tests BEFORE commit — all 54 passed, no Pydantic 500 on new rows.
@@ -1056,7 +1063,3 @@ DONE: BUG-A1 fix — /api/knowledge/ancestral was returning 500 because Ancestra
 IMPACT: Unblocks baseline health check for every future WORK session — ancestral knowledge endpoint green again, 3340→3344 tests.
 FILES: src/cultivos/models/ancestral.py
 
-## 2026-04-12 — SESSION #390 — WORK — PENDING
-DONE: #213 Frontend page /coop-evidencia for cooperative FODECIJAL evidence pack — 14 tests.
-FILES: frontend/coop-evidencia.html, frontend/coop-evidencia.js, tests/test_coop_evidence_page.py, src/cultivos/app.py
-COMMIT: (pending)

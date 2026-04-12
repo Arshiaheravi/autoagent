@@ -162,12 +162,7 @@
 
 These tasks DO NOT register a new router in api/__init__.py. They build frontend pages, extend existing routers/seeds, or pure services. Pick these when active_claims.md shows another session already touching api/__init__.py.
 
-### 213. Frontend page for /api/cooperatives/{id}/evidence-pack (#208)
-- NEW: frontend/coop-evidencia.html + frontend/coop-evidencia.js — single page, cooperative selector, calls existing /api/cooperatives/{coop_id}/evidence-pack
-- Renders 5 KPI cards (overall_readiness_pct, portfolio_health_avg, regen_adoption_pct, total_co2e_t, alert_count), strength + weakness Spanish text, 3 normalized pillar bars
-- Test: tests/test_coop_evidence_page.py — assert HTML contains key element ids, assert JS file exists, assert page returns 200 from /coop-evidencia route handler ALREADY in app.py static-file mounting (no Python edit needed if existing static mount handles it; otherwise add a single route to app.py — NOT api/__init__.py)
-- Files: frontend/coop-evidencia.html, frontend/coop-evidencia.js, tests/test_coop_evidence_page.py
-- WHY: FODECIJAL grant reviewers click ONE link and see the strongest endpoint visualized. No new router. Disjoint from all current claims.
+- #213 completed (session #390): Frontend page /coop-evidencia for cooperative FODECIJAL evidence pack. Standalone FileResponse route in app.py (not api/__init__.py hot file). 5 KPI cards + 3 pillar bars + strength/weakness Spanish + outbreak risk pill, calling /api/cooperatives/{coop_id}/evidence-pack (#208). 14 tests, 3374 total, commit dcf1582.
 
 ### 214. Frontend page for /api/cooperatives/{id}/monthly-progress (#205)
 - NEW: frontend/coop-progreso-mensual.html + .js — Chart.js line chart (avg_health + regen_score_avg per month), MoM delta badges, overall_trend pill
