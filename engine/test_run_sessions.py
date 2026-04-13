@@ -225,7 +225,7 @@ def test_run_session_falls_back_on_structured_weekly_limit_error(tmp_path):
 
     with patch.object(run_module, "_pre_push_gate", return_value=True), \
          patch("subprocess.Popen", return_value=mock_proc), \
-         patch("model_fallback.run_fallback", return_value=(True, "gpt-5.4", "fallback ok")) as mock_fallback:
+         patch("model_fallback.run_fallback", return_value=(True, "gpt-4o", "fallback ok")) as mock_fallback:
         result = run_session(ctx, "work", 99)
 
     assert result is True
@@ -252,7 +252,7 @@ def test_run_session_falls_back_on_assistant_extra_usage_banner(tmp_path):
 
     with patch.object(run_module, "_pre_push_gate", return_value=True), \
          patch("subprocess.Popen", return_value=mock_proc), \
-         patch("model_fallback.run_fallback", return_value=(True, "gpt-5.4", "fallback ok")) as mock_fallback:
+         patch("model_fallback.run_fallback", return_value=(True, "gpt-4o", "fallback ok")) as mock_fallback:
         result = run_session(ctx, "work", 100)
 
     assert result is True
