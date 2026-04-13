@@ -43,7 +43,7 @@ def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
     claude = _find_claude()
     try:
         result = subprocess.run(
-            [claude, "-p", prompt, "--max-turns", str(max_turns),
+            [claude, "-p", prompt, "--model", "opus", "--max-turns", str(max_turns),
              "--output-format", "text"],
             capture_output=True, text=True,
             encoding="utf-8", errors="replace",
@@ -67,8 +67,8 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
         resp = requests.post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": "gpt-4o", "messages": [{"role": "user", "content": prompt}],
-                  "max_tokens": 600, "temperature": 0.7},
+            json={"model": "gpt-5.4", "messages": [{"role": "user", "content": prompt}],
+                  "max_completion_tokens": 2000, "temperature": 0.7},
             timeout=timeout,
         )
         data = resp.json()
@@ -79,7 +79,7 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
 
 
 def _call_gemini(prompt: str, timeout: int = 60) -> str:
-    """Call Google Gemini 2.5 Pro via API. Returns text response."""
+    """Call Google Gemini 3.1 Pro (preview) via API. Returns text response."""
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
         logger.debug("GEMINI_API_KEY not set — skipping Gemini council member")
@@ -87,11 +87,11 @@ def _call_gemini(prompt: str, timeout: int = 60) -> str:
     try:
         import requests
         resp = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}",
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview:generateContent?key={api_key}",
             headers={"Content-Type": "application/json"},
             json={
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": 600, "temperature": 0.7},
+                "generationConfig": {"maxOutputTokens": 2000, "temperature": 0.7},
             },
             timeout=timeout,
         )
@@ -108,7 +108,7 @@ def _call_gemini(prompt: str, timeout: int = 60) -> str:
 
 
 def _call_deepseek(prompt: str, timeout: int = 60) -> str:
-    """Call DeepSeek V3 via API. Returns text response."""
+    """Call DeepSeek Reasoner via API. Returns text response."""
     api_key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not api_key:
         logger.debug("DEEPSEEK_API_KEY not set — skipping DeepSeek council member")
@@ -119,9 +119,9 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
             "https://api.deepseek.com/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "deepseek-chat",
+                "model": "deepseek-reasoner",
                 "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 600,
+                "max_tokens": 2500,
                 "temperature": 0.7,
             },
             timeout=timeout,
@@ -671,7 +671,7 @@ def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str
                         {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_data}"}},
                     ],
                 }],
-                "max_completion_tokens": 1000,
+                "max_completion_tokens": 2500,
                 "temperature": 0.3,
             },
             timeout=timeout,
