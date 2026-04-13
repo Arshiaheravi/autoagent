@@ -19,28 +19,28 @@ logger = logging.getLogger(__name__)
 
 # ── Task-to-model routing ─────────────────────────────────────────
 # Each task type has a preferred model order based on strengths.
-# "work" = code generation, debugging, tests → GPT-4o first (strongest coder)
+# "work" = code generation, debugging, tests → GPT-5.4 first (strongest coder)
 # "meta" = prompt improvement, failure analysis → Sonnet first (good writing, free bucket)
 # "brain" = web research, architecture → Gemini first (synthesis, planning)
 # "deep" = combined meta+brain → Gemini first
-# "review" = code review, security audit → GPT-4o first (spotting issues)
+# "review" = code review, security audit → GPT-5.4 first (spotting issues)
 # "algorithm" = data processing, bulk changes → DeepSeek first (precise, code-focused)
 # "copy" = copywriting, content, marketing → Sonnet first (best copywriter, free bucket)
 # "docs" = documentation, README, guides → Sonnet first (clear writing, free bucket)
 
 TASK_ROUTING = {
-    "work": ["gpt-4o", "deepseek-v3", "gemini-2.5-pro"],
-    "meta": ["claude-sonnet", "gemini-2.5-pro", "gpt-4o"],
-    "brain": ["gemini-2.5-pro", "gpt-4o", "deepseek-v3"],
-    "deep": ["gemini-2.5-pro", "claude-sonnet", "gpt-4o"],
-    "review": ["gpt-4o", "gemini-2.5-pro", "deepseek-v3"],
-    "algorithm": ["deepseek-v3", "gpt-4o", "gemini-2.5-pro"],
-    "copy": ["claude-sonnet", "gpt-4o", "gemini-2.5-pro"],
-    "docs": ["claude-sonnet", "gemini-2.5-pro", "gpt-4o"],
+    "work": ["gpt-5.4", "deepseek-v3", "gemini-2.5-pro"],
+    "meta": ["claude-sonnet", "gemini-2.5-pro", "gpt-5.4"],
+    "brain": ["gemini-2.5-pro", "gpt-5.4", "deepseek-v3"],
+    "deep": ["gemini-2.5-pro", "claude-sonnet", "gpt-5.4"],
+    "review": ["gpt-5.4", "gemini-2.5-pro", "deepseek-v3"],
+    "algorithm": ["deepseek-v3", "gpt-5.4", "gemini-2.5-pro"],
+    "copy": ["claude-sonnet", "gpt-5.4", "gemini-2.5-pro"],
+    "docs": ["claude-sonnet", "gemini-2.5-pro", "gpt-5.4"],
 }
 
 # Default chain if task type isn't recognized
-DEFAULT_CHAIN = ["gpt-4o", "gemini-2.5-pro", "deepseek-v3"]
+DEFAULT_CHAIN = ["gpt-5.4", "gemini-2.5-pro", "deepseek-v3"]
 
 
 # ── Model registry ────────────────────────────────────────────────
@@ -51,9 +51,9 @@ MODELS = {
         "label": "Claude Sonnet",
         "strengths": "copywriting, content, documentation, meta-analysis",
     },
-    "gpt-4o": {
+    "gpt-5.4": {
         "env_key": "OPENAI_API_KEY",
-        "label": "GPT-4o",
+        "label": "GPT-5.4",
         "strengths": "code generation, debugging, code review",
     },
     "gemini-2.5-pro": {
@@ -180,9 +180,9 @@ def _call_openai(prompt: str, timeout: int = 300) -> str:
             "Content-Type": "application/json",
         },
         json={
-            "model": "gpt-4o",
+            "model": "gpt-5.4",
             "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 8192,
+            "max_completion_tokens": 8192,
             "temperature": 0.3,
         },
         timeout=timeout,
@@ -199,7 +199,7 @@ _DISPATCH = {
     "claude-sonnet": _call_sonnet,
     "gemini-2.5-pro": _call_gemini,
     "deepseek-v3": _call_deepseek,
-    "gpt-4o": _call_openai,
+    "gpt-5.4": _call_openai,
 }
 
 

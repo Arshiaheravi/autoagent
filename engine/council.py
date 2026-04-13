@@ -491,7 +491,7 @@ def codex_review(ctx, session_num: int, log_fn=None) -> dict:
     """Run a Codex code review on the latest commit's diff.
 
     Called from run.py after the pre-push gate passes. Sends the diff
-    to GPT-4o for an independent review. Logs issues to knowledge.md.
+    to GPT-5.4 for an independent review. Logs issues to knowledge.md.
 
     Returns:
         {"status": "lgtm"|"issues"|"skipped", "review": str}
@@ -650,7 +650,7 @@ def _call_gemini_vision(prompt: str, image_path: str, timeout: int = 120) -> str
 
 
 def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str:
-    """Call GPT-4o with an image for visual analysis."""
+    """Call GPT-5.4 with an image for visual analysis."""
     import base64
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
@@ -663,7 +663,7 @@ def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "gpt-4o",
+                "model": "gpt-5.4",
                 "messages": [{
                     "role": "user",
                     "content": [
@@ -671,7 +671,7 @@ def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str
                         {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_data}"}},
                     ],
                 }],
-                "max_tokens": 1000,
+                "max_completion_tokens": 1000,
                 "temperature": 0.3,
             },
             timeout=timeout,
@@ -701,7 +701,7 @@ DESIGN_REVIEW_PROMPT = (
 def design_council(ctx, session_num: int, screenshot_path: str = None, log_fn=None) -> dict:
     """Convene a multi-model design review on a screenshot.
 
-    Takes a screenshot, sends it to GPT-4o and Gemini for visual critique,
+    Takes a screenshot, sends it to GPT-5.4 and Gemini for visual critique,
     synthesizes with Claude Sonnet, then returns actionable improvements.
 
     Returns:
@@ -742,7 +742,7 @@ def design_council(ctx, session_num: int, screenshot_path: str = None, log_fn=No
 
     with concurrent.futures.ThreadPoolExecutor() as pool:
         futures = []
-        futures.append(pool.submit(review_with_model, "GPT-4o", _call_openai_vision))
+        futures.append(pool.submit(review_with_model, "GPT-5.4", _call_openai_vision))
         futures.append(pool.submit(review_with_model, "Gemini", _call_gemini_vision))
 
         for f in concurrent.futures.as_completed(futures):
