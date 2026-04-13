@@ -29,18 +29,18 @@ logger = logging.getLogger(__name__)
 # "docs" = documentation, README, guides → Sonnet first (clear writing, free bucket)
 
 TASK_ROUTING = {
-    "work": ["gpt-5.4", "deepseek-v3", "gemini-2.5-pro"],
-    "meta": ["claude-sonnet", "gemini-2.5-pro", "gpt-5.4"],
-    "brain": ["gemini-2.5-pro", "gpt-5.4", "deepseek-v3"],
-    "deep": ["gemini-2.5-pro", "claude-sonnet", "gpt-5.4"],
-    "review": ["gpt-5.4", "gemini-2.5-pro", "deepseek-v3"],
-    "algorithm": ["deepseek-v3", "gpt-5.4", "gemini-2.5-pro"],
-    "copy": ["claude-sonnet", "gpt-5.4", "gemini-2.5-pro"],
-    "docs": ["claude-sonnet", "gemini-2.5-pro", "gpt-5.4"],
+    "work": ["gpt-5.4", "deepseek-v3", "gemini-3.1-pro-preview"],
+    "meta": ["claude-sonnet", "gemini-3.1-pro-preview", "gpt-5.4"],
+    "brain": ["gemini-3.1-pro-preview", "gpt-5.4", "deepseek-v3"],
+    "deep": ["gemini-3.1-pro-preview", "claude-sonnet", "gpt-5.4"],
+    "review": ["gpt-5.4", "gemini-3.1-pro-preview", "deepseek-v3"],
+    "algorithm": ["deepseek-v3", "gpt-5.4", "gemini-3.1-pro-preview"],
+    "copy": ["claude-sonnet", "gpt-5.4", "gemini-3.1-pro-preview"],
+    "docs": ["claude-sonnet", "gemini-3.1-pro-preview", "gpt-5.4"],
 }
 
 # Default chain if task type isn't recognized
-DEFAULT_CHAIN = ["gpt-5.4", "gemini-2.5-pro", "deepseek-v3"]
+DEFAULT_CHAIN = ["gpt-5.4", "gemini-3.1-pro-preview", "deepseek-v3"]
 
 
 # ── Model registry ────────────────────────────────────────────────
@@ -56,9 +56,9 @@ MODELS = {
         "label": "GPT-5.4",
         "strengths": "code generation, debugging, code review",
     },
-    "gemini-2.5-pro": {
+    "gemini-3.1-pro-preview": {
         "env_key": "GEMINI_API_KEY",
-        "label": "Gemini 2.5 Pro",
+        "label": "Gemini 3.1 Pro Preview",
         "strengths": "architecture, planning, long context, research",
     },
     "deepseek-v3": {
@@ -120,7 +120,7 @@ def _call_gemini(prompt: str, timeout: int = 300) -> str:
 
     api_key = os.environ.get("GEMINI_API_KEY", "")
     resp = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}",
+        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview:generateContent?key={api_key}",
         headers={"Content-Type": "application/json"},
         json={
             "contents": [{"parts": [{"text": prompt}]}],
@@ -197,7 +197,7 @@ def _call_openai(prompt: str, timeout: int = 300) -> str:
 
 _DISPATCH = {
     "claude-sonnet": _call_sonnet,
-    "gemini-2.5-pro": _call_gemini,
+    "gemini-3.1-pro-preview": _call_gemini,
     "deepseek-v3": _call_deepseek,
     "gpt-5.4": _call_openai,
 }
