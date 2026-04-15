@@ -239,12 +239,7 @@ All 4 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
 
-### 237. Frontend /preparacion-fodecijal for cooperative FODECIJAL readiness (#186)
-- NEW: frontend/preparacion-fodecijal.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/cooperatives/{coop_id}/fodecijal-readiness
-- Display: cooperative selector → overall_readiness_pct big number (0-100) with color ring (green ≥70, amber 40-69, red <40) → 5 pillar horizontal bars (data_completeness 20%, regen_score 20%, tek_alignment 25%, sensor_freshness 15%, treatment_effectiveness 20%) with pct labels → Spanish grade pill (Listo ≥80, Avanzado 60-79, En progreso 40-59, Inicial <40) → strengths/weaknesses text.
-- Tests: 10 (route 200, Spanish labels, coop selector, readiness big number, 5 pillar bar ids, grade pill, calls /fodecijal-readiness, empty-coop branch, JS file served, title)
-- WHY: FODECIJAL THE grant readiness dashboard — grant reviewers see at a glance if the cooperative meets application criteria across all 5 dimensions.
+- #237 completed (session #418): Frontend page /preparacion-fodecijal. 10 tests, commit 4779a33.
 
 ### 238. Frontend /prediccion-salud for field health prediction (#187)
 - NEW: frontend/prediccion-salud.html + .js + FileResponse route in src/cultivos/app.py

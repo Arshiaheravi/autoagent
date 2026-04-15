@@ -6390,5 +6390,16 @@
     "tests": {"before": 3449, "after": 3459, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured in this session"},
     "notes": ""
+  },
+  {
+    "session": 418,
+    "date": "2026-04-15",
+    "time": "12:41",
+    "type": "work",
+    "summary": "Added FODECIJAL grant readiness dashboard so cooperative managers can see at a glance if they meet all 5 application criteria",
+    "files": ["frontend/preparacion-fodecijal.html", "frontend/preparacion-fodecijal.js", "src/cultivos/app.py", "tests/test_preparacion_fodecijal_page.py"],
+    "tests": {"before": 3489, "after": 3499, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured"},
+    "notes": ""
   }
 ]

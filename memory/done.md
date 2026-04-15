@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-15
+- **[SESSION #418] #237 /preparacion-fodecijal frontend page** — FODECIJAL grant readiness dashboard with 5-pillar bars, color ring, and Spanish grade pill per cooperative. Router-disjoint FileResponse. 10 tests. Commit 4779a33.
 - **[SESSION #414] #229 /frescura-sensores frontend page** — Sensor data freshness grid per field. Farm selector + stale count KPI + table with NDVI/Suelo/Salud/Clima freshness (green/amber/red). Router-disjoint FileResponse. 10 tests. Commit ef3a17d.
 - **[SESSION #407] #224 /correlacion-ndvi frontend page** — NDVI-health correlation scatter plot + strength pill per field. Farm+field cascade, Pearson r visualization, Spanish interpretation. Router-disjoint FileResponse. 10 tests, 3459→3469. Commit 03525bc.
 - **[SESSION #406] #223 /hitos-regenerativos frontend page** — 7-step regen milestone tracker per farm. Farm selector + progress bar + milestone cards (achieved/locked). Router-disjoint FileResponse. 10 tests, 3449→3459. Commit c59571f.

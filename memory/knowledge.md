@@ -267,6 +267,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-12 | 3344 | BUG-A1 fix + ancestral TEK seeds (#386/#384) |
 | 2026-04-12 | 3415 | Regen score util extraction (#218, session #398) |
 | 2026-04-15 | 3489 | /frescura-sensores frontend (#229, session #414) |
+| 2026-04-15 | 3499 | /preparacion-fodecijal frontend (#237, session #418) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
