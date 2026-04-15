@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-15T00:57 — SESSION #406 — WORK (orphan adoption)
+DONE: #223 Frontend page /hitos-regenerativos for farm regen milestones (#210). Orphan adoption — HTML + JS + test file untracked, app.py route unstaged, all matched backlog spec exactly. Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector → progress bar (achieved/total hitos) → 7 milestone cards with achieved/locked visual state + Spanish labels (Alcanzado/Pendiente). Consumes existing GET /api/farms/{farm_id}/regen-milestones.
+IMPACT: FODECIJAL regenerative progression narrative — visual proof of "farmer X went from organic trial to carbon-baseline to score_60". Pairs with #210 (API) as the visual layer. Router-disjoint per META #382 quota.
+FILES: frontend/hitos-regenerativos.html, frontend/hitos-regenerativos.js, src/cultivos/app.py, tests/test_hitos_regenerativos_page.py
+TESTS: 10/10 isolated GREEN. Baseline 3449. Expected full suite 3449 → 3459.
+COMMIT: c59571f
+NOTE: Orphan adoption. All 4 files present from prior crashed session (HTML+JS untracked, app.py route unstaged ` M`, test file untracked). Adopted per PROMPT.md orphan-adoption commit-order rule: read-verify-test-commit-push before full suite. User commit 734752f (nav fix) was HEAD at session start — not agent-prefixed, no ghost-commit backfill needed. ONE TASK SESSION.
+
 ## 2026-04-12T22:23 — SESSION #405 — WORK (ghost-commit backfill)
 DONE: #222 Frontend page /roi-tratamientos for treatment ROI (#203). Standalone FileResponse route in src/cultivos/app.py (router-disjoint, exempt from openapi_docs per knowledge.md:7). Mirrors the #221/#215/#214/#213 frontend pattern: HTML + JS + 1 route + 1 test file. Pure table page (no Chart.js) — farm selector → KPI strip (best_roi_treatment, worst_roi_treatment, dominant recommendation pill) → table with treatment_type / count / total_cost_mxn / avg_health_delta / cost_per_health_point / recommendation_es columns. Recommendation pill 4-tier color logic (excelente=green / buena=blue / cuestionable=amber / sin-mejora=red) computed in JS via pillClassFor() against recommendation_es text. Calls existing GET /api/farms/{farm_id}/treatment-roi?days=90 from #203 — verified response shape matches (treatments[] + best_roi_treatment + worst_roi_treatment).
 IMPACT: FODECIJAL Cerebro pillar — treatment cost-effectiveness now visible to grant reviewers in a single page. #203 made the data queryable; #222 makes it visible. Closes the "which organic interventions actually paid for themselves per peso" loop alongside the existing /efectividad page. Router-disjoint per META #382 quota (frontend FileResponse pattern, no api/__init__.py touch).

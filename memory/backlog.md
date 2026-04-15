@@ -172,12 +172,7 @@ All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #222 completed (session #405 ghost backfill): Frontend page /roi-tratamientos for treatment ROI (#203). Standalone FileResponse route in app.py — router-disjoint. Farm selector → KPI strip (best/worst ROI + recommendation pill) → treatments table with cost_per_health_point + 4-tier Spanish recommendation pill (excelente/buena/cuestionable/sin-mejora). 10 tests, 3439→3449, commit 3aea817.
 
-### 223. Frontend /hitos-regenerativos for farm regen milestones (#210)
-- NEW: frontend/hitos-regenerativos.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/regen-milestones
-- Display: farm selector → 7 milestone cards ordered (organic / compost / cover_crop / carbon_baseline / score_60 / score_80 / score_70_sustained_6mo), each with achieved/locked visual state + progress_to_next bar for the current milestone. Spanish milestone names + next_milestone_es hint.
-- Tests: 10 (route 200, Spanish labels, 7 milestone containers in HTML, progress bar element, JS cascade selector, calls /regen-milestones, achieved vs locked class toggle, empty-farm graceful)
-- WHY: FODECIJAL regenerative progression narrative — visual proof of "farmer X went from organic trial to carbon-baseline to score_60".
+- #223 completed (session #406 orphan adoption): Frontend page /hitos-regenerativos for farm regen milestones (#210). Standalone FileResponse route in app.py — router-disjoint. Farm selector → progress bar → 7 milestone cards (achieved/locked). 10 tests, 3449→3459 expected, commit c59571f.
 
 ### 224. Frontend /correlacion-ndvi for field NDVI-health correlation (#212)
 - NEW: frontend/correlacion-ndvi.html + .js + FileResponse route in src/cultivos/app.py

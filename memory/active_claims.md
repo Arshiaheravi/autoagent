@@ -25,6 +25,7 @@ Stale-claim pruning protocol (DEEP/META sessions):
 10. **Phantom-task-number ban**: Before claiming a task, the WORK session MUST verify the task number exists as a `### NNN.` heading in `backlog.md`. A claim against a task number not present in backlog.md is invalid and may be PRUNED on sight by any META/DEEP session, regardless of age (hold-off rule 4 waived). Sessions inventing their own task numbers bypass META's replenishment flow and create permanent stale claims that block real backlog tasks. (Source: META #380 — sessions #373 #211 and #378 #212 both claimed task numbers that META had never added; both blocked the only real autonomous tasks #207 and #210 from running.)
 
 ## Current claims
+SESSION #406 | TASK #223 | started 2026-04-15T00:57 | files: frontend/hitos-regenerativos.html, frontend/hitos-regenerativos.js, src/cultivos/app.py, tests/test_hitos_regenerativos_page.py
 
 ## Pruned
 - 2026-04-12 SESSION #363 pruned: "SESSION #362 | TASK #204" — reason: committed (35c8dd1, ghost commit by prior crashed session; backfilled by #363).
@@ -36,4 +37,4 @@ Stale-claim pruning protocol (DEEP/META sessions):
 - 2026-04-12 META #380 pruned: "SESSION #377 | TASK #210 | T08:27" — reason: 86 min old at prune time (>60 min absolute threshold rule 3), zero files on disk for any of the 4 listed paths, four consecutive concurrent-wake exits documented this stale claim.
 - 2026-04-12 SESSION #399 self-pruned: "SESSION #399 | TASK #219" — reason: committed (4bea0e3, 22→26 ancestral seeds batch 2, full suite 3415→3419). Pruned by owning session post-push.
 - 2026-04-12 SESSION #401 pre-emptively pruned: "SESSION #401 | TASK #219 | started 2026-04-12T18:47 | files: src/cultivos/db/seeds.py, tests/test_ancestral_seeds_batch2.py (orphan adoption from crashed #399)" — reason: invalid orphan adoption attempt. #399 did NOT crash; #219 was already committed by #399 as 4bea0e3 BEFORE #401 wrote their claim. #401 should see clean git status (no orphans) and exit via concurrent-wake rule. Note preserved for #401's session entry traceability.
-
+- 2026-04-15 SESSION #406 self-pruned: "SESSION #406 | TASK #223" — reason: committed (c59571f, orphan adoption, 10 tests). Pruned by owning session post-push.
