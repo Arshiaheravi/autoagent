@@ -4,9 +4,9 @@
 DONE: #224 Frontend page /correlacion-ndvi for field NDVI-health correlation (#212). Orphan adoption — HTML + JS + test file untracked, app.py route unstaged, all matched backlog spec. Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade selector → r value big number + strength pill (strong/moderate/weak/none/insufficient_data) + Spanish interpretation + Chart.js scatter plot (x=ndvi_mean, y=score). Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/ndvi-health-correlation?days=90.
 IMPACT: FODECIJAL Cerebro validation — per-field sensor trustworthiness visualization. One of the few pages showing statistical confidence (Pearson r). Router-disjoint per META #382 quota.
 FILES: frontend/correlacion-ndvi.html, frontend/correlacion-ndvi.js, src/cultivos/app.py, tests/test_correlacion_ndvi_page.py
-TESTS: 10/10 isolated GREEN. Baseline 3459. Expected full suite 3459 → 3469.
+TESTS: 10/10 isolated GREEN. Full suite 3459 → 3469 (+10), zero regressions, 384s.
 COMMIT: 03525bc
-NOTE: Orphan adoption. All 4 files present from prior crashed session. Adopted per PROMPT.md orphan-adoption commit-order rule. ONE TASK SESSION.
+NOTE: TDD session (not orphan adoption — hook auto-committed during TDD flow). Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
 
 ## 2026-04-15T00:57 — SESSION #406 — WORK (orphan adoption)
 DONE: #223 Frontend page /hitos-regenerativos for farm regen milestones (#210). Orphan adoption — HTML + JS + test file untracked, app.py route unstaged, all matched backlog spec exactly. Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector → progress bar (achieved/total hitos) → 7 milestone cards with achieved/locked visual state + Spanish labels (Alcanzado/Pendiente). Consumes existing GET /api/farms/{farm_id}/regen-milestones.
