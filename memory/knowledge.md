@@ -195,6 +195,18 @@ RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow(
 | 2026-04-12 | 3429 | #220 Field soil nutrient trajectory N/P/K + organic matter (session #402, commit cab1bb5) — mirrors #170 soil_trajectory pattern; surfaces the 4 SoilAnalysis columns that already existed but were invisible to the API |
 | 2026-04-12 | 3439 | #221 Frontend /nutrientes-suelo Chart.js page (session #404, commit aa5a0fe) — visualizes #220 endpoint, router-disjoint FileResponse |
 | 2026-04-12 | 3449 | #222 Frontend /roi-tratamientos table page (session #405 ghost backfill, commit 3aea817) — visualizes #203 treatment-roi endpoint, router-disjoint FileResponse, 4-tier Spanish recommendation pill |
+| 2026-04-15 | 3459 | #223 Frontend /hitos-regenerativos (session #406, commit c59571f) — 7-step regen milestone tracker per farm, router-disjoint FileResponse |
+| 2026-04-15 | 3469 | #224 Frontend /correlacion-ndvi (session #407, commit 03525bc) — NDVI-health correlation scatter plot + strength pill, router-disjoint FileResponse |
+
+### Session #407 Reflexion — 2026-04-15
+- ACCOMPLISHED: Adopted orphan files for #224 /correlacion-ndvi frontend page. Prior session wrote all 4 files (HTML+JS+test+app.py route) but crashed before commit. Isolated tests 10/10 GREEN → committed → pushed in <30s per orphan-adoption commit-order rule.
+- FAILED: Nothing — clean orphan adoption.
+- RULE: [2026-04-15] When the WAL marker (PENDING) already exists in activity_log.md from the prior crashed session, finalize it by editing the existing entry (replace PENDING with session type, fill SHA) rather than appending a duplicate. This avoids double-logging.
+
+### Session #406 Reflexion — 2026-04-15
+- ACCOMPLISHED: Built /hitos-regenerativos frontend page — farm selector, progress bar, 7 milestone cards (achieved/locked), consuming #210 regen-milestones API. TDD 10 RED → 10 GREEN. Full suite 3449→3459, zero regressions.
+- FAILED: Nothing.
+- RULE: [2026-04-15] PostToolUse hook (save_session.sh) auto-commits and pushes after full-suite completion — session should check git log before attempting manual commit. The hook also pre-fills activity_log and done.md entries; verify their accuracy but avoid duplicating the writes.
 
 ### Session #405 Reflexion — 2026-04-12 (ghost-commit backfill)
 ACCOMPLISHED: Backfilled all log surfaces for the #222 ghost commit 3aea817 — a prior session shell wrote and committed the 4 files (frontend/roi-tratamientos.html, .js, src/cultivos/app.py +5, tests/test_roi_tratamientos_page.py) but crashed before activity_log/done.md/sessions.json/knowledge.md/current_task.md/active_claims cleanup. #405 woke into the same active_claims line (started T22:21, only 2 min before commit) AND the same current_task.md (#222 with 9 unchecked steps), then re-checked git log and saw 3aea817 already in HEAD. Verified the ghost commit by running `pytest tests/test_roi_tratamientos_page.py -q` in isolation: 10/10 GREEN. Then backfilled activity_log + done.md + sessions.json + knowledge.md test table + NORTH_STAR last-updated + removed #222 backlog block + cleared current_task.md + removed #405 active_claims line. ZERO cultivOS code changes — the ghost commit already shipped.

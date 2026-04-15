@@ -174,12 +174,7 @@ All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #223 completed (session #406 orphan adoption): Frontend page /hitos-regenerativos for farm regen milestones (#210). Standalone FileResponse route in app.py — router-disjoint. Farm selector → progress bar → 7 milestone cards (achieved/locked). 10 tests, 3449→3459 expected, commit c59571f.
 
-### 224. Frontend /correlacion-ndvi for field NDVI-health correlation (#212)
-- NEW: frontend/correlacion-ndvi.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/ndvi-health-correlation?days=90
-- Display: farm+field cascade → r value big number + strength pill (strong/moderate/weak/none/insufficient_data) + Spanish interpretation text + scatter plot (Chart.js scatter type: x=ndvi_mean, y=score) if n>=5
-- Tests: 10 (route 200, Spanish labels, strength pill element, scatter canvas, farm+field cascade, calls /ndvi-health-correlation, insufficient_data branch, pill class per tier)
-- WHY: FODECIJAL Cerebro validation — shows per-field sensor trustworthiness. One of the few pages that visualizes a statistical confidence.
+- #224 completed (session #407 orphan adoption): Frontend page /correlacion-ndvi for field NDVI-health correlation (#212). Standalone FileResponse route in app.py — router-disjoint. Farm+field cascade → r value big number + strength pill + Spanish interpretation + scatter plot (Chart.js scatter). 10 tests, 3459→3469, commit 03525bc.
 
 ### 225. Frontend /efectividad-intervenciones for field intervention effectiveness (#206)
 - NEW: frontend/efectividad-intervenciones.html + .js + FileResponse route in src/cultivos/app.py

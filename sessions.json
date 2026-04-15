@@ -1,5 +1,15 @@
 [
   {
+    "session": 407,
+    "date": "2026-04-15",
+    "time": "01:12",
+    "type": "work",
+    "summary": "Added /correlacion-ndvi page so farmers and reviewers can see how well NDVI correlates with field health scores — scatter plot, Pearson r value, and strength interpretation in Spanish",
+    "files": ["frontend/correlacion-ndvi.html", "frontend/correlacion-ndvi.js", "src/cultivos/app.py", "tests/test_correlacion_ndvi_page.py"],
+    "tests": {"before": 3459, "after": 3469, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No Playwright configured"}
+  },
+  {
     "session": 402,
     "date": "2026-04-12",
     "time": "19:52",
@@ -6362,5 +6372,13 @@
     "tests": {"before": 3439, "after": 3449, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Ghost-commit backfill — frontend already shipped in commit 3aea817 by prior session shell; Playwright check not re-run (tests passed on isolated route)"},
     "notes": "Ghost-commit backfill of 3aea817. Prior session committed but crashed before logging; #405 verified by re-running isolated test (10/10 green) then backfilled all log surfaces."
+  },
+  {
+    "session": 406, "date": "2026-04-15", "time": "00:57", "type": "work",
+    "summary": "Added regen milestones page so grant reviewers see a 7-step regenerative progression per farm with achieved/locked status",
+    "files": ["frontend/hitos-regenerativos.html", "frontend/hitos-regenerativos.js", "src/cultivos/app.py", "tests/test_hitos_regenerativos_page.py"],
+    "tests": {"before": 3449, "after": 3459, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured in this session"},
+    "notes": ""
   }
 ]
