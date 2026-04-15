@@ -195,6 +195,47 @@ All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 - Tests: 5 new (rising case, falling case, stable case, insufficient_data case, backward compat: old call without days still works)
 - WHY: Adds temporal dimension to stress — "worse than last week" is more actionable than absolute. Touches farms.py (hot file), so this is the LEAST disjoint of the batch — pick only if #222-#226 are all claimed.
 
+---
+
+## Router-disjoint replenishment — META #408 (REPLENISHMENT-CHECKED 2026-04-14)
+
+All 5 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
+
+### 228. Frontend /prioridad-riesgo for risk-weighted field priority (#180)
+- NEW: frontend/prioridad-riesgo.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/risk-priority
+- Display: farm selector → ranked field cards sorted by risk_score DESC. Each card: field_name, stress_composite, days_since_treatment, risk_score. Color-coded urgency (red >60, amber 30-60, green <30). Top card = "act on this field first" hero. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm selector, field card container, risk_score display, color urgency classes, calls /risk-priority endpoint, empty-data branch, JS file served, title contains "Prioridad")
+- WHY: FODECIJAL triage — "which field needs attention RIGHT NOW?" directly actionable for grant reviewers and farmers.
+
+### 229. Frontend /frescura-sensores for sensor data freshness (#175)
+- NEW: frontend/frescura-sensores.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/sensor-freshness
+- Display: farm selector → per-field sensor grid (ndvi/soil/health/weather columns) with days_since_last colored (green ≤7d, amber 8-30d, red >30d). Stale sensor count KPI at top. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm selector, sensor grid table, freshness color classes, calls /sensor-freshness, stale_count KPI, empty-data branch, JS file served, title)
+- WHY: FODECIJAL data quality — grant reviewers see sensor coverage gaps at a glance.
+
+### 230. Frontend /escalaciones-alertas for alert escalation backlog (#197)
+- NEW: frontend/escalaciones-alertas.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/alert-escalations?days=30
+- Display: farm selector → escalation table sorted by days_pending DESC. Columns: field_name, alert_type, severity (pill: critical/high/medium), days_pending, recommended_action_es. KPI strip: total escalations + critical count. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm selector, escalation table, severity pill classes, calls /alert-escalations, KPI elements, empty-data branch, JS file served, title)
+- WHY: FODECIJAL responsiveness — "these alerts have gone unaddressed for X days" drives action and proves monitoring maturity.
+
+### 231. Frontend /diversidad-cultivos for cooperative crop diversity (#199)
+- NEW: frontend/diversidad-cultivos.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/crop-diversity
+- Display: cooperative selector → Shannon index KPI big number + top 3 crops bar chart (Chart.js horizontal bar, hectares + pct) + per-farm crop list table. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, coop selector, shannon index display, bar chart canvas, per-farm table, calls /crop-diversity, empty-data branch, JS file served, title)
+- WHY: FODECIJAL biodiversity pillar — "cooperative manages X crop types across Y farms" with quantified diversity score.
+
+### 232. Frontend /reporte-anual for farm annual report (#188)
+- NEW: frontend/reporte-anual.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/annual-report?year=
+- Display: farm selector + year picker (default current) → KPI strip (best_field, most_improved_field, total_co2e, total_treatments) + per-field table (avg_health, min/max, ndvi_trend pill, soil_ph_delta, regen_score). Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm selector, year picker, KPI strip ids, per-field table, trend pills, calls /annual-report, empty-data branch, JS file served)
+- WHY: FODECIJAL longitudinal evidence — "this farm improved year-over-year" in one page.
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.
