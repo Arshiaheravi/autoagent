@@ -176,18 +176,9 @@ All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #224 completed (session #407 orphan adoption): Frontend page /correlacion-ndvi for field NDVI-health correlation (#212). Standalone FileResponse route in app.py — router-disjoint. Farm+field cascade → r value big number + strength pill + Spanish interpretation + scatter plot (Chart.js scatter). 10 tests, 3459→3469, commit 03525bc.
 
-### 225. Frontend /efectividad-intervenciones for field intervention effectiveness (#206)
-- NEW: frontend/efectividad-intervenciones.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180
-- Display: farm+field cascade → effectiveness_rate_pct KPI + classification donut (effective / neutral / counterproductive) + best_treatment + worst_treatment cards + Spanish recommendation. Chart.js doughnut type.
-- Tests: 10 (route 200, Spanish labels, donut canvas, farm+field cascade, calls /intervention-effectiveness, best/worst card elements, empty-data branch)
-- WHY: FODECIJAL treatment validation — directly answers "do my organic interventions actually work per field?".
+- #225 completed (session #410): Frontend page /efectividad-intervenciones for field intervention effectiveness (#206). Standalone FileResponse route in app.py — router-disjoint. Farm+field cascade → effectiveness_rate_pct KPI + Chart.js doughnut (effective/neutral/counterproductive) + best/worst treatment cards + Spanish recommendation. 10 tests, 3469→3479 expected, commit 8316230.
 
-### 226. Seed 6 more Jalisco agronomist tips (knowledge base extension)
-- EXTEND: src/cultivos/db/seeds.py `AGRONOMIST_TIP_SEEDS` list (16 → 22)
-- Add 6 Jalisco-specific regenerative tips covering: temporal planting windows, secas drought survival, nopal-maíz intercropping, agave soil amendment, river-valley frost mitigation, coffee-under-shade microclimate. Each with topic/crop_type/tip_es/source fields populated (no None — mirrors #219 batch-2 safety pattern against the #216 Pydantic None regression).
-- Tests: 6 (seed count ≥22 via `>=`, each new tip retrievable by topic filter, consumer-regression gate: test_agronomist_tips + test_knowledge_search must stay green)
-- WHY: FODECIJAL knowledge base breadth — more Jalisco-specific regenerative agronomy in the queryable KB. Router-disjoint (no api/__init__.py touch). Consumer-test gate mandatory per PROMPT.md:103.
+- #226 completed (session #411): Seed 6 more Jalisco agronomist tips (17→23). AGRONOMIST_TIP_SEEDS extended with temporal planting (maiz), nopal drought + intercropping, agave penca amendment, aguacate frost mitigation, cafe shade microclimate. 8 tests, commit 4feed30.
 
 ### 227. Extend stress-index with trend_vs_prior_week
 - EXTEND: existing GET /api/farms/{farm_id}/fields/{field_id}/stress-index — add optional `days` query param (default 7) + returns `trend_vs_prior_week` field ("rising" / "falling" / "stable" / "insufficient_data") computed from comparing the current window composite to the prior window of the same length.
@@ -200,6 +191,8 @@ All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 ## Router-disjoint replenishment — META #408 (REPLENISHMENT-CHECKED 2026-04-14)
 
 All 5 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
+
+- #228 completed (session #412): Frontend page /prioridad-riesgo for risk-weighted field priority (#180). Standalone FileResponse route in app.py — router-disjoint. Farm selector → hero card + ranked field cards with urgency colors (red >60, amber 30-60, green <30). 10 tests, commit 2982462.
 
 ### 228. Frontend /prioridad-riesgo for risk-weighted field priority (#180)
 - NEW: frontend/prioridad-riesgo.html + .js + FileResponse route in src/cultivos/app.py

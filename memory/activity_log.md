@@ -1,5 +1,29 @@
 # Activity Log
 
+## 2026-04-15T04:09 — SESSION #412 — WORK
+DONE: #228 Frontend /prioridad-riesgo for risk-weighted field priority (#180). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector → hero card for top-priority field → ranked field cards with color-coded urgency (red >60, amber 30-60, green <30). Each card shows priority_score, stress_score, days_since_treatment, recommendation_es. Consumes existing GET /api/farms/{farm_id}/risk-priority.
+IMPACT: FODECIJAL triage — "which field needs attention RIGHT NOW?" directly actionable for grant reviewers and farmers.
+FILES: frontend/prioridad-riesgo.html, frontend/prioridad-riesgo.js, src/cultivos/app.py, tests/test_prioridad_riesgo_page.py
+TESTS: 10/10 isolated GREEN. Full suite running bg.
+COMMIT: 2982462
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
+## 2026-04-15T01:48 — SESSION #411 — WORK
+DONE: #226 Seed 6 more Jalisco agronomist tips (17→23). Extended AGRONOMIST_TIP_SEEDS in src/cultivos/db/seeds.py with 6 Jalisco-specific regenerative tips: temporal planting windows (maiz), secas drought survival (nopal), nopal-maiz intercropping, agave penca soil amendment, river-valley frost mitigation (aguacate), coffee-under-shade microclimate (cafe). All fields populated (no None values). Router-disjoint (no api/__init__.py touch).
+IMPACT: FODECIJAL knowledge base breadth — 6 more Jalisco-native regenerative agronomy tips queryable via /api/knowledge/agronomist-tips. Covers 3 new crops not previously in tips (nopal, aguacate, cafe).
+FILES: src/cultivos/db/seeds.py, tests/test_agronomist_tips_extension.py
+TESTS: 8/8 isolated GREEN. Consumer-test gate: test_agronomist_tips (7) + test_knowledge_search (17) all green. Full suite running bg.
+COMMIT: 4feed30
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 7/8 → GREEN 8/8. Consumer-test gate passed. ONE TASK SESSION.
+
+## 2026-04-15T01:40 — SESSION #410 — WORK
+DONE: #225 Frontend page /efectividad-intervenciones for field intervention effectiveness (#206). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade selector → effectiveness_rate_pct KPI + treatments_evaluated count → best/worst treatment cards with avg_delta → Spanish recommendation text → Chart.js doughnut (effective/neutral/counterproductive counts, green/amber/red). Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/intervention-effectiveness?days=180.
+IMPACT: FODECIJAL treatment validation — "do my organic interventions actually work per field?" now visible in one page. Pairs with #206 (API) as the visual layer. Router-disjoint per META #382 quota.
+FILES: frontend/efectividad-intervenciones.html, frontend/efectividad-intervenciones.js, src/cultivos/app.py, tests/test_efectividad_intervenciones_page.py
+TESTS: 10/10 isolated GREEN. Expected full suite 3469 → 3479.
+COMMIT: 8316230
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
 ## 2026-04-14 — SESSION #409 — META
 IMPROVED:
   (1) **backlog.md** — replenished with 4 more router-disjoint frontend tasks (#233-#236): /indice-estres (stress index composite), /resiliencia (crop resilience score), /benchmark-regional (farm vs state peers), /ranking-miembros (cooperative member ranking). All FileResponse routes in app.py. Backlog goes from 8 to 12 autonomous tasks.
