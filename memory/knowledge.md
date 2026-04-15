@@ -409,6 +409,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-11 | 3161 | Annual farm performance summary (#188, session #330) |
 | 2026-04-11 | 3180 | Field NDVI 90-day trajectory (session #333) |
 | 2026-04-11 | 3198 | Cooperative weekly action plan aggregate (#192, session #337) |
+| 2026-04-15 | 3489 | /frescura-sensores frontend page (#229, session #414) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 

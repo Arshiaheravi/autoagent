@@ -1,5 +1,21 @@
 # Activity Log
 
+## 2026-04-15T12:10 — SESSION #414 — WORK
+DONE: #229 Frontend /frescura-sensores for sensor data freshness (#175). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector → stale sensor count KPI → per-field sensor grid table (NDVI/Suelo/Salud/Clima columns) with color-coded freshness (green ≤7d, amber 8-30d, red >30d). Stale badge count per field. Consumes existing GET /api/farms/{farm_id}/sensor-freshness.
+IMPACT: FODECIJAL data quality — grant reviewers see sensor coverage gaps at a glance per field.
+FILES: frontend/frescura-sensores.html, frontend/frescura-sensores.js, src/cultivos/app.py, tests/test_frescura_sensores_page.py
+TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
+COMMIT: ef3a17d
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
+## 2026-04-15T11:57 — SESSION #413 — WORK
+DONE: #233 Frontend /indice-estres for field stress composite index (#166b). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade selectors → big number stress_index (0-100) with SVG ring gauge + classification pill (sin estrés/bajo/moderado/alto/crítico) + 3 sub-score gauge bars: agua 40%, enfermedad 35%, térmico 25%. Color-coded green <30, amber 30-60, red >60. Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/stress-index.
+IMPACT: FODECIJAL real-time triage — "this field is under X% stress right now" with decomposed causes. Per-field drill-down from #228 risk priority list.
+FILES: frontend/indice-estres.html, frontend/indice-estres.js, src/cultivos/app.py, tests/test_indice_estres_page.py
+TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
+COMMIT: 336717a
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
 ## 2026-04-15T04:09 — SESSION #412 — WORK
 DONE: #228 Frontend /prioridad-riesgo for risk-weighted field priority (#180). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector → hero card for top-priority field → ranked field cards with color-coded urgency (red >60, amber 30-60, green <30). Each card shows priority_score, stress_score, days_since_treatment, recommendation_es. Consumes existing GET /api/farms/{farm_id}/risk-priority.
 IMPACT: FODECIJAL triage — "which field needs attention RIGHT NOW?" directly actionable for grant reviewers and farmers.

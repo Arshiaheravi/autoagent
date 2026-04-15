@@ -201,12 +201,7 @@ All 5 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 - Tests: 10 (route 200, Spanish labels, farm selector, field card container, risk_score display, color urgency classes, calls /risk-priority endpoint, empty-data branch, JS file served, title contains "Prioridad")
 - WHY: FODECIJAL triage — "which field needs attention RIGHT NOW?" directly actionable for grant reviewers and farmers.
 
-### 229. Frontend /frescura-sensores for sensor data freshness (#175)
-- NEW: frontend/frescura-sensores.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/sensor-freshness
-- Display: farm selector → per-field sensor grid (ndvi/soil/health/weather columns) with days_since_last colored (green ≤7d, amber 8-30d, red >30d). Stale sensor count KPI at top. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm selector, sensor grid table, freshness color classes, calls /sensor-freshness, stale_count KPI, empty-data branch, JS file served, title)
-- WHY: FODECIJAL data quality — grant reviewers see sensor coverage gaps at a glance.
+- #229 completed (session #414): Frontend page /frescura-sensores for sensor data freshness (#175). Standalone FileResponse route in app.py — router-disjoint. Farm selector → stale count KPI → sensor grid table (NDVI/Suelo/Salud/Clima) with color-coded freshness. 10 tests, commit ef3a17d.
 
 ### 230. Frontend /escalaciones-alertas for alert escalation backlog (#197)
 - NEW: frontend/escalaciones-alertas.html + .js + FileResponse route in src/cultivos/app.py

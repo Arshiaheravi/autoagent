@@ -1,5 +1,15 @@
 [
   {
+    "session": 414,
+    "date": "2026-04-15",
+    "time": "12:10",
+    "type": "work",
+    "summary": "Added sensor freshness page so farmers and grant reviewers can see which field sensors are stale at a glance",
+    "files": ["frontend/frescura-sensores.html", "frontend/frescura-sensores.js", "src/cultivos/app.py", "tests/test_frescura_sensores_page.py"],
+    "tests": {"before": 3479, "after": 3489, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "FileResponse route tested via pytest"}
+  },
+  {
     "session": 407,
     "date": "2026-04-15",
     "time": "01:12",
