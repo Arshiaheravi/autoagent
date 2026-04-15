@@ -1,5 +1,35 @@
 # Activity Log
 
+## 2026-04-15 — SESSION #417 — META
+IMPROVED:
+  (1) **backlog.md** — cleaned completed task headings (#228-#231, #233), replenished with 8 router-disjoint frontend tasks (#237-#244): /preparacion-fodecijal, /prediccion-salud, /plan-accion, /alineacion-tek, /alertas-clima, /calendario-campo, /prediccion-cooperativa, /volatilidad-salud. All FileResponse routes in app.py consuming existing unsurfaced backend endpoints. Backlog goes from ~5 to ~12 autonomous tasks.
+  (2) **knowledge.md pruning** — 556 → 287 lines (50KB → 24KB). Consolidated reflexions #258-#346 into compact archive blocks with domain-specific rules preserved. Test suite history trimmed to milestone entries. Target was <12K tokens — achieved.
+  (3) **knowledge.md churn baseline** — updated from 0.3% (META #408) to 1.3% (META #417), noting increase is from user `brand:` commit, not agent rework.
+PATTERNS FOUND (last 5 sessions: #412-#416):
+  - System is healthy. Zero failed tasks, zero ignored rules, zero doom loops.
+  - 100% TDD compliance (10/10 RED→GREEN per session). 100% ONE TASK SESSION.
+  - All sessions are frontend FileResponse pages — highly stable pattern.
+  - Code churn 1.3% (agent files not re-modified). Spec rigor excellent.
+  - Ghost/orphan rate: 0/5 — clean run.
+  - No PROMPT.md changes needed — no failures to fix.
+PREDICTED IMPACT: 12-task backlog prevents empty-backlog no-ops for ~12 more WORK sessions. knowledge.md halved in size reduces startup context cost by ~7K tokens per session.
+
+## 2026-04-15T12:24 — SESSION #416 — WORK
+DONE: #231 Frontend /diversidad-cultivos for cooperative crop diversity (#199). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Coop selector → Shannon index KPI big number → Chart.js horizontal bar chart (top crops by hectares with pct tooltips) → per-farm table (farm_name, distinct_crops, crop_types). Consumes existing GET /api/cooperatives/{coop_id}/crop-diversity.
+IMPACT: FODECIJAL biodiversity pillar — "cooperative manages X crop types across Y farms" with quantified Shannon diversity score.
+FILES: frontend/diversidad-cultivos.html, frontend/diversidad-cultivos.js, src/cultivos/app.py, tests/test_diversidad_cultivos_page.py
+TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
+COMMIT: 1df7453
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
+## 2026-04-15T12:19 — SESSION #415 — WORK
+DONE: #230 Frontend /escalaciones-alertas for alert escalation backlog (#197). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector → KPI strip (total escalations + critical count) → escalation table sorted by days_pending DESC with severity pills (critical/high/medium), field_name, alert_type, recommended_action_es columns. Consumes existing GET /api/farms/{farm_id}/alert-escalations?days=30.
+IMPACT: FODECIJAL responsiveness — "these alerts have gone unaddressed for X days" drives action and proves monitoring maturity.
+FILES: frontend/escalaciones-alertas.html, frontend/escalaciones-alertas.js, src/cultivos/app.py, tests/test_escalaciones_alertas_page.py
+TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
+COMMIT: 7eed43b
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
 ## 2026-04-15T12:10 — SESSION #414 — WORK
 DONE: #229 Frontend /frescura-sensores for sensor data freshness (#175). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector → stale sensor count KPI → per-field sensor grid table (NDVI/Suelo/Salud/Clima columns) with color-coded freshness (green ≤7d, amber 8-30d, red >30d). Stale badge count per field. Consumes existing GET /api/farms/{farm_id}/sensor-freshness.
 IMPACT: FODECIJAL data quality — grant reviewers see sensor coverage gaps at a glance per field.

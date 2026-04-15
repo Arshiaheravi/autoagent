@@ -192,30 +192,10 @@ All 6 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 All 5 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
 
-- #228 completed (session #412): Frontend page /prioridad-riesgo for risk-weighted field priority (#180). Standalone FileResponse route in app.py — router-disjoint. Farm selector → hero card + ranked field cards with urgency colors (red >60, amber 30-60, green <30). 10 tests, commit 2982462.
-
-### 228. Frontend /prioridad-riesgo for risk-weighted field priority (#180)
-- NEW: frontend/prioridad-riesgo.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/risk-priority
-- Display: farm selector → ranked field cards sorted by risk_score DESC. Each card: field_name, stress_composite, days_since_treatment, risk_score. Color-coded urgency (red >60, amber 30-60, green <30). Top card = "act on this field first" hero. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm selector, field card container, risk_score display, color urgency classes, calls /risk-priority endpoint, empty-data branch, JS file served, title contains "Prioridad")
-- WHY: FODECIJAL triage — "which field needs attention RIGHT NOW?" directly actionable for grant reviewers and farmers.
-
-- #229 completed (session #414): Frontend page /frescura-sensores for sensor data freshness (#175). Standalone FileResponse route in app.py — router-disjoint. Farm selector → stale count KPI → sensor grid table (NDVI/Suelo/Salud/Clima) with color-coded freshness. 10 tests, commit ef3a17d.
-
-### 230. Frontend /escalaciones-alertas for alert escalation backlog (#197)
-- NEW: frontend/escalaciones-alertas.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/alert-escalations?days=30
-- Display: farm selector → escalation table sorted by days_pending DESC. Columns: field_name, alert_type, severity (pill: critical/high/medium), days_pending, recommended_action_es. KPI strip: total escalations + critical count. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm selector, escalation table, severity pill classes, calls /alert-escalations, KPI elements, empty-data branch, JS file served, title)
-- WHY: FODECIJAL responsiveness — "these alerts have gone unaddressed for X days" drives action and proves monitoring maturity.
-
-### 231. Frontend /diversidad-cultivos for cooperative crop diversity (#199)
-- NEW: frontend/diversidad-cultivos.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/cooperatives/{coop_id}/crop-diversity
-- Display: cooperative selector → Shannon index KPI big number + top 3 crops bar chart (Chart.js horizontal bar, hectares + pct) + per-farm crop list table. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, coop selector, shannon index display, bar chart canvas, per-farm table, calls /crop-diversity, empty-data branch, JS file served, title)
-- WHY: FODECIJAL biodiversity pillar — "cooperative manages X crop types across Y farms" with quantified diversity score.
+- #228 completed (session #412): Frontend page /prioridad-riesgo. 10 tests, commit 2982462.
+- #229 completed (session #414): Frontend page /frescura-sensores. 10 tests, commit ef3a17d.
+- #230 completed (session #415): Frontend page /escalaciones-alertas. 10 tests, commit 7eed43b.
+- #231 completed (session #416): Frontend page /diversidad-cultivos. 10 tests, commit 1df7453.
 
 ### 232. Frontend /reporte-anual for farm annual report (#188)
 - NEW: frontend/reporte-anual.html + .js + FileResponse route in src/cultivos/app.py
@@ -230,12 +210,7 @@ All 5 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 All 4 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
 
-### 233. Frontend /indice-estres for field stress composite index (#166b)
-- NEW: frontend/indice-estres.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/stress-index
-- Display: farm+field cascade → big number stress_composite (0-100) + 3 sub-score gauges (water 40%, disease 35%, thermal 25%) + classification pill (low/moderate/high/critical). Color-coded: green <30, amber 30-60, red >60. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm+field cascade, stress big number, 3 sub-score elements, classification pill, calls /stress-index, empty-data branch, JS file served, title)
-- WHY: FODECIJAL real-time triage — "this field is under X% stress right now" with decomposed causes. Pairs with #228 (risk priority list) as the per-field drill-down.
+- #233 completed (session #413): Frontend page /indice-estres. 10 tests, commit 336717a.
 
 ### 234. Frontend /resiliencia for field crop resilience score (#156)
 - NEW: frontend/resiliencia.html + .js + FileResponse route in src/cultivos/app.py
@@ -257,6 +232,68 @@ All 4 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 - Display: cooperative selector → ranked farm cards (1st/2nd/3rd highlighted) showing composite_score, health_avg, regen_score, alert_response_rate per farm. Top 3 get medal badges. Spanish labels.
 - Tests: 10 (route 200, Spanish labels, coop selector, farm card container, composite_score display, medal badges for top 3, calls /member-ranking, empty-coop branch, JS file served, title)
 - WHY: FODECIJAL cooperative engagement — leaderboard drives healthy competition among member farms. Grant reviewers see cooperative-level adoption dynamics.
+
+---
+
+## Router-disjoint replenishment — META #417 (REPLENISHMENT-CHECKED 2026-04-15)
+
+All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
+
+### 237. Frontend /preparacion-fodecijal for cooperative FODECIJAL readiness (#186)
+- NEW: frontend/preparacion-fodecijal.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/fodecijal-readiness
+- Display: cooperative selector → overall_readiness_pct big number (0-100) with color ring (green ≥70, amber 40-69, red <40) → 5 pillar horizontal bars (data_completeness 20%, regen_score 20%, tek_alignment 25%, sensor_freshness 15%, treatment_effectiveness 20%) with pct labels → Spanish grade pill (Listo ≥80, Avanzado 60-79, En progreso 40-59, Inicial <40) → strengths/weaknesses text.
+- Tests: 10 (route 200, Spanish labels, coop selector, readiness big number, 5 pillar bar ids, grade pill, calls /fodecijal-readiness, empty-coop branch, JS file served, title)
+- WHY: FODECIJAL THE grant readiness dashboard — grant reviewers see at a glance if the cooperative meets application criteria across all 5 dimensions.
+
+### 238. Frontend /prediccion-salud for field health prediction (#187)
+- NEW: frontend/prediccion-salud.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/health-prediction
+- Display: farm+field cascade → current_score vs predicted_score_30d side-by-side big numbers → trend arrow (up/down/flat) + delta badge → confidence pill (alta/media/baja) → risk_flag warning if predicted <50. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, current score display, predicted score display, trend arrow, confidence pill, risk flag element, calls /health-prediction, JS file served)
+- WHY: FODECIJAL forward-looking intelligence — "where is this field heading in 30 days?" predictive capacity proves platform sophistication.
+
+### 239. Frontend /plan-accion for field weekly action plan (#173)
+- NEW: frontend/plan-accion.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7
+- Display: farm+field cascade → action count KPI → prioritized action cards (each with priority 1-5 badge, source icon TEK/stress/treatment, action_es text, urgency pill alta/media/baja). Color: red=1-2, amber=3, green=4-5. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, action count KPI, action card container, priority badge, source indicator, urgency pill, calls /action-plan, JS file served)
+- WHY: FODECIJAL most actionable page — "what should this farmer do THIS WEEK?" Bridges intelligence to action. Composites TEK + stress + treatments.
+
+### 240. Frontend /alineacion-tek for field TEK sensor alignment (#172)
+- NEW: frontend/alineacion-tek.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=
+- Display: farm+field cascade + month dropdown (1-12, default current) → alignment_score_pct big number with color ring → per-practice cards: method_name_es, sensor_support status (confirmed/partial/no_data), evidence_es text. Green=confirmed, amber=partial, gray=no_data. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, month selector, alignment score display, practice card container, sensor_support indicator, evidence text, calls /tek-alignment, JS file served)
+- WHY: FODECIJAL ancestral knowledge validation pillar — "sensor data confirms/contradicts this traditional practice." Core differentiator for the grant.
+
+### 241. Frontend /alertas-clima for field weather alert history (#209)
+- NEW: frontend/alertas-clima.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/weather-alert-history?days=90
+- Display: farm+field cascade + days slider (30/60/90/180/365) → total_alerts KPI + most_frequent_type badge + trend pill (rising/falling/stable) → Chart.js bar chart of alerts per type (helada/sequia/lluvia/viento/calor) with severity color (red=critica, amber=moderada). Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, days selector, total_alerts KPI, trend pill, alert type chart canvas, calls /weather-alert-history, empty-data branch, JS file served)
+- WHY: FODECIJAL climate resilience evidence — "this field faced X weather events in the last Y days" with trend analysis. Proves monitoring depth.
+
+### 242. Frontend /calendario-campo for field crop calendar (#198)
+- NEW: frontend/calendario-campo.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=
+- Display: farm+field cascade + year picker → 12-month grid (Jan-Dec), each cell shows event_count with color intensity (0=white, 1-2=light green, 3-5=medium, >5=dark). Click month → expand to show events by type (health/treatment/observation/tek). busiest_month highlighted. total_events KPI. Spanish month names.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, year picker, 12 month cells, event count display, busiest month highlight, total events KPI, calls /calendar, JS file served)
+- WHY: FODECIJAL temporal narrative — "this is what happened on this field all year" in a calendar view. Visual proof of continuous monitoring.
+
+### 243. Frontend /prediccion-cooperativa for cooperative health prediction (#195)
+- NEW: frontend/prediccion-cooperativa.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/health-prediction
+- Display: cooperative selector → projected_delta big number (green positive, red negative) + trend_distribution donut (improving/stable/declining segments) → per-farm table: farm_name, avg_current, predicted_30d, delta, trend pill. top_declining_farm warning card if delta<0. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, coop selector, projected_delta display, trend donut canvas, per-farm table, delta column, top_declining warning, calls /health-prediction, JS file served)
+- WHY: FODECIJAL cooperative forward-looking view — "the cooperative is heading here in 30 days" with per-farm breakdown. Identifies farms needing intervention.
+
+### 244. Frontend /volatilidad-salud for field health volatility (#177)
+- NEW: frontend/volatilidad-salud.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/health-volatility
+- Display: farm+field cascade → volatility_index big number + classification pill (stable/moderate/volatile/insufficient_data, green/amber/red/gray) → std_dev value + sample_size + Spanish interpretation. Simple single-metric page.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, volatility display, classification pill, std_dev value, sample size, calls /health-volatility, empty-data branch, JS file served)
+- WHY: FODECIJAL stability indicator — "is this field's health consistent or erratic?" Volatile fields need more attention. Simple complementary metric to health prediction.
 
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)

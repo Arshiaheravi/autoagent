@@ -1,6 +1,6 @@
 # Knowledge Base
 
-BASELINE: [2026-04-14 META #408] Code churn monitor on HEAD~20..HEAD: 54 files changed, 3772 insertions / 10 deletions = **0.3% churn** (down from 0.7% at META #336). Backlog spec rigor is EXCELLENT — agent-committed files are not being re-modified. No need to tighten backlog template. Re-run churn monitor in next META; flag only if >10% or trending up.
+BASELINE: [2026-04-15 META #417] Code churn monitor on HEAD~20..HEAD: 97 files changed, 3970 insertions / 53 deletions = **1.3% churn** (up from 0.3% at META #408 but still excellent — increase is from `brand: strip FODECIJAL from site surface` user commit touching 45 pages, not agent rework). Agent-committed files NOT being re-modified. Spec rigor remains excellent.
 
 ## Consolidated Rules — Failure Prevention
 
@@ -166,187 +166,53 @@ SKILL: wrap-pure-service-as-endpoint — 5-file pattern: models/X.py (Pydantic),
   WHEN: a pure service (no DB, static dict or deterministic function) needs HTTP exposure
   DONE: GET returns schema, 404 on unknown key, case-insensitive lookup if applicable
 
-### Session #305 Reflexion — 2026-04-11
-RULE: [2026-04-11] For season-aware tests: compute which season datetime.utcnow() falls in BEFORE writing test data, then plant data in matching months. Never assume future months = current season.
+### Recent Reflexions — 2026-04-12 to 2026-04-15
 
-### Session #407 Reflexion — 2026-04-15
-RULE: [2026-04-15] When WAL marker (PENDING) exists in activity_log from a prior crashed session, finalize it by editing the existing entry (replace PENDING + fill SHA) rather than appending a duplicate.
+RULE: [2026-04-15] WAL marker (PENDING) from crashed session: finalize existing entry, don't append duplicate. (#407)
+RULE: [2026-04-15] PostToolUse hook auto-commits + pushes after full-suite. Check git log before manual commit. Hook pre-fills activity_log and done.md. (#406)
+RULE: [2026-04-12] Ghost commit verification: (1) git log -3, (2) git show --stat, (3) pytest isolated test. Never skip step 3. (#405)
+RULE: [2026-04-12] NEVER pipe background command through `| tail -N`. Redirect to file, grep separately. (#402)
+RULE: [2026-04-12] When extending ORM seeds with nullable=True fields AND Pydantic non-Optional: populate EVERY field in new rows. (#399)
+RULE: [2026-04-12] Duplicate pytest doubles CPU + commit-race risk. Don't retry background pytest — use Monitor or wait on PID. (#398)
+RULE: [2026-04-12] Shared formula extraction: (1) golden tests RED, (2) create util GREEN, (3) wire consumers, (4) consumer tests BEFORE full suite. (#398)
+RULE: [2026-04-12] New tagged APIRouter → run test_openapi_docs.py BEFORE commit. Frontend FileResponse routes exempt. (#392)
+RULE: [2026-04-12] Commit as soon as isolated tests green, THEN full suite as non-regression — untracked files during suite = race window. (#392)
+RULE: [2026-04-12] Reuse EXACT formula constants across endpoints — divergent formulas = data-integrity bug to reviewers. (#365)
+RULE: [2026-04-11] Orphan adoption commit order: isolated test → stage → commit → push → THEN full suite. (#339)
+RULE: [2026-04-11] Orphan adoption: read-files → run-tests → commit takes ~6 tool calls vs ~25 for TDD rewrite. (#337)
+RULE: [2026-04-11] Composite scores from services: call functions, map urgency→score (none=100, low=75, moderate=50, severe=25). (#304)
 
-### Session #406 Reflexion — 2026-04-15
-RULE: [2026-04-15] PostToolUse hook auto-commits + pushes after full-suite. Check git log before manual commit. Hook also pre-fills activity_log and done.md — verify but don't duplicate.
+### Archived Reflexions (#280-#306, 2026-04-11) — rules consolidated above
+Key domain-specific rules preserved:
+- Farm ORM fixture: `Farm(name=..., state="Jalisco", total_hectares=...)` — uses `state` not `location`
+- NDVIResult fixtures require `zones=[]` (nullable=False JSON)
+- cultivOS uses reportlab for PDF: io.BytesIO + SimpleDocTemplate
+- FODECIJAL grant needs 4 evidence types: AI accuracy, farmer accessibility, longitudinal impact, financial ROI
+- Farm-level ranking: `[compute_X(field, db) for field in fields]` → sort → wrap
+- Farmer vocab filter: `r.crop is None or r.crop.lower() == crop_lower` for generic entries
 
-### Session #405 Reflexion — 2026-04-12
-RULE: [2026-04-12] Ghost commit verification: (1) `git log --oneline -3` confirm at HEAD, (2) `git show --stat <sha>` confirm file list, (3) `pytest <isolated_test_file> -q` confirm green — never skip step 3, even when step 2 looks perfect.
-RULE: [2026-04-12] Bash tool cwd does NOT persist between calls. For repeated git ops on a non-cwd repo, use `git -C /abs/path` or chain `cd /abs/path && git ...` inline every time.
+### Archived Reflexions (#258-#301, 2026-04-09 to 2026-04-11) — rules consolidated above
+Additional domain-specific preserved:
+- Alert → Farm join: `db.query(Alert).join(Field).filter(Field.farm_id == farm_id)` (#301)
+- Disease risk triggers: segment by `_DISEASES_BY_TRIGGER` dict keyed by factor name (#287)
+- Predictive risk: disease score FIRST → health → weather tiebreaker. Low when no weather data (#292)
+- Phenology stages are Spanish: siembra, vegetativo, floracion, fructificacion, cosecha (#280)
+- HealthScore fixture column: `ndvi_mean` not `ndvi_avg` (#270)
+- yield_model.predict_yield() `total_kg` already accounts for hectares (#278)
 
-### Session #402 Reflexion — 2026-04-12
-RULE: [2026-04-12] NEVER pipe a long-running background command through `| tail -N`. Always redirect: `> /tmp/X.out 2>&1`, then grep the file in a separate call. Piping through tail loses the pytest summary line.
-RULE: [2026-04-12] Ghost-commit backfill + bogus-PENDING cleanup in the same session as a new WORK task is fine when they are causally linked (prerequisites). These are metadata corrections, not "second tasks" — they don't violate the one-task-per-session rule.
+### Archived Reflexions (#191-#268, 2026-04-08 to 2026-04-10) — rules consolidated above
+Additional preserved:
+- Treatment delta tests: put each sample on its OWN Field to avoid cross-contamination (#257)
+- Ghost detection: check done.md AND sessions.json, not just activity_log (#262)
+- Duplicate router registrations: FastAPI silently uses first-registered (#265)
+- `db.flush()` after `db.add()` before querying same model in test fixtures (#242-258)
+- HealthScoreOut.trend must be `str | None` — check Pydantic optionality vs ORM nullable (#242-258)
+- PostToolUse hook auto-commits staged files AND updates sessions.json/activity_log/done.md (#289)
+- Full pytest suite takes ~34 minutes for 3400+ tests. Run targeted first. (#289)
 
-### Session #399 Reflexion — 2026-04-12
-RULE: [2026-04-12] When extending an ORM seed list with nullable=True fields AND Pydantic declares them non-Optional, ALWAYS populate every nullable field in new rows — never rely on ORM default. Prevention: write batch-2 test asserting `isinstance(m.problems, list) and len >= 1` FIRST.
-RULE: [2026-04-12] When backlog is empty AND last N sessions were router-disjoint (seed extensions, util refactors), highest-ROI replenishment is another instance of the SAME pattern (~15-20 tool calls vs 25-40 for a new endpoint class).
-
-### Session #398 Reflexion — 2026-04-12
-RULE: [2026-04-12] When `Bash(run_in_background=true)` pytest output file is empty (process visible in `ps`), DO NOT retry — use `Monitor` or wait on PID. A duplicate pytest doubles CPU and creates commit-race risk.
-RULE: [2026-04-12] Shared formula/util extraction MCE: (1) write 4 golden tests importing not-yet-existing symbol (ImportError RED), (2) create util, confirm GREEN, (3) replace literals in each site, (4) run ALL consumer test files BEFORE full suite. ~12 tool calls vs ~25 for "rewrite all at once."
-
-### Session #392 Reflexion — 2026-04-12
-RULE: [2026-04-12] When a WORK session introduces a new tagged APIRouter, run `pytest tests/test_openapi_docs.py` BEFORE commit. It enforces: (a) tags=["..."] appears in app.py openapi_tags with description, (b) every route has description= or docstring. 30-second gate prevents red-main.
-RULE: [2026-04-12] For new-WORK sessions (not orphan): commit as soon as isolated tests are green, THEN run full suite as non-regression. Files sitting untracked during a 6-min suite run is an open window for sibling sessions to adopt them.
-
-### Session #365 Reflexion — 2026-04-12
-RULE: [2026-04-12] When multiple endpoints compute the same domain metric, READ the existing formula and reuse EXACT constants/weights — don't re-derive. Divergent formulas for the same concept look like data-integrity bugs to grant reviewers.
-RULE: [2026-04-12] Session-number collision at log-write time: bump number to max(concurrent_session) + 1. The PROMPT.md mechanism handles this automatically.
-
-### Session #339 Reflexion — 2026-04-11
-RULE: [2026-04-11] ORPHAN ADOPTION COMMIT ORDER: isolated test → stage → commit → push → full-suite non-regression. INVERTS standard flow — code was already written, isolated test confirms green, and waiting for full suite is a window for concurrent sessions to beat you to the commit.
-RULE: [2026-04-11] Concurrent-session race is now the dominant collision mode. When orphan sweep finds multiple clusters, pick ONE cluster's files and leave the rest — don't stage multiple concurrent orphans in one commit.
-
-### Session #337 Reflexion — 2026-04-11
-RULE: [2026-04-11] When orphan files match current_task.md spec exactly, read-files → run-tests → commit takes ~6 tool calls vs ~25 for TDD rewrite. First action: parallel Read on all orphan files + git diff on modified api file.
-RULE: [2026-04-11] Re-read current_task.md at commit time — a concurrent session may have rewritten it with a different task claiming the same number. Earliest commit wins; other session renumbers.
-
-### Session #304 Reflexion — 2026-04-11
-RULE: [2026-04-11] When building composite scores from existing services: call the service functions and map their output fields (urgency_level, risk_score) to inverse sub-scores. Never re-implement. Urgency → score: none=100, low=75, moderate=50, severe=25.
-
-| 2026-04-11 | 2875 | Crop resilience score (#156, session #304) |
-
-### Session #302 Reflexion — 2026-04-11
-RULE: [2026-04-11] When multiple consecutive ghost sessions accumulate, check git status for ALL untracked files before committing the first — commit everything that passes tests in sequence, then pick the next new task. Don't commit piecemeal if 3 ready artifacts are sitting in the working tree.
-
-| 2026-04-11 | 2865 | Multi-field health comparison (#155, session #302) |
-
-### Session #303 Reflexion — 2026-04-11
-RULE: [2026-04-11] When ghost detection shows model + service files untracked but no test failures on those files: the ONLY missing piece is the route registration. Check farms.py imports first — if they're already there, just add the @router.get handler at the bottom.
-RULE: [2026-04-11] AGENTS.md minimalism finding (arxiv 2602.11988): comprehensive context files REDUCE agent success rates. Before adding any rule to PROMPT.md, require documented failure evidence from activity_log — not "this might help" speculation.
-RULE: [2026-04-11] Agent code churn (arxiv 2604.00917): AI-generated code has higher churn than human code. Prefer extending existing functions and files over creating new ones — fewer files = less churn = more durable output.
-
-### Session #301 Reflexion — 2026-04-11
-RULE: [2026-04-11] For alert effectiveness endpoints, query Alerts via Field → Farm join. Pattern: `db.query(Alert).join(Field).filter(Field.farm_id == farm_id)`.
-| 2026-04-11 | 2857 | Alert response effectiveness (#154, session #301) |
-
-### Session #300 Reflexion — 2026-04-11
-RULE: [2026-04-11] Farm ORM uses `state` column (not `location`). Fixture: `Farm(name=..., state="Jalisco", total_hectares=...)`.
-| 2026-04-11 | 2848 | Per-crop treatment effectiveness (#152, session #300) |
-
-### Session #281 Reflexion — 2026-04-11
-RULE: [2026-04-11] cultivOS uses reportlab (not fpdf2) for PDF generation. Pattern: io.BytesIO + SimpleDocTemplate + doc.build(story) → buf.getvalue() → Response(content=bytes, media_type="application/pdf").
-
-| 2026-04-11 | 2704 | Regen scorecard PDF (#136, session #281) |
-
-### Session #292 Reflexion — 2026-04-11
-RULE: [2026-04-11] For 3-day predictive risk endpoints composing multiple signals: evaluate disease risk score FIRST (strongest signal), then health score, then weather humidity as tiebreaker. Return Low when weather data is absent rather than raising an error.
-
-| 2026-04-11 | 2774 | Predictive risk alert (#151, session #292) |
-
-### Session #294 Reflexion — 2026-04-11 (META)
-RULE: [2026-04-11] Order backlog tasks by NEAREST grant deadline first — Impulsora (April 30) before FODECIJAL (May 14).
-
-| 2026-04-11 | — | META: session #292 backfill + NORTH_STAR update + backlog reorder (session #294) |
-
-### Session #293 Reflexion — 2026-04-11 (META)
-RULE: [2026-04-11] Before adding reflexion entries for sessions in a META session, search the full knowledge.md for "Session #NNN Reflexion" to confirm they don't already exist. Sessions write their own reflexions; META sessions should only backfill when confirmed absent.
-
-| 2026-04-11 | — | META: knowledge.md pruning + test count backfill (session #293) |
-
-### Session #288 Reflexion — 2026-04-11 (META)
-RULE: [2026-04-11] FODECIJAL grant narrative requires four evidence types: (1) AI accuracy (disease/yield prediction), (2) farmer accessibility (Spanish voice-first output), (3) longitudinal impact (before/after health progress), (4) financial ROI (economic impact MXN). When replenishing backlog, ensure at least one task per evidence type is queued.
-
-| 2026-04-11 | 2741 | META: Backlog replenishment + NORTH_STAR update (session #288) |
-
-### Session #287 Reflexion — 2026-04-11
-RULE: [2026-04-11] For multi-trigger disease risk endpoints: segment at_risk_diseases by trigger dictionary keyed by factor name ("humidity", "ndvi_drop", "ph", "temp"). Each trigger extends the list independently. Deduplication not needed — each trigger produces distinct diseases. Pattern: `_DISEASES_BY_TRIGGER: dict[str, list[dict]]` + extend per positive check.
-
-| 2026-04-11 | 2741 | Disease outbreak risk assessment (#141, session #287) |
-
-### Session #286 Reflexion — 2026-04-11
-RULE: [2026-04-11] Farm-level ranking endpoints that aggregate per-field computed scores: call the existing field-level service per field (don't re-implement the logic), collect results, sort, return. Pattern: `[compute_X(field, db) for field in fields]` → sort → wrap in farm-level response.
-
-| 2026-04-11 | 2731 | Field prioritization ranking (#140, session #286) |
-
-### Session #285 Reflexion — 2026-04-11
-RULE: [2026-04-11] NDVIResult fixtures require `zones=[]` (nullable=False JSON column).
-RULE: [2026-04-11] Multi-source composite endpoints: `_latest(db, Model, field_id)` helper + per-source if-blocks appending to a factors list.
-
-| 2026-04-11 | 2726 | Field stress report (#139, session #285) |
-
-### Session #282 Reflexion — 2026-04-11
-RULE: [2026-04-11] For farmer vocabulary knowledge-base, generic entries (crop=None) should be included when filtering by a specific crop — filter as `r.crop is None or r.crop.lower() == crop_lower`. This preserves cross-crop phrases in crop-filtered results.
-
-| 2026-04-11 | 2712 | Farmer vocabulary database (#137, session #282) |
-
-### Session #280 Reflexion — 2026-04-11
-RULE: [2026-04-11] cultivOS phenology stages are Spanish: siembra, vegetativo, floracion, fructificacion, cosecha. Always grep phenology.py GrowthStageResult before writing any stage-based dispatch table.
-
-| 2026-04-11 | 2699 | Per-field upcoming treatments (#135, session #280) |
-
-### Session #279 Reflexion — 2026-04-11
-RULE: [2026-04-11] Before full-suite commit run, check `git status --short` for untracked `?? tests/test_*.py` files. Unimplemented test files cause suite failures — implement or delete before running.
-| 2026-04-11 | 2692 | Farm comparison (#133) + knowledge unified search (#134, session #279) |
-
-### Session #278 Reflexion — 2026-04-11
-RULE: [2026-04-11] yield_model.predict_yield() `total_kg` already accounts for hectares — pass directly as projected_yield_kg, don't divide again.
-| 2026-04-11 | 2669 | Seasonal yield forecast (#132, session #278) |
-
-### Session #277 Reflexion — 2026-04-11
-RULE: [2026-04-11] When current_task.md has unchecked steps but `git log` shows the commit message matches the task, the task is a ghost-committed session. Run tests to confirm green, then proceed immediately to backfill logging and pick next task. Do NOT re-implement.
-
-| 2026-04-11 | 2662 | Agronomist tips knowledge base (#130, session #276 ghost) |
-
-### Session #270 Reflexion — 2026-04-10
-RULE: [2026-04-10] HealthScore fixture column name: `ndvi_mean` (not `ndvi_avg`). Grep db/models.py before writing fixtures.
-
-### Session #269 Reflexion — 2026-04-11
-RULE: [2026-04-11] At session start, cross-reference the most recent activity_log entry with `git log HEAD` commit message. If they don't match → fetch/pull needed or log was backfilled optimistically. Verify with `git log --oneline -5`.
-
-### Session #268 Reflexion — 2026-04-10
-RULE: [2026-04-10] When ghost recovery tests ALL pass on first run, go directly to self-critique → full suite → commit. Don't re-read implementation; only read if tests fail.
-
-### Session #265 Reflexion — 2026-04-10
-RULE: [2026-04-10] Ghost session with `feature.py` + existing `feature_v2.py`: check `api/__init__.py` for duplicate router registrations — FastAPI silently uses the first-registered; second is dead code.
-
-### Session #263 Reflexion — 2026-04-10
-RULE: [2026-04-10] Filter two tables by same datetime column: convert once (`datetime.combine(start_date, time.min)`), apply to both. FastAPI `date` Query param auto-validates ISO format + returns 422 on invalid input.
-
-### Session #262 Reflexion — 2026-04-10
-RULE: [2026-04-10] Ghost detection: check done.md AND sessions.json, not just activity_log.md. Task in done.md may be missing from sessions.json.
-
-### Session #261 Reflexion — 2026-04-10
-RULE: [2026-04-10] List-filter endpoint with Python-side params: DB query first (indexed params), then stacked Python list comprehensions. Guard: `if m.field and lower in [x.lower() for x in m.field]` for nullable JSON.
-
-### Session #258 Reflexion — 2026-04-09
-RULE: [2026-04-09] Before picking ANY backlog task, grep for target endpoint path AND feature keywords — backlog duplicates accumulate when sessions don't cross-check.
-RULE: [2026-04-09] Per-entity scoped variants of global analytics: new pure function filtering by entity_id + Pydantic subclass + nested router with _get_parent validator + 6-7 tests. Duplicate + specialize, don't refactor global.
-
-SKILL: add-nested-scoped-variant — pure function filtering by entity_id + Pydantic subclass adding identity fields + nested router with _get_parent validator
+SKILL: add-nested-scoped-variant — pure function filtering by entity_id + Pydantic subclass + nested router with _get_parent validator
   WHEN: per-farm/per-field variant of an existing global analytics endpoint needed
-  DONE: unknown parent 404, empty entity returns zero-defaults, populated entity excludes other entities' data, MAPE/metric matches known fixture
-
-### Session #257 Reflexion — 2026-04-09
-RULE: [2026-04-09] When testing "next HealthScore after treatment" delta logic, put each treatment sample on its OWN Field — otherwise later treatments on the same field pick up the earlier treatment's post-score and cross-contaminate deltas. Same trap applies to any temporal-next-event query over a shared parent entity.
-
-### Archived Reflexions (#242-#258, 2026-04-08/09)
-- RULE: [2026-04-09] Weather alert pure service: threshold check with severity tiers (moderate/critical) + action list. Keep detection pure, wire through existing CRUD router.
-- RULE: [2026-04-09] When adding region-specific data (seeds, calendars), add a `region` param with default to existing functions — don't create parallel functions.
-- RULE: [2026-04-08] Per-farm aggregate endpoints combining fields/treatments/scores: batch-fetch with `field_ids.in_()` first, then loop. Avoids N+1.
-- RULE: [2026-04-08] Commit code BEFORE logging when context budget is low (<30%) — ghost sessions crash between commit and log write.
-- RULE: [2026-04-08] Reasoning-execution gap: agents write correct plans then ignore them during execution. Invariant #4 (verify action matches plan) prevents this.
-- RULE: [2026-04-08] `db.flush()` after `db.add()` before querying the same model in test fixtures — SQLAlchemy doesn't auto-flush on query in test context.
-- RULE: [2026-04-08] HealthScoreOut.trend must be `str | None` — manually created ORM records may have None trend. Check Pydantic optionality vs ORM nullable when model_validate fails.
-
-### Sessions #289-#291 Reflexions — 2026-04-11
-RULE: [2026-04-11] When launcher sets current_task.md and tests already pass AND a matching commit exists in git log, the entire task was completed by a ghost session + hook. Skip to logging immediately. (#291)
-RULE: [2026-04-11] When composing a pure phenology service with health data: expected_stage = phenology stage (time-based), health_vs_expected = actual_score / stage_baseline, lag_days = (1-ratio) × stage_duration. (#290)
-RULE: [2026-04-11] Full pytest suite takes ~34 minutes for 2749+ tests. Run targeted `pytest tests/test_<feature>.py -v` to verify new tests — never wait for full suite when validating a specific feature. Run full suite only for session-start baseline health check. (#289)
-RULE: [2026-04-11] PostToolUse hook (save_session.sh) auto-commits staged files AND updates sessions.json/activity_log/done.md. After `git add`, always `git log --oneline -3` to verify if hook already committed. (#289)
-
-### Archived Reflexions (#191-#217)
-All sessions completed successfully. Key rules already consolidated above. Notable:
-- #213: TreatmentRecord/FarmerFeedback fixture gotcha → consolidated rule above
-- #214: "Latest per group" subquery pattern → consolidated rule above  
-- #215: Treatment-health correlation pattern → consolidated rule above
-- #217: Cross-farm aggregate page pattern → consolidated rule above
+  DONE: unknown parent 404, empty entity returns zero-defaults, populated entity excludes other entities' data
 
 SKILL: add-history-trend-endpoint — pure trend function (linear regression) + HistoryOut schema + API route ordered before dynamic path params
 
@@ -394,163 +260,28 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 
 | Date | Tests | Note |
 |------|-------|------|
-| 2026-04-11 | 3014 | Health volatility + action plan (#177/#173, session #317) |
-| 2026-04-11 | 3025 | Sensor data freshness (#175, session #318 background) |
-| 2026-04-11 | 3034 | Regen practice adoption rate (#176, session #318 background) |
-| 2026-04-11 | 3044 | Farm regional benchmark (#178, session #318/320 background) |
-| 2026-04-11 | 3054 | Cooperative carbon summary (#179, session #319) |
-| 2026-04-11 | 3063 | Risk-weighted field priority (#180, session #319/321 background) |
-| 2026-04-11 | 3072 | Fertilizer recommendation for stress (#181, session #319 background) |
-| 2026-04-11 | 3108 | WhatsApp-ready farm status (#185, session #323) |
-| 2026-04-11 | 3118 | Cooperative FODECIJAL readiness score (#186, session #324) |
-| 2026-04-11 | 3128 | Field 30-day health prediction (#187, session #325) |
-| 2026-04-11 | 3137 | Cooperative disease outbreak risk aggregate (#184, session #327) |
-| 2026-04-11 | 3146 | Organic treatment success rate by crop type (#189, session #329) |
-| 2026-04-11 | 3161 | Annual farm performance summary (#188, session #330) |
-| 2026-04-11 | 3180 | Field NDVI 90-day trajectory (session #333) |
-| 2026-04-11 | 3198 | Cooperative weekly action plan aggregate (#192, session #337) |
-| 2026-04-15 | 3489 | /frescura-sensores frontend page (#229, session #414) |
+| 2026-04-11 | 3014 | Action plan + health volatility (sessions #317) |
+| 2026-04-11 | 3161 | Annual farm report (#188, session #330) |
+| 2026-04-11 | 3254 | FODECIJAL platform stats (session #346) |
+| 2026-04-12 | 3286 | Coop data completeness (#201, session #357) |
+| 2026-04-12 | 3344 | BUG-A1 fix + ancestral TEK seeds (#386/#384) |
+| 2026-04-12 | 3415 | Regen score util extraction (#218, session #398) |
+| 2026-04-15 | 3489 | /frescura-sensores frontend (#229, session #414) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
-**Hyperlocal agriculture** (Rest of World, Apr 2026): Western AI models fail in Global South (crop recognition gaps, forest mapping errors). Rikin Gandhi (FarmerChat): "Agriculture is hyperlocal." cultivOS differentiator: built on Mexican/LATAM data from day one — recommendations are calibrated, not extrapolated.
+**Hyperlocal agriculture** (Rest of World, Apr 2026): Western AI models fail in Global South. cultivOS differentiator: built on Mexican/LATAM data from day one.
+**Agent code churn** (GitClear 2024, arxiv 2604.00917): AI-generated code has 41% higher churn. cultivOS test suite (3400+ tests) = scientific rigor differentiator.
 
-**Agent code churn** (GitClear 2024, arxiv 2604.00917): AI-generated code has 41% higher churn. cultivOS test suite (3000+ tests catching regressions) = scientific rigor differentiator for grant reviewers.
-
-### Session #271 Reflexion — 2026-04-10
-RULE: [2026-04-10] PROJECT.md and PROMPT.md branch name: trust `git branch --show-current`, not the docs. PROJECT.md drifts.
-
-### Session #272 Reflexion — 2026-04-11
-RULE: [2026-04-11] TDD means tests-run-red before implementation. Checkpoint: write tests → mark step 2 [x] → run tests → see red → THEN implement.
-
-### Session #273 Reflexion — 2026-04-10
-RULE: [2026-04-10] When creating a new dedicated router file, ensure the parent router file does NOT also define the same routes. Duplicate operation IDs only fail in full test suite, not isolation.
-
-### Session #274 Reflexion — 2026-04-11
-RULE: [2026-04-11] WeatherRecord NOT NULL columns: wind_kmh AND description. Grep nullable=False before writing fixtures.
-RULE: [2026-04-11] When creating a router with a new tag name, add the tag to app.py's openapi_tags list in the SAME step — not after tests run.
-
-### Session #275 Reflexion — 2026-04-11
-RULE: [2026-04-11] First test for a service returning a dict should assert EXACT key names. "Key-schema assertion" pattern catches route/service key mismatch at TDD stage with zero implementation cost.
-
-### Session #277b Reflexion — 2026-04-11
-RULE: [2026-04-11] Ghost with ORM + tests + Pydantic but no endpoint: check seeds.py, then add SEED LIST + seed function + route endpoint + app.py startup call in sequence — these 4 are always missing together.
-
-### Session #280b Reflexion — 2026-04-11
-RULE: [2026-04-11] Non-regression: if test count drops after your changes, treat it as a failing test. Check count_after >= count_before before committing.
-
-### Session #281b Reflexion — 2026-04-11
-RULE: [2026-04-11] Multiple ghost tasks can queue up. After committing one ghost recovery, check current_task.md again before logging — it may contain a second ghost with pre-written code.
-
-### Session #282 Reflexion — 2026-04-11
-RULE: [2026-04-11] MAST FM-3.1 (premature termination) prevention: `grep "\- \[ \]" autoagent/memory/current_task.md`. Any output = task not done. Run before every verification gate.
-
-### Session #283-#284 Reflexion — 2026-04-11
-RULE: [2026-04-11] HealthScore fixture column name is `scored_at` (not `recorded_at`); there is no `ndvi_score` column. Grep before writing.
-RULE: [2026-04-11] Staging is effectively committing (PostToolUse hook auto-commits + pushes). Do not stage until commit message is ready; check git log before any manual commit after staging.
-
-### Session #289 Reflexion — 2026-04-11
-RULE: [2026-04-11] PostToolUse hook may auto-commit before `git push` runs. Always `git log --oneline -3` BEFORE `git add` to establish baseline.
-| 2026-04-11 | 2749 | Farmer daily briefing (#289) |
-
-### Session #291 Reflexion — 2026-04-11
-RULE: [2026-04-11] When spec mentions a column name that doesn't exist in ORM, grep an existing service that uses that model to find the correct column name and threshold pattern.
-| 2026-04-11 | 2765 | Water stress early warning (#291) |
-
-### Session #294b Reflexion — 2026-04-11
-RULE: [2026-04-11] When comparing ORM datetime columns in Python, use `datetime` objects not `date` objects. Convert: `datetime(d.year, d.month, d.day)`.
-| 2026-04-11 | 2796 | Farm health progress report (#294) |
-
-### Session #296 Reflexion — 2026-04-11
-RULE: [2026-04-11] Run `git log --oneline -5` at session start + cross-reference activity_log BEFORE writing current_task.md — prevents ghost backfill wasted context.
-RULE: [2026-04-11] Ghost sessions that modify tracked files AND create untracked files show as both M and ?? in git status. Stage ALL changed files in one commit.
-| 2026-04-11 | 2809 | Soil carbon baseline + projection (#145, session #296) |
-| 2026-04-11 | 2819 | Cooperative portfolio health ghost recovery (#297) |
-
-### Session #297 Reflexion — 2026-04-11
-RULE: [2026-04-11] When background task notifications show stale test counts, the hook may have already committed. Run `git log --oneline -5` immediately.
-| 2026-04-11 | 2830 | Cooperative portfolio (#144) + field timeline (#147, session #297) |
-
-### Session #298 Reflexion — 2026-04-11
-RULE: [2026-04-11] When adding `Optional[str]` Query param to a FastAPI route, always add `from typing import Optional` — missing import causes NameError at startup, not at test time.
-| 2026-04-11 | 2830 | Field intervention timeline (#298) |
-
-### Session #299 Reflexion — 2026-04-11
-RULE: [2026-04-11] After a >5min full-suite run, check git log before committing — a concurrent instance may have committed during the wait.
-RULE: [2026-04-11] TreatmentRecord required non-nullable fields: health_score_used, problema, causa_probable, tratamiento, costo_estimado_mxn, urgencia, prevencion, organic. `treatment_type` does NOT exist.
-| 2026-04-11 | 2839 | Farm carbon audit (#299) |
-
-### Session #312 Reflexion — 2026-04-11
-RULE: [2026-04-11] Grep exact Farm ORM fields before writing fixtures: `grep -A15 "class Farm\b" src/cultivos/db/models.py`. `location` vs `municipality`/`location_lat` is a recurring fixture bug.
-| 2026-04-11 | 2942 | Field soil health trajectory (#312) |
-
-### Session #306 Reflexion — 2026-04-11
-RULE: [2026-04-11] Ghost recovery with pre-checked steps in current_task.md: run tests first, skip reading implementation. Tests passing = code is correct.
-RULE: [2026-04-11] "Vibe architecting" (arxiv 2604.04990): Before any new ORM model, route shape, or service boundary, add `ARCH DECISION: [what] — [why]` to current_task.md.
-RULE: [2026-04-11] At budget <20%, if a test fails AND single retry also fails: Stage+commit as PARTIAL with failing test name in commit message. Debugging at <20% budget produces high-confidence wrong hypotheses.
-| 2026-04-11 | 2891 | Alert frequency analysis ghost recovery (#306) |
-| 2026-04-11 | 3137 | Cooperative disease outbreak risk (#184, session #327) |
-
-
-### Session #315 Reflexion — 2026-04-11
-RULE: [2026-04-11] Write the activity_log entry IMMEDIATELY after clearing current_task.md (step 4.6), not last. Post-commit logging fails when left to end of session.
-
-### Session #319 Reflexion — 2026-04-11
-RULE: [2026-04-11] Untracked files ≠ done. "Done" requires: tests green → staged → committed → pushed. Untracked files = ghost-premature-done anti-pattern.
-
-### Session #322 Reflexion — 2026-04-11
-RULE: [2026-04-11] Multi-task sessions are the primary cause of activity_log gaps. After commit + minimum log write (step 4.6), do NOT open backlog.md — the second task always steals the logging budget. SESSION COMPLETE GATE enforces this at the exact moment of temptation.
-
-### Session #330 Reflexion — 2026-04-11
-RULE: [2026-04-11] When a new aggregate endpoint needs CO2e totals, reuse compute_carbon_audit(farm, db) — never re-implement SOC math.
-
-### Session #333 Reflexion — 2026-04-11
-RULE: [2026-04-11] When a backlog task # collides with a concurrent session mid-build, commit your work without the # — descriptive commit message only. Leave the other session's untracked files untouched.
-RULE: [2026-04-11] Trajectory services with mixed "higher/lower is better" metrics need a direction flag: `_direction(months, key, higher_is_better: bool)`.
-| 2026-04-11 | 3180 | Field NDVI 90-day trajectory (session #333) |
-| 2026-04-11 | 3225 | Cooperative 30-day health prediction (#195, session #340) |
-| 2026-04-11 | 3233 | Cooperative sensor freshness rollup (#196, session #342) |
-| 2026-04-11 | 3239 | Farm irrigation efficiency aggregate (#200, session #344 ghost backfill of commit 8752513) |
-| 2026-04-11 | 3248 | Farm alert escalation backlog (#197, session #345) |
-| 2026-04-11 | 3254 | FODECIJAL platform stats dynamic computation (orphan adoption, session #346) |
-
-### Session #346 Reflexion — 2026-04-11
-RULE: [2026-04-11] When `git status --short` shows ONLY untracked files after a long gap, follow up with `git diff --stat HEAD` — catches modified tracked files that truncated git status output hid.
-RULE: [2026-04-11] Tier-1 emergency commit: when (a) isolated test subset is green, (b) 5+ concurrent pytest processes visible, (c) change is additive to disjoint files — skip full suite. Orphan tests already prove it works; non-regression risk is bounded by "additive + disjoint."
-RULE: [2026-04-11] Ghost commit backfill is a legitimate WORK task (not skip-and-next). Recovery: (1) verify HEAD files match spec, (2) isolated tests green, (3) full-suite non-regression, (4) backfill done.md + activity_log + NORTH_STAR + remove backlog entry + clear current_task.md, (5) commit memory-only diff. ~12 tool calls, zero code changes.
-
-### Session #340 Reflexion — 2026-04-11
-RULE: [2026-04-11] When 3+ concurrent pytest processes are visible in `ps aux`, skip full-suite and trust targeted-file pytest. For orphan adoptions (isolated files + one additive route block), `pytest tests/test_new_file.py -q` is sufficient. Full-suite contention costs 10+ minutes with zero new signal.
-RULE: [2026-04-11] On orphan adoption: run `git log --oneline -3` AFTER first test file read, BEFORE the long full suite — detects if a concurrent session already committed the same spec.
-| 2026-04-12 | 3267 | Field crop calendar event log (#198 orphan adoption, session #347) |
-| 2026-04-12 | 3275 | Cooperative crop diversity score (#199, session #354) |
-| 2026-04-12 | 3281 | Cooperative annual report aggregate (#200, session #355) |
-| 2026-04-12 | 3286 | Cooperative data completeness aggregate (#201, session #357) |
-
-### Session #347 Reflexion — 2026-04-12
-RULE: [2026-04-12] During orphan adoption, run `git status --short` once more BEFORE `git add` — concurrent sessions may have modified disjoint files that shouldn't be in your commit. After `git add <paths>` and before `git commit`, re-inspect staged files; use `git restore --staged <path>` to unstage anything outside your task scope.
-| 2026-04-12 | 3313 | Cooperative FODECIJAL evidence pack (#208, session #366) |
-
-### Session #366 Reflexion — 2026-04-12
-RULE: [2026-04-12] PostToolUse auto-commit hook runs BETWEEN tool calls. If `git add` silently no-ops — run `git log --oneline -5` first. The hook likely already committed. Verify HEAD matches your intended work, then `git push` and log.
-RULE: [2026-04-12] For pure-composition endpoints (compose 3+ existing compute_*() services), use `monkeypatch.setattr` on the imported names rather than building DB fixtures for all N underlying services. 5 tests in ~60 lines vs hundreds of lines of DB setup.
-| 2026-04-12 | 3334 | Field NDVI-health correlation (#212, session #378) |
-| 2026-04-12 | 3344 | Seed 10 more ancestral TEK methods (#216, session #384) |
-
-### Session #384 Reflexion — 2026-04-12
-RULE: [2026-04-12] When full-suite reports failures in API tests after adding ORM columns, check for a stale `cultivos.db` in the project root before assuming a Pydantic/route bug. The lifespan startup creates this file on first non-test run but doesn't migrate new columns; conftest uses in-memory DB. Fix: `rm cultivos.db` + re-run. Signal: re-running the isolated test already passes.
-
-### Session #378 Reflexion — 2026-04-12
-RULE: [2026-04-12] When backlog ≤2 autonomous tasks AND every remaining task has a stale claim, ADD a new backlog task and build it — not race on a claimed one. Scope new tasks to touch only disjoint standalone files (e.g. single-table HealthScore endpoints avoid db/models.py collision entirely).
-RULE: [2026-04-12] HealthScore stores ndvi_mean, ndvi_std, thermal_max, thermal_min, stress_pct, soil_ph INLINE — any "correlate X against Y" endpoint over these metrics queries HealthScore ONLY. No NDVIResult/SoilAnalysis/ThermalResult joins needed. Simpler fixtures, zero join edge cases.
-
-| 2026-04-12 | 3344 | BUG-A1 ancestral endpoint 500 fix (#386) — problems/crops None→[] coercion |
-| 2026-04-12 | 3390 | #215 /historial-enfermedades frontend page (session #394) — predicted, suite running |
-
-### Session #386 Reflexion — 2026-04-12
-RULE: [2026-04-12] When a seed function explicitly passes `problems=method.problems`, SQLAlchemy `default=list` does NOT fire — explicit None bypasses the default and inserts NULL. If Pydantic declares the field as non-nullable `list[str]`, every GET breaks with ResponseValidationError. Prefer `field_validator(..., mode="before")` coercing None→[] — it backfills existing NULL rows too. (Source: BUG-A1)
-RULE: [2026-04-12] Fastest path to exception under `raise_server_exceptions=False`: reproduce with TestClient(app, raise_server_exceptions=True) + `dependency_overrides[get_db] = lambda: db` + seed_fn(db). Full traceback pinpoints the exact Pydantic field — saves ~5 tool calls.
-
-### Session #397 Reflexion — 2026-04-12
-RULE: [2026-04-12] When composing regen_score = organic_pct * W1 + avg_health * W2, decide explicitly whether a month WITHOUT health data should produce a score. For milestone purposes: NO (organic-only month shouldn't satisfy threshold). For trajectory/historical: YES. If a shared util is extracted, it must expose BOTH policies.
-RULE: [2026-04-12] When a backlog task lists N milestones by name, re-count the spec list before implementing. The spec is the source of truth — the test mirrors it, not vice versa.
+### Archived Reflexions (#271-#346, 2026-04-10/11) — rules consolidated or in PROMPT.md
+Key unique rules preserved:
+- HealthScore fixture: `scored_at` (not `recorded_at`), no `ndvi_score` column (#283)
+- TreatmentRecord non-nullable: health_score_used, problema, causa_probable, tratamiento, costo_estimado_mxn, urgencia, prevencion, organic. `treatment_type` does NOT exist (#299)
+- WeatherRecord non-nullable: wind_kmh AND description (#274)
+- Staging = committing (PostToolUse hook auto-commits). Check git log before manual commit (#284)
+- Trajectory direction flag: `_direction(months, key, higher_is_better: bool)` (#333)
+- Stale `cultivos.db` in project root causes false test failures after ORM changes — `rm cultivos.db` (#384)
+- HealthScore stores ndvi_mean, ndvi_std, thermal_max, thermal_min, stress_pct, soil_ph INLINE — correlate queries need HealthScore ONLY (#378)
+- Seed `problems=method.problems` with explicit None bypasses SQLAlchemy `default=list` → NULL in DB → Pydantic 500. Fix: `field_validator(..., mode="before")` coercing None→[] (#386)
+- regen_score months WITHOUT health data: NO for milestones, YES for trajectory. Shared util must expose BOTH policies (#397)
+- Pure-composition tests: `monkeypatch.setattr` on imported names, not DB fixtures for all N services (#366)
