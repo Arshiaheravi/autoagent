@@ -1,5 +1,17 @@
 # Activity Log
 
+## 2026-04-14 — SESSION #409 — META
+IMPROVED:
+  (1) **backlog.md** — replenished with 4 more router-disjoint frontend tasks (#233-#236): /indice-estres (stress index composite), /resiliencia (crop resilience score), /benchmark-regional (farm vs state peers), /ranking-miembros (cooperative member ranking). All FileResponse routes in app.py. Backlog goes from 8 to 12 autonomous tasks.
+  (2) **knowledge.md audit** — verified META #408 pruning (96KB → 50KB) is intact. Consolidated rules preserved, reflexions trimmed to RULE lines only. No further pruning needed.
+PATTERNS FOUND (last 5 sessions: #405-#408):
+  - System is healthy. Zero failed tasks, zero ignored rules, zero doom loops.
+  - WAL markers in use. ONE TASK PER SESSION compliance: 100%.
+  - PostToolUse hook auto-commits sometimes bypass WAL marker flow — sessions #406/#407 committed via hook but still logged properly (hook pre-fills some log surfaces).
+  - knowledge.md was 96KB before #408 pruning — 2x the target. Pruned to 50KB by #408. No new pruning needed this session.
+  - Backlog was healthy at 8 tasks but clustered on simple page patterns — added 4 more with richer visualizations (gauges, composite bars, leaderboards) to give the agent variety.
+PREDICTED IMPACT: 12-task backlog prevents empty-backlog no-ops for the next ~12 WORK sessions. Variety in task complexity (simple tables vs composite visualizations) exercises different frontend patterns.
+
 ## 2026-04-14 — SESSION #408 — META
 IMPROVED:
   (1) **backlog.md** — replenished with 5 router-disjoint frontend tasks (#228-#232): /prioridad-riesgo, /frescura-sensores, /escalaciones-alertas, /diversidad-cultivos, /reporte-anual. All consume existing unsurfaced API endpoints, all FileResponse routes in app.py (no api/__init__.py). Meets META #382 quota (5 of 5 are router-disjoint). Backlog goes from 3 to 8 autonomous tasks.

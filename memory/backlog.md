@@ -236,6 +236,40 @@ All 5 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 - Tests: 10 (route 200, Spanish labels, farm selector, year picker, KPI strip ids, per-field table, trend pills, calls /annual-report, empty-data branch, JS file served)
 - WHY: FODECIJAL longitudinal evidence — "this farm improved year-over-year" in one page.
 
+---
+
+## Router-disjoint replenishment — META #409 (REPLENISHMENT-CHECKED 2026-04-14)
+
+All 4 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
+
+### 233. Frontend /indice-estres for field stress composite index (#166b)
+- NEW: frontend/indice-estres.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/stress-index
+- Display: farm+field cascade → big number stress_composite (0-100) + 3 sub-score gauges (water 40%, disease 35%, thermal 25%) + classification pill (low/moderate/high/critical). Color-coded: green <30, amber 30-60, red >60. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, stress big number, 3 sub-score elements, classification pill, calls /stress-index, empty-data branch, JS file served, title)
+- WHY: FODECIJAL real-time triage — "this field is under X% stress right now" with decomposed causes. Pairs with #228 (risk priority list) as the per-field drill-down.
+
+### 234. Frontend /resiliencia for field crop resilience score (#156)
+- NEW: frontend/resiliencia.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/resilience-score
+- Display: farm+field cascade → resilience_score big number (0-100) + 4 component bars (health 40%, soil_ph 20%, water_stress_inv 20%, disease_risk_inv 20%) + Spanish grade (Excelente ≥80, Buena 60-79, Regular 40-59, Vulnerable <40). Color ring around score.
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, score display, 4 component bars, grade pill, calls /resilience-score, empty-data branch, JS file served, title)
+- WHY: FODECIJAL holistic health — single composite that tells grant reviewers "this field can withstand shocks." Complements stress-index (current threat) with resilience (structural capacity).
+
+### 235. Frontend /benchmark-regional for farm regional benchmark (#178)
+- NEW: frontend/benchmark-regional.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/regional-benchmark
+- Display: farm selector → own_avg_health vs regional_avg_health side-by-side bars + percentile_rank big number + better_than_pct badge ("Mejor que el X% de fincas en el estado"). Spanish labels.
+- Tests: 10 (route 200, Spanish labels, farm selector, own vs regional bars, percentile display, better_than_pct badge, calls /regional-benchmark, single-farm graceful, JS file served, title)
+- WHY: FODECIJAL competitive positioning — "this farm outperforms X% of peers in Jalisco." Motivates adoption and proves platform impact at scale.
+
+### 236. Frontend /ranking-miembros for cooperative member ranking (#160)
+- NEW: frontend/ranking-miembros.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/member-ranking
+- Display: cooperative selector → ranked farm cards (1st/2nd/3rd highlighted) showing composite_score, health_avg, regen_score, alert_response_rate per farm. Top 3 get medal badges. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, coop selector, farm card container, composite_score display, medal badges for top 3, calls /member-ranking, empty-coop branch, JS file served, title)
+- WHY: FODECIJAL cooperative engagement — leaderboard drives healthy competition among member farms. Grant reviewers see cooperative-level adoption dynamics.
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.
