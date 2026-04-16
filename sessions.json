@@ -1,5 +1,15 @@
 [
   {
+    "session": 420,
+    "date": "2026-04-16",
+    "time": "10:05",
+    "type": "work",
+    "summary": "Added /plan-accion page so farmers see prioritized weekly actions — what to do this week based on stress, treatments, and ancestral TEK practices",
+    "files": ["frontend/plan-accion.html", "frontend/plan-accion.js", "src/cultivos/app.py", "tests/test_plan_accion_page.py"],
+    "tests": {"before": 3509, "after": 3519, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no dev server"}
+  },
+  {
     "session": 419,
     "date": "2026-04-16",
     "time": "09:56",

@@ -243,12 +243,7 @@ All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #238 completed (session #419): Frontend page /prediccion-salud. 10 tests, commit 069be6d.
 
-### 239. Frontend /plan-accion for field weekly action plan (#173)
-- NEW: frontend/plan-accion.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7
-- Display: farm+field cascade → action count KPI → prioritized action cards (each with priority 1-5 badge, source icon TEK/stress/treatment, action_es text, urgency pill alta/media/baja). Color: red=1-2, amber=3, green=4-5. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm+field cascade, action count KPI, action card container, priority badge, source indicator, urgency pill, calls /action-plan, JS file served)
-- WHY: FODECIJAL most actionable page — "what should this farmer do THIS WEEK?" Bridges intelligence to action. Composites TEK + stress + treatments.
+- #239 completed (session #420): Frontend page /plan-accion. 10 tests, commit b40fc0d.
 
 ### 240. Frontend /alineacion-tek for field TEK sensor alignment (#172)
 - NEW: frontend/alineacion-tek.html + .js + FileResponse route in src/cultivos/app.py

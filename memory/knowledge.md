@@ -268,6 +268,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-12 | 3415 | Regen score util extraction (#218, session #398) |
 | 2026-04-15 | 3489 | /frescura-sensores frontend (#229, session #414) |
 | 2026-04-15 | 3499 | /preparacion-fodecijal frontend (#237, session #418) |
+| 2026-04-16 | 3519 | /plan-accion frontend (#239, session #420) |
 | 2026-04-16 | 3509 | /prediccion-salud frontend (#238, session #419) |
 
 ## Competitive Intelligence — FODECIJAL Positioning

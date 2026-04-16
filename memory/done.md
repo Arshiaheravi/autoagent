@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-16
+- **[SESSION #420] #239 /plan-accion frontend page** — Field weekly action plan with prioritized cards, urgency badges, and TEK/stress/treatment source indicators. Router-disjoint FileResponse. 10 tests. Commit b40fc0d.
 - **[SESSION #419] #238 /prediccion-salud frontend page** — Field 30-day health prediction with current vs projected scores, trend arrow, confidence pill, and risk flag. Router-disjoint FileResponse. 10 tests. Commit 069be6d.
 
 ## 2026-04-15

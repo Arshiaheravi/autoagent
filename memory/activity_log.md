@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-16T10:05 — SESSION #420 — WORK
+DONE: #239 Frontend /plan-accion for field weekly action plan (#173). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade → action count KPI → prioritized action cards sorted high→medium→low with color-coded border + urgency badge (Alta/Media/Baja) + category badge (Estres/Tratamiento/TEK). Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7.
+IMPACT: FODECIJAL most actionable page — "what should this farmer do THIS WEEK?" Bridges intelligence to action.
+FILES: frontend/plan-accion.html, frontend/plan-accion.js, src/cultivos/app.py, tests/test_plan_accion_page.py
+TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
+COMMIT: b40fc0d
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
 ## 2026-04-16T09:56 — SESSION #419 — WORK
 DONE: #238 Frontend /prediccion-salud for field health prediction (#187). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade → current_avg_health vs predicted_health_30d side-by-side big numbers → trend arrow (up/down/flat) + delta badge → confidence pill (alta/media/baja) → risk_flag warning when predicted <50. Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/health-prediction.
 IMPACT: FODECIJAL forward-looking intelligence — "where is this field heading in 30 days?" with predictive confidence indicator.
