@@ -2,6 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Token Efficiency — caveman + claude-mem
+
+Two plugins are installed globally and active on every Claude Code session:
+
+### caveman (output compression)
+Respond terse. Drop articles, filler, pleasantries, hedging. Fragments OK. Technical terms exact. Code blocks unchanged. Pattern: `[thing] [action] [reason]. [next step].`
+- **Active by default** — plugin auto-activates, ~75% output token savings
+- Disable with "stop caveman" or "normal mode" if needed
+
+### claude-mem (persistent memory)
+Observations from tool-use captured automatically by claude-mem worker (port 37777), stored in `~/.claude-mem/claude-mem.db`. Avoids redundant file re-reads across sessions.
+- Provider: `openrouter` with `openrouter/free` model (zero cost)
+- Worker must run: `env -u ANTHROPIC_API_KEY npx claude-mem start`
+- **Critical:** worker must start with `env -u ANTHROPIC_API_KEY` to prevent bad-key inheritance
+
+---
+
 ## What This Is
 
 AutoAgent is a self-managing autonomous AI agent framework. It runs on a schedule (default: every 2 hours), picks tasks from a backlog, builds/tests/ships code, and improves its own prompts over time. No human interaction needed during sessions.
