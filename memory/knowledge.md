@@ -269,12 +269,18 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-15 | 3489 | /frescura-sensores frontend (#229, session #414) |
 | 2026-04-15 | 3499 | /preparacion-fodecijal frontend (#237, session #418) |
 | 2026-04-16 | 3519 | /plan-accion frontend (#239, session #420) |
+| 2026-04-16 | 3529 | /reporte-anual frontend (#232, session #421) |
 | 2026-04-16 | 3509 | /prediccion-salud frontend (#238, session #419) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
 **Hyperlocal agriculture** (Rest of World, Apr 2026): Western AI models fail in Global South. cultivOS differentiator: built on Mexican/LATAM data from day one.
 **Agent code churn** (GitClear 2024, arxiv 2604.00917): AI-generated code has 41% higher churn. cultivOS test suite (3400+ tests) = scientific rigor differentiator.
+
+### Session #421 Reflexion — 2026-04-16
+- ACCOMPLISHED: #232 /reporte-anual frontend page. Farm selector + year picker, 4 KPI cards, per-field table with NDVI trend pills. 10 tests RED→GREEN. Commit ca659cb.
+- FAILED: Nothing.
+- RULE: [2026-04-16] Frontend pages with year picker follow same cascade pattern but use yearSelect instead of fieldSelect — no additional complexity vs farm+field cascade.
 
 ### Session #419 Reflexion — 2026-04-16
 - ACCOMPLISHED: #238 /prediccion-salud frontend page. Farm+field cascade, dual big numbers, trend arrow, confidence pill, risk flag. 10 tests RED→GREEN. Commit 069be6d.

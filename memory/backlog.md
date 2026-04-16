@@ -197,12 +197,7 @@ All 5 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 - #230 completed (session #415): Frontend page /escalaciones-alertas. 10 tests, commit 7eed43b.
 - #231 completed (session #416): Frontend page /diversidad-cultivos. 10 tests, commit 1df7453.
 
-### 232. Frontend /reporte-anual for farm annual report (#188)
-- NEW: frontend/reporte-anual.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/annual-report?year=
-- Display: farm selector + year picker (default current) → KPI strip (best_field, most_improved_field, total_co2e, total_treatments) + per-field table (avg_health, min/max, ndvi_trend pill, soil_ph_delta, regen_score). Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm selector, year picker, KPI strip ids, per-field table, trend pills, calls /annual-report, empty-data branch, JS file served)
-- WHY: FODECIJAL longitudinal evidence — "this farm improved year-over-year" in one page.
+- #232 completed (session #421): Frontend page /reporte-anual. 10 tests, commit ca659cb.
 
 ---
 

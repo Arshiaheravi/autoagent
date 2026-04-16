@@ -1,5 +1,15 @@
 [
   {
+    "session": 421,
+    "date": "2026-04-16",
+    "time": "10:14",
+    "type": "work",
+    "summary": "Added farm annual report page so farmers and grant reviewers can see year-over-year performance per field with KPIs and trend indicators",
+    "files": ["frontend/reporte-anual.html", "frontend/reporte-anual.js", "src/cultivos/app.py", "tests/test_reporte_anual_page.py"],
+    "tests": {"before": 3519, "after": 3529, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "FileResponse page, validated by test suite"}
+  },
+  {
     "session": 420,
     "date": "2026-04-16",
     "time": "10:05",

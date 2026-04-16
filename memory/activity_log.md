@@ -1,5 +1,13 @@
 # Activity Log
 
+## 2026-04-16T10:14 — SESSION #421 — WORK
+DONE: #232 Frontend /reporte-anual for farm annual report (#188). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector + year picker → KPI strip (best_field, most_improved, CO2e sequestered, treatments_applied) → per-field table (avg/min/max health, NDVI trend pills up/down/stable, soil pH delta, regen score). Consumes existing GET /api/farms/{farm_id}/annual-report?year=.
+IMPACT: FODECIJAL longitudinal evidence — "this farm improved year-over-year" in one page with per-field breakdown.
+FILES: frontend/reporte-anual.html, frontend/reporte-anual.js, src/cultivos/app.py, tests/test_reporte_anual_page.py
+TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
+COMMIT: ca659cb
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
 ## 2026-04-16T10:05 — SESSION #420 — WORK
 DONE: #239 Frontend /plan-accion for field weekly action plan (#173). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade → action count KPI → prioritized action cards sorted high→medium→low with color-coded border + urgency badge (Alta/Media/Baja) + category badge (Estres/Tratamiento/TEK). Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/action-plan?days=7.
 IMPACT: FODECIJAL most actionable page — "what should this farmer do THIS WEEK?" Bridges intelligence to action.

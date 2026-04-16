@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-16
+- **[SESSION #421] #232 /reporte-anual frontend page** — Farm annual report with year picker, KPI strip (best/most improved field, CO2e, treatments), per-field table with NDVI trend pills. Router-disjoint FileResponse. 10 tests. Commit ca659cb.
 - **[SESSION #420] #239 /plan-accion frontend page** — Field weekly action plan with prioritized cards, urgency badges, and TEK/stress/treatment source indicators. Router-disjoint FileResponse. 10 tests. Commit b40fc0d.
 - **[SESSION #419] #238 /prediccion-salud frontend page** — Field 30-day health prediction with current vs projected scores, trend arrow, confidence pill, and risk flag. Router-disjoint FileResponse. 10 tests. Commit 069be6d.
 
