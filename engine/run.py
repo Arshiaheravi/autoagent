@@ -173,20 +173,28 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     child_env = os.environ.copy()
     child_env.pop("ANTHROPIC_API_KEY", None)
 
+    # Model routing by session_type (falls back to top-level "model" key)
+    models_map = ctx.config.get("models") or {}
+    model_for_session = models_map.get(session_type) or ctx.config.get("model")
+    claude_args = [CLAUDE, "-p", boot_prompt,
+                   "--output-format", "stream-json",
+                   "--verbose",
+                   "--dangerously-skip-permissions",
+                   "--max-turns", str(ctx.config.get("session_max_turns", 50))]
+    if model_for_session:
+        claude_args.extend(["--model", model_for_session])
+
+    session_cost_usd = 0.0
     try:
         proc = subprocess.Popen(
-            [CLAUDE, "-p", boot_prompt,
-             "--output-format", "stream-json",
-             "--verbose",
-             "--dangerously-skip-permissions",
-             "--max-turns", str(ctx.config.get("session_max_turns", 50))],
+            claude_args,
             cwd=run_cwd,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", errors="replace",
             env=child_env,
         )
-        max_dur = ctx.config.get("session_max_duration", 1800)
+        max_dur = ctx.config.get("session_max_duration", ctx.config.get("session_max_seconds", 1800))
         stimer = SessionTimer(proc, max_dur)
         stimer.start()
         for raw in proc.stdout:
@@ -243,10 +251,11 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                         )
                     except Exception:
                         print(f"\n  [Session complete]", flush=True)
-                    if mode == "api":
-                        cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
-                        if isinstance(cost, (int, float)) and cost > 0:
-                            log_cost(ctx, cost)
+                    result_cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
+                    if isinstance(result_cost, (int, float)) and result_cost > 0:
+                        session_cost_usd = float(result_cost)
+                        if mode == "api":
+                            log_cost(ctx, result_cost)
                 else:
                     error_text = _extract_stream_error_text(ev)
                     if error_text:
@@ -338,7 +347,9 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         if tracer: tracer.save(success=success)
 
         # Infrastructure-level session logging
-        log_session_entry(ctx, session_num, session_type, success, agent=agent_name or "")
+        log_session_entry(ctx, session_num, session_type, success,
+                          agent=agent_name or "", cost_usd=session_cost_usd,
+                          model=model_for_session or "")
 
         # Post-session hooks: reviews, agent memory, self-improve, notify
         from post_session import run_post_session_hooks

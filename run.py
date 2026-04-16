@@ -137,15 +137,15 @@ def run_session(session_type: str, session_num: int) -> bool:
 
     # Short boot prompt — Claude reads its own instruction files
     boot_prompt = (
-        f"Read autoagent/PROMPT.md for your instructions. "
-        f"Read autoagent/PROJECT.md for project-specific rules, codebase conventions, git paths, and test commands. "
-        f"Read autoagent/NORTH_STAR.md for the mission and success metrics. "
-        f"Read autoagent/memory/activity_log.md, autoagent/memory/backlog.md, "
-        f"autoagent/memory/knowledge.md, autoagent/memory/current_task.md for context. "
+        f"Read .autoagent/PROMPT.md for your instructions. "
+        f"Read .autoagent/PROJECT.md for project-specific rules, codebase conventions, git paths, and test commands. "
+        f"Read .autoagent/NORTH_STAR.md for the mission and success metrics. "
+        f"Read .autoagent/memory/activity_log.md, .autoagent/memory/backlog.md, "
+        f".autoagent/memory/knowledge.md, .autoagent/memory/current_task.md for context. "
         f"Available skills: {', '.join(p.name for p in SKILLS_DIR.glob('*.md'))}. "
         f"Session type: {session_type.upper()}. "
-        + ("Read autoagent/meta/PROMPT.md for this session's instructions." if session_type == "meta" else "")
-        + ("Read autoagent/meta/BRAIN_PROMPT.md for this session's instructions." if session_type in ("brain", "deep") else "")
+        + ("Read .autoagent/meta/PROMPT.md for this session's instructions." if session_type == "meta" else "")
+        + ("Read .autoagent/meta/BRAIN_PROMPT.md for this session's instructions." if session_type in ("brain", "deep") else "")
         + " Follow the instructions exactly."
     )
     proc = None
@@ -158,6 +158,7 @@ def run_session(session_type: str, session_num: int) -> bool:
              "--output-format", "stream-json",
              "--verbose",
              "--dangerously-skip-permissions",
+             "--model", cfg.get("model", "claude-opus-4-7"),
              "--max-turns", str(cfg.get("session_max_turns", 50))],
             cwd=str(ROOT),
             stdout=subprocess.PIPE,

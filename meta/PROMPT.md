@@ -32,7 +32,7 @@ Look for:
 
 ## STEP 2 — DIAGNOSE
 For each failure pattern, ask:
-- Is there a rule missing from `autoagent/PROMPT.md`?
+- Is there a rule missing from `.autoagent/PROMPT.md`?
 - Is there a rule that's too vague and needs to be more specific?
 - Is this a task-specific failure that belongs in a skill file?
 - Does a new skill file need to be created?
@@ -41,14 +41,14 @@ For each failure pattern, ask:
 ## STEP 3 — FIX
 
 ### Fix PROMPT.md rules
-Open `autoagent/PROMPT.md`. Find the relevant section. Add or update the rule.
+Open `.autoagent/PROMPT.md`. Find the relevant section. Add or update the rule.
 Be specific — "run tests" is worse than "run `py -m pytest tests/ -q --ignore=tests/test_e2e.py`"
 
 **Minimalism gate before adding rules** (arxiv 2602.11988 AGENTS.md study): Before adding ANY new rule to PROMPT.md, ask: "Would a session DEFINITELY fail without this rule, based on observed evidence?" If the answer is "maybe" or "uncertain" → do NOT add it. Context files with comprehensive requirements reduce success rates by 20%+. Only add rules with documented failure evidence from activity_log.md.
 
 ### Fix or create skill files
 If the failure was task-specific (always happens during coding, always happens during research):
-- Open the relevant `autoagent/skills/[type].md`
+- Open the relevant `.autoagent/skills/[type].md`
 - Add the rule where it would be seen first
 - If no skill file exists for this failure type → CREATE one
 

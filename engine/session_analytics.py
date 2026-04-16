@@ -134,7 +134,8 @@ def _parse_test_command(raw: str) -> tuple[str | None, list[str]]:
 
 
 def log_session_entry(ctx: ProjectContext, session_num: int,
-                      session_type: str, success: bool, agent: str = ""):
+                      session_type: str, success: bool, agent: str = "",
+                      cost_usd: float = 0.0, model: str = ""):
     """Append session entry to sessions.json (infrastructure fallback if agent didn't log)."""
     sessions = []
     if ctx.sessions_file.exists():
@@ -212,6 +213,7 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
             session_num, agent=agent, task=task_name or session_type,
             files_count=len(files_changed), test_count=test_count, success=success),
         "files": files_changed,
+        "cost_usd": round(float(cost_usd or 0.0), 4), "model": model,
         "tests": {
             "before": 0,
             "after": test_count,

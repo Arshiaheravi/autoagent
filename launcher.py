@@ -29,7 +29,7 @@ ROOT       = Path(__file__).resolve().parent.parent
 AGENT_DIR  = Path(__file__).resolve().parent
 RUN_PY     = AGENT_DIR / "run.py"
 HEAL_LOG   = AGENT_DIR / "self_heal_log.md"
-MAX_RETRIES = 5   # max auto-fix attempts before giving up
+MAX_RETRIES = 2   # max auto-fix attempts before giving up (halved post 2026-04-16 audit)
 
 def _find_claude() -> str:
     import shutil
@@ -57,24 +57,25 @@ def _ask_claude_to_fix(error_output: str, attempt: int):
         print("  [Launcher] Claude CLI not found — cannot auto-fix.")
         return False
 
-    heal_prompt = f"""You are fixing a bug in an autonomous AI agent file: autoagent/run.py
+    heal_prompt = f"""You are fixing a bug in an autonomous AI agent file: run.py
 
 ERROR THAT CAUSED THE CRASH:
 {error_output[:3000]}
 
 YOUR TASK (do all steps):
-1. Read the file autoagent/run.py
+1. Read the file run.py (repo root)
 2. Find the exact cause of this error
 3. Fix it with the minimal change needed — do NOT refactor anything else
-4. Verify syntax: py -X utf8 -c "import ast; ast.parse(open('autoagent/run.py', encoding='utf-8').read()); print('syntax ok')"
+4. Verify syntax: py -X utf8 -c "import ast; ast.parse(open('run.py', encoding='utf-8').read()); print('syntax ok')"
 5. If syntax ok, commit the fix:
-   cd autoagent && git add run.py && git commit -m "self-heal attempt {attempt}: fix {error_output[:80].strip()}" && git push origin master
+   git add run.py && git commit -m "self-heal attempt {attempt}: fix {error_output[:80].strip()}" && git push
 
 RULES:
 - Fix ONLY what caused the crash — nothing else
 - If you cannot find the root cause, wrap the failing section in try/except so it logs and continues instead of crashing
 - The file must be valid Python after your fix
 - End your response with either FIXED or COULD_NOT_FIX
+- Ambiguous output (no FIXED token) is treated as failure — retry budget will not be spent on partial fixes
 """
     import tempfile
     tmp = None
@@ -93,18 +94,17 @@ RULES:
                                 encoding="utf-8", errors="replace", timeout=600,
                                 env=env, cwd=str(ROOT))
         output = result.stdout.strip()
-        if "FIXED" in output:
+        # Require explicit FIXED token; any other output (including silence or
+        # an apology) is treated as failure. Prior "assume fixed if any output"
+        # behavior let unfixable bugs burn the retry budget.
+        if "FIXED" in output and "COULD_NOT_FIX" not in output:
             print(f"  [Launcher] Fix applied successfully.")
             return True
-        elif "COULD_NOT_FIX" in output:
+        if "COULD_NOT_FIX" in output:
             print(f"  [Launcher] Claude could not fix this error.")
             return False
-        elif output:
-            print(f"  [Launcher] Fix attempt completed (no explicit FIXED/COULD_NOT_FIX signal).")
-            return True  # assume fixed if there was output
-        else:
-            print(f"  [Launcher] No output from Claude.")
-            return False
+        print(f"  [Launcher] Ambiguous output — no FIXED token. Treating as failure.")
+        return False
     except Exception as e:
         print(f"  [Launcher] Heal attempt failed: {e}")
         return False

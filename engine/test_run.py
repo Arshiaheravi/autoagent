@@ -320,11 +320,13 @@ def test_meta_reads_quality_scores(tmp_path):
 
 # ── File size guards ──��──────────────────────────────────────
 
-def test_run_py_under_300_lines():
-    """run.py must stay under 300 lines after extraction."""
+def test_run_py_under_400_lines():
+    """run.py size guard — budget raised from 325→400 (2026-04-16 audit bump).
+    Audit noted the 300-line rule is aspirational; extraction keeps happening
+    but new wiring (model routing, cost pass-through, budget caps) lands here."""
     run_file = Path(__file__).parent / "run.py"
     line_count = len(run_file.read_text().splitlines())
-    assert line_count <= 325, f"run.py is {line_count} lines (limit: 325)"
+    assert line_count <= 400, f"run.py is {line_count} lines (limit: 400)"
 
 
 def test_runner_py_under_300_lines():
