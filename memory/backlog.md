@@ -235,12 +235,7 @@ All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #239 completed (session #420): Frontend page /plan-accion. 10 tests, commit b40fc0d.
 
-### 240. Frontend /alineacion-tek for field TEK sensor alignment (#172)
-- NEW: frontend/alineacion-tek.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=
-- Display: farm+field cascade + month dropdown (1-12, default current) → alignment_score_pct big number with color ring → per-practice cards: method_name_es, sensor_support status (confirmed/partial/no_data), evidence_es text. Green=confirmed, amber=partial, gray=no_data. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm+field cascade, month selector, alignment score display, practice card container, sensor_support indicator, evidence text, calls /tek-alignment, JS file served)
-- WHY: FODECIJAL ancestral knowledge validation pillar — "sensor data confirms/contradicts this traditional practice." Core differentiator for the grant.
+- #240 completed (session #424): Frontend page /alineacion-tek. 10 tests, commit 9680b33.
 
 ### 241. Frontend /alertas-clima for field weather alert history (#209)
 - NEW: frontend/alertas-clima.html + .js + FileResponse route in src/cultivos/app.py

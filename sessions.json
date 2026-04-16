@@ -1,5 +1,15 @@
 [
   {
+    "session": 424,
+    "date": "2026-04-16",
+    "time": "10:48",
+    "type": "work",
+    "summary": "Added TEK sensor alignment page so grant reviewers see which ancestral practices are confirmed by field sensor data, with a monthly alignment score",
+    "files": ["frontend/alineacion-tek.html", "frontend/alineacion-tek.js", "src/cultivos/app.py", "tests/test_alineacion_tek_page.py"],
+    "tests": {"before": 3587, "after": 3597, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no Playwright"}
+  },
+  {
     "session": 423,
     "date": "2026-04-16",
     "time": "10:33",

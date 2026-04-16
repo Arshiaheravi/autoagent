@@ -272,11 +272,17 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-16 | 3529 | /reporte-anual frontend (#232, session #421) |
 | 2026-04-16 | 3509 | /prediccion-salud frontend (#238, session #419) |
 | 2026-04-16 | 3587 | /resiliencia frontend (#234, session #423) |
+| 2026-04-16 | 3597 | /alineacion-tek frontend (#240, session #424) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
 **Hyperlocal agriculture** (Rest of World, Apr 2026): Western AI models fail in Global South. cultivOS differentiator: built on Mexican/LATAM data from day one.
 **Agent code churn** (GitClear 2024, arxiv 2604.00917): AI-generated code has 41% higher churn. cultivOS test suite (3400+ tests) = scientific rigor differentiator.
+
+### Session #424 Reflexion — 2026-04-16
+- ACCOMPLISHED: #240 /alineacion-tek frontend page. Farm+field cascade + month selector, score ring with color border, practice cards with sensor_support pill + evidence_es. 10 tests RED→GREEN. Commit 9680b33.
+- FAILED: Nothing.
+- RULE: [2026-04-16] When backlog spec says field is string enum but actual Pydantic model uses bool — always follow ORM/model (knowledge.md rule #2). sensor_support: bool mapped to Confirmado/Sin datos in JS.
 
 ### Session #423 Reflexion — 2026-04-16
 - ACCOMPLISHED: #234 /resiliencia frontend page. Farm+field cascade, score ring with color border, 4 component bars, grade pill. 10 tests RED→GREEN. Commit ba6b2d7.

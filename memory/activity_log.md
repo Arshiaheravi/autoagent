@@ -1,5 +1,12 @@
 # Activity Log
 
+## 2026-04-16T10:48 — SESSION #424 — WORK
+DONE: #240 Frontend /alineacion-tek for field TEK sensor alignment (#172). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade + month dropdown (1-12, default current) → alignment_score_pct big number with color ring (green ≥70, amber 40-69, red <40) → per-practice cards: method name, sensor_support pill (Confirmado=green/Sin datos=gray), timing_rationale, evidence_es text. Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/tek-alignment?month=.
+IMPACT: FODECIJAL ancestral knowledge validation pillar — "sensor data confirms this traditional practice." Core grant differentiator visualized.
+FILES: frontend/alineacion-tek.html, frontend/alineacion-tek.js, src/cultivos/app.py, tests/test_alineacion_tek_page.py
+COMMIT: 9680b33
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
 ## 2026-04-16T10:33 — SESSION #423 — WORK
 DONE: #234 Frontend /resiliencia for field crop resilience score — 3587 tests.
 IMPACT: FODECIJAL holistic health — single composite score + 4 component bars showing structural resilience capacity per field.
