@@ -1,6 +1,6 @@
 # Knowledge Base
 
-BASELINE: [2026-04-15 META #417] Code churn monitor on HEAD~20..HEAD: 97 files changed, 3970 insertions / 53 deletions = **1.3% churn** (up from 0.3% at META #408 but still excellent — increase is from `brand: strip FODECIJAL from site surface` user commit touching 45 pages, not agent rework). Agent-committed files NOT being re-modified. Spec rigor remains excellent.
+BASELINE: [2026-04-16 META #426] Code churn monitor on HEAD~20..HEAD: 95 files changed, 4012 insertions / 51 deletions = **1.3% churn** (unchanged from META #417). app.py touched 30x in last 7 days but all additive FileResponse routes — not rework. Agent-committed frontend pages NOT being re-modified. Spec rigor remains excellent.
 
 ## Consolidated Rules — Failure Prevention
 
@@ -273,11 +273,17 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-16 | 3509 | /prediccion-salud frontend (#238, session #419) |
 | 2026-04-16 | 3587 | /resiliencia frontend (#234, session #423) |
 | 2026-04-16 | 3597 | /alineacion-tek frontend (#240, session #424) |
+| 2026-04-16 | 3607 | /benchmark-regional frontend (#235, session #425) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
 **Hyperlocal agriculture** (Rest of World, Apr 2026): Western AI models fail in Global South. cultivOS differentiator: built on Mexican/LATAM data from day one.
 **Agent code churn** (GitClear 2024, arxiv 2604.00917): AI-generated code has 41% higher churn. cultivOS test suite (3400+ tests) = scientific rigor differentiator.
+
+### Session #425 Reflexion — 2026-04-16
+- ACCOMPLISHED: #235 /benchmark-regional frontend page. Farm selector, percentile big number with color ring, better_than_pct badge, own vs regional health bars. 10 tests RED→GREEN. Commit f87d2d9.
+- FAILED: Nothing.
+- RULE: [2026-04-16] Farm-only selector pages (no field cascade) are simpler variant — same pattern minus field select + field change listener. No new rules needed.
 
 ### Session #424 Reflexion — 2026-04-16
 - ACCOMPLISHED: #240 /alineacion-tek frontend page. Farm+field cascade + month selector, score ring with color border, practice cards with sensor_support pill + evidence_es. 10 tests RED→GREEN. Commit 9680b33.

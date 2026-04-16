@@ -1,0 +1,32 @@
+[
+  {
+    "time": "23:50",
+    "type": "session",
+    "raw": "StockCards session #6246 (work) agent= \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check",
+    "summary": "StockCards: failed \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check"
+  },
+  {
+    "time": "23:52",
+    "type": "session",
+    "raw": "StockCards session #6247 (work) agent= \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check",
+    "summary": "StockCards: failed \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check"
+  },
+  {
+    "time": "23:55",
+    "type": "session",
+    "raw": "StockCards session #6247 (work) agent= \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check",
+    "summary": "StockCards: failed \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check"
+  },
+  {
+    "time": "23:57",
+    "type": "session",
+    "raw": "StockCards session #6248 (work) agent= \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check",
+    "summary": "StockCards: failed \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check"
+  },
+  {
+    "time": "23:59",
+    "type": "session",
+    "raw": "StockCards session #6248 (work) agent= \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check",
+    "summary": "StockCards: failed \u2014 B-9c \u2014 CLI loads .env + pre-flight Anthropic key check"
+  }
+]

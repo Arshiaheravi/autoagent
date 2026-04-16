@@ -1,9 +1,14 @@
 README.md
 pyproject.toml
 autoagent_agency.egg-info/PKG-INFO
+autoagent_agency.egg-info/PKG-INFO 2
+autoagent_agency.egg-info/SOURCES 2.txt
 autoagent_agency.egg-info/SOURCES.txt
+autoagent_agency.egg-info/dependency_links 2.txt
 autoagent_agency.egg-info/dependency_links.txt
+autoagent_agency.egg-info/entry_points 2.txt
 autoagent_agency.egg-info/entry_points.txt
+autoagent_agency.egg-info/top_level 2.txt
 autoagent_agency.egg-info/top_level.txt
 engine/__init__.py
 engine/agency_db.py
@@ -12,6 +17,8 @@ engine/agent_index.py
 engine/agent_memory.py
 engine/agent_router.py
 engine/agent_utils.py
+engine/article_distiller.py
+engine/backlog_scorer 2.py
 engine/backlog_scorer.py
 engine/bounty_portfolio.py
 engine/cli.py
@@ -27,15 +34,26 @@ engine/council.py
 engine/creative_brief.py
 engine/dashboard_components.py
 engine/dashboard_html.py
+engine/dashboard_server 2.py
 engine/dashboard_server.py
+engine/diff_summary 2.py
 engine/diff_summary.py
+engine/digest.py
 engine/director.py
 engine/director_ai.py
+engine/director_brain 2.py
+engine/director_brain.py
 engine/director_commands.py
 engine/director_helpers.py
+engine/director_intelligence.py
+engine/director_orchestrator 2.py
+engine/director_orchestrator.py
+engine/director_shell 2.py
+engine/director_shell.py
 engine/dream.py
 engine/empathy_sim.py
 engine/event_emitter.py
+engine/failure_patterns.py
 engine/features.py
 engine/init_agency.py
 engine/intake.py
@@ -44,6 +62,7 @@ engine/knowledge_compiler.py
 engine/launcher.py
 engine/memory.py
 engine/model_fallback.py
+engine/notification_filter.py
 engine/opportunity_scanner.py
 engine/orchestrator.py
 engine/post_session.py
@@ -54,18 +73,21 @@ engine/registry_utils.py
 engine/retry.py
 engine/run.py
 engine/runner.py
+engine/self_improve 2.py
 engine/self_improve.py
 engine/self_improve_analyzers.py
 engine/session_analytics.py
 engine/session_helpers.py
 engine/session_hooks.py
 engine/subagent.py
+engine/task_graph 2.py
 engine/task_graph.py
 engine/task_splitter.py
 engine/telegram_intake.py
 engine/test_agency_db.py
 engine/test_agent_memory.py
 engine/test_agent_router.py
+engine/test_backlog_scorer 2.py
 engine/test_backlog_scorer.py
 engine/test_cli.py
 engine/test_comms.py
@@ -78,8 +100,13 @@ engine/test_dashboard_html.py
 engine/test_dashboard_server.py
 engine/test_diff_summary.py
 engine/test_director.py
+engine/test_director_brain 2.py
+engine/test_director_brain.py
+engine/test_director_shell 2.py
+engine/test_director_shell.py
 engine/test_dream.py
 engine/test_event_emitter.py
+engine/test_failure_patterns.py
 engine/test_gap_detector.py
 engine/test_init_agency.py
 engine/test_intake.py
@@ -87,6 +114,9 @@ engine/test_integration.py
 engine/test_integrity.py
 engine/test_launcher.py
 engine/test_memory.py
+engine/test_model_fallback 2.py
+engine/test_model_fallback.py
+engine/test_opportunity_scanner 2.py
 engine/test_opportunity_scanner.py
 engine/test_orchestrator.py
 engine/test_packaging.py
@@ -101,6 +131,7 @@ engine/test_self_improve.py
 engine/test_session_analytics.py
 engine/test_session_helpers.py
 engine/test_subagent.py
+engine/test_task_graph 2.py
 engine/test_task_graph.py
 engine/test_task_splitter.py
 engine/test_test_gap_detector.py
@@ -109,5 +140,6 @@ engine/test_worktree.py
 engine/tool_inspector.py
 engine/trace_capture.py
 engine/usage.py
+engine/visual_check 2.py
 engine/visual_check.py
 engine/worktree.py

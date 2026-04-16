@@ -133,6 +133,32 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
         return ""
 
 
+def _call_grok(prompt: str, timeout: int = 60) -> str:
+    """Call xAI Grok via OpenAI-compatible API. Returns text response."""
+    api_key = os.environ.get("XAI_API_KEY", "")
+    if not api_key:
+        logger.debug("XAI_API_KEY not set — skipping Grok council member")
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.x.ai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "grok-4-latest",
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 2000,
+                "temperature": 0.7,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    except Exception as e:
+        logger.warning("Grok council call failed: %s", e)
+        return ""
+
+
 def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 120) -> str:
     """Try multiple council backends in order until one returns text."""
     dispatch = {
@@ -140,6 +166,7 @@ def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 1
         "openai": _call_codex,
         "gemini": _call_gemini,
         "deepseek": _call_deepseek,
+        "grok": _call_grok,
     }
     for backend in backends:
         call_fn = dispatch.get(backend)
@@ -212,6 +239,17 @@ PERSONAS = {
             "subtle bugs in logic and data flow. Be precise and cite line numbers."
         ),
     },
+    "grok": {
+        "name": "Grok",
+        "backend": "grok",
+        "prompt": (
+            "You are a reviewer from xAI's Grok — a different training lineage than "
+            "Claude, OpenAI, Google, or DeepSeek. Bring the perspective those miss: "
+            "contrarian takes, recent real-world events and market signals, uncomfortable "
+            "truths the consensus models soften. Be direct, not diplomatic. If the other "
+            "reviewers are converging on a comfortable answer, say why they might be wrong."
+        ),
+    },
     "ux": {
         "name": "UX Reviewer",
         "backend": "claude",
@@ -251,6 +289,7 @@ def _stage1_collect(question: str, context: str = "") -> list[dict]:
         "openai": _call_codex,
         "gemini": _call_gemini,
         "deepseek": _call_deepseek,
+        "grok": _call_grok,
     }
 
     for key, persona in PERSONAS.items():
@@ -284,6 +323,7 @@ def _stage2_rank(question: str, stage1_results: list[dict]) -> dict:
     )
 
     rankings = []
+    slot_placeholders = "\n".join(f"{i+1}. Response <letter>" for i in range(len(labels)))
     for i, result in enumerate(stage1_results):
         other_labels = [l for j, l in enumerate(labels) if j != i]
         prompt = (
@@ -291,13 +331,15 @@ def _stage2_rank(question: str, stage1_results: list[dict]) -> dict:
             f"Question: {question}\n\n"
             f"Here are the responses:\n{anon_block}\n\n"
             f"Evaluate each response's quality (accuracy, reasoning, actionability). "
-            f"Then output your ranking in EXACTLY this format:\n\n"
-            f"FINAL RANKING:\n1. Response X\n2. Response Y\n3. Response Z\n\n"
-            f"Where X, Y, Z are the letters A through {labels[-1]}. Best first."
+            f"Rank ALL {len(labels)} responses (A through {labels[-1]}). Output your ranking "
+            f"in EXACTLY this format:\n\n"
+            f"FINAL RANKING:\n{slot_placeholders}\n\n"
+            f"Where each <letter> is one of A through {labels[-1]}. Best first. "
+            f"Every letter must appear exactly once."
         )
         ranking_text = _call_with_fallback(
             prompt,
-            backends=("claude", "openai", "gemini", "deepseek"),
+            backends=("claude", "openai", "gemini", "deepseek", "grok"),
             timeout=120,
         )
         parsed = _parse_ranking(ranking_text, labels)

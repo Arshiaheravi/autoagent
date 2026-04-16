@@ -48,8 +48,9 @@ MEMORY_DIR.mkdir(exist_ok=True)
 
 # ── Config ─────────────────────────────────────────────────────
 def load_config() -> dict:
-    defaults = {"mode": "cli", "daily_limit_usd": 15.0, "interval_hours": 2,
-                "session_max_turns": 50, "model": "claude-opus-4-6",
+    defaults = {"mode": "cli", "daily_limit_usd": 25.0, "interval_hours": 2,
+                "session_max_turns": 50, "session_max_seconds": 1800,
+                "model": "claude-opus-4-6",
                 "git": {"project": {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "agent"},
                         "autoagent": {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "meta"}}}
     cfg_file = AGENT_DIR / "config.json"
@@ -148,6 +149,8 @@ def run_session(session_type: str, session_num: int) -> bool:
         + " Follow the instructions exactly."
     )
     proc = None
+    session_start = time.time()
+    session_max_seconds = cfg.get("session_max_seconds", 1800)
     try:
         # stream-json streams each event live so user sees progress in real time
         proc = subprocess.Popen(
@@ -163,6 +166,12 @@ def run_session(session_type: str, session_num: int) -> bool:
         )
         import json as _json
         for raw in proc.stdout:
+            if time.time() - session_start > session_max_seconds:
+                print(f"\n  [AutoAgent] Wall-time cap hit ({session_max_seconds}s). Terminating session.", flush=True)
+                proc.terminate()
+                try: proc.wait(timeout=5)
+                except subprocess.TimeoutExpired: proc.kill()
+                return False
             raw = raw.strip()
             if not raw: continue
             try:
@@ -186,15 +195,14 @@ def run_session(session_type: str, session_num: int) -> bool:
                             else:
                                 print(f"  → {name}", flush=True)
                 elif t == "result":
-                    if cfg.get("mode") == "api":
-                        cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
-                        if isinstance(cost, (int, float)) and cost > 0:
-                            log_cost(cost)
-                            print(f"\n  [Session complete] API cost: ${cost:.4f}", flush=True)
-                        else:
-                            print(f"\n  [Session complete]", flush=True)
+                    cost = ev.get("cost_usd") or ev.get("total_cost_usd") or 0.0
+                    if isinstance(cost, (int, float)) and cost > 0:
+                        log_cost(cost)
+                        elapsed = int(time.time() - session_start)
+                        print(f"\n  [Session complete] cost: ${cost:.4f}  wall-time: {elapsed}s", flush=True)
                     else:
-                        print(f"\n  [Session complete]", flush=True)
+                        elapsed = int(time.time() - session_start)
+                        print(f"\n  [Session complete] wall-time: {elapsed}s (cost not reported — likely Max-plan/CLI free)", flush=True)
             except Exception:
                 if raw and not raw.startswith("{"):
                     print(raw, flush=True)

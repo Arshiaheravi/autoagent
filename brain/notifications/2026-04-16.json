@@ -1,0 +1,1148 @@
+[
+  {
+    "time": "01:26",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "03:29",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.sto\n  - Page / failed to load (mobile): Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.sto",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: net::ERR_INTER"
+  },
+  {
+    "time": "03:30",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 4 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "03:47",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 11 errors\n  - Page / failed to load (mobile): Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.sto",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 11 errors\n  - Page / failed to l"
+  },
+  {
+    "time": "05:18",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 12 errors\n  - Page / failed to load (mobile): Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.sto",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 12 errors\n  - Page / failed to l"
+  },
+  {
+    "time": "05:49",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:49",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:49",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 9 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:50",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:50",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:50",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "05:51",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 9 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 9 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:51",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:51",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:51",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:52",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "05:52",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "05:53",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:53",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "05:54",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "05:54",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "05:55",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "05:55",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "05:56",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "05:56",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "05:57",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "05:57",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "05:58",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "05:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "05:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:00",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:00",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:01",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:01",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:02",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:02",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:03",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:03",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:04",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:05",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:05",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:06",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:06",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:07",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:07",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:08",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:08",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:09",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:09",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:10",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:11",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:11",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:12",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:12",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:13",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:13",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:14",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:14",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:15",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:15",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:15",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:16",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:16",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 9 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:16",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:17",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:17",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:18",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:18",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:19",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:19",
+    "type": "session",
+    "raw": "chef-os session #31 (deep) agent= \u2014 # Strategic deliberation \u2014 ChefOS positioning as hospitality dot-connector",
+    "summary": "chef-os: shipped \u2014 # Strategic deliberation \u2014 ChefOS positioning as hospitality dot-connector"
+  },
+  {
+    "time": "06:20",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:20",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:21",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:21",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:22",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:22",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:23",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:23",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:24",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:24",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:25",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:26",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:26",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:27",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:27",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:28",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:29",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:29",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:30",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:30",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:31",
+    "type": "session",
+    "raw": "chef-os session #32 (deep) agent= \u2014 # COMPLETED: Strategic deliberation \u2014 ChefOS positioning as hospitality dot-connector",
+    "summary": "chef-os: shipped \u2014 # COMPLETED: Strategic deliberation \u2014 ChefOS positioning as hospitality dot-conn"
+  },
+  {
+    "time": "06:31",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:32",
+    "type": "session",
+    "raw": "chef-os session #32 (work) agent= \u2014 # COMPLETED: Strategic deliberation \u2014 ChefOS positioning as hospitality dot-connector",
+    "summary": "chef-os: shipped \u2014 # COMPLETED: Strategic deliberation \u2014 ChefOS positioning as hospitality dot-conn"
+  },
+  {
+    "time": "06:32",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:32",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:33",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:33",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:34",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:34",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:35",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:35",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:36",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:36",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:37",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:37",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:38",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:39",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:39",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:40",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:40",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:41",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:41",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:42",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:42",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:43",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:43",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:44",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:44",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:45",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:46",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:46",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:47",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:47",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:48",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:48",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:49",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:49",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:50",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:50",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:51",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:51",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:52",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:52",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:53",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:54",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:54",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:55",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:55",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:56",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:56",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:57",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:57",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "06:58",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "06:58",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 9 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 9 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 6 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 9 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "06:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 9 errors\n  - JS errors on / (mobile): 9 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 9 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "07:00",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "07:00",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:01",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "07:01",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:02",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:02",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:03",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "07:04",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:04",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "07:05",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:05",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "07:06",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:06",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "07:07",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:07",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "07:08",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "07:15",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "07:30",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 6 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "07:35",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "08:55",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "08:55",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: net::ERR_NETWORK_CHANGED at https://www.stockcard\n  - Page / failed to load (mobile): Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.sto",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: net::ERR_NETWO"
+  },
+  {
+    "time": "08:56",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "08:57",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "08:58",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "08:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: net::ERR_NETWORK_CHANGED at https://www.stockcard\n  - Page / failed to load (mobile): Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.sto",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: net::ERR_NETWO"
+  },
+  {
+    "time": "08:59",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:00",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:01",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:02",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:02",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:03",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 5 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 5 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:04",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - JS errors on / (mobile): 3 errors",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:05",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:05",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:06",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:06",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:07",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:08",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:08",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:09",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:09",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  },
+  {
+    "time": "09:10",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - Page / failed to load (desktop): Page.goto: Timeout 15000m"
+  },
+  {
+    "time": "09:10",
+    "type": "notify",
+    "raw": "[StockCards] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to load (mobile): Page.goto: Timeout 15000ms exceeded.\nCall log:\n  - navigatin",
+    "summary": "StockCards: Visual issues detected after session:\n  - JS errors on / (desktop): 3 errors\n  - Page / failed to lo"
+  }
+]

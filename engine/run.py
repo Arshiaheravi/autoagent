@@ -166,6 +166,13 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     _fallback_hints: list[str] = []
     mode = ctx.config.get("mode", "cli")
     run_cwd = str(worktree_dir) if worktree_dir else str(ctx.project_root)
+
+    # Force Max auth: never let a bad ANTHROPIC_API_KEY from the shell env
+    # leak into the claude subprocess. Without this, claude CLI tries API mode
+    # with a potentially dead key and fast-fails every session in a loop.
+    child_env = os.environ.copy()
+    child_env.pop("ANTHROPIC_API_KEY", None)
+
     try:
         proc = subprocess.Popen(
             [CLAUDE, "-p", boot_prompt,
@@ -176,7 +183,8 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             cwd=run_cwd,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True, encoding="utf-8", errors="replace"
+            text=True, encoding="utf-8", errors="replace",
+            env=child_env,
         )
         max_dur = ctx.config.get("session_max_duration", 1800)
         stimer = SessionTimer(proc, max_dur)

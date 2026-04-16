@@ -209,12 +209,7 @@ All 4 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #234 completed (session #423): Frontend page /resiliencia. 10 tests, commit ba6b2d7.
 
-### 235. Frontend /benchmark-regional for farm regional benchmark (#178)
-- NEW: frontend/benchmark-regional.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/regional-benchmark
-- Display: farm selector → own_avg_health vs regional_avg_health side-by-side bars + percentile_rank big number + better_than_pct badge ("Mejor que el X% de fincas en el estado"). Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm selector, own vs regional bars, percentile display, better_than_pct badge, calls /regional-benchmark, single-farm graceful, JS file served, title)
-- WHY: FODECIJAL competitive positioning — "this farm outperforms X% of peers in Jalisco." Motivates adoption and proves platform impact at scale.
+- #235 completed (session #425): Frontend page /benchmark-regional. 10 tests, commit f87d2d9.
 
 ### 236. Frontend /ranking-miembros for cooperative member ranking (#160)
 - NEW: frontend/ranking-miembros.html + .js + FileResponse route in src/cultivos/app.py
@@ -264,6 +259,70 @@ All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 - Display: farm+field cascade → volatility_index big number + classification pill (stable/moderate/volatile/insufficient_data, green/amber/red/gray) → std_dev value + sample_size + Spanish interpretation. Simple single-metric page.
 - Tests: 10 (route 200, Spanish labels, farm+field cascade, volatility display, classification pill, std_dev value, sample size, calls /health-volatility, empty-data branch, JS file served)
 - WHY: FODECIJAL stability indicator — "is this field's health consistent or erratic?" Volatile fields need more attention. Simple complementary metric to health prediction.
+
+---
+
+## Router-disjoint replenishment — META #426 (REPLENISHMENT-CHECKED 2026-04-16)
+
+All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (not api/__init__.py). Each consumes an existing backend endpoint. Meets META #382 quota (≥2 of top-5).
+
+### 246. Frontend /observaciones-campo for farm observation insights (#190)
+- NEW: frontend/observaciones-campo.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/observation-insights?days=30
+- Display: farm selector + days slider (7/30/60/90) → total_observations KPI → Chart.js doughnut (problem/success/neutral counts, red/green/gray) → type breakdown table: type, count, pct, last_observed_at. Spanish labels (Problema/Éxito/Neutral).
+- Tests: 10 (route 200, Spanish labels, farm selector, days selector, total observations KPI, doughnut canvas, type table, calls /observation-insights, empty-data branch, JS file served)
+- WHY: FODECIJAL farmer engagement evidence — "farmers are actively reporting observations" with breakdown of what they see. Proves ground-level monitoring.
+
+### 247. Frontend /completitud-cooperativa for cooperative data completeness (#201)
+- NEW: frontend/completitud-cooperativa.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/data-completeness
+- Display: coop selector → overall_completeness_pct big number with color ring (green ≥80, amber 60-79, red <60) → farms_by_grade horizontal bar chart (A/B/C/D counts, green/blue/amber/red) → worst_farm warning card with name + score. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, coop selector, completeness display, grade chart canvas, worst farm card, calls /data-completeness, empty-coop branch, JS file served, title)
+- WHY: FODECIJAL data quality at cooperative level — grant reviewers see which farms are well-monitored and which need attention.
+
+### 248. Frontend /reporte-anual-coop for cooperative annual report (#200)
+- NEW: frontend/reporte-anual-coop.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/annual-report?year=
+- Display: coop selector + year picker → KPI strip (avg_health_change, total_co2e_sequestered_t, total_treatments, farms_improved_count) → best_farm highlight card → per-farm table: farm_name, health_delta, co2e, treatments_applied. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, coop selector, year picker, KPI strip, best farm card, per-farm table, calls /annual-report, empty-year branch, JS file served)
+- WHY: FODECIJAL cooperative longitudinal narrative — "the whole cooperative improved this year" with per-farm breakdown.
+
+### 249. Frontend /impacto-tratamiento for farm treatment impact (#169)
+- NEW: frontend/impacto-tratamiento.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/treatment-impact?days=90
+- Display: farm selector + days slider (30/60/90/180) → treatment impact table: crop_type, problema, treatment_count, avg_health_delta (green positive, red negative), best_treatment badge. Spanish labels (Cultivo/Problema/Tratamientos/Impacto).
+- Tests: 10 (route 200, Spanish labels, farm selector, days selector, impact table, health delta column, calls /treatment-impact, empty-data branch, JS file served, title)
+- WHY: FODECIJAL treatment validation — "which treatments actually worked for which crop problems" in one table.
+
+### 250. Frontend /adopcion-regenerativa for cooperative regen adoption (#176)
+- NEW: frontend/adopcion-regenerativa.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/regen-adoption?days=30
+- Display: coop selector + days slider (7/30/60/90) → overall_regen_score_avg big number with color ring (green ≥60, amber 40-59, red <40) → per-farm table: farm_name, regen_score, treatment_count, sorted by regen_score DESC. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, coop selector, days selector, regen score display, per-farm table, regen column, calls /regen-adoption, empty-coop branch, JS file served)
+- WHY: FODECIJAL regenerative adoption at cooperative level — "X% of farms are adopting regenerative practices."
+
+### 251. Frontend /carbono-cooperativa for cooperative carbon summary (#179)
+- NEW: frontend/carbono-cooperativa.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/cooperatives/{coop_id}/carbon-summary
+- Display: coop selector → KPI strip (total_sequestration_tonnes, total_fields, total_hectares, avg_soc_tonnes_per_ha) → avg_confidence pill (alta/media/baja, green/amber/red) → per-farm table if available. Spanish labels.
+- Tests: 10 (route 200, Spanish labels, coop selector, KPI strip ids, confidence pill, calls /carbon-summary, empty-coop branch, JS file served, title, total_sequestration display)
+- WHY: FODECIJAL carbon sequestration at cooperative level — "the cooperative has sequestered X tonnes CO2e across Y hectares."
+
+### 252. Frontend /precision-rendimiento for farm yield accuracy (#164)
+- NEW: frontend/precision-rendimiento.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/yield-accuracy
+- Display: farm selector → overall accuracy KPI → per-field table: field_name, predicted_yield, actual_yield, accuracy_pct, grade pill (A/B/C/D, green/blue/amber/red). Spanish labels (Parcela/Predicción/Real/Precisión/Grado).
+- Tests: 10 (route 200, Spanish labels, farm selector, accuracy display, per-field table, grade pills, calls /yield-accuracy, empty-data branch, JS file served, title)
+- WHY: FODECIJAL prediction credibility — "our yield predictions are X% accurate" builds trust in the intelligence layer.
+
+### 253. Frontend /microclima for field microclimate (#162)
+- NEW: frontend/microclima.html + .js + FileResponse route in src/cultivos/app.py
+- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/microclimate
+- Display: farm+field cascade → KPI strip (avg_temp_c, total_rainfall_mm, avg_humidity_pct, frost_risk_days) → frost_risk warning card (red if >0) → summary_es text block. Spanish labels (Temperatura/Lluvia/Humedad/Heladas).
+- Tests: 10 (route 200, Spanish labels, farm+field cascade, KPI ids, frost warning, summary text, calls /microclimate, empty-data branch, JS file served, title)
+- WHY: FODECIJAL precision agriculture — "this field's micro-climate over the last 7 days" with frost risk detection.
+
+---
 
 ### 245. Enable 1-hour prompt caching in launcher.py
 - CHANGE: Set `ENABLE_PROMPT_CACHING_1H=true` env var before spawning `claude -p` in run.py. Claude Code v2.1.108 (Apr 14, 2026) added this flag — extends prompt cache TTL from 5min to 1hr on API key/Bedrock/Vertex/Foundry.

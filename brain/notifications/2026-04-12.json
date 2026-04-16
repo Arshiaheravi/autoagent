@@ -1,0 +1,122 @@
+[
+  {
+    "time": "00:22",
+    "type": "session",
+    "raw": "cultivOS session #246 (work) agent= \u2014 B2 \u2014 Fix broken crop filter on /intel page",
+    "summary": "cultivOS: failed \u2014 B2 \u2014 Fix broken crop filter on /intel page"
+  },
+  {
+    "time": "09:02",
+    "type": "session",
+    "raw": "cultivOS session #247 (work) agent= \u2014 D7 \u2014 Add cooperatives section to FODECIJAL PDF report",
+    "summary": "cultivOS: failed \u2014 D7 \u2014 Add cooperatives section to FODECIJAL PDF report"
+  },
+  {
+    "time": "09:25",
+    "type": "session",
+    "raw": "cultivOS session #247 (work) agent= \u2014 D9 \u2014 Surface platform-wide CO2e on /carbono page",
+    "summary": "cultivOS: failed \u2014 D9 \u2014 Surface platform-wide CO2e on /carbono page"
+  },
+  {
+    "time": "09:39",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:39",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:39",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:39",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:41",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:41",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:41",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:41",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:44",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:44",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:44",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:45",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:52",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:53",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:53",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:53",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:42",
+    "type": "session",
+    "raw": "chef-os session #26 (work) agent= \u2014 SEC-1 \u2014 Fix invoice/client share RLS with share tokens",
+    "summary": "chef-os: failed \u2014 SEC-1 \u2014 Fix invoice/client share RLS with share tokens"
+  }
+]

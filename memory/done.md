@@ -1,6 +1,7 @@
 # Done
 
 ## 2026-04-16
+- **[SESSION #425] #235 /benchmark-regional frontend page** — Farm regional benchmark with percentile rank big number, own vs regional health bars, better_than_pct badge. Router-disjoint FileResponse. 10 tests. Commit f87d2d9.
 - **[SESSION #424] #240 /alineacion-tek frontend page** — Field TEK sensor alignment with score ring, month selector, practice cards (Confirmado/Sin datos sensor_support), evidence_es text. Router-disjoint FileResponse. 10 tests. Commit 9680b33.
 - **[SESSION #423] #234 /resiliencia frontend page** — Field crop resilience score (0-100) with 4 component bars (health/soil_ph/water_stress/disease_risk), color ring, and Spanish grade pill. Router-disjoint FileResponse. 10 tests. Commit ba6b2d7.
 - **[SESSION #421] #232 /reporte-anual frontend page** — Farm annual report with year picker, KPI strip (best/most improved field, CO2e, treatments), per-field table with NDVI trend pills. Router-disjoint FileResponse. 10 tests. Commit ca659cb.
