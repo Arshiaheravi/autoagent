@@ -241,12 +241,7 @@ All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #237 completed (session #418): Frontend page /preparacion-fodecijal. 10 tests, commit 4779a33.
 
-### 238. Frontend /prediccion-salud for field health prediction (#187)
-- NEW: frontend/prediccion-salud.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/health-prediction
-- Display: farm+field cascade → current_score vs predicted_score_30d side-by-side big numbers → trend arrow (up/down/flat) + delta badge → confidence pill (alta/media/baja) → risk_flag warning if predicted <50. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm+field cascade, current score display, predicted score display, trend arrow, confidence pill, risk flag element, calls /health-prediction, JS file served)
-- WHY: FODECIJAL forward-looking intelligence — "where is this field heading in 30 days?" predictive capacity proves platform sophistication.
+- #238 completed (session #419): Frontend page /prediccion-salud. 10 tests, commit 069be6d.
 
 ### 239. Frontend /plan-accion for field weekly action plan (#173)
 - NEW: frontend/plan-accion.html + .js + FileResponse route in src/cultivos/app.py
