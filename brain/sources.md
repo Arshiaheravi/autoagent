@@ -760,3 +760,27 @@ Track everything read so BRAIN sessions don't re-read old material.
 - "autonomous LLM coding agent reliability patterns arxiv April 2026 new papers" — searched 2026-04-12
 - "Claude Code changelog April 2026 v2.1.100 new features hooks subagents" — searched 2026-04-12
 - "arxiv 2604 LLM agent ghost session context exhaustion checkpointing 2026" — searched 2026-04-12
+
+## Session #422 Sources — 2026-04-16 (BRAIN)
+
+- https://arxiv.org/abs/2604.12147 — From Plan to Action: How Well Do Agents Follow the Plan? (16,991 trajectories) — read 2026-04-16 — **implemented** (periodic plan reminder rule added to PROMPT.md checkpoint section; periodic re-reads of current_task.md every ~15 tool calls prevent plan deviation; suboptimal plans harm more than no plan)
+- https://arxiv.org/abs/2603.19461 — Hyperagents (Meta): self-referential self-improving agents, DGM-H metacognitive self-modification — read 2026-04-16 — noted (validates our META/BRAIN architecture; no new actionable mechanism — we already edit our own meta-procedures via BRAIN_PROMPT.md)
+- https://arxiv.org/abs/2604.10261 — The Amazing Agent Race: Strong Tool Users, Weak Navigators (DAG puzzles) — read 2026-04-16 — skipped (benchmark, not a technique)
+- https://arxiv.org/abs/2604.05477 — VeriGUI: TVAE framework (Thinking-Verification-Action-Expectation) — read 2026-04-16 — skipped (GUI-specific; action-effect verification pattern already covered by our TDD + test-gating per step)
+- https://releasebot.io/updates/anthropic/claude-code — Claude Code v2.1.107-109 (Apr 14-15, 2026) — read 2026-04-16 — **backlogged** (v2.1.108: ENABLE_PROMPT_CACHING_1H env var for 1-hour cache TTL, /recap command, Skill tool discovers built-in slash commands; v2.1.109: rotating thinking hints. Added backlog task #245 for launcher.py prompt caching.)
+- https://github.com/anthropics/skills/commits/main/ — re-checked 2026-04-16 — one commit Apr 13 (YAML rendering fix), no new skills added since Apr 9
+- https://github.com/VoltAgent/awesome-ai-agent-papers — re-checked 2026-04-16 — no visible date metadata per paper; commit history not parseable from page. Still useful as recurring source.
+- https://github.com/anthropics/anthropic-cookbook — re-checked 2026-04-16 — managed_agents/ and claude_agent_sdk/ directories present; no specific April 13-16 additions visible from main page
+- https://mlq.ai/news/meta-releases-hyperagents-self-modifying-ai-framework-enabling-autonomous-improvement-mechanisms/ — Meta Hyperagents explainer — read 2026-04-16 — noted (same content as arxiv paper above)
+- https://paxrel.com/blog-ai-agent-prompts — 10 Agent Prompt Engineering Patterns 2026 — skimmed 2026-04-16 — skipped (generic patterns, all already in PROMPT.md)
+
+## Session #422 Search Terms — 2026-04-16
+
+- "arxiv LLM autonomous coding agent new papers April 2026 reliability context engineering" — searched 2026-04-16
+- "Claude Code changelog new features April 2026 v2.1" — searched 2026-04-16
+- "autonomous AI agent self-improvement prompt engineering techniques 2026 new" — searched 2026-04-16
+- "Meta Hyperagents self-modifying AI framework arxiv paper 2026" — searched 2026-04-16
+- "arxiv 2604 autonomous coding agent tool use planning verification April 13-16 2026" — searched 2026-04-16
+- "site:arxiv.org 2604 LLM agent expected outcome verification action effect prediction 2026" — searched 2026-04-16
+- "regenerative agriculture AI platform Mexico small farms FODECIJAL 2026 new" — searched 2026-04-16
+- "FastAPI production patterns 2026 async performance best practices new" — searched 2026-04-16

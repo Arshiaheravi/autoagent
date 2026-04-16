@@ -275,6 +275,12 @@ All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 - Tests: 10 (route 200, Spanish labels, farm+field cascade, volatility display, classification pill, std_dev value, sample size, calls /health-volatility, empty-data branch, JS file served)
 - WHY: FODECIJAL stability indicator — "is this field's health consistent or erratic?" Volatile fields need more attention. Simple complementary metric to health prediction.
 
+### 245. Enable 1-hour prompt caching in launcher.py
+- CHANGE: Set `ENABLE_PROMPT_CACHING_1H=true` env var before spawning `claude -p` in run.py. Claude Code v2.1.108 (Apr 14, 2026) added this flag — extends prompt cache TTL from 5min to 1hr on API key/Bedrock/Vertex/Foundry.
+- WHY: Our sessions run every 2 hours. With 1-hour cache, the boot prompt (PROMPT.md, skills, PROJECT.md) stays cached across concurrent session spawns and close-together reruns. Reduces input token cost for the large bootstrap prompt (~30K tokens).
+- SCOPE: One line in run.py where subprocess.Popen env is built. Test: verify `ENABLE_PROMPT_CACHING_1H` appears in the child process env.
+- BLOCKED ON: Verify Claude Code version >= 2.1.108 is installed on the machine.
+
 ### BLOCKED
 ### 20. WhatsApp chatbot MVP (needs WhatsApp Business API token)
 ### Implementation note: Use ARQ (asyncio task queue) for background voice transcription processing — simpler FastAPI integration than Celery, no sync/async bridging. pip install arq + redis.

@@ -667,3 +667,27 @@ What: Surveyed April 2026 Claude Code changelog. Most relevant for our harness: 
 Where: No file edit — noted here for next BRAIN session.
 Source: Claude Code v2.1.100 changelog
 Expected impact: Prevents re-evaluation of the same changelog next BRAIN session. The actionable-when-launched-refactored items (defer, MCP nonblocking) are parked until launcher.py gets a major revision.
+
+---
+
+## Periodic plan reminder — implemented 2026-04-16 (BRAIN session #422)
+What: Added periodic plan re-read rule to PROMPT.md checkpoint section: every ~15 tool calls, re-read current_task.md to refresh the plan in working memory. Without periodic reminders, agents revert to internalized training workflows and deviate from stated plans. Suboptimal plans harm more than no plan — if plan feels wrong, update it first. Combines with session invariant #4 (per-action alignment check) — the invariant checks each action, this rule refreshes the full plan context periodically.
+Where: autoagent/PROMPT.md (checkpoint section, new "Periodic plan reminder" paragraph after milestone checkpointing)
+Source: arxiv 2604.12147 — "From Plan to Action: How Well Do Agents Follow the Plan?" (16,991 trajectories from SWE-agent across 4 LLMs on SWE-bench Verified + Pro)
+Expected impact: Reduces plan deviation in long sessions. The paper found periodic reminders specifically mitigate plan violations. Our sessions average ~60 tool calls — this means ~4 plan refreshes per session, each costing one Read call (~0.5s). The combination with invariant #4 creates a two-level compliance check: continuous (invariant) + periodic (full re-read).
+
+---
+
+## MCE crossover: per-step non-regression count — implemented 2026-04-16 (BRAIN session #422)
+What: Added per-step non-regression count check to the "test after each function" rule in PROMPT.md. Before each step, note test count; after running tests, verify count_after >= count_before. If count dropped mid-session (test silently deleted or broken), treat as BLOCKER before continuing. Previously non-regression was only checked at final STEP 1 verification gate — catching it at step granularity prevents building on a silently degraded test suite.
+Where: autoagent/PROMPT.md (WHEN BUILDING A FEATURE, appended to "Test after each function" bullet)
+Source: MCE crossover — "test-gating per step" (arxiv 2604.03515) + "AgentDevel non-regression gate" (arxiv 2601.04620) → apply the non-regression count check at per-step test runs, not just session-end. The two rules were logically adjacent but operated at different granularities.
+Expected impact: Catches mid-session test count drops before they compound. Zero additional tool calls — the count is visible in pytest output already being read. Closes the gap between per-step test-gating (which checked pass/fail but not count) and non-regression (which checked count but only at the end).
+
+---
+
+## Claude Code v2.1.108 prompt caching — backlogged 2026-04-16 (BRAIN session #422)
+What: Claude Code v2.1.108 (Apr 14, 2026) added `ENABLE_PROMPT_CACHING_1H` env var to extend prompt cache TTL from 5 minutes to 1 hour. Our sessions run every 2 hours with large boot prompts (~30K tokens). Setting this env var before spawning `claude -p` in run.py would keep the boot prompt cached across concurrent session spawns and close-together reruns.
+Where: Backlogged as task #245 in autoagent/memory/backlog.md (requires run.py change)
+Source: Claude Code v2.1.108 changelog (releasebot.io/updates/anthropic/claude-code)
+Expected impact: Reduced input token cost for the bootstrap prompt on overlapping/concurrent sessions. One-line change in run.py but needs version verification first.
