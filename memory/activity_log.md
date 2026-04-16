@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-04-16T10:27 — SESSION #422 — BRAIN
+RESEARCHED: arxiv coding agent reliability (2604.12147 plan compliance, 2603.19461 Hyperagents, 2604.10261 Agent Race, 2604.05477 VeriGUI TVAE), Claude Code v2.1.107-109, anthropics/skills, anthropic-cookbook, VoltAgent paper list, FastAPI 2026 patterns, regenerative agriculture AI Mexico 2026.
+DOWNLOADED: none (no new skill files; papers extracted as rules)
+IMPLEMENTED:
+  (1) **Periodic plan reminder** (arxiv 2604.12147) → PROMPT.md checkpoint section. Every ~15 tool calls, re-read current_task.md. 16,991 trajectories show periodic reminders mitigate plan violations. Suboptimal plans harm > no plan.
+  (2) **MCE crossover: per-step non-regression count** → PROMPT.md test-gating section. Verify test count_after >= count_before at each per-step test run, not just final gate. Closes gap between step-level test-gating and session-end non-regression.
+BACKLOGGED: #245 ENABLE_PROMPT_CACHING_1H env var for launcher.py (Claude Code v2.1.108, 1hr prompt cache TTL)
+SOURCES: 10 evaluated, 8 search terms logged
+COMMIT: 8d949bb
+
 ## 2026-04-16T10:14 — SESSION #421 — WORK
 DONE: #232 Frontend /reporte-anual for farm annual report (#188). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm selector + year picker → KPI strip (best_field, most_improved, CO2e sequestered, treatments_applied) → per-field table (avg/min/max health, NDVI trend pills up/down/stable, soil pH delta, regen score). Consumes existing GET /api/farms/{farm_id}/annual-report?year=.
 IMPACT: FODECIJAL longitudinal evidence — "this farm improved year-over-year" in one page with per-field breakdown.
