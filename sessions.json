@@ -1,5 +1,15 @@
 [
   {
+    "session": 423,
+    "date": "2026-04-16",
+    "time": "10:33",
+    "type": "work",
+    "summary": "Added field crop resilience page so farmers see a 0-100 resilience score with health, soil pH, water stress, and disease risk component bars plus a Spanish grade",
+    "files": ["frontend/resiliencia.html", "frontend/resiliencia.js", "src/cultivos/app.py", "tests/test_resiliencia_page.py"],
+    "tests": {"before": 3577, "after": 3587, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no dev server"}
+  },
+  {
     "session": 421,
     "date": "2026-04-16",
     "time": "10:14",

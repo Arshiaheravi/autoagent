@@ -207,12 +207,7 @@ All 4 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #233 completed (session #413): Frontend page /indice-estres. 10 tests, commit 336717a.
 
-### 234. Frontend /resiliencia for field crop resilience score (#156)
-- NEW: frontend/resiliencia.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/resilience-score
-- Display: farm+field cascade → resilience_score big number (0-100) + 4 component bars (health 40%, soil_ph 20%, water_stress_inv 20%, disease_risk_inv 20%) + Spanish grade (Excelente ≥80, Buena 60-79, Regular 40-59, Vulnerable <40). Color ring around score.
-- Tests: 10 (route 200, Spanish labels, farm+field cascade, score display, 4 component bars, grade pill, calls /resilience-score, empty-data branch, JS file served, title)
-- WHY: FODECIJAL holistic health — single composite that tells grant reviewers "this field can withstand shocks." Complements stress-index (current threat) with resilience (structural capacity).
+- #234 completed (session #423): Frontend page /resiliencia. 10 tests, commit ba6b2d7.
 
 ### 235. Frontend /benchmark-regional for farm regional benchmark (#178)
 - NEW: frontend/benchmark-regional.html + .js + FileResponse route in src/cultivos/app.py
