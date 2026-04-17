@@ -65,6 +65,8 @@ This makes the gate state explicit and checkable. A "NO" on any line blocks the 
 ### STEP 3 — Only after both gates pass, commit and push
 Use git commands as configured. For two-repo projects, check `.autoagent/PROJECT.md` for repo paths and commit prefixes.
 
+For feature tasks, the TDD two-commit proof (`test:` then `feat:`, see `PROMPT-WORK.md` step 6 and `skills/quality-standards.md:9-34`) is the default form. META sessions verify via `git log` that both commits exist and that Commit 1 was red-before-green.
+
 **COMMIT REMINDERS** (re-read at every commit):
 - ❗ NEVER `git add autoagent/` from project root — it is in .gitignore and will fail
 - ❗ Use `py` not `python3` on Windows

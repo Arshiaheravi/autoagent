@@ -51,7 +51,7 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
    - Writing tests → `testing.md`
    - Pre-commit quality check → `audit.md`
    If no skill matches → proceed without one, then create a new skill file if you discover a reusable pattern.
-6. **TDD — TWO-COMMIT PROOF** (binds with `skills/quality-standards.md:9-34`): Every feature task produces TWO commits, not one.
+6. **TDD — TWO-COMMIT PROOF** (binds with `skills/quality-standards.md:9-34`, supersedes the pre-split single-commit "TESTS FIRST" rule): Every feature task produces TWO commits, not one.
    - **Commit 1 (tests only)**: `test: add failing tests for [task name]`. Contains ONLY test files. Tests MUST fail when run. If they pass, the tests are wrong.
    - **Commit 2 (implementation)**: `feat: implement [task name] — all tests passing` (or project-specific prefix per `PROJECT.md`). Contains ONLY source files. Tests now pass.
    - **TDD gate between commits**: After writing tests, run the test command and confirm RED before writing any implementation. Verify. Only then proceed.
