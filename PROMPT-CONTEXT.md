@@ -49,13 +49,13 @@ Compression is REDUCTION by EVICTION, not ABBREVIATION. Dropping old tool output
 `knowledge.md` is the source of truth, but tailing its last 1500 chars at session start only surfaces the most recent rules. For looking up prior experience on a specific topic (e.g. "pydantic", "orphan adoption", "ORM seed"), use the SQLite FTS5 index:
 
 ```bash
-scripts/knowledge.sh search "<topic>" [N]     # top N matches, default 5
-scripts/knowledge.sh recent [N]               # most recent N rules
-scripts/knowledge.sh add "<rule text>" [source]   # append to both md + db
-scripts/knowledge.sh rebuild                  # reindex from knowledge.md
+.autoagent/scripts/knowledge.sh search "<topic>" [N]     # top N matches, default 5
+.autoagent/scripts/knowledge.sh recent [N]               # most recent N rules
+.autoagent/scripts/knowledge.sh add "<rule text>" [source]   # append to both md + db
+.autoagent/scripts/knowledge.sh rebuild                  # reindex from knowledge.md
 ```
 
-The DB rebuilds automatically on first use and whenever `knowledge.md` mtime > `knowledge.db` mtime, so manual rebuild is rarely needed. When admitting a new RULE (see below), `scripts/knowledge.sh add` writes to both stores atomically — do not write to only one.
+The DB rebuilds automatically on first use and whenever `knowledge.md` mtime > `knowledge.db` mtime, so manual rebuild is rarely needed. When admitting a new RULE (see below), `.autoagent/scripts/knowledge.sh add` writes to both stores atomically — do not write to only one.
 
 ## RULE ADMISSION (knowledge.md gate)
 

@@ -25,11 +25,11 @@ Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git 
 
 ## ADVISOR (Opus) — worker-advisor pair
 
-You (Sonnet executor) have an Opus advisor at `scripts/advisor.sh`. Call it to get a second opinion on judgment calls. Keeps the heavy-reasoning cost small, the executor fast.
+You (Sonnet executor) have an Opus advisor at `.autoagent/scripts/advisor.sh`. Call it to get a second opinion on judgment calls. Keeps the heavy-reasoning cost small, the executor fast.
 
 **Invocation:**
 ```bash
-scripts/advisor.sh "<question>" [--context <file>]
+.autoagent/scripts/advisor.sh "<question>" [--context <file>]
 ```
 Returns ≤100 words, enumerated steps. Exit 0 = response, exit 1 = empty (advisor unreachable — proceed without).
 
@@ -47,7 +47,7 @@ Returns ≤100 words, enumerated steps. Exit 0 = response, exit 1 = empty (advis
 
 **Pattern:**
 ```bash
-scripts/advisor.sh "Task #N adds /api/treatments — should the POST validate farm_id ownership in the route or the service layer? PROJECT.md says thin routes."
+.autoagent/scripts/advisor.sh "Task #N adds /api/treatments — should the POST validate farm_id ownership in the route or the service layer? PROJECT.md says thin routes."
 ```
 Expected: 3-5 numbered steps. Weigh advice against your reading. Disagree if you have evidence. Log disagreement in `current_task.md` with reasoning.
 
@@ -59,7 +59,7 @@ When advisor is not enough — strategic/architectural fork, conflicting evidenc
 
 **Invocation:**
 ```bash
-scripts/council.sh --question "<q>" --task <TASK_ID> [--context <file>]
+.autoagent/scripts/council.sh --question "<q>" --task <TASK_ID> [--context <file>]
 ```
 
 **Flow:**
