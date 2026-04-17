@@ -127,6 +127,29 @@ def build_prompt(session_type: str) -> str:
     return base + memory
 
 # ── Run one session ────────────────────────────────────────────
+def build_system_prompt() -> str:
+    """Assemble stable bootstrap content for --append-system-prompt. Cacheable
+    across sessions within the Anthropic 5-min TTL (see Anthropic prompt caching).
+    Keep dynamic per-session state (session num, memory tails, session type) in
+    the user boot_prompt so this payload hashes identically across runs.
+    """
+    parts: list[str] = []
+    for label, path in (
+        ("PROMPT", PROMPT_FILE),
+        ("PROJECT", PROJECT_FILE),
+        ("NORTH_STAR", AGENT_DIR / "NORTH_STAR.md"),
+        ("SKILLS_INDEX", SKILLS_DIR / "INDEX.md"),
+        ("AGENT_PATTERNS", SKILLS_DIR / "agent-patterns.md"),
+    ):
+        if path.exists():
+            try:
+                body = path.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            parts.append(f"\n\n<<{label}>>\n{body}")
+    return "".join(parts).strip()
+
+
 def run_session(session_type: str, session_num: int) -> bool:
     import shutil
     if not (shutil.which(CLAUDE) or os.path.exists(CLAUDE)):
@@ -153,13 +176,18 @@ def run_session(session_type: str, session_num: int) -> bool:
     session_max_seconds = cfg.get("session_max_seconds", 1800)
     try:
         # stream-json streams each event live so user sees progress in real time
+        system_prompt = build_system_prompt()
+        cli_args = [CLAUDE, "-p", boot_prompt,
+                    "--output-format", "stream-json",
+                    "--verbose",
+                    "--dangerously-skip-permissions",
+                    "--model", cfg.get("model", "claude-opus-4-7"),
+                    "--max-turns", str(cfg.get("session_max_turns", 50)),
+                    "--exclude-dynamic-system-prompt-sections"]
+        if system_prompt:
+            cli_args.extend(["--append-system-prompt", system_prompt])
         proc = subprocess.Popen(
-            [CLAUDE, "-p", boot_prompt,
-             "--output-format", "stream-json",
-             "--verbose",
-             "--dangerously-skip-permissions",
-             "--model", cfg.get("model", "claude-opus-4-7"),
-             "--max-turns", str(cfg.get("session_max_turns", 50))],
+            cli_args,
             cwd=str(ROOT),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
