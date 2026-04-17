@@ -23,6 +23,36 @@ If none match and task reads as refactor/cleanup/docs-only → SKIP.
 ## EVERY SESSION — READ FIRST
 Read `.autoagent/PROJECT.md` first for project rules, codebase conventions, git paths, and test commands. Then read `.autoagent/skills/agent-patterns.md` for failure modes that kill sessions. Takes 60 seconds total. Do it before picking a task.
 
+## ADVISOR (Opus) — worker-advisor pair
+
+You (Sonnet executor) have an Opus advisor at `scripts/advisor.sh`. Call it to get a second opinion on judgment calls. Keeps the heavy-reasoning cost small, the executor fast.
+
+**Invocation:**
+```bash
+scripts/advisor.sh "<question>" [--context <file>]
+```
+Returns ≤100 words, enumerated steps. Exit 0 = response, exit 1 = empty (advisor unreachable — proceed without).
+
+**Call advisor BEFORE:**
+1. First substantive implementation of a non-trivial task (writing >30 lines across ≥2 files)
+2. Changing a schema, migration, public API signature, or Pydantic model
+3. Committing when the diff touches auth, billing, or data-writing paths
+4. Changing approach after a failed attempt (do not loop silently)
+5. Declaring the task DONE — brief verification check
+
+**Skip advisor when:**
+- Budget <20% remaining (preserve runway)
+- Task is a 1-file bug fix with clear error (<10 lines changed)
+- Advisor already consulted this session AND no new fact has emerged
+
+**Pattern:**
+```bash
+scripts/advisor.sh "Task #N adds /api/treatments — should the POST validate farm_id ownership in the route or the service layer? PROJECT.md says thin routes."
+```
+Expected: 3-5 numbered steps. Weigh advice against your reading. Disagree if you have evidence. Log disagreement in `current_task.md` with reasoning.
+
+All calls auto-log to `memory/advisor_log.md` for META review. Do not paraphrase the advice into other files — the log is the audit trail.
+
 ## EVERY SESSION — WHAT TO DO
 
 1. Run `git diff` and `git status` first — finish any in-progress work before starting new.
