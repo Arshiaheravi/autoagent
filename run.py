@@ -86,10 +86,60 @@ def log_cost(usd: float):
     BUDGET_FILE.write_text(json.dumps(data, indent=2))
 
 # ── Session type ───────────────────────────────────────────────
+SESSIONS_FILE = AGENT_DIR / "sessions.json"
+
+
+def _session_is_noop(entry: dict) -> bool:
+    """A session is a 'no-op' if it produced no work (no files) OR tests failed."""
+    if not entry.get("files"):
+        return True
+    tests = entry.get("tests") or {}
+    if tests.get("status") in ("fail", "error"):
+        return True
+    return False
+
+
+def health_auto_meta(session_num: int) -> bool:
+    """Return True if health heuristics say the NEXT session should be META.
+
+    Triggers:
+      - 3 consecutive no-op sessions in the most recent history.
+      - No-op rate >20% (≥4 of 15) in the last 15 sessions.
+
+    Returns False when sessions.json missing, unreadable, or history too short.
+    """
+    if not SESSIONS_FILE.exists():
+        return False
+    try:
+        data = json.loads(SESSIONS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    if not isinstance(data, list) or len(data) < 3:
+        return False
+
+    last_3 = data[-3:]
+    if all(_session_is_noop(s) for s in last_3):
+        return True
+
+    last_15 = data[-15:]
+    if len(last_15) >= 15:
+        noops = sum(1 for s in last_15 if _session_is_noop(s))
+        if noops / 15 > 0.20:
+            return True
+
+    return False
+
+
 def get_session_type(session_num: int) -> str:
+    # Scheduled cadence: DEEP>BRAIN>META>WORK.
     if session_num % 20 == 0: return "deep"
     if session_num % 10 == 0: return "brain"
     if session_num % 5  == 0: return "meta"
+    # Health-triggered META override: when recent sessions are regressing,
+    # jump to META next cycle instead of another WORK.
+    if health_auto_meta(session_num):
+        print(f"  [AutoAgent] Health trigger: auto-META (recent sessions unhealthy)")
+        return "meta"
     return "work"
 
 # ── Build prompt ───────────────────────────────────────────────
