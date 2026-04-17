@@ -25,9 +25,10 @@ Stale-claim pruning protocol (DEEP/META sessions):
 10. **Phantom-task-number ban**: Before claiming a task, the WORK session MUST verify the task number exists as a `### NNN.` heading in `backlog.md`. A claim against a task number not present in backlog.md is invalid and may be PRUNED on sight by any META/DEEP session, regardless of age (hold-off rule 4 waived). Sessions inventing their own task numbers bypass META's replenishment flow and create permanent stale claims that block real backlog tasks. (Source: META #380 — sessions #373 #211 and #378 #212 both claimed task numbers that META had never added; both blocked the only real autonomous tasks #207 and #210 from running.)
 
 ## Current claims
-SESSION #425 | TASK #235 | started 2026-04-16T11:04 | files: frontend/benchmark-regional.html, frontend/benchmark-regional.js, src/cultivos/app.py, tests/test_benchmark_regional_page.py
+
 
 ## Pruned
+- 2026-04-17 SESSION #429 self-pruned: "SESSION #429 | TASK #241 | started 2026-04-17T16:21" — reason: committed (b9649ab ghost-backfilled from crashed #428, pushed by #429). Also replaced stale prior "SESSION #428" claim (>22h old, crashed mid-session after committing b9649ab without push/log).
 - 2026-04-12 SESSION #363 pruned: "SESSION #362 | TASK #204" — reason: committed (35c8dd1, ghost commit by prior crashed session; backfilled by #363).
 - 2026-04-12 SESSION #368 pruned: "SESSION #366 | TASK #208" — reason: crashed (orphan files untracked; adopted and shipped as commit 88f4fde).
 - 2026-04-12 SESSION #369 pruned: prior "SESSION #369 | TASK #206 | started 2026-04-12T00:00" — reason: crashed (12h old, zero files written, no orphans). Re-claimed by this #369.

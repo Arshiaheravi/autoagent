@@ -211,12 +211,7 @@ All 4 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #235 completed (session #425): Frontend page /benchmark-regional. 10 tests, commit f87d2d9.
 
-### 236. Frontend /ranking-miembros for cooperative member ranking (#160)
-- NEW: frontend/ranking-miembros.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/cooperatives/{coop_id}/member-ranking
-- Display: cooperative selector → ranked farm cards (1st/2nd/3rd highlighted) showing composite_score, health_avg, regen_score, alert_response_rate per farm. Top 3 get medal badges. Spanish labels.
-- Tests: 10 (route 200, Spanish labels, coop selector, farm card container, composite_score display, medal badges for top 3, calls /member-ranking, empty-coop branch, JS file served, title)
-- WHY: FODECIJAL cooperative engagement — leaderboard drives healthy competition among member farms. Grant reviewers see cooperative-level adoption dynamics.
+- #236 completed (session #427): Frontend page /ranking-miembros. 10 tests, commit e231903.
 
 ---
 
@@ -232,12 +227,7 @@ All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #240 completed (session #424): Frontend page /alineacion-tek. 10 tests, commit 9680b33.
 
-### 241. Frontend /alertas-clima for field weather alert history (#209)
-- NEW: frontend/alertas-clima.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/weather-alert-history?days=90
-- Display: farm+field cascade + days slider (30/60/90/180/365) → total_alerts KPI + most_frequent_type badge + trend pill (rising/falling/stable) → Chart.js bar chart of alerts per type (helada/sequia/lluvia/viento/calor) with severity color (red=critica, amber=moderada). Spanish labels.
-- Tests: 10 (route 200, Spanish labels, farm+field cascade, days selector, total_alerts KPI, trend pill, alert type chart canvas, calls /weather-alert-history, empty-data branch, JS file served)
-- WHY: FODECIJAL climate resilience evidence — "this field faced X weather events in the last Y days" with trend analysis. Proves monitoring depth.
+- #241 completed (session #429, commit b9649ab ghost-backfilled from crashed #428): Frontend /alertas-clima — field weather alert history, 10 tests green, full suite 3627.
 
 ### 242. Frontend /calendario-campo for field crop calendar (#198)
 - NEW: frontend/calendario-campo.html + .js + FileResponse route in src/cultivos/app.py

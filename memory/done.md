@@ -1,5 +1,8 @@
 # Done
 
+## 2026-04-17
+- **[SESSION #429] #241 /alertas-clima frontend page** — Field weather alert history with days selector (30/60/90/180/365), total_alerts KPI, most-frequent-type badge, rising/falling/stable trend pill, Chart.js bar chart colored by severity (critica=red, moderada=amber). Ghost-commit backfill — all artifacts shipped in b9649ab (audit remediation batch #2) by crashed #428, verified+pushed by #429. 10 tests, full suite 3627.
+
 ## 2026-04-16
 - **[SESSION #425] #235 /benchmark-regional frontend page** — Farm regional benchmark with percentile rank big number, own vs regional health bars, better_than_pct badge. Router-disjoint FileResponse. 10 tests. Commit f87d2d9.
 - **[SESSION #424] #240 /alineacion-tek frontend page** — Field TEK sensor alignment with score ring, month selector, practice cards (Confirmado/Sin datos sensor_support), evidence_es text. Router-disjoint FileResponse. 10 tests. Commit 9680b33.

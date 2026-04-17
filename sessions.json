@@ -6451,5 +6451,16 @@
     "tests": {"before": 3489, "after": 3499, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured"},
     "notes": ""
+  },
+  {
+    "session": 429,
+    "date": "2026-04-17",
+    "time": "16:22",
+    "type": "work",
+    "summary": "Verified and shipped the field weather alert history page so farmers can see what weather events hit each field over the last 30-365 days with severity-colored charts",
+    "files": ["frontend/alertas-clima.html", "frontend/alertas-clima.js", "tests/test_alertas_clima_page.py"],
+    "tests": {"before": 3627, "after": 3627, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Orphan adoption — 10 isolated TestClient tests cover route+html+js; no source changes"},
+    "notes": "Ghost-commit backfill from crashed #428; all artifacts shipped in b9649ab, pushed by #429"
   }
 ]

@@ -1,5 +1,19 @@
 # Activity Log
 
+## 2026-04-17T16:22 — SESSION #429 — WORK (ghost-commit backfill + orphan verification)
+DONE: #241 Frontend /alertas-clima — field weather alert history. Ghost-commit situation: route + html + js + test file all ALREADY committed in b9649ab (agent: audit remediation batch #2) by crashed #428; never pushed, never logged. Session adopted, verified isolated pytest (10/10 GREEN), verified full suite non-regression (3627 passed, 0 failed), pushed 3 pending commits (fe63311 CI, b9649ab audit batch #2 incl. #241, e04524b Sentry hook commit).
+IMPACT: FODECIJAL climate resilience evidence — field weather alert history visible on /alertas-clima with total_alerts KPI, most-frequent-type badge, rising/falling/stable trend pill, Chart.js bar chart colored by severity. 10 tests green.
+FILES: frontend/alertas-clima.html, frontend/alertas-clima.js, tests/test_alertas_clima_page.py (all inside b9649ab)
+COMMIT: b9649ab (ghost-backfilled from #428)
+NOTE: Orphan adoption path — no re-implementation, verified prior work via isolated tests then full suite. Also pushed 2 unrelated agent-prefix commits already in tree (fe63311 audit batch #1 + e04524b Sentry — e04524b created by PostToolUse hook auto-committing pre-existing unstaged M files when `git add` ran). ONE TASK SESSION (only #241 claimed; other commits are ghost passthroughs).
+
+## 2026-04-16T13:14 — SESSION #427 — WORK
+DONE: #236 Frontend /ranking-miembros for cooperative member ranking (#160). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Coop selector → ranked farm cards with gold/silver/bronze borders for top 3 → composite_score big number + Puntaje label → per-farm stats: health_avg, regen_score, alert_response_rate. Medal emoji badges for ranks 1-3. Spanish labels. Consumes existing GET /api/cooperatives/{coop_id}/member-ranking.
+IMPACT: FODECIJAL cooperative engagement — leaderboard drives healthy competition among member farms. Grant reviewers see cooperative-level adoption dynamics.
+FILES: frontend/ranking-miembros.html, frontend/ranking-miembros.js, src/cultivos/app.py, tests/test_ranking_miembros_page.py
+COMMIT: e231903
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
 ## 2026-04-16T12:55 — SESSION #426 — META
 IMPROVED:
   (1) **backlog.md** — replenished with 8 router-disjoint frontend tasks (#246-#253): /observaciones-campo, /completitud-cooperativa, /reporte-anual-coop, /impacto-tratamiento, /adopcion-regenerativa, /carbono-cooperativa, /precision-rendimiento, /microclima. All FileResponse routes in app.py consuming existing unsurfaced backend endpoints. Backlog goes from ~5 to ~13 autonomous tasks. Marked #235 completed.

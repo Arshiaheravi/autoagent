@@ -274,6 +274,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-16 | 3587 | /resiliencia frontend (#234, session #423) |
 | 2026-04-16 | 3597 | /alineacion-tek frontend (#240, session #424) |
 | 2026-04-16 | 3607 | /benchmark-regional frontend (#235, session #425) |
+| 2026-04-17 | 3627 | /alertas-clima frontend (#241, session #429 ghost backfill of #428) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -284,6 +285,13 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 - ACCOMPLISHED: #235 /benchmark-regional frontend page. Farm selector, percentile big number with color ring, better_than_pct badge, own vs regional health bars. 10 tests RED→GREEN. Commit f87d2d9.
 - FAILED: Nothing.
 - RULE: [2026-04-16] Farm-only selector pages (no field cascade) are simpler variant — same pattern minus field select + field change listener. No new rules needed.
+
+### Session #429 Reflexion — 2026-04-17
+- ACCOMPLISHED: #241 /alertas-clima ghost-commit backfill. Claim sat stale 22h (crashed #428). Git investigation revealed all 3 "orphan" files had actually been committed in b9649ab (audit remediation batch #2) but never pushed and never logged. Session path: isolated pytest 10/10 GREEN, push 3 pending commits (fe63311, b9649ab incl. #241, e04524b Sentry hook), full suite 3627 passed 0 failed.
+- FAILED: Initial orphan assumption wrong — `git status --short` did not show html/js/test as `??`, only Sentry-modified files. Should have checked `git ls-files` before assuming untracked. Cost: ~2 extra tool calls before discovering files were already tracked.
+- OPTIMIZATION: For ghost-commit situations where backlog task still lists in current_task.md but route + files exist in HEAD: run `git log --oneline -S <feature_keyword>` FIRST to find the committing commit, then verify if it's been pushed and logged. 3-call backfill instead of 5-call orphan adoption path.
+- RULE: [2026-04-17] When current_task.md has unchecked steps and `git status` shows no matching untracked files, the orphan may be a PUSHED-OR-PENDING ghost-commit (files tracked but commit unpushed/unlogged). Run `git log --oneline -S <keyword>` to locate the ghost commit, check `git log origin/<branch>..HEAD` for unpushed status, verify logs. Backfill is ~2 calls cheaper than orphan-adoption re-stage-commit path because the commit already exists.
+- RULE: [2026-04-17] PostToolUse hook auto-commits unstaged `M` files when `git add` runs, bundling unrelated WIP into a hook-authored commit. Before staging anything, check `git status` for unrelated ` M` files — if present, commit or stash them explicitly yourself before `git add` on your scope, so the hook doesn't attribute the unrelated changes to your task. (Evidence: session #429 running `git add frontend/alertas-clima.*` triggered hook auto-commit of Sentry `M` files into e04524b, which was correct in content but a timing surprise.)
 
 ### Session #424 Reflexion — 2026-04-16
 - ACCOMPLISHED: #240 /alineacion-tek frontend page. Farm+field cascade + month selector, score ring with color border, practice cards with sensor_support pill + evidence_es. 10 tests RED→GREEN. Commit 9680b33.
