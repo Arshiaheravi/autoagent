@@ -44,6 +44,19 @@ Tool results older than 15 turns are the first eviction candidates. If re-reques
 ## Compression paradox (arxiv 2604.07502 — *Beyond Human-Readable*)
 Compression is REDUCTION by EVICTION, not ABBREVIATION. Dropping old tool outputs entirely is cheap; rewriting them into terse/abbreviated codes is NOT — the model spends reasoning tokens decoding the abbreviations on every subsequent turn. Measured effect: 17.1% input-token reduction via log compression → **67.2% net session cost increase** because session-to-file ratio grew from 2.3× to 4.7×. Rule: when compacting, DELETE old content and pin a 1-2 line checkpoint to current_task.md. Never paraphrase a tool output into a shorter-but-obscure form. Input-token count is the wrong metric — total session cost is the right metric. (MCE crossover: sawtooth compression + this rule → compaction = eviction + pinned checkpoint, never inline rewriting.)
 
+## KNOWLEDGE SEARCH — prefer FTS over tail-read
+
+`knowledge.md` is the source of truth, but tailing its last 1500 chars at session start only surfaces the most recent rules. For looking up prior experience on a specific topic (e.g. "pydantic", "orphan adoption", "ORM seed"), use the SQLite FTS5 index:
+
+```bash
+scripts/knowledge.sh search "<topic>" [N]     # top N matches, default 5
+scripts/knowledge.sh recent [N]               # most recent N rules
+scripts/knowledge.sh add "<rule text>" [source]   # append to both md + db
+scripts/knowledge.sh rebuild                  # reindex from knowledge.md
+```
+
+The DB rebuilds automatically on first use and whenever `knowledge.md` mtime > `knowledge.db` mtime, so manual rebuild is rarely needed. When admitting a new RULE (see below), `scripts/knowledge.sh add` writes to both stores atomically — do not write to only one.
+
 ## RULE ADMISSION (knowledge.md gate)
 
 Rule admitted if ≥3 true:

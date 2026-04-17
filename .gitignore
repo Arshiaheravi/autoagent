@@ -20,6 +20,7 @@ memory/north_star.md
 memory/project_root.md
 memory/advisor_log.md
 memory/benched/
+memory/knowledge.db
 
 # ── Session data (project-specific runtime state) ──────────────
 sessions.json
