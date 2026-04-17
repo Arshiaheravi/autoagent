@@ -409,7 +409,16 @@ def _aggregate_rankings(rankings: list[dict], labels: list[str],
 
 def _stage3_synthesize(question: str, stage1_results: list[dict],
                        stage2: dict, chairman_prompt: str | None = None) -> str:
-    """Chairman synthesizes the final answer."""
+    """Chairman synthesizes the final answer.
+
+    Routing:
+      1. If ANTHROPIC_API_KEY is set and `advisor` import succeeds, run the
+         Sonnet-executor / Opus-advisor pattern via `engine/advisor.py`.
+         Cheaper deliberation — executor does the writing, advisor is
+         consulted at decision points only.
+      2. Otherwise fall back to the legacy `_call_with_fallback` chain
+         (claude CLI → OpenAI → Gemini → DeepSeek).
+    """
     responses_block = "\n\n".join(
         f"--- {r['name']} ---\n{r['response']}"
         for r in stage1_results
@@ -421,16 +430,27 @@ def _stage3_synthesize(question: str, stage1_results: list[dict],
         for i, a in enumerate(agg)
     )
 
-    prompt = (
-        f"{chairman_prompt or CHAIRMAN_PROMPT}\n\n"
+    system_prompt = chairman_prompt or CHAIRMAN_PROMPT
+    task = (
         f"Question: {question}\n\n"
         f"Council responses:\n{responses_block}\n\n"
         f"Peer ranking (best to worst): {ranking_summary}\n\n"
         f"Synthesize the council's best thinking into a decisive recommendation."
     )
 
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        try:
+            from advisor import advise
+            out = advise(system_prompt=system_prompt, task=task)
+            if out:
+                return out
+        except Exception as e:
+            logger.warning("Chairman advisor path failed, falling back: %s", e)
+
+    # Legacy fallback — keeps the feature alive on Max plan (no API key)
+    legacy_prompt = f"{system_prompt}\n\n{task}"
     return _call_with_fallback(
-        prompt,
+        legacy_prompt,
         backends=("claude", "openai", "gemini", "deepseek"),
         timeout=180,
     )

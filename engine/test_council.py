@@ -192,6 +192,66 @@ def test_convene_council_happy_path_extracts_confidence():
     assert result["synthesis"] == synthesis
 
 
+def test_convene_council_uses_advisor_path_when_api_key_set(monkeypatch):
+    """Chairman synthesis routes through engine/advisor.py when ANTHROPIC_API_KEY is present."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+
+    stage1 = [
+        {"persona": "a", "name": "A", "response": "x"},
+        {"persona": "b", "name": "B", "response": "y"},
+    ]
+    stage2 = {"rankings": [], "aggregate": [{"label": "A", "name": "A", "avg_position": 1, "positions": [1]}]}
+
+    # Patch the advisor.advise import council makes lazily
+    import advisor as _advisor_mod
+    with patch.object(_advisor_mod, "advise", return_value="advisor-path synthesis. Confidence: HIGH") as mock_advise:
+        with patch.object(council, "_stage1_collect", return_value=stage1), \
+             patch.object(council, "_stage2_rank", return_value=stage2):
+            result = council.convene_council("q")
+    assert mock_advise.called
+    assert result["synthesis"] == "advisor-path synthesis. Confidence: HIGH"
+    assert result["confidence"] == "HIGH"
+
+
+def test_convene_council_falls_back_when_advisor_returns_empty(monkeypatch):
+    """If advisor.advise returns '', legacy _call_with_fallback takes over."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+
+    stage1 = [
+        {"persona": "a", "name": "A", "response": "x"},
+        {"persona": "b", "name": "B", "response": "y"},
+    ]
+    stage2 = {"rankings": [], "aggregate": [{"label": "A", "name": "A", "avg_position": 1, "positions": [1]}]}
+
+    import advisor as _advisor_mod
+    with patch.object(_advisor_mod, "advise", return_value=""), \
+         patch.object(council, "_call_with_fallback", return_value="legacy synthesis. MEDIUM"):
+        with patch.object(council, "_stage1_collect", return_value=stage1), \
+             patch.object(council, "_stage2_rank", return_value=stage2):
+            result = council.convene_council("q")
+    assert result["synthesis"] == "legacy synthesis. MEDIUM"
+
+
+def test_convene_council_skips_advisor_without_api_key(monkeypatch):
+    """No ANTHROPIC_API_KEY → legacy chain runs directly, advisor never called."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+    stage1 = [
+        {"persona": "a", "name": "A", "response": "x"},
+        {"persona": "b", "name": "B", "response": "y"},
+    ]
+    stage2 = {"rankings": [], "aggregate": [{"label": "A", "name": "A", "avg_position": 1, "positions": [1]}]}
+
+    import advisor as _advisor_mod
+    with patch.object(_advisor_mod, "advise") as mock_advise, \
+         patch.object(council, "_call_with_fallback", return_value="legacy-only. LOW"):
+        with patch.object(council, "_stage1_collect", return_value=stage1), \
+             patch.object(council, "_stage2_rank", return_value=stage2):
+            result = council.convene_council("q")
+    assert not mock_advise.called
+    assert result["synthesis"] == "legacy-only. LOW"
+
+
 def test_convene_council_defaults_confidence_medium_when_missing():
     stage1 = [
         {"persona": "a", "name": "A", "response": "x"},

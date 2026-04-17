@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
 """Agency Communication System — Telegram bridge to human-in-the-loop.
 
-Agents can:
-  - notify(msg)        → send status update to Seb
-  - ask(question)      → send question, wait for reply (with timeout)
-  - escalate(issue)    → urgent alert that needs human decision
-  - share_insight(msg)  → ideas/observations from agents (round table)
-
-Seb can:
-  - Reply to any message → response routed back to waiting agent
-  - Send /status         → get agency status across all projects
-  - Send /backlog        → see current backlogs
-  - Send /pause          → pause autonomous sessions
-  - Send /resume         → resume autonomous sessions
+Agents: notify / ask / escalate / share_insight.
+Human: reply to any message, /status /backlog /pause /resume.
 """
 import json
 import logging
@@ -287,25 +277,18 @@ def _poll_for_reply():
 from comms_handlers import _handle_command, start_listener, _background_listener  # noqa: F401
 
 
-# ── Quick test ────────────────────────────────────────────────────
-
+# ── Quick test CLI ────────────────────────────────────────────────
+# Usage: python3 comms.py test   — send notify + session_complete
+#        python3 comms.py listen — run the Telegram listener
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) > 1 and sys.argv[1] == "test":
-        print("Sending test message...")
-        ok = notify("Agency communication test — all systems operational.", project="AutoAgent")
-        print(f"Sent: {ok}")
-
-        print("Sending session complete notification...")
-        session_complete("cultivOS", 200, "WORK", True, agent="agronomist",
-                         summary="Built irrigation scheduling page with farm/field selectors")
-        print("Done.")
-    elif len(sys.argv) > 1 and sys.argv[1] == "listen":
-        print("Starting Telegram listener (Ctrl-C to stop)...")
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "test":
+        print("Sent:", notify("Agency comms test — all systems operational.", project="AutoAgent"))
+        session_complete("cultivOS", 200, "WORK", True, agent="agronomist", summary="Quick test")
+    elif cmd == "listen":
         _send("🤖 Agency listener started. Send /help for commands.")
         start_listener()
         try:
-            while True:
-                time.sleep(1)
-        except KeyboardInterrupt:
-            print("Stopped.")
+            while True: time.sleep(1)
+        except KeyboardInterrupt: pass
