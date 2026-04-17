@@ -14,10 +14,12 @@ What it does:
   - You never need to manually fix bugs — it fixes itself
 """
 import io
+import json
 import os
 import subprocess
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 # Force UTF-8 on Windows
@@ -30,7 +32,59 @@ AGENT_DIR  = Path(__file__).resolve().parent
 RUN_PY     = AGENT_DIR / "run.py"
 HEAL_LOG   = AGENT_DIR / "self_heal_log.md"
 LOCK_FILE  = AGENT_DIR / ".autoagent.lock"
+CONFIG_FILE = AGENT_DIR / "config.json"
+HEALER_WEEKLY_FILE = AGENT_DIR / "healer_weekly.json"
 MAX_RETRIES = 2   # max auto-fix attempts before giving up (halved post 2026-04-16 audit)
+
+
+def _load_cfg() -> dict:
+    if CONFIG_FILE.exists():
+        try:
+            return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+def _iso_week_key() -> str:
+    y, w, _ = date.today().isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def _healer_budget() -> tuple[float, float, float]:
+    """Return (weekly_spent, weekly_cap, per_attempt_estimate) — in USD."""
+    cfg = _load_cfg()
+    cap = float(cfg.get("healer_weekly_usd", 75.0))
+    est = float(cfg.get("healer_attempt_estimate_usd", 1.50))
+    spent = 0.0
+    if HEALER_WEEKLY_FILE.exists():
+        try:
+            data = json.loads(HEALER_WEEKLY_FILE.read_text(encoding="utf-8"))
+            spent = float(data.get(_iso_week_key(), 0.0))
+        except Exception:
+            pass
+    return spent, cap, est
+
+
+def _healer_budget_ok() -> tuple[bool, str]:
+    spent, cap, est = _healer_budget()
+    if spent + est > cap:
+        return False, f"healer weekly budget ${spent:.2f} + ${est:.2f} est > ${cap:.2f} cap"
+    return True, f"healer weekly spent ${spent:.2f} / ${cap:.2f}"
+
+
+def _healer_log_attempt():
+    """Record an estimated-cost heal attempt against the current ISO week."""
+    _, _, est = _healer_budget()
+    data = {}
+    if HEALER_WEEKLY_FILE.exists():
+        try:
+            data = json.loads(HEALER_WEEKLY_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    key = _iso_week_key()
+    data[key] = round(float(data.get(key, 0.0)) + est, 2)
+    HEALER_WEEKLY_FILE.write_text(json.dumps(data, indent=2))
 
 
 def _pid_alive(pid: int) -> bool:
@@ -90,6 +144,13 @@ def _ask_claude_to_fix(error_output: str, attempt: int):
     if not _claude_available():
         print("  [Launcher] Claude CLI not found — cannot auto-fix.")
         return False
+
+    ok, status = _healer_budget_ok()
+    if not ok:
+        print(f"  [Launcher] {status} — skipping heal. Raise healer_weekly_usd in config.json to continue.")
+        return False
+    print(f"  [Launcher] {status}")
+    _healer_log_attempt()
 
     heal_prompt = f"""You are fixing a bug in an autonomous AI agent file: run.py
 

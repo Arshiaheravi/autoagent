@@ -3,6 +3,8 @@
 
   "model":             "claude-opus-4-6",
   "daily_limit_usd":   15.0,
+  "healer_weekly_usd":   75.0,
+  "healer_attempt_estimate_usd": 1.50,
   "interval_hours":    2,
   "session_max_turns": 50,
 
