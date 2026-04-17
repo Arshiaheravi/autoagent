@@ -207,3 +207,11 @@ NOTE: Orphan adoption. All 4 files present from prior crashed session (HTML+JS u
 
 > **Archive note**: Sessions #242-#385 archived on 2026-04-14 by META #408. Sessions #242-#385 covered: 70+ features and frontend pages, cooperative-level aggregates (#144, #184, #195-#202, #205, #208), FODECIJAL evidence pack (#208), orphan adoption protocol hardening, TEK alignment (#172), WAL marker introduction, router-disjoint replenishment, 4-no-op cascade fix (META #380/#382), BUG-A1 ancestral 500 fix, and 50+ frontend visualization pages. Test count: 2330 → 3340. Prior archive: Sessions #0-241 archived 2026-04-09 (cultivOS zero to 2330 tests, 100+ API endpoints, 35+ frontend pages). All records preserved in done.md and sessions.json.
 IMPACT: FODECIJAL grant PDF now shows collective cooperative impact ("entire cooperative is improving" narrative grant reviewers need). 5 new tests (4 PDF + 1 endpoint w/ Cooperative+Farm seed). Backward compatible — `cooperative_stats` defaults to None.
+
+## 2026-04-17T16:37 — SESSION #430 — WORK
+DONE: #242 Frontend /calendario-campo for field crop calendar (#198). Standalone FileResponse route in src/cultivos/app.py (router-disjoint). Farm+field cascade + year picker → 12-month grid with heat-color intensity by event count + busiest_month highlight border + click-to-expand per-month breakdown (health/treatments/observations/TEK practices) + total_events KPI + busiest_month name KPI. Spanish month names. Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=.
+IMPACT: FODECIJAL temporal narrative — "this is what happened on this field all year" in a calendar heatmap view. Visual proof of continuous monitoring per field.
+FILES: frontend/calendario-campo.html, frontend/calendario-campo.js, src/cultivos/app.py, tests/test_calendario_campo_page.py
+TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
+COMMIT: 23ecfce
+NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.

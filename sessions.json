@@ -6462,5 +6462,16 @@
     "tests": {"before": 3627, "after": 3627, "status": "pass"},
     "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Orphan adoption — 10 isolated TestClient tests cover route+html+js; no source changes"},
     "notes": "Ghost-commit backfill from crashed #428; all artifacts shipped in b9649ab, pushed by #429"
+  },
+  {
+    "session": 430,
+    "date": "2026-04-17",
+    "time": "16:37",
+    "type": "work",
+    "summary": "Added a year-by-year crop calendar page so farmers can see at a glance which months had the most activity on a field — health checks, treatments, observations, and traditional practices in a 12-month heatmap with click-to-expand breakdowns",
+    "files": ["frontend/calendario-campo.html", "frontend/calendario-campo.js", "src/cultivos/app.py", "tests/test_calendario_campo_page.py"],
+    "tests": {"before": 3627, "after": 3637, "status": "pass"},
+    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured; 10 isolated TestClient tests cover route+html+js"},
+    "notes": "TDD; consumes existing /api/farms/{farm_id}/fields/{field_id}/calendar; router-disjoint FileResponse"
   }
 ]

@@ -275,6 +275,7 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 | 2026-04-16 | 3597 | /alineacion-tek frontend (#240, session #424) |
 | 2026-04-16 | 3607 | /benchmark-regional frontend (#235, session #425) |
 | 2026-04-17 | 3627 | /alertas-clima frontend (#241, session #429 ghost backfill of #428) |
+| 2026-04-17 | 3637 | /calendario-campo frontend (#242, session #430) |
 
 ## Competitive Intelligence — FODECIJAL Positioning
 
@@ -285,6 +286,12 @@ SKILL: add-mission-plan — pure function (boundary coords in, MissionPlan Typed
 - ACCOMPLISHED: #235 /benchmark-regional frontend page. Farm selector, percentile big number with color ring, better_than_pct badge, own vs regional health bars. 10 tests RED→GREEN. Commit f87d2d9.
 - FAILED: Nothing.
 - RULE: [2026-04-16] Farm-only selector pages (no field cascade) are simpler variant — same pattern minus field select + field change listener. No new rules needed.
+
+### Session #430 Reflexion — 2026-04-17
+- ACCOMPLISHED: #242 /calendario-campo frontend page. Farm+field cascade + year picker, 12-month grid with heat-color buckets keyed by event count (0/1-2/3-5/6-10/>10), busiest_month border highlight, click-cell-to-expand per-month breakdown panel (health/treatments/observations/TEK), total_events + busiest_month name KPIs. Spanish month names array. 10 tests RED→GREEN, openapi_docs 7/7 GREEN. Commit 23ecfce.
+- FAILED: Nothing.
+- RULE: [2026-04-17] Year-picker frontend pages: dynamically populate `<select>` with currentYear and 4 prior years (5-element list) at JS init using `new Date().getFullYear()`; default selected = current year. Reusable for any page that needs an annual scope (calendar, annual report). Dovetails with existing month-picker pattern (#240) — same DOM idiom, different scale.
+- RULE: [2026-04-17] Calendar/heatmap grid frontends: small `heatClass(count)` function with bucket thresholds + CSS classes (.heat-0..heat-4) is simpler than computing `rgba()` values inline. Buckets give designer control + survives theme changes. Same shape reusable for sensor-freshness color grids.
 
 ### Session #429 Reflexion — 2026-04-17
 - ACCOMPLISHED: #241 /alertas-clima ghost-commit backfill. Claim sat stale 22h (crashed #428). Git investigation revealed all 3 "orphan" files had actually been committed in b9649ab (audit remediation batch #2) but never pushed and never logged. Session path: isolated pytest 10/10 GREEN, push 3 pending commits (fe63311, b9649ab incl. #241, e04524b Sentry hook), full suite 3627 passed 0 failed.

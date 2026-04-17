@@ -229,12 +229,7 @@ All 8 tasks below are router-disjoint: frontend FileResponse routes in app.py (n
 
 - #241 completed (session #429, commit b9649ab ghost-backfilled from crashed #428): Frontend /alertas-clima — field weather alert history, 10 tests green, full suite 3627.
 
-### 242. Frontend /calendario-campo for field crop calendar (#198)
-- NEW: frontend/calendario-campo.html + .js + FileResponse route in src/cultivos/app.py
-- Consumes existing GET /api/farms/{farm_id}/fields/{field_id}/calendar?year=
-- Display: farm+field cascade + year picker → 12-month grid (Jan-Dec), each cell shows event_count with color intensity (0=white, 1-2=light green, 3-5=medium, >5=dark). Click month → expand to show events by type (health/treatment/observation/tek). busiest_month highlighted. total_events KPI. Spanish month names.
-- Tests: 10 (route 200, Spanish labels, farm+field cascade, year picker, 12 month cells, event count display, busiest month highlight, total events KPI, calls /calendar, JS file served)
-- WHY: FODECIJAL temporal narrative — "this is what happened on this field all year" in a calendar view. Visual proof of continuous monitoring.
+- #242 completed (session #430): Frontend page /calendario-campo for field crop calendar (#198). 10 tests, commit 23ecfce.
 
 ### 243. Frontend /prediccion-cooperativa for cooperative health prediction (#195)
 - NEW: frontend/prediccion-cooperativa.html + .js + FileResponse route in src/cultivos/app.py
