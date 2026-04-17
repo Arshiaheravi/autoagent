@@ -11,10 +11,10 @@ Read this first to find the right skill file before starting any task.
 | Every session — accuracy | `quality-standards.md` | Two-commit TDD proof, behavioral test assertions, META validation, scope declaration |
 | End-to-end product features, UX + architecture decisions, council debate | `elite-product-council.md` | Shared quality bar, implementation sequence, debate protocol, polish checklist |
 | Writing Python backend code | `coding.md` | Evidence-first, minimal change, route/service/model patterns |
-| Debugging a bug or test failure | `debugging.md` | 5-step systematic process: read → reproduce → isolate → fix → verify |
+| Debugging a bug or test failure | `debugging.md` (+ `agent-patterns.md` FM-8 Error Cascade) | 5-step systematic process: read → reproduce → isolate → fix → verify |
 | Security review / input validation | `security.md` | OWASP checklist, SQL injection, secrets, admin auth, user input |
 | Slow route / performance issue | `performance.md` | N+1 queries, async blocking, caching, parallel fetches |
-| Writing tests or fixing test failures | `testing.md` | Test-first spec, patching rules, what "tests pass" means |
+| Writing tests or fixing test failures | `testing.md` (+ `quality-standards.md` for two-commit proof) | Test-first spec, patching rules, what "tests pass" means |
 | Git commits and pushes | `git.md` | Two-repo protocol, commit message format, pre-commit checks |
 | Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
 | Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria, recon-then-action pattern |
