@@ -53,6 +53,42 @@ Expected: 3-5 numbered steps. Weigh advice against your reading. Disagree if you
 
 All calls auto-log to `memory/advisor_log.md` for META review. Do not paraphrase the advice into other files — the log is the audit trail.
 
+## COUNCIL (5-model debate) — for high-stakes decisions only
+
+When advisor is not enough — strategic/architectural fork, conflicting evidence, billing/auth/data-write design where mistake cost is very high — convene the council.
+
+**Invocation:**
+```bash
+scripts/council.sh --question "<q>" --task <TASK_ID> [--context <file>]
+```
+
+**Flow:**
+1. Stage 1: 5 backends (Claude/OpenAI/Gemini/DeepSeek/Grok) each answer
+2. Stage 2: anonymous peer ranking
+3. Stage 3: Chairman synthesis + confidence (HIGH/MEDIUM/LOW)
+4. If confidence < HIGH: debate loop — personas see draft, name remaining disagreements, re-synth. Max 3 rounds.
+5. If still no HIGH: council BENCHES the task. File written to `memory/benched/<ts>_<task>.md` with full debate trace.
+
+**Exit codes:**
+- `0` → converged. Stdout = synthesis. Act on it.
+- `3` → benched. Stdout = `BENCHED:<path>`. Do NOT attempt the task this session. Mark it `[BENCHED — human-in-loop]` in `backlog.md`, log to `activity_log.md`, pick the next task.
+
+**When to use council (not advisor):**
+- Changing data model / schema in a way that affects ≥3 downstream callers
+- Picking between two viable architectures for a new subsystem
+- Security design (auth flow, token lifetime, permission model)
+- Deciding whether to refactor a module used by many callers
+- Advisor returned contradictory guidance across calls this session
+
+**When NOT to use council:**
+- Routine implementation judgment (use advisor)
+- Bug fixes with clear root cause
+- Budget <30% remaining (council is expensive)
+- You've already converged on an approach with your own reading + advisor
+
+**Bench protocol:**
+A benched task is not your problem this session. Stop, log, move on. Seb reviews `memory/benched/` and returns the task to the backlog with guidance once resolved. Do not repeatedly re-convene council on a benched task.
+
 ## EVERY SESSION — WHAT TO DO
 
 1. Run `git diff` and `git status` first — finish any in-progress work before starting new.

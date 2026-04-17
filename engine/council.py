@@ -500,6 +500,90 @@ def convene_council(question: str, context: str = "", chairman_prompt: str | Non
     }
 
 
+def convene_council_with_debate(
+    question: str,
+    context: str = "",
+    max_rounds: int = 3,
+    bench_dir: Optional[Path] = None,
+    task_id: Optional[str] = None,
+) -> dict:
+    """Run convene_council with a debate loop. If confidence is not HIGH after
+    the first synthesis, feed the draft back to personas so they can point out
+    remaining disagreements, then re-rank and re-synthesize. Repeat up to
+    max_rounds. If no HIGH-confidence convergence by the cap, bench the task
+    for human-in-loop resolution.
+
+    Returns the same dict as convene_council plus:
+        - "status": "converged" | "benched"
+        - "rounds": list of per-round {confidence, synthesis}
+        - "bench_path": Path to bench file (only when status == "benched")
+    """
+    rounds: list[dict] = []
+    ctx = context
+    final = convene_council(question, ctx)
+    rounds.append({
+        "round": 1,
+        "confidence": final.get("confidence", "MEDIUM"),
+        "synthesis": final.get("synthesis", ""),
+    })
+
+    for round_num in range(2, max_rounds + 1):
+        if final.get("confidence") == "HIGH":
+            break
+        draft = final.get("synthesis", "")
+        if not draft:
+            break
+        debate_ctx = (
+            f"{context}\n\n"
+            f"--- Draft consensus from round {round_num - 1} "
+            f"(confidence: {final.get('confidence', 'MEDIUM')}) ---\n"
+            f"{draft}\n\n"
+            f"Identify the SPECIFIC points you still disagree with or that remain "
+            f"underspecified. Do not restate agreement. If you agree fully, say 'CONVERGED'."
+        )
+        final = convene_council(question, debate_ctx)
+        rounds.append({
+            "round": round_num,
+            "confidence": final.get("confidence", "MEDIUM"),
+            "synthesis": final.get("synthesis", ""),
+        })
+
+    final["rounds"] = rounds
+    if final.get("confidence") == "HIGH":
+        final["status"] = "converged"
+        return final
+
+    final["status"] = "benched"
+    bench_root = bench_dir or (Path(__file__).resolve().parent.parent / "memory" / "benched")
+    bench_root.mkdir(parents=True, exist_ok=True)
+    tid = task_id or "unknown"
+    ts = __import__("datetime").datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    bench_path = bench_root / f"{ts}_{tid}.md"
+    trace = "\n\n".join(
+        f"### Round {r['round']} — confidence {r['confidence']}\n{r['synthesis']}"
+        for r in rounds
+    )
+    stage1 = final.get("stage1", [])
+    perspectives = "\n\n".join(
+        f"**{r['name']}** ({r.get('backend', '?')}):\n{r['response'][:600]}"
+        for r in stage1
+    )
+    bench_path.write_text(
+        f"# BENCHED — council could not converge\n\n"
+        f"**Task:** {tid}\n"
+        f"**Question:** {question}\n"
+        f"**Rounds attempted:** {len(rounds)} / {max_rounds}\n"
+        f"**Final confidence:** {final.get('confidence', 'MEDIUM')}\n\n"
+        f"## Debate trace\n\n{trace}\n\n"
+        f"## Final perspectives\n\n{perspectives}\n\n"
+        f"## Next step\n\nHuman-in-loop review + deep research required. "
+        f"Once resolved, move this file to `memory/benched/resolved/` with "
+        f"the decision appended.\n"
+    )
+    final["bench_path"] = str(bench_path)
+    return final
+
+
 def council_pick_task(project_name: str, ready_tasks: list[dict],
                       north_star: str = "") -> str | None:
     """Use the council to pick the highest-impact task from ready tasks.
