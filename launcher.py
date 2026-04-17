@@ -29,7 +29,41 @@ ROOT       = Path(__file__).resolve().parent.parent
 AGENT_DIR  = Path(__file__).resolve().parent
 RUN_PY     = AGENT_DIR / "run.py"
 HEAL_LOG   = AGENT_DIR / "self_heal_log.md"
+LOCK_FILE  = AGENT_DIR / ".autoagent.lock"
 MAX_RETRIES = 2   # max auto-fix attempts before giving up (halved post 2026-04-16 audit)
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+        return True
+    except (OSError, ProcessLookupError):
+        return False
+
+
+def _acquire_lock() -> bool:
+    """Create PID lock. Returns False if another instance is active."""
+    if LOCK_FILE.exists():
+        try:
+            existing = int(LOCK_FILE.read_text().strip())
+        except (ValueError, OSError):
+            existing = 0
+        if existing and _pid_alive(existing):
+            print(f"  [Launcher] Another autoagent instance is running (PID {existing}). Exiting.")
+            return False
+        print(f"  [Launcher] Stale lock from PID {existing} — overwriting.")
+    LOCK_FILE.write_text(str(os.getpid()))
+    return True
+
+
+def _release_lock():
+    try:
+        if LOCK_FILE.exists():
+            owner = int(LOCK_FILE.read_text().strip() or 0)
+            if owner == os.getpid():
+                LOCK_FILE.unlink()
+    except Exception:
+        pass
 
 def _find_claude() -> str:
     import shutil
@@ -143,6 +177,13 @@ def _syntax_check() -> tuple[bool, str]:
 def run():
     args = sys.argv[1:]  # pass all args through to run.py (e.g. --tasks 2)
     attempt = 0
+
+    read_only = any(a in args for a in ("--status", "--test"))
+    if not read_only:
+        if not _acquire_lock():
+            sys.exit(2)
+    import atexit
+    atexit.register(_release_lock)
 
     while attempt <= MAX_RETRIES:
         # Syntax check before launching
