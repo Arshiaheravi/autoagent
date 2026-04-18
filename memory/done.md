@@ -313,3 +313,4 @@
 
 ## 2026-04-17
 - **[SESSION #430] #242 Frontend /calendario-campo** — field crop calendar with 12-month event grid, click-to-expand per-month breakdown (health/treatments/observations/TEK), busiest month highlight, total events KPI, year picker, farm+field cascade.
+- #C1-orphan (session #431): Field Spanish plain-language resumen at GET /api/farms/{farm_id}/fields/{field_id}/resumen. Composes HealthScore + AlertLog + TreatmentRecord → 3-sentence voice-ready Spanish summary. 7 tests, 3664 total. Commit ba47db5 (orphan GREEN after prior crashed RED b86cb7b).

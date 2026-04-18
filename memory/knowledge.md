@@ -332,3 +332,4 @@ Key unique rules preserved:
 - Seed `problems=method.problems` with explicit None bypasses SQLAlchemy `default=list` → NULL in DB → Pydantic 500. Fix: `field_validator(..., mode="before")` coercing None→[] (#386)
 - regen_score months WITHOUT health data: NO for milestones, YES for trajectory. Shared util must expose BOTH policies (#397)
 - Pure-composition tests: `monkeypatch.setattr` on imported names, not DB fixtures for all N services (#366)
+- RULE: Orphan adoption — when a crashed session left RED + untracked impl files, first check api/__init__.py: if the new module is in the import tuple but missing from `include_router()` list, the crash happened between the two edits. One-line fix ships GREEN. (#431)

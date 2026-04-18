@@ -5,9 +5,23 @@
     "time": "10:48",
     "type": "work",
     "summary": "Added TEK sensor alignment page so grant reviewers see which ancestral practices are confirmed by field sensor data, with a monthly alignment score",
-    "files": ["frontend/alineacion-tek.html", "frontend/alineacion-tek.js", "src/cultivos/app.py", "tests/test_alineacion_tek_page.py"],
-    "tests": {"before": 3587, "after": 3597, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no Playwright"}
+    "files": [
+      "frontend/alineacion-tek.html",
+      "frontend/alineacion-tek.js",
+      "src/cultivos/app.py",
+      "tests/test_alineacion_tek_page.py"
+    ],
+    "tests": {
+      "before": 3587,
+      "after": 3597,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no Playwright"
+    }
   },
   {
     "session": 423,
@@ -15,9 +29,23 @@
     "time": "10:33",
     "type": "work",
     "summary": "Added field crop resilience page so farmers see a 0-100 resilience score with health, soil pH, water stress, and disease risk component bars plus a Spanish grade",
-    "files": ["frontend/resiliencia.html", "frontend/resiliencia.js", "src/cultivos/app.py", "tests/test_resiliencia_page.py"],
-    "tests": {"before": 3577, "after": 3587, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no dev server"}
+    "files": [
+      "frontend/resiliencia.html",
+      "frontend/resiliencia.js",
+      "src/cultivos/app.py",
+      "tests/test_resiliencia_page.py"
+    ],
+    "tests": {
+      "before": 3577,
+      "after": 3587,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no dev server"
+    }
   },
   {
     "session": 421,
@@ -25,19 +53,47 @@
     "time": "10:14",
     "type": "work",
     "summary": "Added farm annual report page so farmers and grant reviewers can see year-over-year performance per field with KPIs and trend indicators",
-    "files": ["frontend/reporte-anual.html", "frontend/reporte-anual.js", "src/cultivos/app.py", "tests/test_reporte_anual_page.py"],
-    "tests": {"before": 3519, "after": 3529, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "FileResponse page, validated by test suite"}
+    "files": [
+      "frontend/reporte-anual.html",
+      "frontend/reporte-anual.js",
+      "src/cultivos/app.py",
+      "tests/test_reporte_anual_page.py"
+    ],
+    "tests": {
+      "before": 3519,
+      "after": 3529,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "FileResponse page, validated by test suite"
+    }
   },
   {
     "session": 420,
     "date": "2026-04-16",
     "time": "10:05",
     "type": "work",
-    "summary": "Added /plan-accion page so farmers see prioritized weekly actions — what to do this week based on stress, treatments, and ancestral TEK practices",
-    "files": ["frontend/plan-accion.html", "frontend/plan-accion.js", "src/cultivos/app.py", "tests/test_plan_accion_page.py"],
-    "tests": {"before": 3509, "after": 3519, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no dev server"}
+    "summary": "Added /plan-accion page so farmers see prioritized weekly actions \u2014 what to do this week based on stress, treatments, and ancestral TEK practices",
+    "files": [
+      "frontend/plan-accion.html",
+      "frontend/plan-accion.js",
+      "src/cultivos/app.py",
+      "tests/test_plan_accion_page.py"
+    ],
+    "tests": {
+      "before": 3509,
+      "after": 3519,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no dev server"
+    }
   },
   {
     "session": 419,
@@ -45,9 +101,23 @@
     "time": "09:56",
     "type": "work",
     "summary": "Added /prediccion-salud page so farmers and grant reviewers can see where a field's health is heading in 30 days, with confidence level and risk warnings",
-    "files": ["frontend/prediccion-salud.html", "frontend/prediccion-salud.js", "src/cultivos/app.py", "tests/test_prediccion_salud_page.py"],
-    "tests": {"before": 3499, "after": 3509, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "no dev server"}
+    "files": [
+      "frontend/prediccion-salud.html",
+      "frontend/prediccion-salud.js",
+      "src/cultivos/app.py",
+      "tests/test_prediccion_salud_page.py"
+    ],
+    "tests": {
+      "before": 3499,
+      "after": 3509,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "no dev server"
+    }
   },
   {
     "session": 414,
@@ -55,29 +125,71 @@
     "time": "12:10",
     "type": "work",
     "summary": "Added sensor freshness page so farmers and grant reviewers can see which field sensors are stale at a glance",
-    "files": ["frontend/frescura-sensores.html", "frontend/frescura-sensores.js", "src/cultivos/app.py", "tests/test_frescura_sensores_page.py"],
-    "tests": {"before": 3479, "after": 3489, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "FileResponse route tested via pytest"}
+    "files": [
+      "frontend/frescura-sensores.html",
+      "frontend/frescura-sensores.js",
+      "src/cultivos/app.py",
+      "tests/test_frescura_sensores_page.py"
+    ],
+    "tests": {
+      "before": 3479,
+      "after": 3489,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "FileResponse route tested via pytest"
+    }
   },
   {
     "session": 407,
     "date": "2026-04-15",
     "time": "01:12",
     "type": "work",
-    "summary": "Added /correlacion-ndvi page so farmers and reviewers can see how well NDVI correlates with field health scores — scatter plot, Pearson r value, and strength interpretation in Spanish",
-    "files": ["frontend/correlacion-ndvi.html", "frontend/correlacion-ndvi.js", "src/cultivos/app.py", "tests/test_correlacion_ndvi_page.py"],
-    "tests": {"before": 3459, "after": 3469, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "No Playwright configured"}
+    "summary": "Added /correlacion-ndvi page so farmers and reviewers can see how well NDVI correlates with field health scores \u2014 scatter plot, Pearson r value, and strength interpretation in Spanish",
+    "files": [
+      "frontend/correlacion-ndvi.html",
+      "frontend/correlacion-ndvi.js",
+      "src/cultivos/app.py",
+      "tests/test_correlacion_ndvi_page.py"
+    ],
+    "tests": {
+      "before": 3459,
+      "after": 3469,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "No Playwright configured"
+    }
   },
   {
     "session": 402,
     "date": "2026-04-12",
     "time": "19:52",
     "type": "work",
-    "summary": "Added NPK + organic-matter trajectory endpoint so farmers and grant reviewers can see the three macronutrient trends over 12 months — the direct justification for any organic fertilizer recommendation.",
-    "files": ["src/cultivos/models/soil_nutrients.py", "src/cultivos/services/intelligence/soil_nutrients.py", "src/cultivos/api/farms.py", "tests/test_soil_nutrients.py"],
-    "tests": {"before": 3419, "after": 3429, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "backend-only task — no UI changes"}
+    "summary": "Added NPK + organic-matter trajectory endpoint so farmers and grant reviewers can see the three macronutrient trends over 12 months \u2014 the direct justification for any organic fertilizer recommendation.",
+    "files": [
+      "src/cultivos/models/soil_nutrients.py",
+      "src/cultivos/services/intelligence/soil_nutrients.py",
+      "src/cultivos/api/farms.py",
+      "tests/test_soil_nutrients.py"
+    ],
+    "tests": {
+      "before": 3419,
+      "after": 3429,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only task \u2014 no UI changes"
+    }
   },
   {
     "session": 389,
@@ -6427,18 +6539,49 @@
     "date": "2026-04-12",
     "time": "22:23",
     "type": "work",
-    "summary": "Built a treatment-ROI page so farmers and grant reviewers can see which organic treatments paid for themselves per peso, with a color-coded recommendation pill (excelente/buena/cuestionable/sin-mejora) for each treatment type — ghost-backfilled after a prior session crashed mid-log.",
-    "files": ["frontend/roi-tratamientos.html", "frontend/roi-tratamientos.js", "src/cultivos/app.py", "tests/test_roi_tratamientos_page.py"],
-    "tests": {"before": 3439, "after": 3449, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Ghost-commit backfill — frontend already shipped in commit 3aea817 by prior session shell; Playwright check not re-run (tests passed on isolated route)"},
+    "summary": "Built a treatment-ROI page so farmers and grant reviewers can see which organic treatments paid for themselves per peso, with a color-coded recommendation pill (excelente/buena/cuestionable/sin-mejora) for each treatment type \u2014 ghost-backfilled after a prior session crashed mid-log.",
+    "files": [
+      "frontend/roi-tratamientos.html",
+      "frontend/roi-tratamientos.js",
+      "src/cultivos/app.py",
+      "tests/test_roi_tratamientos_page.py"
+    ],
+    "tests": {
+      "before": 3439,
+      "after": 3449,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Ghost-commit backfill \u2014 frontend already shipped in commit 3aea817 by prior session shell; Playwright check not re-run (tests passed on isolated route)"
+    },
     "notes": "Ghost-commit backfill of 3aea817. Prior session committed but crashed before logging; #405 verified by re-running isolated test (10/10 green) then backfilled all log surfaces."
   },
   {
-    "session": 406, "date": "2026-04-15", "time": "00:57", "type": "work",
+    "session": 406,
+    "date": "2026-04-15",
+    "time": "00:57",
+    "type": "work",
     "summary": "Added regen milestones page so grant reviewers see a 7-step regenerative progression per farm with achieved/locked status",
-    "files": ["frontend/hitos-regenerativos.html", "frontend/hitos-regenerativos.js", "src/cultivos/app.py", "tests/test_hitos_regenerativos_page.py"],
-    "tests": {"before": 3449, "after": 3459, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured in this session"},
+    "files": [
+      "frontend/hitos-regenerativos.html",
+      "frontend/hitos-regenerativos.js",
+      "src/cultivos/app.py",
+      "tests/test_hitos_regenerativos_page.py"
+    ],
+    "tests": {
+      "before": 3449,
+      "after": 3459,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not configured in this session"
+    },
     "notes": ""
   },
   {
@@ -6447,9 +6590,23 @@
     "time": "12:41",
     "type": "work",
     "summary": "Added FODECIJAL grant readiness dashboard so cooperative managers can see at a glance if they meet all 5 application criteria",
-    "files": ["frontend/preparacion-fodecijal.html", "frontend/preparacion-fodecijal.js", "src/cultivos/app.py", "tests/test_preparacion_fodecijal_page.py"],
-    "tests": {"before": 3489, "after": 3499, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured"},
+    "files": [
+      "frontend/preparacion-fodecijal.html",
+      "frontend/preparacion-fodecijal.js",
+      "src/cultivos/app.py",
+      "tests/test_preparacion_fodecijal_page.py"
+    ],
+    "tests": {
+      "before": 3489,
+      "after": 3499,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not configured"
+    },
     "notes": ""
   },
   {
@@ -6458,9 +6615,22 @@
     "time": "16:22",
     "type": "work",
     "summary": "Verified and shipped the field weather alert history page so farmers can see what weather events hit each field over the last 30-365 days with severity-colored charts",
-    "files": ["frontend/alertas-clima.html", "frontend/alertas-clima.js", "tests/test_alertas_clima_page.py"],
-    "tests": {"before": 3627, "after": 3627, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Orphan adoption — 10 isolated TestClient tests cover route+html+js; no source changes"},
+    "files": [
+      "frontend/alertas-clima.html",
+      "frontend/alertas-clima.js",
+      "tests/test_alertas_clima_page.py"
+    ],
+    "tests": {
+      "before": 3627,
+      "after": 3627,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Orphan adoption \u2014 10 isolated TestClient tests cover route+html+js; no source changes"
+    },
     "notes": "Ghost-commit backfill from crashed #428; all artifacts shipped in b9649ab, pushed by #429"
   },
   {
@@ -6468,10 +6638,48 @@
     "date": "2026-04-17",
     "time": "16:37",
     "type": "work",
-    "summary": "Added a year-by-year crop calendar page so farmers can see at a glance which months had the most activity on a field — health checks, treatments, observations, and traditional practices in a 12-month heatmap with click-to-expand breakdowns",
-    "files": ["frontend/calendario-campo.html", "frontend/calendario-campo.js", "src/cultivos/app.py", "tests/test_calendario_campo_page.py"],
-    "tests": {"before": 3627, "after": 3637, "status": "pass"},
-    "frontend": {"status": "skip", "checks": 0, "failures": 0, "notes": "Playwright not configured; 10 isolated TestClient tests cover route+html+js"},
+    "summary": "Added a year-by-year crop calendar page so farmers can see at a glance which months had the most activity on a field \u2014 health checks, treatments, observations, and traditional practices in a 12-month heatmap with click-to-expand breakdowns",
+    "files": [
+      "frontend/calendario-campo.html",
+      "frontend/calendario-campo.js",
+      "src/cultivos/app.py",
+      "tests/test_calendario_campo_page.py"
+    ],
+    "tests": {
+      "before": 3627,
+      "after": 3637,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "Playwright not configured; 10 isolated TestClient tests cover route+html+js"
+    },
     "notes": "TDD; consumes existing /api/farms/{farm_id}/fields/{field_id}/calendar; router-disjoint FileResponse"
+  },
+  {
+    "session": 431,
+    "date": "2026-04-18",
+    "time": "18:01",
+    "type": "work",
+    "summary": "Orphan-adopted C1 field Spanish plain-language resumen endpoint \u2014 3-sentence voice-ready summary composed from HealthScore + AlertLog + TreatmentRecord. Wired router into api/__init__.py (prior crashed session left unregistered). Shipped GREEN after orphan files on disk.",
+    "files": [
+      "src/cultivos/api/field_resumen.py",
+      "src/cultivos/models/field_resumen.py",
+      "src/cultivos/services/intelligence/field_resumen.py",
+      "src/cultivos/api/__init__.py"
+    ],
+    "tests": {
+      "before": 3597,
+      "after": 3664,
+      "status": "pass"
+    },
+    "frontend": {
+      "status": "skip",
+      "checks": 0,
+      "failures": 0,
+      "notes": "backend-only endpoint"
+    }
   }
 ]

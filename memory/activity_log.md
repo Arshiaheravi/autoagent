@@ -215,3 +215,10 @@ FILES: frontend/calendario-campo.html, frontend/calendario-campo.js, src/cultivo
 TESTS: 10/10 isolated GREEN + 7/7 openapi_docs GREEN.
 COMMIT: 23ecfce
 NOTE: TDD session. Pre-pick compound integrity scan PASSED. RED 10/10 → GREEN 10/10. ONE TASK SESSION.
+
+### 2026-04-18 SESSION #431 WORK: C1 orphan adoption — field Spanish plain-language resumen endpoint (GREEN)
+IMPACT: FODECIJAL voice-first accessibility — 3-sentence farmer-friendly Spanish summary per field, voice-ready for WhatsApp. Directly moves North Star pillar 1 (Farmer Accessibility) and pillar 2 (Cerebro Intelligence — composes HealthScore + AlertLog + TreatmentRecord).
+FILES: src/cultivos/api/field_resumen.py, src/cultivos/models/field_resumen.py, src/cultivos/services/intelligence/field_resumen.py, src/cultivos/api/__init__.py
+TESTS: 7/7 C1 isolated pass + full suite 3664/3664 pass (9 min).
+COMMIT: ba47db5 (GREEN). Prior crashed session shipped b86cb7b (RED).
+NOTE: Orphan adoption — prior session committed tests but left impl files uncommitted AND router unregistered. Adoption recipe: 1) re-run target tests (5/7 fail with 404) 2) inspect api/__init__.py imports — `field_resumen` imported but NOT in `include_router()` list 3) add one line 4) re-run (7/7 pass) 5) commit+push. Total adoption cost: 1 edit. Lesson: when prior session's RED+orphan pattern shows impl files complete but router list missing the entry, the crash happened between import-add and include-add — the smallest possible fix.

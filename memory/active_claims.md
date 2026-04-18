@@ -28,6 +28,7 @@ Stale-claim pruning protocol (DEEP/META sessions):
 
 
 ## Pruned
+- 2026-04-18 SESSION #431 self-pruned: "SESSION #431 | TASK #C1-orphan" — reason: committed (ba47db5 GREEN, orphan adoption of crashed session's b86cb7b RED). Pushed. Full suite 3664 pass.
 - 2026-04-17 SESSION #429 self-pruned: "SESSION #429 | TASK #241 | started 2026-04-17T16:21" — reason: committed (b9649ab ghost-backfilled from crashed #428, pushed by #429). Also replaced stale prior "SESSION #428" claim (>22h old, crashed mid-session after committing b9649ab without push/log).
 - 2026-04-12 SESSION #363 pruned: "SESSION #362 | TASK #204" — reason: committed (35c8dd1, ghost commit by prior crashed session; backfilled by #363).
 - 2026-04-12 SESSION #368 pruned: "SESSION #366 | TASK #208" — reason: crashed (orphan files untracked; adopted and shipped as commit 88f4fde).
