@@ -133,6 +133,11 @@ Fix the root cause first, then re-run from that point — don't patch downstream
 **Detection**: `grep "\- \[ \]" autoagent/memory/current_task.md` — any output means you're not done.
 (Source: MAST taxonomy arxiv 2503.13657 — 8% of all failures, 3rd most common termination failure)
 
+### 15. Partial-Effect Blind Retry (Source: LogAct, arxiv 2604.07988)
+**Symptom**: Prior session crashed / timed out mid-task. New session resumes by re-running the original plan without checking what already landed. Files get double-created, commits get duplicated, ORM rows get double-inserted, or partially-written frontend pages get overwritten with fresh skeletons.
+**Fix**: Before ANY re-execution of a plan from a crashed prior session: (1) diff the working tree (`git status` + `git diff --stat HEAD~3..HEAD`) to see what the prior session actually landed, (2) read current_task.md's `- [x]` checkmarks to see what the prior session thought it completed, (3) reconcile the two — if commits exist for step N, mark it done and skip; if step N is partially staged but uncommitted, finish-and-commit instead of re-implementing. Issue one compensating action (roll-forward or roll-back) per detected partial effect. Never re-execute a step whose side effect is already on disk.
+**Detection**: If the first tool after recovery is "Write [file that already has content]" or "Bash: pytest [test that was already created]" — stop. Re-read git state first.
+
 ---
 
 ## RELIABILITY SELF-CHECK — four dimensions (Source: arxiv 2602.16666)
