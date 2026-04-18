@@ -393,11 +393,11 @@ def run():
         try: session_num = json.loads(counter_file.read_text()).get("count", 1)
         except Exception: pass
 
-    work_done = 0
+    sessions_run = 0
 
     while True:
-        if tasks_limit and work_done >= tasks_limit:
-            print(f"\n  [AutoAgent] Done. {work_done} work sessions completed.")
+        if tasks_limit and sessions_run >= tasks_limit:
+            print(f"\n  [AutoAgent] Done. {sessions_run} session(s) completed.")
             break
 
         if not budget_ok():
@@ -405,10 +405,8 @@ def run():
             time.sleep(3600); continue
 
         stype = forced_type if forced_type else get_session_type(session_num)
-        success = run_session(stype, session_num)
-
-        if stype == "work" and success:
-            work_done += 1
+        run_session(stype, session_num)
+        sessions_run += 1
 
         generate_dashboard()
         if (AGENT_DIR / "dashboard.html").exists():
@@ -418,8 +416,8 @@ def run():
         counter_file.write_text(json.dumps({"count": session_num + 1}))
         session_num += 1
 
-        if tasks_limit and work_done >= tasks_limit:
-            print(f"\n  [AutoAgent] Done. {work_done} work sessions completed.")
+        if tasks_limit and sessions_run >= tasks_limit:
+            print(f"\n  [AutoAgent] Done. {sessions_run} session(s) completed.")
             break
 
         try:

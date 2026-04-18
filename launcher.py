@@ -95,8 +95,31 @@ def _pid_alive(pid: int) -> bool:
         return False
 
 
+def _orphan_run_py_pid() -> int:
+    """Return PID of a live run.py with no parent launcher, else 0.
+
+    Orphans arise when a prior launcher exited (or was killed) but left its
+    spawned run.py alive — those keep spending budget outside the PID lock.
+    """
+    try:
+        result = subprocess.run(
+            ["pgrep", "-f", "autoagent/run\\.py"],
+            capture_output=True, text=True, timeout=5,
+        )
+        for line in result.stdout.splitlines():
+            try:
+                pid = int(line.strip())
+            except ValueError:
+                continue
+            if pid != os.getpid() and _pid_alive(pid):
+                return pid
+    except Exception:
+        pass
+    return 0
+
+
 def _acquire_lock() -> bool:
-    """Create PID lock. Returns False if another instance is active."""
+    """Create PID lock. Returns False if another launcher OR orphaned run.py is active."""
     if LOCK_FILE.exists():
         try:
             existing = int(LOCK_FILE.read_text().strip())
@@ -106,6 +129,11 @@ def _acquire_lock() -> bool:
             print(f"  [Launcher] Another autoagent instance is running (PID {existing}). Exiting.")
             return False
         print(f"  [Launcher] Stale lock from PID {existing} — overwriting.")
+    orphan = _orphan_run_py_pid()
+    if orphan:
+        print(f"  [Launcher] Orphaned run.py still alive (PID {orphan}). Exiting to prevent concurrent burn.")
+        print(f"  [Launcher] To recover: kill {orphan}  (then re-run)")
+        return False
     LOCK_FILE.write_text(str(os.getpid()))
     return True
 
