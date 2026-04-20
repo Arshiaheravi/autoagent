@@ -176,7 +176,7 @@ Steps:
     "tests": {"before": N, "after": N, "status": "pass|fail|skip"},
     "frontend": {"status": "pass|fail|skip", "checks": N, "failures": 0, "notes": ""}}
    ```
-   Plain English. Not jargon.
+   Plain English. Not jargon. Leave `cost_usd: 0.0` and `model: "..."` as placeholders — infrastructure (`engine/session_analytics.py`) enriches them with the real values from the Claude CLI result event after your session ends. Don't try to compute cost yourself.
 8. Append to `.autoagent/memory/activity_log.md` — format mandatory:
    ```
    ## YYYY-MM-DD HH:MM — TASK TYPE

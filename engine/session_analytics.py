@@ -144,9 +144,24 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
         except Exception:
             sessions = []
 
-    # Skip if agent already logged this session
-    if any(s.get("session") == session_num for s in sessions):
-        return
+    # If agent already logged this session, enrich it with infrastructure-known
+    # cost + model (agent always writes cost_usd: 0.0 because it can't know its
+    # own cost mid-session). This is the fix for B7 (audit 2026-04-16 §0 item 5):
+    # 267 sessions logged cost_usd: 0 because only the agent was writing.
+    for s in sessions:
+        if s.get("session") == session_num:
+            updated = False
+            if cost_usd and cost_usd > 0 and (s.get("cost_usd", 0.0) or 0.0) == 0.0:
+                s["cost_usd"] = round(float(cost_usd), 4)
+                updated = True
+            if model and not s.get("model"):
+                s["model"] = model
+                updated = True
+            if updated:
+                ctx.sessions_file.write_text(
+                    json.dumps(sessions, indent=2), encoding="utf-8",
+                )
+            return
 
     # Extract task name from current_task.md (if present)
     task_name = ""
