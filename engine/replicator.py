@@ -12,18 +12,15 @@ Usage:
 Or via CLI:
     autoagent replicate <url-or-image> [--project NAME] [--no-wait]
 """
-import base64
 import json
 import logging
-import os
 import re
+import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
-
-import anthropic
 
 logger = logging.getLogger(__name__)
 
@@ -171,33 +168,43 @@ Return only the JSON. No explanation. If unsure about a color, give best hex est
 
 
 def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict:
-    """Send screenshots + context to Claude Opus 4.7 vision. Return parsed JSON."""
-    client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
+    """Call Claude CLI (Max plan) with image paths via @-reference. Return parsed JSON.
 
-    content = []
-    for p in image_paths[:3]:  # cap at 3 images to control tokens
-        path = Path(p)
-        if not path.exists():
-            continue
-        mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
-        b64 = base64.standard_b64encode(path.read_bytes()).decode("utf-8")
-        content.append({
-            "type": "image",
-            "source": {"type": "base64", "media_type": mime, "data": b64},
-        })
+    Uses `claude -p` subprocess so billing goes to the Max plan, NOT the API key.
+    Claude Code auto-reads files referenced with @absolute/path in the prompt.
+    """
+    claude = shutil.which("claude") or "claude"
 
+    valid_paths = [str(Path(p).resolve()) for p in image_paths[:3] if Path(p).exists()]
+    if not valid_paths:
+        raise RuntimeError("No valid image paths to analyze")
+
+    img_refs = "\n".join(f"@{p}" for p in valid_paths)
     user_text = _SPEC_USER
     if extra_context:
         user_text = f"Additional context:\n{extra_context[:2000]}\n\n{user_text}"
-    content.append({"type": "text", "text": user_text})
 
-    response = client.messages.create(
-        model="claude-opus-4-7",
-        max_tokens=2048,
-        system=_SPEC_SYSTEM,
-        messages=[{"role": "user", "content": content}],
+    full_prompt = (
+        f"{_SPEC_SYSTEM}\n\n"
+        f"Reference images to analyze:\n{img_refs}\n\n"
+        f"{user_text}"
     )
-    raw = response.content[0].text.strip()
+
+    try:
+        result = subprocess.run(
+            [claude, "-p", full_prompt, "--model", "opus", "--max-turns", "1",
+             "--output-format", "text"],
+            capture_output=True, text=True, timeout=180,
+            encoding="utf-8", errors="replace",
+            cwd=str(Path.home()),
+        )
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(f"claude -p timeout after 180s") from e
+
+    if result.returncode != 0:
+        raise RuntimeError(f"claude -p failed (exit {result.returncode}): {result.stderr[:300]}")
+
+    raw = result.stdout.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
     return json.loads(raw)
