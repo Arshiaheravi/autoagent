@@ -1,8 +1,16 @@
 """Shared test fixtures — isolates AGENCY_HOME per-test so no cross-contamination."""
-import pytest
+import sys
 from pathlib import Path
 
-import registry
+import pytest
+
+# Support `pytest` run from repo root OR from engine/. Add engine/ to sys.path
+# when bare imports would otherwise fail.
+_ENGINE_DIR = Path(__file__).parent
+if str(_ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(_ENGINE_DIR))
+
+import registry  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
