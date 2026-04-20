@@ -164,7 +164,12 @@ _SPEC_USER = """Extract a replication brief from the reference. Return JSON with
 - "tech_stack_hint": "React+Tailwind" | "vanilla HTML+CSS" | "Next.js" | "framer-motion" etc.
 - "notes": 2-3 sentence summary of what makes this design distinctive
 
-Return only the JSON. No explanation. If unsure about a color, give best hex estimate."""
+CRITICAL OUTPUT RULES:
+- Your ENTIRE response must be a single JSON object, starting with `{` and ending with `}`.
+- Do NOT wrap in markdown code fences.
+- Do NOT include any prose before or after the JSON.
+- Do NOT say "Here is the JSON:" or "I analyzed the image".
+- If unsure about a color, give your best hex estimate — do not omit fields."""
 
 
 def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict:
@@ -213,9 +218,30 @@ def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict
             result.returncode, (result.stderr or "")[:200]
         )
 
-    raw = re.sub(r"^```(?:json)?\s*", "", raw)
-    raw = re.sub(r"\s*```$", "", raw)
-    return json.loads(raw)
+    # Always archive the raw response next to the screenshots for debugging
+    try:
+        debug_path = Path(valid_paths[0]).parent / "vision_raw.txt"
+        debug_path.write_text(raw, encoding="utf-8")
+    except Exception:
+        pass
+
+    # Strip markdown fences, then extract first {...} JSON object even if wrapped in prose
+    cleaned = re.sub(r"^```(?:json)?\s*", "", raw)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        pass
+
+    first = cleaned.find("{")
+    last = cleaned.rfind("}")
+    if first != -1 and last > first:
+        candidate = cleaned[first:last + 1]
+        return json.loads(candidate)
+    raise json.JSONDecodeError(
+        f"No JSON object in claude response (saved to {debug_path})",
+        cleaned, 0
+    )
 
 
 def extract_spec(capture_data: dict) -> dict:
