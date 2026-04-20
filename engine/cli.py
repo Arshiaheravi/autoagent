@@ -26,7 +26,7 @@ from intake import setup_project, run_intake
 from orchestrator import generate_agent_md, list_agents
 from dashboard_server import serve as serve_dashboard
 from init_agency import init as init_agency
-from cli_commands import cmd_run, cmd_agent, cmd_skill, cmd_logs, cmd_validate
+from cli_commands import cmd_run, cmd_agent, cmd_skill, cmd_logs, cmd_validate, cmd_replicate
 from cli_extras import cmd_graph, cmd_improve, cmd_usage, cmd_fallback, cmd_parallel, cmd_auto, cmd_flags, cmd_director
 
 
@@ -53,6 +53,7 @@ def print_usage():
     autoagent graph <project>                     Show task dependency graph analysis
     autoagent parallel <project> [--max N]        Run parallel sessions via worktrees
     autoagent usage [project] [today|week|all]     Token usage per project
+    autoagent replicate <url|image> [--project N] Capture ref + spec + handoff (Claude Design port)
     autoagent remove <project>                    Unregister a project
 
   Run options:
@@ -171,6 +172,7 @@ def main():
         "flags": lambda: cmd_flags(rest),
         "usage": lambda: cmd_usage(rest),
         "fallback": lambda: cmd_fallback(rest),
+        "replicate": lambda: cmd_replicate(rest),
     }
 
     if cmd in commands:

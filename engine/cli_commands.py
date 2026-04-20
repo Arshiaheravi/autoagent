@@ -240,3 +240,64 @@ def cmd_logs(args):
         summary = s.get("summary", "")
         print(f"  #{sid:<4} [{stype:<5}] {date}  {summary}")
     print()
+
+
+def cmd_replicate(args):
+    """autoagent replicate <url-or-image> [--project NAME] [--no-wait] [--resume SLUG]"""
+    if not args:
+        print("  Usage: autoagent replicate <url|image> [--project NAME] [--no-wait]")
+        print("         autoagent replicate --resume <slug> [--project NAME]")
+        return
+
+    from replicator import replicate, resume
+
+    project = None
+    wait_for_review = True
+    resume_slug = None
+    positional = []
+
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--project" and i + 1 < len(args):
+            project = args[i + 1]
+            i += 2
+        elif a == "--no-wait":
+            wait_for_review = False
+            i += 1
+        elif a == "--resume" and i + 1 < len(args):
+            resume_slug = args[i + 1]
+            i += 2
+        else:
+            positional.append(a)
+            i += 1
+
+    if resume_slug:
+        print(f"  Resuming replica '{resume_slug}'...")
+        result = resume(resume_slug, project=project)
+    else:
+        if not positional:
+            print("  Error: provide a URL or image path.")
+            return
+        src = positional[0]
+        print(f"  Replicating: {src}")
+        result = replicate(src, project=project, wait_for_review=wait_for_review)
+
+    status = result.get("status", "?")
+    if status == "failed":
+        print(f"  ✗ Failed: {result.get('error', 'unknown')}")
+        return
+    slug = result.get("slug", "?")
+    brief = result.get("brief_path", "?")
+    print(f"\n  Status: {status}")
+    print(f"  Slug:   {slug}")
+    print(f"  Brief:  {brief}")
+    if status == "pending_review":
+        print(f"\n  Edit the brief, then run: autoagent replicate --resume {slug}")
+    elif status == "ready":
+        synth = result.get("council_synthesis", "")
+        if synth:
+            print(f"  Council: {synth[:200]}")
+        if project:
+            print(f"  Backlog: task added for '{project}'. Next WORK session will build it.")
+    print()

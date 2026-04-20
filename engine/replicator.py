@@ -1,0 +1,468 @@
+#!/usr/bin/env python3
+"""Replicator — URL or image → design brief → build-ready handoff.
+
+Terminal-native port of Anthropic's Claude Design (Opus 4.7 Labs).
+Three phases: capture → spec → handoff.
+
+Usage:
+    from replicator import replicate
+    result = replicate("https://example.com", project="cultivOS")
+    # result: {"slug": "...", "brief_path": "...", "status": "ready|failed"}
+
+Or via CLI:
+    autoagent replicate <url-or-image> [--project NAME] [--no-wait]
+"""
+import base64
+import json
+import logging
+import os
+import re
+import subprocess
+from datetime import datetime
+from pathlib import Path
+from typing import Optional
+from urllib.parse import urlparse
+
+import anthropic
+
+logger = logging.getLogger(__name__)
+
+AUTOAGENT_ROOT = Path(__file__).parent.parent
+REPLICATE_DIR = AUTOAGENT_ROOT / "brain" / "replicate"
+REPLICATE_DIR.mkdir(parents=True, exist_ok=True)
+
+SUPPORTED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+
+
+# ── Slugs ─────────────────────────────────────────────────────────────
+
+def _slug(src: str) -> str:
+    """Derive a filesystem-safe slug from URL or image path."""
+    if _is_url(src):
+        host = urlparse(src).netloc.replace("www.", "")
+        path = urlparse(src).path.strip("/").replace("/", "-")
+        base = f"{host}-{path}" if path else host
+    else:
+        base = Path(src).stem
+    slug = re.sub(r"[^a-zA-Z0-9\-]+", "-", base).strip("-").lower()[:60]
+    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    return f"{slug}-{stamp}"
+
+
+def _is_url(src: str) -> bool:
+    return src.startswith(("http://", "https://"))
+
+
+# ── Phase 1: Capture ──────────────────────────────────────────────────
+
+def capture_url(url: str, out_dir: Path) -> dict:
+    """Screenshot URL at desktop + mobile, dump DOM. Uses Playwright."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    script = r'''
+import json, sys
+from playwright.sync_api import sync_playwright
+
+url = sys.argv[1]
+out_dir = sys.argv[2]
+results = {"viewports": [], "dom": "", "meta": {}}
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    for name, w, h in [("desktop", 1440, 900), ("mobile", 390, 844)]:
+        ctx = browser.new_context(viewport={"width": w, "height": h})
+        page = ctx.new_page()
+        try:
+            page.goto(url, timeout=30000, wait_until="networkidle")
+        except Exception:
+            page.goto(url, timeout=30000)
+        page.wait_for_timeout(2000)
+        shot = f"{out_dir}/{name}.png"
+        page.screenshot(path=shot, full_page=True)
+        results["viewports"].append({"name": name, "file": shot, "w": w, "h": h})
+        if name == "desktop":
+            results["dom"] = page.content()[:200000]
+            results["meta"] = {
+                "title": page.title(),
+                "description": page.locator("meta[name=description]").first.get_attribute("content") or "",
+            }
+        ctx.close()
+    browser.close()
+
+print(json.dumps(results))
+'''
+    try:
+        r = subprocess.run(
+            ["python3", "-c", script, url, str(out_dir)],
+            capture_output=True, text=True, timeout=120
+        )
+        if r.returncode != 0:
+            logger.error("Playwright failed: %s", r.stderr[:300])
+            return {"error": r.stderr[:300]}
+        data = json.loads(r.stdout.strip())
+    except subprocess.TimeoutExpired:
+        return {"error": "Playwright timeout after 120s"}
+    except Exception as e:
+        return {"error": f"capture_url failed: {e}"}
+
+    (out_dir / "dom.html").write_text(data.get("dom", ""), encoding="utf-8")
+    (out_dir / "source.txt").write_text(url, encoding="utf-8")
+    (out_dir / "meta.json").write_text(json.dumps(data.get("meta", {}), indent=2), encoding="utf-8")
+    return {
+        "kind": "url",
+        "source": url,
+        "screenshots": [v["file"] for v in data["viewports"]],
+        "dom_path": str(out_dir / "dom.html"),
+        "meta": data.get("meta", {}),
+    }
+
+
+def capture_image(image_path: str, out_dir: Path) -> dict:
+    """Copy local image into the replicate workspace."""
+    src = Path(image_path).expanduser().resolve()
+    if not src.exists():
+        return {"error": f"Image not found: {image_path}"}
+    if src.suffix.lower() not in SUPPORTED_IMAGE_EXTS:
+        return {"error": f"Unsupported extension: {src.suffix}"}
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dest = out_dir / f"reference{src.suffix.lower()}"
+    dest.write_bytes(src.read_bytes())
+    (out_dir / "source.txt").write_text(str(src), encoding="utf-8")
+    return {
+        "kind": "image",
+        "source": str(src),
+        "screenshots": [str(dest)],
+        "dom_path": None,
+        "meta": {},
+    }
+
+
+def capture(src: str, out_dir: Path) -> dict:
+    """Dispatch URL vs image by scheme."""
+    if _is_url(src):
+        return capture_url(src, out_dir)
+    return capture_image(src, out_dir)
+
+
+# ── Phase 2: Spec extraction ──────────────────────────────────────────
+
+_SPEC_SYSTEM = """You are a senior product designer and frontend architect.
+You are looking at a reference design (website screenshot, social post, or image).
+Your job is to produce a complete structured brief so another engineer can replicate it.
+
+Be specific. No hedging. No "typically." Name exact colors, spacing, components.
+Respond ONLY with valid JSON — no prose, no markdown fences."""
+
+_SPEC_USER = """Extract a replication brief from the reference. Return JSON with:
+
+- "movement": 1-2 word design philosophy (e.g. "Brutalist Joy", "Chromatic Silence")
+- "layout": {"structure": "grid|flex|stacked|split", "sections": [ordered list of section names]}
+- "palette": {"bg": "#hex", "surface": "#hex", "accents": ["#hex", ...], "text": "#hex", "muted": "#hex"}
+- "typography": {"display": "font-family stack", "body": "...", "mono": "...", "scale_rule": "e.g. 4xl/2xl/base"}
+- "components": list of {"name": str, "notes": str} — hero, nav, card, footer, etc.
+- "motion": list of strings — specific animations (fade-up on scroll, hover-scale, etc.)
+- "copy": {"headline": str, "subhead": str, "cta": str} — extract verbatim if visible
+- "assets_needed": list of strings — logo, hero-image, icons, etc.
+- "tech_stack_hint": "React+Tailwind" | "vanilla HTML+CSS" | "Next.js" | "framer-motion" etc.
+- "notes": 2-3 sentence summary of what makes this design distinctive
+
+Return only the JSON. No explanation. If unsure about a color, give best hex estimate."""
+
+
+def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict:
+    """Send screenshots + context to Claude Opus 4.7 vision. Return parsed JSON."""
+    client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
+
+    content = []
+    for p in image_paths[:3]:  # cap at 3 images to control tokens
+        path = Path(p)
+        if not path.exists():
+            continue
+        mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+        b64 = base64.standard_b64encode(path.read_bytes()).decode("utf-8")
+        content.append({
+            "type": "image",
+            "source": {"type": "base64", "media_type": mime, "data": b64},
+        })
+
+    user_text = _SPEC_USER
+    if extra_context:
+        user_text = f"Additional context:\n{extra_context[:2000]}\n\n{user_text}"
+    content.append({"type": "text", "text": user_text})
+
+    response = client.messages.create(
+        model="claude-opus-4-7",
+        max_tokens=2048,
+        system=_SPEC_SYSTEM,
+        messages=[{"role": "user", "content": content}],
+    )
+    raw = response.content[0].text.strip()
+    raw = re.sub(r"^```(?:json)?\s*", "", raw)
+    raw = re.sub(r"\s*```$", "", raw)
+    return json.loads(raw)
+
+
+def extract_spec(capture_data: dict) -> dict:
+    """Run vision call to produce the structured brief."""
+    if capture_data.get("error"):
+        return {"error": capture_data["error"]}
+
+    extra = ""
+    if capture_data.get("dom_path"):
+        try:
+            dom = Path(capture_data["dom_path"]).read_text(encoding="utf-8")
+            meta = capture_data.get("meta", {})
+            extra = f"Page title: {meta.get('title', '')}\nMeta description: {meta.get('description', '')}\nDOM excerpt (first 2000 chars):\n{dom[:2000]}"
+        except Exception:
+            pass
+
+    try:
+        spec = _call_claude_vision(capture_data["screenshots"], extra_context=extra)
+    except json.JSONDecodeError as e:
+        return {"error": f"Spec JSON parse failed: {e}"}
+    except Exception as e:
+        return {"error": f"Vision call failed: {e}"}
+
+    spec["_source"] = capture_data["source"]
+    spec["_kind"] = capture_data["kind"]
+    return spec
+
+
+# ── Design-system merge ───────────────────────────────────────────────
+
+def merge_design_system(spec: dict, project_root: Path) -> dict:
+    """Override palette+typography with project's existing design tokens if present.
+
+    Mirrors Claude Design's "reads codebase for design system" behavior.
+    """
+    if not project_root or not project_root.exists():
+        return spec
+
+    css_candidates = [
+        project_root / "frontend" / "styles.css",
+        project_root / "src" / "styles.css",
+        project_root / "src" / "app" / "globals.css",
+    ]
+    for css in css_candidates:
+        if not css.exists():
+            continue
+        text = css.read_text(encoding="utf-8")
+        tokens = dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{3,8})", text))
+        if tokens:
+            spec.setdefault("_design_system_source", str(css))
+            spec["_project_tokens"] = tokens
+            break
+
+    tw_config = project_root / "tailwind.config.ts"
+    if not tw_config.exists():
+        tw_config = project_root / "tailwind.config.js"
+    if tw_config.exists():
+        spec["_tailwind_config"] = str(tw_config)
+
+    return spec
+
+
+# ── Brief writer ──────────────────────────────────────────────────────
+
+def write_brief(spec: dict, out_dir: Path) -> Path:
+    """Write human-readable brief.md + machine-readable brief.json."""
+    brief_md = out_dir / "brief.md"
+    brief_json = out_dir / "brief.json"
+
+    brief_json.write_text(json.dumps(spec, indent=2), encoding="utf-8")
+
+    if spec.get("error"):
+        brief_md.write_text(f"# Replica brief — ERROR\n\n{spec['error']}\n", encoding="utf-8")
+        return brief_md
+
+    palette = spec.get("palette", {})
+    typo = spec.get("typography", {})
+    layout = spec.get("layout", {})
+    copy = spec.get("copy", {})
+
+    lines = [
+        f"# Replica brief: {spec.get('_source', 'unknown')}",
+        "",
+        f"**Source kind:** {spec.get('_kind', '?')}",
+        f"**Movement:** {spec.get('movement', '—')}",
+        f"**Generated:** {datetime.now().isoformat(timespec='minutes')}",
+        "",
+        "## Notes",
+        spec.get("notes", "—"),
+        "",
+        "## Layout",
+        f"- Structure: `{layout.get('structure', '—')}`",
+        f"- Sections: {', '.join(layout.get('sections', [])) or '—'}",
+        "",
+        "## Palette",
+    ]
+    for k, v in palette.items():
+        if isinstance(v, list):
+            lines.append(f"- {k}: {', '.join(v)}")
+        else:
+            lines.append(f"- {k}: `{v}`")
+    lines += [
+        "",
+        "## Typography",
+        f"- Display: {typo.get('display', '—')}",
+        f"- Body: {typo.get('body', '—')}",
+        f"- Mono: {typo.get('mono', '—')}",
+        f"- Scale: {typo.get('scale_rule', '—')}",
+        "",
+        "## Components",
+    ]
+    for c in spec.get("components", []):
+        lines.append(f"- **{c.get('name', '?')}**: {c.get('notes', '')}")
+    lines += [
+        "",
+        "## Motion",
+    ]
+    for m in spec.get("motion", []):
+        lines.append(f"- {m}")
+    lines += [
+        "",
+        "## Copy",
+        f"- Headline: {copy.get('headline', '—')}",
+        f"- Subhead: {copy.get('subhead', '—')}",
+        f"- CTA: {copy.get('cta', '—')}",
+        "",
+        "## Assets needed",
+    ]
+    for a in spec.get("assets_needed", []):
+        lines.append(f"- {a}")
+    lines += [
+        "",
+        f"**Tech stack hint:** {spec.get('tech_stack_hint', '—')}",
+        "",
+    ]
+    if spec.get("_project_tokens"):
+        lines += ["## Project design-system tokens (will override palette)", ""]
+        for k, v in spec["_project_tokens"].items():
+            lines.append(f"- --{k}: `{v}`")
+        lines.append("")
+
+    lines += [
+        "---",
+        "",
+        "## Seb annotations",
+        "",
+        "_Edit anything above, then approve. Adjust palette, veto sections, reword copy."
+        " When done, run:_ `autoagent replicate --resume <slug>`",
+        "",
+    ]
+
+    brief_md.write_text("\n".join(lines), encoding="utf-8")
+    return brief_md
+
+
+# ── Phase 3: Handoff ──────────────────────────────────────────────────
+
+def _notify_seb(message: str) -> None:
+    """Best-effort Telegram notify."""
+    try:
+        from comms import notify
+        notify(message, project="replicator", agent="replicator")
+    except Exception as e:
+        logger.info("Telegram notify skipped: %s", e)
+
+
+def handoff(brief_path: Path, project: Optional[str] = None,
+            wait_for_review: bool = True) -> dict:
+    """Wire brief into agency pipeline.
+
+    If wait_for_review: Telegram ping Seb, return pending status.
+    Else: immediate council review + backlog write.
+    """
+    if wait_for_review:
+        _notify_seb(
+            f"Replica brief ready: {brief_path}\n"
+            f"Edit the brief, then run: autoagent replicate --resume {brief_path.parent.name}"
+        )
+        return {"status": "pending_review", "brief_path": str(brief_path)}
+
+    # Run council review
+    try:
+        from council import convene_council
+        brief_text = brief_path.read_text(encoding="utf-8")
+        result = convene_council(
+            question="Review this replica brief before the agency builds it. "
+                    "Flag missing details, impractical choices, or brand conflicts.",
+            context=brief_text[:8000],
+        )
+        synthesis = result.get("synthesis", "")
+    except Exception as e:
+        logger.warning("Council review skipped: %s", e)
+        synthesis = ""
+
+    # Write to project backlog if project specified
+    if project:
+        try:
+            from registry import get
+            ctx = get(project)
+            backlog = ctx.memory_dir / "backlog.md"
+            task_line = (
+                f"\n## Replicate: {brief_path.parent.name}\n"
+                f"- Follow brief at {brief_path}\n"
+                f"- Use `skills/replicate.md` + `skills/ui-stack.md`\n"
+                f"- Council notes: {synthesis[:200]}\n"
+            )
+            existing = backlog.read_text(encoding="utf-8") if backlog.exists() else ""
+            backlog.write_text(task_line + existing, encoding="utf-8")
+        except Exception as e:
+            logger.warning("Backlog write failed: %s", e)
+
+    return {
+        "status": "ready",
+        "brief_path": str(brief_path),
+        "council_synthesis": synthesis,
+    }
+
+
+# ── Top-level entry ───────────────────────────────────────────────────
+
+def replicate(src: str, project: Optional[str] = None,
+              wait_for_review: bool = True) -> dict:
+    """Run the full capture → spec → handoff pipeline.
+
+    Returns:
+        {"status": "ready"|"pending_review"|"failed",
+         "slug": str, "brief_path": str, "error"?: str}
+    """
+    slug = _slug(src)
+    out_dir = REPLICATE_DIR / slug
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    logger.info("Replicate phase 1 (capture): %s", src)
+    captured = capture(src, out_dir)
+    if captured.get("error"):
+        return {"status": "failed", "slug": slug, "error": captured["error"]}
+
+    logger.info("Replicate phase 2 (spec): %s", slug)
+    spec = extract_spec(captured)
+    if spec.get("error"):
+        return {"status": "failed", "slug": slug, "error": spec["error"]}
+
+    if project:
+        try:
+            from registry import get
+            ctx = get(project)
+            spec = merge_design_system(spec, Path(ctx.project_root))
+        except Exception as e:
+            logger.info("Design-system merge skipped: %s", e)
+
+    brief_path = write_brief(spec, out_dir)
+
+    logger.info("Replicate phase 3 (handoff): %s", slug)
+    result = handoff(brief_path, project=project, wait_for_review=wait_for_review)
+    result["slug"] = slug
+    return result
+
+
+def resume(slug: str, project: Optional[str] = None) -> dict:
+    """Resume a replication after Seb has annotated the brief."""
+    out_dir = REPLICATE_DIR / slug
+    brief_path = out_dir / "brief.md"
+    if not brief_path.exists():
+        return {"status": "failed", "error": f"Brief not found: {brief_path}"}
+    return handoff(brief_path, project=project, wait_for_review=False)

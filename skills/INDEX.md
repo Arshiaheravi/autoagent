@@ -38,6 +38,7 @@ Read this first to find the right skill file before starting any task.
 | Animated GIFs for Slack | `slack-gif.md` | PIL + imageio, emoji/message sizes, animation techniques |
 | Creating new skill files | `skill-creator.md` | Skill file format, quality checklist, when to create vs reuse |
 | Visual art / posters / design images | `canvas-design.md` | 2-phase: philosophy (.md) then canvas (.png/.pdf), 90% visual 10% text |
+| Replicate/clone website, post, or screenshot reference | `replicate.md` | capture (Playwright/image) → spec (Claude Opus 4.7 vision) → Seb annotate → council → executor. CLI: `autoagent replicate <url|image>` |
 | NDVI, thermal, health scoring, crop disease | `crop-analysis.md` | NDVI interpretation, health score formula, seasonal calibration, disease lookup |
 | Treatment recommendations, organic practices, soil health | `agronomist.md` | Treatment protocol format, organic-first, water budget, natural fertilizers |
 | Drone flight planning, fleet management, AFAC compliance | `drone-ops.md` | Mission planner, weather go/no-go, battery rotation, fleet specs |
