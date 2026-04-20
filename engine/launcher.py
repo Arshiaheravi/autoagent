@@ -70,12 +70,65 @@ Session #{session_num} failed with this error:
 """
 
 
+def _iso_week_key() -> str:
+    from datetime import date as _date
+    y, w, _ = _date.today().isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def _healer_budget_state(ctx: ProjectContext) -> tuple[float, float, float]:
+    """Return (weekly_spent, weekly_cap, per_attempt_estimate) USD."""
+    cap = float(ctx.config.get("healer_weekly_usd", 75.0))
+    est = float(ctx.config.get("healer_attempt_estimate_usd", 1.50))
+    spent = 0.0
+    hw = ctx.project_home / "healer_weekly.json"
+    if hw.exists():
+        try:
+            import json as _j
+            data = _j.loads(hw.read_text(encoding="utf-8"))
+            spent = float(data.get(_iso_week_key(), 0.0))
+        except Exception:
+            pass
+    return spent, cap, est
+
+
+def _healer_budget_ok(ctx: ProjectContext) -> tuple[bool, str]:
+    spent, cap, est = _healer_budget_state(ctx)
+    if spent + est > cap:
+        return False, f"healer weekly ${spent:.2f} + ${est:.2f} est > ${cap:.2f} cap"
+    return True, f"healer weekly ${spent:.2f} / ${cap:.2f}"
+
+
+def _healer_log_attempt(ctx: ProjectContext):
+    import json as _j
+    _, _, est = _healer_budget_state(ctx)
+    hw = ctx.project_home / "healer_weekly.json"
+    data = {}
+    if hw.exists():
+        try:
+            data = _j.loads(hw.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    key = _iso_week_key()
+    data[key] = round(float(data.get(key, 0.0)) + est, 2)
+    hw.write_text(_j.dumps(data, indent=2))
+
+
 def run_repair_session(ctx: ProjectContext, failure_reason: str,
                        session_num: int) -> bool:
     """Run a short Claude session to fix the failure.
 
     Returns True if the repair session completed successfully (exit 0).
+    Gated on weekly healer budget (config: healer_weekly_usd, default $75).
     """
+    ok, status = _healer_budget_ok(ctx)
+    if not ok:
+        logger.warning("Repair session skipped: %s", status)
+        print(f"  [Launcher] {status} — skipping heal. Raise healer_weekly_usd to continue.")
+        return False
+    print(f"  [Launcher] {status}")
+    _healer_log_attempt(ctx)
+
     claude = _find_claude()
     prompt = build_repair_prompt(failure_reason, session_num, ctx.name)
 

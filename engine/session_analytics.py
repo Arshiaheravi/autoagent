@@ -311,5 +311,43 @@ def get_session_type(session_num: int) -> str:
     return "work"
 
 
+def _session_is_noop(entry: dict) -> bool:
+    """A session is a 'no-op' if it produced no work or tests failed."""
+    if not entry.get("files"):
+        return True
+    tests = entry.get("tests") or {}
+    if tests.get("status") in ("fail", "error"):
+        return True
+    return False
+
+
+def health_auto_meta(sessions_file) -> bool:
+    """Return True if health heuristics say the NEXT session should be META.
+
+    Triggers (per 2026-04-16 plan):
+      - 3 consecutive no-op sessions in the most recent history, OR
+      - No-op rate > 20% (≥4 of 15) in the last 15 sessions.
+    """
+    from pathlib import Path
+    import json as _json
+    sessions_file = Path(sessions_file)
+    if not sessions_file.exists():
+        return False
+    try:
+        data = _json.loads(sessions_file.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    if not isinstance(data, list) or len(data) < 3:
+        return False
+    if all(_session_is_noop(s) for s in data[-3:]):
+        return True
+    last_15 = data[-15:]
+    if len(last_15) >= 15:
+        noops = sum(1 for s in last_15 if _session_is_noop(s))
+        if noops / 15 > 0.20:
+            return True
+    return False
+
+
 # ── Hooks config (moved to session_hooks.py) ─────────────────
 from session_hooks import generate_hooks_config, write_hooks_config  # noqa: F401 — backward compat

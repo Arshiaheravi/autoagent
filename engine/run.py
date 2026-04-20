@@ -180,9 +180,40 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                    "--output-format", "stream-json",
                    "--verbose",
                    "--dangerously-skip-permissions",
-                   "--max-turns", str(ctx.config.get("session_max_turns", 50))]
+                   "--max-turns", str(ctx.config.get("session_max_turns", 50)),
+                   "--exclude-dynamic-system-prompt-sections"]
     if model_for_session:
         claude_args.extend(["--model", model_for_session])
+
+    # Prompt caching: stable ~6-10k tokens of project rules go into the system
+    # prompt so identical content hashes identically across sessions and hits
+    # Anthropic's 5-min prompt-cache TTL on back-to-back runs.
+    try:
+        stable_parts: list[str] = []
+        for label, path in (
+            ("PROMPT", ctx.project_home / "PROMPT.md"),
+            ("PROJECT", ctx.project_file),
+            ("NORTH_STAR", ctx.north_star_file),
+        ):
+            if path.exists():
+                try:
+                    stable_parts.append(f"\n\n<<{label}>>\n{path.read_text(encoding='utf-8')}")
+                except Exception:
+                    continue
+        for skills_dir in ctx.skills_dirs():
+            for name in ("INDEX.md", "agent-patterns.md"):
+                sp = skills_dir / name
+                if sp.exists():
+                    try:
+                        stable_parts.append(f"\n\n<<SKILL:{name}>>\n{sp.read_text(encoding='utf-8')}")
+                    except Exception:
+                        continue
+                    break
+        system_prompt = "".join(stable_parts).strip()
+        if system_prompt:
+            claude_args.extend(["--append-system-prompt", system_prompt])
+    except Exception as e:
+        logger.debug("prompt caching setup skipped: %s", e)
 
     session_cost_usd = 0.0
     try:

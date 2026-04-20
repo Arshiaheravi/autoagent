@@ -9,12 +9,78 @@ This file handles:
 """
 import json
 import logging
+import os
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from registry import ProjectContext, list_projects, get
+from registry import ProjectContext, AGENCY_HOME, list_projects, get
+
+# ── Agency-wide PID lock ────────────────────────────────────────
+AGENCY_LOCK = AGENCY_HOME / ".agency.lock"
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+        return True
+    except (OSError, ProcessLookupError):
+        return False
+
+
+def _orphan_agency_pid() -> int:
+    """Find any live agency process (self_improve.py, engine/run.py, engine/launcher.py)
+    other than ourselves. Returns PID or 0."""
+    try:
+        result = subprocess.run(
+            ["pgrep", "-f", "engine/(run\\.py|self_improve\\.py|launcher\\.py)"],
+            capture_output=True, text=True, timeout=5,
+        )
+        for line in result.stdout.splitlines():
+            try:
+                pid = int(line.strip())
+            except ValueError:
+                continue
+            if pid != os.getpid() and _pid_alive(pid):
+                return pid
+    except Exception:
+        pass
+    return 0
+
+
+def _acquire_agency_lock() -> bool:
+    """Agency-wide PID mutex. Blocks concurrent cron/launchd runs from double-spending.
+    Returns False if another agency process is active."""
+    AGENCY_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    if AGENCY_LOCK.exists():
+        try:
+            existing = int(AGENCY_LOCK.read_text().strip())
+        except (ValueError, OSError):
+            existing = 0
+        if existing and _pid_alive(existing):
+            logger.warning("Agency lock held by PID %d — exiting", existing)
+            print(f"  [Agency] Another run in progress (PID {existing}). Exiting.")
+            return False
+        logger.info("Stale lock from PID %d — overwriting", existing)
+    orphan = _orphan_agency_pid()
+    if orphan:
+        print(f"  [Agency] Orphaned engine process alive (PID {orphan}). Exiting.")
+        print(f"  [Agency] To recover: kill {orphan}  (then re-run)")
+        return False
+    AGENCY_LOCK.write_text(str(os.getpid()))
+    return True
+
+
+def _release_agency_lock():
+    try:
+        if AGENCY_LOCK.exists():
+            owner = int(AGENCY_LOCK.read_text().strip() or 0)
+            if owner == os.getpid():
+                AGENCY_LOCK.unlink()
+    except Exception:
+        pass
 
 # Backward-compatible re-exports — callers can still import from self_improve
 from self_improve_analyzers import (  # noqa: F401
@@ -48,6 +114,11 @@ def run_autonomous(project_names: Optional[list[str]] = None,
     from runner import run_project, generate_dashboard
     from session_helpers import get_session_type
 
+    if not _acquire_agency_lock():
+        return {"sessions": 0, "skipped": "lock_held"}
+    import atexit
+    atexit.register(_release_agency_lock)
+
     if project_names:
         contexts = [get(n) for n in project_names]
     else:
@@ -75,6 +146,15 @@ def run_autonomous(project_names: Optional[list[str]] = None,
                     pass
 
             stype = get_session_type(session_num)
+            # Health override: if recent sessions are failing/no-op, force META next
+            try:
+                from session_analytics import health_auto_meta
+                if stype == "work" and health_auto_meta(ctx.sessions_file):
+                    logger.info("Health trigger: auto-META for %s (recent sessions unhealthy)", ctx.name)
+                    print(f"  [Agency] Health trigger: auto-META for {ctx.name}")
+                    stype = "meta"
+            except Exception as e:
+                logger.debug("health_auto_meta check skipped: %s", e)
 
             from launcher import launch_with_retry
             from run import run_session
