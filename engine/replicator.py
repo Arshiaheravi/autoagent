@@ -197,7 +197,7 @@ def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict
 
     try:
         result = subprocess.run(
-            [claude, "-p", full_prompt, "--model", "opus", "--max-turns", "1",
+            [claude, "-p", full_prompt, "--model", "opus", "--max-turns", "6",
              "--output-format", "text"],
             capture_output=True, text=True, timeout=180,
             encoding="utf-8", errors="replace",
