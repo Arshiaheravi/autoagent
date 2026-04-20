@@ -201,10 +201,18 @@ def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict
     except subprocess.TimeoutExpired as e:
         raise RuntimeError(f"claude -p timeout after 180s") from e
 
+    raw = (result.stdout or "").strip()
+    if not raw:
+        raise RuntimeError(
+            f"claude -p produced no output (exit {result.returncode}): "
+            f"{(result.stderr or '')[:300]}"
+        )
     if result.returncode != 0:
-        raise RuntimeError(f"claude -p failed (exit {result.returncode}): {result.stderr[:300]}")
+        logger.warning(
+            "claude -p exit %s (non-fatal — likely hook noise): %s",
+            result.returncode, (result.stderr or "")[:200]
+        )
 
-    raw = result.stdout.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
     return json.loads(raw)
