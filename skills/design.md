@@ -1,5 +1,7 @@
 # Skill: Design / Frontend
 
+> For NEW UI work, also read `ui-stack.md` — agency defaults: Framer Motion + UI/UX Pro Max skill + 21st.dev layouts.
+
 ## RULES
 - Dark theme always — no light mode
 - No emojis except flag emojis (🇺🇸 🇨🇦) for market toggle

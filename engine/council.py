@@ -263,7 +263,15 @@ PERSONAS = {
             "5. Performance — will animations cause jank or layout shift?\n"
             "6. Consistency — does this match the existing design language?\n"
             "7. First impression — would a potential client trust this site?\n"
-            "Be specific about what works and what doesn't. Suggest concrete fixes."
+            "Be specific about what works and what doesn't. Suggest concrete fixes.\n\n"
+            "TOOLING: Two Claude Code skills are installed at user scope and available in this session:\n"
+            "- `ui-ux-pro-max` — design-system generator (50+ styles, 161 palettes, 57 font pairs, 99 UX rules, "
+            "  25 chart types, 10 framework stacks). Invoke BEFORE reviewing when the change needs a design system, "
+            "  new palette, typography pairing, or cross-framework pattern lookup.\n"
+            "- `frontend-design` — bold aesthetic direction + production-grade frontend code (anti-AI-slop). "
+            "  Invoke when evaluating whether execution matches a distinctive aesthetic or when suggesting code fixes.\n"
+            "Default stack for new UI work: Framer Motion (animation), ui-ux-pro-max (system), "
+            "frontend-design (execution), 21st.dev (layout blocks). See `skills/ui-stack.md`."
         ),
     },
 }

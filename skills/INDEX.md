@@ -17,6 +17,7 @@ Read this first to find the right skill file before starting any task.
 | Writing tests or fixing test failures | `testing.md` (+ `quality-standards.md` for two-commit proof) | Test-first spec, patching rules, what "tests pass" means |
 | Git commits and pushes | `git.md` | Two-repo protocol, commit message format, pre-commit checks |
 | Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
+| New UI / landing / app frontend — animation + layout defaults | `ui-stack.md` | Framer Motion + UI/UX Pro Max skill + 21st.dev layouts |
 | Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria, recon-then-action pattern |
 | Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
 | UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns, anti-AI-slop principles |
