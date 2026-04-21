@@ -29,6 +29,7 @@ REPLICATE_DIR = AUTOAGENT_ROOT / "brain" / "replicate"
 REPLICATE_DIR.mkdir(parents=True, exist_ok=True)
 
 SUPPORTED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+SUPPORTED_DOC_EXTS = {".pdf", ".docx"}
 
 
 # ── Slugs ─────────────────────────────────────────────────────────────
@@ -135,10 +136,67 @@ def capture_image(image_path: str, out_dir: Path) -> dict:
     }
 
 
+def capture_pdf(pdf_path: str, out_dir: Path) -> dict:
+    """Copy PDF into workspace. Claude Code reads PDFs natively via @path."""
+    src = Path(pdf_path).expanduser().resolve()
+    if not src.exists():
+        return {"error": f"PDF not found: {pdf_path}"}
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dest = out_dir / "reference.pdf"
+    dest.write_bytes(src.read_bytes())
+    (out_dir / "source.txt").write_text(str(src), encoding="utf-8")
+    return {
+        "kind": "pdf",
+        "source": str(src),
+        "screenshots": [str(dest)],  # vision call passes @path, claude reads natively
+        "dom_path": None,
+        "meta": {"format": "pdf"},
+    }
+
+
+def capture_docx(docx_path: str, out_dir: Path) -> dict:
+    """Extract text from DOCX via python-docx; store alongside as context."""
+    src = Path(docx_path).expanduser().resolve()
+    if not src.exists():
+        return {"error": f"DOCX not found: {docx_path}"}
+
+    try:
+        import docx as _docx
+    except ImportError:
+        return {"error": "python-docx not installed; run: pip install python-docx"}
+
+    try:
+        doc = _docx.Document(str(src))
+    except Exception as e:
+        return {"error": f"Failed to parse DOCX: {e}"}
+
+    paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
+    text = "\n\n".join(paragraphs)[:20000]
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dest = out_dir / "reference.docx"
+    dest.write_bytes(src.read_bytes())
+    (out_dir / "extracted.txt").write_text(text, encoding="utf-8")
+    (out_dir / "source.txt").write_text(str(src), encoding="utf-8")
+    return {
+        "kind": "docx",
+        "source": str(src),
+        "screenshots": [],  # no vision — text-only
+        "dom_path": str(out_dir / "extracted.txt"),
+        "meta": {"format": "docx", "paragraphs": len(paragraphs)},
+    }
+
+
 def capture(src: str, out_dir: Path) -> dict:
-    """Dispatch URL vs image by scheme."""
+    """Dispatch URL / image / PDF / DOCX."""
     if _is_url(src):
         return capture_url(src, out_dir)
+    ext = Path(src).suffix.lower()
+    if ext == ".pdf":
+        return capture_pdf(src, out_dir)
+    if ext == ".docx":
+        return capture_docx(src, out_dir)
     return capture_image(src, out_dir)
 
 
@@ -181,19 +239,18 @@ def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict
     claude = shutil.which("claude") or "claude"
 
     valid_paths = [str(Path(p).resolve()) for p in image_paths[:3] if Path(p).exists()]
-    if not valid_paths:
-        raise RuntimeError("No valid image paths to analyze")
 
-    img_refs = "\n".join(f"@{p}" for p in valid_paths)
     user_text = _SPEC_USER
     if extra_context:
-        user_text = f"Additional context:\n{extra_context[:2000]}\n\n{user_text}"
+        user_text = f"Additional context:\n{extra_context[:4000]}\n\n{user_text}"
 
-    full_prompt = (
-        f"{_SPEC_SYSTEM}\n\n"
-        f"Reference images to analyze:\n{img_refs}\n\n"
-        f"{user_text}"
-    )
+    if valid_paths:
+        refs = "\n".join(f"@{p}" for p in valid_paths)
+        ref_header = f"Reference files to analyze:\n{refs}\n\n"
+    else:
+        ref_header = ""  # text-only brief (e.g. docx input)
+
+    full_prompt = f"{_SPEC_SYSTEM}\n\n{ref_header}{user_text}"
 
     try:
         result = subprocess.run(
@@ -219,8 +276,10 @@ def _call_claude_vision(image_paths: list[str], extra_context: str = "") -> dict
         )
 
     # Always archive the raw response next to the screenshots for debugging
+    debug_path = None
     try:
-        debug_path = Path(valid_paths[0]).parent / "vision_raw.txt"
+        parent = Path(valid_paths[0]).parent if valid_paths else REPLICATE_DIR
+        debug_path = parent / "vision_raw.txt"
         debug_path.write_text(raw, encoding="utf-8")
     except Exception:
         pass
@@ -250,11 +309,19 @@ def extract_spec(capture_data: dict) -> dict:
         return {"error": capture_data["error"]}
 
     extra = ""
+    kind = capture_data.get("kind", "")
     if capture_data.get("dom_path"):
         try:
-            dom = Path(capture_data["dom_path"]).read_text(encoding="utf-8")
+            text = Path(capture_data["dom_path"]).read_text(encoding="utf-8")
             meta = capture_data.get("meta", {})
-            extra = f"Page title: {meta.get('title', '')}\nMeta description: {meta.get('description', '')}\nDOM excerpt (first 2000 chars):\n{dom[:2000]}"
+            if kind == "docx":
+                extra = f"DOCX content (design brief / spec):\n{text[:6000]}"
+            else:
+                extra = (
+                    f"Page title: {meta.get('title', '')}\n"
+                    f"Meta description: {meta.get('description', '')}\n"
+                    f"DOM excerpt (first 2000 chars):\n{text[:2000]}"
+                )
         except Exception:
             pass
 
@@ -272,10 +339,56 @@ def extract_spec(capture_data: dict) -> dict:
 
 # ── Design-system merge ───────────────────────────────────────────────
 
+def _scan_brand_assets(project_root: Path) -> dict:
+    """Discover logos, fonts, and brand images under conventional asset dirs.
+
+    Mirrors Claude Design's onboarding scan of brand + codebase folders.
+    """
+    asset_dirs = [
+        project_root / "public",
+        project_root / "assets",
+        project_root / "brand",
+        project_root / "static",
+        project_root / "src" / "assets",
+        project_root / "frontend" / "assets",
+    ]
+
+    logos: list[str] = []
+    fonts: list[str] = []
+    images: list[str] = []
+
+    logo_hints = re.compile(r"(logo|brand|mark|wordmark|icon)", re.IGNORECASE)
+    font_exts = {".woff", ".woff2", ".ttf", ".otf"}
+    image_exts = {".svg", ".png", ".jpg", ".jpeg", ".webp"}
+
+    for root in asset_dirs:
+        if not root.exists() or not root.is_dir():
+            continue
+        for p in root.rglob("*"):
+            if not p.is_file():
+                continue
+            ext = p.suffix.lower()
+            rel = str(p.relative_to(project_root))
+            if ext in font_exts:
+                if len(fonts) < 20:
+                    fonts.append(rel)
+            elif ext in image_exts:
+                if logo_hints.search(p.name):
+                    if len(logos) < 10:
+                        logos.append(rel)
+                elif len(images) < 30:
+                    images.append(rel)
+
+    return {"logos": logos, "fonts": fonts, "images": images}
+
+
 def merge_design_system(spec: dict, project_root: Path) -> dict:
     """Override palette+typography with project's existing design tokens if present.
 
-    Mirrors Claude Design's "reads codebase for design system" behavior.
+    Mirrors Claude Design's "reads codebase for design system" behavior:
+    - CSS custom properties (--token: #hex)
+    - Tailwind config reference
+    - Brand-asset inventory (logos, fonts, images)
     """
     if not project_root or not project_root.exists():
         return spec
@@ -300,6 +413,10 @@ def merge_design_system(spec: dict, project_root: Path) -> dict:
         tw_config = project_root / "tailwind.config.js"
     if tw_config.exists():
         spec["_tailwind_config"] = str(tw_config)
+
+    brand = _scan_brand_assets(project_root)
+    if brand["logos"] or brand["fonts"] or brand["images"]:
+        spec["_brand_assets"] = brand
 
     return spec
 
@@ -383,6 +500,29 @@ def write_brief(spec: dict, out_dir: Path) -> Path:
             lines.append(f"- --{k}: `{v}`")
         lines.append("")
 
+    brand = spec.get("_brand_assets")
+    if brand:
+        lines += ["## Brand assets (from project scan)", ""]
+        if brand.get("logos"):
+            lines.append(f"**Logos ({len(brand['logos'])})**")
+            for p in brand["logos"][:10]:
+                lines.append(f"- `{p}`")
+            lines.append("")
+        if brand.get("fonts"):
+            lines.append(f"**Fonts ({len(brand['fonts'])})**")
+            for p in brand["fonts"][:10]:
+                lines.append(f"- `{p}`")
+            lines.append("")
+        if brand.get("images"):
+            lines.append(f"**Other images ({len(brand['images'])})** — first 10 shown")
+            for p in brand["images"][:10]:
+                lines.append(f"- `{p}`")
+            lines.append("")
+
+    a11y = spec.get("_a11y_review")
+    if a11y:
+        lines += ["## Accessibility review (WCAG AA)", "", a11y.strip(), ""]
+
     lines += [
         "---",
         "",
@@ -395,6 +535,52 @@ def write_brief(spec: dict, out_dir: Path) -> Path:
 
     brief_md.write_text("\n".join(lines), encoding="utf-8")
     return brief_md
+
+
+# ── A11y review ───────────────────────────────────────────────────────
+
+_A11Y_PROMPT = """You are an accessibility auditor reviewing a replication brief before build.
+Check against WCAG 2.2 AA.
+
+Evaluate ONLY what the brief specifies (palette, typography scale, components, motion).
+Call out concrete issues — contrast ratios, touch target sizes, motion safety, focus
+visibility, semantic structure. No generic advice.
+
+Output format (markdown, under 250 words):
+- **Contrast:** list any pairs likely failing 4.5:1 (body) or 3:1 (large text)
+- **Motion:** flag animations that need prefers-reduced-motion fallback
+- **Focus + keyboard:** components missing visible focus state
+- **Semantic risk:** hero/nav/footer structure that could hurt screen-reader flow
+- **Required fixes:** 3 max, each one actionable line"""
+
+
+def a11y_review(spec: dict) -> str:
+    """Run a separate claude -p pass for WCAG AA review. Returns markdown."""
+    claude = shutil.which("claude") or "claude"
+
+    spec_snippet = json.dumps(
+        {k: v for k, v in spec.items() if not k.startswith("_")},
+        indent=2,
+    )[:6000]
+
+    prompt = f"{_A11Y_PROMPT}\n\nBrief JSON:\n```json\n{spec_snippet}\n```"
+
+    try:
+        result = subprocess.run(
+            [claude, "-p", prompt, "--model", "opus", "--max-turns", "2",
+             "--output-format", "text"],
+            capture_output=True, text=True, timeout=120,
+            encoding="utf-8", errors="replace",
+            cwd=str(Path.home()),
+        )
+    except subprocess.TimeoutExpired:
+        logger.warning("a11y review timeout")
+        return ""
+
+    out = (result.stdout or "").strip()
+    if not out:
+        logger.info("a11y review produced no output (exit %s)", result.returncode)
+    return out
 
 
 # ── Phase 3: Handoff ──────────────────────────────────────────────────
@@ -491,6 +677,14 @@ def replicate(src: str, project: Optional[str] = None,
             spec = merge_design_system(spec, Path(ctx.project_root))
         except Exception as e:
             logger.info("Design-system merge skipped: %s", e)
+
+    logger.info("Replicate a11y review: %s", slug)
+    try:
+        a11y = a11y_review(spec)
+        if a11y:
+            spec["_a11y_review"] = a11y
+    except Exception as e:
+        logger.info("A11y review skipped: %s", e)
 
     brief_path = write_brief(spec, out_dir)
 

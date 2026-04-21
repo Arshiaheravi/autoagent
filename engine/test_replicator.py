@@ -246,8 +246,158 @@ def test_replicate_happy_path_pending_review(tmp_path):
                     "dom_path": None, "meta": {}}
     with patch.object(replicator, "capture", return_value=fake_capture), \
          patch.object(replicator, "extract_spec", return_value=dict(SAMPLE_SPEC, _source=str(png), _kind="image")), \
+         patch.object(replicator, "a11y_review", return_value=""), \
          patch.object(replicator, "_notify_seb"):
         result = replicator.replicate(str(png))
     assert result["status"] == "pending_review"
     assert "slug" in result
     assert Path(result["brief_path"]).exists()
+
+
+# ── PDF + DOCX capture ────────────────────────────────────────────────
+
+def test_capture_pdf_copies_file(tmp_path):
+    src = tmp_path / "ref.pdf"
+    src.write_bytes(b"%PDF-1.4\n" + b"\x00" * 50)
+    out_dir = tmp_path / "out"
+    result = replicator.capture_pdf(str(src), out_dir)
+    assert result["kind"] == "pdf"
+    assert len(result["screenshots"]) == 1
+    assert Path(result["screenshots"][0]).exists()
+
+
+def test_capture_pdf_missing(tmp_path):
+    result = replicator.capture_pdf("/nope.pdf", tmp_path / "out")
+    assert "error" in result
+
+
+def test_capture_docx_extracts_text(tmp_path):
+    import docx as _docx
+    src = tmp_path / "ref.docx"
+    doc = _docx.Document()
+    doc.add_paragraph("Hero headline: Ship fast")
+    doc.add_paragraph("Dark theme, terminal aesthetic")
+    doc.save(str(src))
+
+    out_dir = tmp_path / "out"
+    result = replicator.capture_docx(str(src), out_dir)
+    assert result["kind"] == "docx"
+    extracted = (out_dir / "extracted.txt").read_text(encoding="utf-8")
+    assert "Ship fast" in extracted
+    assert result["meta"]["paragraphs"] == 2
+    assert result["screenshots"] == []
+
+
+def test_capture_dispatch_pdf(tmp_path):
+    pdf = tmp_path / "ref.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    result = replicator.capture(str(pdf), tmp_path / "out")
+    assert result["kind"] == "pdf"
+
+
+def test_capture_dispatch_docx(tmp_path):
+    import docx as _docx
+    src = tmp_path / "ref.docx"
+    doc = _docx.Document()
+    doc.add_paragraph("test")
+    doc.save(str(src))
+    result = replicator.capture(str(src), tmp_path / "out")
+    assert result["kind"] == "docx"
+
+
+# ── Brand-asset scanner ───────────────────────────────────────────────
+
+def test_scan_brand_assets_finds_logos_and_fonts(tmp_path):
+    pub = tmp_path / "public"
+    pub.mkdir()
+    (pub / "logo.svg").write_text("<svg/>")
+    (pub / "brand-mark.png").write_bytes(b"\x89PNG")
+    (pub / "photo.jpg").write_bytes(b"jpg")
+    fonts = tmp_path / "public" / "fonts"
+    fonts.mkdir()
+    (fonts / "Inter.woff2").write_bytes(b"woff")
+
+    result = replicator._scan_brand_assets(tmp_path)
+    assert any("logo.svg" in p for p in result["logos"])
+    assert any("brand-mark.png" in p for p in result["logos"])
+    assert any("photo.jpg" in p for p in result["images"])
+    assert any("Inter.woff2" in p for p in result["fonts"])
+
+
+def test_scan_brand_assets_empty_project(tmp_path):
+    result = replicator._scan_brand_assets(tmp_path)
+    assert result == {"logos": [], "fonts": [], "images": []}
+
+
+def test_merge_design_system_adds_brand_assets(tmp_path):
+    (tmp_path / "public").mkdir()
+    (tmp_path / "public" / "logo.svg").write_text("<svg/>")
+    spec = dict(SAMPLE_SPEC)
+    merged = replicator.merge_design_system(spec, tmp_path)
+    assert "_brand_assets" in merged
+    assert len(merged["_brand_assets"]["logos"]) == 1
+
+
+# ── Brief writer: brand + a11y sections ───────────────────────────────
+
+def test_write_brief_includes_brand_section(tmp_path):
+    spec = dict(SAMPLE_SPEC)
+    spec["_brand_assets"] = {
+        "logos": ["public/logo.svg"],
+        "fonts": ["public/fonts/Inter.woff2"],
+        "images": [],
+    }
+    out = replicator.write_brief(spec, tmp_path)
+    md = out.read_text(encoding="utf-8")
+    assert "Brand assets" in md
+    assert "logo.svg" in md
+    assert "Inter.woff2" in md
+
+
+def test_write_brief_includes_a11y_section(tmp_path):
+    spec = dict(SAMPLE_SPEC)
+    spec["_a11y_review"] = "**Contrast:** fails 4.5:1 on muted text."
+    out = replicator.write_brief(spec, tmp_path)
+    md = out.read_text(encoding="utf-8")
+    assert "Accessibility review" in md
+    assert "fails 4.5:1" in md
+
+
+# ── A11y review ───────────────────────────────────────────────────────
+
+def test_a11y_review_returns_stdout(monkeypatch):
+    class FakeResult:
+        returncode = 0
+        stdout = "**Contrast:** OK"
+        stderr = ""
+    monkeypatch.setattr(replicator.subprocess, "run", lambda *a, **k: FakeResult())
+    out = replicator.a11y_review(SAMPLE_SPEC)
+    assert "Contrast" in out
+
+
+def test_a11y_review_tolerates_timeout(monkeypatch):
+    def boom(*a, **k):
+        raise replicator.subprocess.TimeoutExpired(cmd="claude", timeout=120)
+    monkeypatch.setattr(replicator.subprocess, "run", boom)
+    out = replicator.a11y_review(SAMPLE_SPEC)
+    assert out == ""
+
+
+# ── extract_spec text-only (docx path) ────────────────────────────────
+
+def test_extract_spec_docx_uses_text_context(tmp_path):
+    txt = tmp_path / "extracted.txt"
+    txt.write_text("Headline: Ship fast\nDark terminal theme", encoding="utf-8")
+    capture_data = {
+        "kind": "docx",
+        "source": "/some/ref.docx",
+        "screenshots": [],
+        "dom_path": str(txt),
+        "meta": {"format": "docx"},
+    }
+    with patch.object(replicator, "_call_claude_vision", return_value=dict(SAMPLE_SPEC)) as mock_vis:
+        spec = replicator.extract_spec(capture_data)
+    assert spec["_kind"] == "docx"
+    call_args = mock_vis.call_args
+    assert call_args.args[0] == []  # no screenshots
+    assert "Ship fast" in call_args.kwargs["extra_context"]
