@@ -11,10 +11,52 @@ import json
 import logging
 import os
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+
+# ── Env loading + preflight canary ─────────────────────────────
+# Cron-spawned processes inherit only PATH/PYTHONPATH from the LaunchAgent
+# plist. All API keys live in ~/Documents/autoagent/.env (chmod 600,
+# gitignored). load_dotenv runs before any council/SDK import so missing
+# keys surface here, not 30 minutes into a session. Reason for the canary:
+# 2026-04-14 incident silently lost ANTHROPIC_API_KEY via .zshenv edit and
+# council degraded for days before anyone noticed.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path.home() / "Documents" / "autoagent" / ".env")
+except Exception as _dotenv_err:  # noqa: BLE001
+    print(f"[autoagent] dotenv load failed: {_dotenv_err}", file=sys.stderr)
+
+REQUIRED_KEYS = (
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "DEEPSEEK_API_KEY",
+    "XAI_API_KEY",
+)
+
+
+def _preflight_keys() -> list[str]:
+    return [k for k in REQUIRED_KEYS if not os.environ.get(k)]
+
+
+def _enforce_preflight() -> None:
+    missing = _preflight_keys()
+    if missing:
+        msg = f"[autoagent] PREFLIGHT FAIL — missing API keys: {', '.join(missing)}"
+        print(msg, file=sys.stderr)
+        log_path = Path.home() / "Library" / "Logs" / "autoagent-cron.err"
+        try:
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            with log_path.open("a", encoding="utf-8") as fh:
+                fh.write(f"{datetime.now(timezone.utc).isoformat()} {msg}\n")
+        except Exception:
+            pass
+        sys.exit(1)
+
 
 from registry import ProjectContext, AGENCY_HOME, list_projects, get
 
@@ -277,6 +319,7 @@ if __name__ == "__main__":
     cmd = args[0]
 
     if cmd == "auto":
+        _enforce_preflight()
         project_names = args[1:] if len(args) > 1 else None
         result = run_autonomous(project_names)
         print(json.dumps(result, indent=2))
