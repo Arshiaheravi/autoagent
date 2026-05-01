@@ -30,8 +30,10 @@ try:
 except Exception as _dotenv_err:  # noqa: BLE001
     print(f"[autoagent] dotenv load failed: {_dotenv_err}", file=sys.stderr)
 
+# Anthropic NOT in REQUIRED_KEYS — Claude is billed via Max plan through the
+# `claude` CLI binary (auth lives in ~/.claude/credentials, not env). The
+# CLI presence check below covers it.
 REQUIRED_KEYS = (
-    "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
     "GEMINI_API_KEY",
     "DEEPSEEK_API_KEY",
@@ -43,10 +45,21 @@ def _preflight_keys() -> list[str]:
     return [k for k in REQUIRED_KEYS if not os.environ.get(k)]
 
 
+def _preflight_cli() -> bool:
+    import shutil
+    return bool(shutil.which("claude"))
+
+
 def _enforce_preflight() -> None:
     missing = _preflight_keys()
+    cli_ok = _preflight_cli()
+    failures: list[str] = []
     if missing:
-        msg = f"[autoagent] PREFLIGHT FAIL — missing API keys: {', '.join(missing)}"
+        failures.append(f"missing API keys: {', '.join(missing)}")
+    if not cli_ok:
+        failures.append("claude CLI not found on PATH (Max-plan billing path broken)")
+    if failures:
+        msg = "[autoagent] PREFLIGHT FAIL — " + "; ".join(failures)
         print(msg, file=sys.stderr)
         log_path = Path.home() / "Library" / "Logs" / "autoagent-cron.err"
         try:

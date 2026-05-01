@@ -50,7 +50,7 @@ MEMORY_DIR.mkdir(exist_ok=True)
 def load_config() -> dict:
     defaults = {"mode": "cli", "daily_limit_usd": 25.0, "interval_hours": 2,
                 "session_max_turns": 50, "session_max_seconds": 1800,
-                "model": "claude-opus-4-6",
+                "model": "claude-opus-4-7",
                 "git": {"project": {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "agent"},
                         "autoagent": {"token": "", "repo_url": "", "branch": "main", "commit_prefix": "meta"}}}
     cfg_file = AGENT_DIR / "config.json"

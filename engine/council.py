@@ -45,34 +45,43 @@ def _find_claude() -> str:
 
 
 def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
-    """Call Claude, preferring the API when a key is available."""
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        return _call_claude_api(prompt, timeout=timeout)
-
+    """Call Claude. Prefer CLI subprocess (Max-plan billing); fall back to
+    Anthropic API only if CLI unavailable or fails. Reason: Seb is on Max 20x
+    plan — CLI bills against the Max bucket (~free at his usage), API bills
+    real dollars. ANTHROPIC_API_KEY is popped from the subprocess env to
+    prevent the CLI from upgrading itself to API billing (see memory note
+    feedback_terminal_claude_api_billing.md, 2026-04-14 incident)."""
     claude = _find_claude()
-    try:
-        result = subprocess.run(
-            [claude, "-p", prompt, "--max-turns", str(max_turns),
-             "--output-format", "text"],
-            capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-            timeout=timeout,
-            cwd=str(Path.home()),
-        )
-        if result.returncode == 0:
-            return result.stdout.strip()
+    if shutil.which("claude") or os.path.exists(claude):
+        env = os.environ.copy()
+        env.pop("ANTHROPIC_API_KEY", None)
+        try:
+            result = subprocess.run(
+                [claude, "-p", prompt, "--max-turns", str(max_turns),
+                 "--output-format", "text"],
+                capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+                timeout=timeout,
+                cwd=str(Path.home()),
+                env=env,
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                return result.stdout.strip()
 
-        stderr = (result.stderr or "").strip()
-        stdout = (result.stdout or "").strip()
-        logger.warning(
-            "Claude council call failed with code %s: %s",
-            result.returncode,
-            stderr or stdout or "no output",
-        )
-        return ""
-    except (subprocess.TimeoutExpired, Exception) as e:
-        logger.warning("Council call failed: %s", e)
-        return ""
+            stderr = (result.stderr or "").strip()
+            stdout = (result.stdout or "").strip()
+            logger.warning(
+                "Claude CLI council call failed with code %s: %s",
+                result.returncode,
+                stderr or stdout or "no output",
+            )
+        except (subprocess.TimeoutExpired, Exception) as e:
+            logger.warning("Claude CLI council call exception: %s", e)
+
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        logger.info("Falling back to Anthropic API for council call")
+        return _call_claude_api(prompt, timeout=timeout)
+    return ""
 
 
 def _call_claude_api(prompt: str, timeout: int = 120) -> str:
