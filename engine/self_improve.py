@@ -293,6 +293,30 @@ def post_session_improve(ctx: ProjectContext) -> dict:
     except Exception:
         pass
 
+    # Agent-as-Judge — external session verdict
+    try:
+        from judge import judge_session, write_verdict
+        sessions_data = json.loads(ctx.sessions_file.read_text()) if ctx.sessions_file.exists() else []
+        if sessions_data:
+            last = sessions_data[-1]
+            diff_result = subprocess.run(
+                ["git", "-C", str(ctx.project_root), "diff", "HEAD~1", "HEAD"],
+                capture_output=True, text=True, timeout=10,
+            )
+            verdict = judge_session(
+                session_id=str(last.get("session", "?")),
+                diff_text=diff_result.stdout[:8000],
+                tests_passed=last.get("tests", {}).get("status") == "pass",
+                exit_code=0 if last.get("success") else 1,
+                claimed_success=bool(last.get("success")),
+                session_summary=last.get("summary", ""),
+            )
+            verdicts_file = ctx.memory_dir / "judge_verdicts.jsonl"
+            write_verdict(verdict, verdicts_file)
+            results["judge"] = {"verdict": verdict["verdict"], "disagreement": verdict["disagreement"]}
+    except Exception as e:
+        logger.debug("judge check skipped: %s", e)
+
     return results
 
 
