@@ -231,7 +231,7 @@ def run_session(session_type: str, session_num: int) -> bool:
                     "--output-format", "stream-json",
                     "--verbose",
                     "--dangerously-skip-permissions",
-                    "--model", cfg.get("model", "claude-opus-4-7"),
+                    "--model", cfg.get("models", {}).get(session_type, cfg.get("model", "claude-opus-4-7")),
                     "--max-turns", str(cfg.get("session_max_turns", 50)),
                     "--exclude-dynamic-system-prompt-sections"]
         if system_prompt:
