@@ -74,6 +74,24 @@ def run_post_session_hooks(ctx: ProjectContext, session_num: int,
     except Exception:
         pass
 
+    # Auto-refresh activity_log.md from sessions.json
+    try:
+        import json
+        from activity_log import append_activity_log_entry
+        sf = ctx.sessions_file
+        if sf.exists():
+            entries = json.loads(sf.read_text(encoding="utf-8"))
+            latest = next((e for e in reversed(entries) if e.get("session") == session_num), None)
+            if latest:
+                append_activity_log_entry(
+                    ctx.memory_dir / "activity_log.md",
+                    session_type=latest.get("type", session_type),
+                    summary=latest.get("summary", f"Session #{session_num}"),
+                    files=latest.get("files", []),
+                )
+    except Exception as e:
+        logger.debug("Activity log auto-refresh skipped: %s", e)
+
     # Notify Seb via Telegram
     try:
         from comms import session_complete
