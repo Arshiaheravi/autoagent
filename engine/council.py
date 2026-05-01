@@ -92,7 +92,7 @@ def _call_claude_api(prompt: str, timeout: int = 120) -> str:
                 "content-type": "application/json",
             },
             json={
-                "model": os.environ.get("ANTHROPIC_COUNCIL_MODEL", "claude-sonnet-4-6"),
+                "model": os.environ.get("ANTHROPIC_COUNCIL_MODEL", "claude-opus-4-7"),
                 "max_tokens": 900,
                 "temperature": 0.7,
                 "messages": [{"role": "user", "content": prompt}],
@@ -115,7 +115,7 @@ def _call_claude_api(prompt: str, timeout: int = 120) -> str:
         ]
         usage = data.get("usage", {})
         record_council_call(
-            model=os.environ.get("ANTHROPIC_COUNCIL_MODEL", "claude-sonnet-4-6"),
+            model=os.environ.get("ANTHROPIC_COUNCIL_MODEL", "claude-opus-4-7"),
             input_tokens=usage.get("input_tokens", 0),
             output_tokens=usage.get("output_tokens", 0),
         )
@@ -136,14 +136,15 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
         resp = requests.post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": "gpt-4o", "messages": [{"role": "user", "content": prompt}],
+            json={"model": os.environ.get("OPENAI_COUNCIL_MODEL", "gpt-5.5"),
+                  "messages": [{"role": "user", "content": prompt}],
                   "max_tokens": 600, "temperature": 0.7},
             timeout=timeout,
         )
         data = resp.json()
         usage = data.get("usage", {})
         record_council_call(
-            model="gpt-4o",
+            model=os.environ.get("OPENAI_COUNCIL_MODEL", "gpt-5.5"),
             input_tokens=usage.get("prompt_tokens", 0),
             output_tokens=usage.get("completion_tokens", 0),
         )
@@ -162,20 +163,21 @@ def _call_gemini(prompt: str, timeout: int = 60) -> str:
     try:
         import requests
 
+        primary = os.environ.get("GEMINI_COUNCIL_MODEL", "gemini-2.5-pro")
         model_specs = (
+            (
+                primary,
+                {
+                    "maxOutputTokens": 4096,
+                    "temperature": 0.7,
+                },
+            ),
             (
                 "gemini-2.5-flash",
                 {
                     "maxOutputTokens": 1200,
                     "temperature": 0.7,
                     "thinkingConfig": {"thinkingBudget": 0},
-                },
-            ),
-            (
-                "gemini-2.5-pro",
-                {
-                    "maxOutputTokens": 1200,
-                    "temperature": 0.7,
                 },
             ),
             (
@@ -188,7 +190,7 @@ def _call_gemini(prompt: str, timeout: int = 60) -> str:
         )
 
         for model, generation_config in model_specs:
-            attempts = 3 if model == "gemini-2.5-flash" else 1
+            attempts = 3 if model == primary else 1
             for attempt in range(1, attempts + 1):
                 resp = requests.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}",
@@ -259,7 +261,7 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
             "https://api.deepseek.com/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "deepseek-chat",
+                "model": os.environ.get("DEEPSEEK_COUNCIL_MODEL", "deepseek-reasoner"),
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 600,
                 "temperature": 0.7,
@@ -269,7 +271,7 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
         data = resp.json()
         usage = data.get("usage", {})
         record_council_call(
-            model="deepseek-chat",
+            model=os.environ.get("DEEPSEEK_COUNCIL_MODEL", "deepseek-reasoner"),
             input_tokens=usage.get("prompt_tokens", 0),
             output_tokens=usage.get("completion_tokens", 0),
         )
@@ -604,6 +606,18 @@ def _stage3_synthesize(question: str, stage1_results: list[dict],
         f"Peer ranking (best to worst): {ranking_summary}\n\n"
         f"Synthesize the council's best thinking into a decisive recommendation."
     )
+
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        try:
+            from advisor import advise
+            text = advise(
+                system_prompt=chairman_prompt or CHAIRMAN_PROMPT,
+                task=prompt,
+            )
+            if text:
+                return text
+        except Exception as e:
+            logger.warning("advisor synthesis failed, falling back: %s", e)
 
     return _call_with_fallback(
         prompt,
@@ -971,7 +985,7 @@ def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "gpt-5.4",
+                "model": "gpt-5.5",
                 "messages": [{
                     "role": "user",
                     "content": [
