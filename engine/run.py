@@ -24,7 +24,6 @@ from session_helpers import (
 )
 from integrity import lock_ctx_instruction_files, unlock_ctx_instruction_files, snapshot_critical, check_integrity
 
-
 def _find_claude() -> str:
     found = shutil.which("claude")
     if found: return found
