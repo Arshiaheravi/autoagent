@@ -354,7 +354,7 @@ def test_codex_review_lgtm(tmp_path, isolated_agency_home):
     ctx.project_root.mkdir(parents=True, exist_ok=True)
     ctx.ensure_dirs()
 
-    with patch("council._call_codex", return_value="LGTM — code looks clean."), \
+    with patch("council.reviews._call_codex", return_value="LGTM — code looks clean."), \
          patch("subprocess.run") as mock_run:
         mock_run.return_value.stdout = "+def foo():\n+    return 42\n"
         mock_run.return_value.returncode = 0
@@ -381,7 +381,7 @@ def test_codex_review_issues_found(tmp_path, isolated_agency_home):
     def mock_log(ctx, entry):
         logged.append(entry)
 
-    with patch("council._call_codex", return_value="ISSUES FOUND\n- Missing error handling in foo()"), \
+    with patch("council.reviews._call_codex", return_value="ISSUES FOUND\n- Missing error handling in foo()"), \
          patch("subprocess.run") as mock_run:
         mock_run.return_value.stdout = "+def foo():\n+    return 42\n"
         mock_run.return_value.returncode = 0
@@ -426,7 +426,7 @@ def test_codex_review_api_unavailable(tmp_path, isolated_agency_home):
     ctx.project_root.mkdir(parents=True, exist_ok=True)
     ctx.ensure_dirs()
 
-    with patch("council._call_codex", return_value=""), \
+    with patch("council.reviews._call_codex", return_value=""), \
          patch("subprocess.run") as mock_run:
         mock_run.return_value.stdout = "+def foo():\n+    return 42\n"
         mock_run.return_value.returncode = 0
@@ -451,7 +451,7 @@ def test_ux_review_pass(tmp_path, isolated_agency_home):
     ctx.ensure_dirs()
 
     diff = "diff --git a/src/app/page.tsx b/src/app/page.tsx\n+<h1>Hello</h1>"
-    with patch("council._call_claude", return_value="UX PASS — clean layout."), \
+    with patch("council.reviews._call_claude", return_value="UX PASS — clean layout."), \
          patch("subprocess.run") as mock_run:
         mock_run.return_value.stdout = diff
         mock_run.return_value.returncode = 0
@@ -479,7 +479,7 @@ def test_ux_review_issues(tmp_path, isolated_agency_home):
         logged.append(entry)
 
     diff = "diff --git a/src/app/page.tsx b/src/app/page.tsx\n+<div style='font-size:8px'>"
-    with patch("council._call_claude", return_value="UX ISSUES\n- Text too small for mobile"), \
+    with patch("council.reviews._call_claude", return_value="UX ISSUES\n- Text too small for mobile"), \
          patch("subprocess.run") as mock_run:
         mock_run.return_value.stdout = diff
         mock_run.return_value.returncode = 0
@@ -536,10 +536,10 @@ def test_stage1_routes_to_correct_backends(isolated_agency_home):
         calls["deepseek"].append(True)
         return "DeepSeek response"
 
-    with patch("council._call_claude", mock_claude), \
-         patch("council._call_codex", mock_codex), \
-         patch("council._call_gemini", mock_gemini), \
-         patch("council._call_deepseek", mock_deepseek):
+    with patch("council.executive._call_claude", mock_claude), \
+         patch("council.executive._call_codex", mock_codex), \
+         patch("council.executive._call_gemini", mock_gemini), \
+         patch("council.executive._call_deepseek", mock_deepseek):
         results = _stage1_collect("Test question")
 
     backends_used = {r["backend"] for r in results}
@@ -579,8 +579,8 @@ def test_stage2_ranking_falls_back_when_claude_empty(isolated_agency_home):
     ]
     ranking = "FINAL RANKING:\n1. Response B\n2. Response A"
 
-    with patch("council._call_claude", return_value=""), \
-         patch("council._call_codex", return_value=ranking):
+    with patch("council.backends._call_claude", return_value=""), \
+         patch("council.backends._call_codex", return_value=ranking):
         result = _stage2_rank("Ship it?", stage1)
 
     assert result["aggregate"][0]["label"] == "B"
@@ -597,8 +597,8 @@ def test_stage3_synthesis_falls_back_when_claude_empty(isolated_agency_home):
     ]
     stage2 = {"aggregate": [{"name": "Codex", "avg_position": 1.0}]}
 
-    with patch("council._call_claude", return_value=""), \
-         patch("council._call_codex", return_value="Ship it carefully. Confidence: HIGH"):
+    with patch("council.backends._call_claude", return_value=""), \
+         patch("council.backends._call_codex", return_value="Ship it carefully. Confidence: HIGH"):
         result = _stage3_synthesize("Ship it?", stage1, stage2)
 
     assert "Ship it carefully" in result

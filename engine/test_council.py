@@ -1,22 +1,30 @@
-"""Direct unit tests for council.py — audit §6a flagged 871 LOC without a
-dedicated test file. These cover the fall-through and branching logic, not
-real LLM calls (those are exercised through test_director_brain / integration)."""
+"""Unit tests for council package — covers fall-through and branching logic.
+
+After the council.py → council/ package split, patches target the submodule
+where each function lives:
+    council.backends  — model callers, _find_claude, _call_with_fallback
+    council.executive — 3-stage pipeline, convene_council, reviews
+    council.personas  — PERSONAS dict, CHAIRMAN_PROMPT, etc.
+"""
 
 import os
 from unittest.mock import patch, MagicMock
 
 import council
+import council.backends
+import council.executive
+import council.personas
 
 
 # ── _find_claude ─────────────────────────────────────────────────────
 
 def test_find_claude_returns_which_result():
-    with patch("council.shutil.which", return_value="/usr/local/bin/claude"):
+    with patch("council.backends.shutil.which", return_value="/usr/local/bin/claude"):
         assert council._find_claude() == "/usr/local/bin/claude"
 
 
 def test_find_claude_falls_back_to_bare_name():
-    with patch("council.shutil.which", return_value=None):
+    with patch("council.backends.shutil.which", return_value=None):
         assert council._find_claude() == "claude"
 
 
@@ -46,19 +54,19 @@ def test_call_grok_returns_empty_without_api_key(monkeypatch):
 
 def test_call_claude_returns_stdout_on_success():
     fake = MagicMock(returncode=0, stdout="hello world\n")
-    with patch("council.subprocess.run", return_value=fake):
+    with patch("council.backends.subprocess.run", return_value=fake):
         assert council._call_claude("q") == "hello world"
 
 
 def test_call_claude_returns_empty_on_nonzero_returncode():
     fake = MagicMock(returncode=1, stdout="anything")
-    with patch("council.subprocess.run", return_value=fake):
+    with patch("council.backends.subprocess.run", return_value=fake):
         assert council._call_claude("q") == ""
 
 
 def test_call_claude_returns_empty_on_timeout():
     import subprocess
-    with patch("council.subprocess.run",
+    with patch("council.backends.subprocess.run",
                side_effect=subprocess.TimeoutExpired(cmd="claude", timeout=1)):
         assert council._call_claude("q", timeout=1) == ""
 
@@ -72,26 +80,26 @@ def test_fallback_returns_first_nonempty_backend():
         calls.append("claude")
         return "OK"
 
-    with patch.object(council, "_call_claude", side_effect=ok), \
-         patch.object(council, "_call_codex", return_value=""):
+    with patch.object(council.backends, "_call_claude", side_effect=ok), \
+         patch.object(council.backends, "_call_codex", return_value=""):
         out = council._call_with_fallback("q", backends=("claude", "openai"))
     assert out == "OK"
     assert calls == ["claude"]
 
 
 def test_fallback_walks_until_hit():
-    with patch.object(council, "_call_claude", return_value=""), \
-         patch.object(council, "_call_codex", return_value=""), \
-         patch.object(council, "_call_gemini", return_value="gem"):
+    with patch.object(council.backends, "_call_claude", return_value=""), \
+         patch.object(council.backends, "_call_codex", return_value=""), \
+         patch.object(council.backends, "_call_gemini", return_value="gem"):
         out = council._call_with_fallback("q", backends=("claude", "openai", "gemini"))
     assert out == "gem"
 
 
 def test_fallback_returns_empty_when_all_fail():
-    with patch.object(council, "_call_claude", return_value=""), \
-         patch.object(council, "_call_codex", return_value=""), \
-         patch.object(council, "_call_gemini", return_value=""), \
-         patch.object(council, "_call_deepseek", return_value=""):
+    with patch.object(council.backends, "_call_claude", return_value=""), \
+         patch.object(council.backends, "_call_codex", return_value=""), \
+         patch.object(council.backends, "_call_gemini", return_value=""), \
+         patch.object(council.backends, "_call_deepseek", return_value=""):
         out = council._call_with_fallback(
             "q", backends=("claude", "openai", "gemini", "deepseek")
         )
@@ -99,7 +107,7 @@ def test_fallback_returns_empty_when_all_fail():
 
 
 def test_fallback_skips_unknown_backend():
-    with patch.object(council, "_call_claude", return_value="OK"):
+    with patch.object(council.backends, "_call_claude", return_value="OK"):
         out = council._call_with_fallback("q", backends=("bogus", "claude"))
     assert out == "OK"
 
@@ -149,18 +157,16 @@ def test_aggregate_rankings_handles_missing_positions():
     out = council._aggregate_rankings(rankings, ["A", "B"], {"A": "Alpha", "B": "Beta"})
     by_label = {r["label"]: r for r in out}
     assert by_label["A"]["avg_position"] == 1.0
-    # Label never ranked gets sentinel 99 so it sorts last
     assert by_label["B"]["avg_position"] == 99
 
 
 # ── convene_council — branching ──────────────────────────────────────
 
 def test_convene_council_errors_when_not_enough_responses():
-    # Only one persona returns text → stage1 has <2 responses
     def single_response(*args, **kwargs):
         return [{"persona": "bull", "name": "The Bull", "response": "only one"}]
 
-    with patch.object(council, "_stage1_collect", side_effect=single_response):
+    with patch.object(council.executive, "_stage1_collect", side_effect=single_response):
         result = council.convene_council("ship it?")
     assert "error" in result
     assert result["question"] == "ship it?"
@@ -181,10 +187,9 @@ def test_convene_council_happy_path_extracts_confidence():
     }
     synthesis = "Ship it. Overall confidence: HIGH"
 
-    with patch.object(council, "_stage1_collect", return_value=stage1), \
-         patch.object(council, "_stage2_rank", return_value=stage2), \
-         patch.object(council, "_stage3_synthesize", return_value=synthesis), \
-         patch("council.log_council_decision", create=True, return_value=None):
+    with patch.object(council.executive, "_stage1_collect", return_value=stage1), \
+         patch.object(council.executive, "_stage2_rank", return_value=stage2), \
+         patch.object(council.executive, "_stage3_synthesize", return_value=synthesis):
         result = council.convene_council("ship it?", context="diff here")
 
     assert result["confidence"] == "HIGH"
@@ -202,11 +207,10 @@ def test_convene_council_uses_advisor_path_when_api_key_set(monkeypatch):
     ]
     stage2 = {"rankings": [], "aggregate": [{"label": "A", "name": "A", "avg_position": 1, "positions": [1]}]}
 
-    # Patch the advisor.advise import council makes lazily
     import advisor as _advisor_mod
     with patch.object(_advisor_mod, "advise", return_value="advisor-path synthesis. Confidence: HIGH") as mock_advise:
-        with patch.object(council, "_stage1_collect", return_value=stage1), \
-             patch.object(council, "_stage2_rank", return_value=stage2):
+        with patch.object(council.executive, "_stage1_collect", return_value=stage1), \
+             patch.object(council.executive, "_stage2_rank", return_value=stage2):
             result = council.convene_council("q")
     assert mock_advise.called
     assert result["synthesis"] == "advisor-path synthesis. Confidence: HIGH"
@@ -225,9 +229,9 @@ def test_convene_council_falls_back_when_advisor_returns_empty(monkeypatch):
 
     import advisor as _advisor_mod
     with patch.object(_advisor_mod, "advise", return_value=""), \
-         patch.object(council, "_call_with_fallback", return_value="legacy synthesis. MEDIUM"):
-        with patch.object(council, "_stage1_collect", return_value=stage1), \
-             patch.object(council, "_stage2_rank", return_value=stage2):
+         patch.object(council.executive, "_call_with_fallback", return_value="legacy synthesis. MEDIUM"):
+        with patch.object(council.executive, "_stage1_collect", return_value=stage1), \
+             patch.object(council.executive, "_stage2_rank", return_value=stage2):
             result = council.convene_council("q")
     assert result["synthesis"] == "legacy synthesis. MEDIUM"
 
@@ -244,9 +248,9 @@ def test_convene_council_skips_advisor_without_api_key(monkeypatch):
 
     import advisor as _advisor_mod
     with patch.object(_advisor_mod, "advise") as mock_advise, \
-         patch.object(council, "_call_with_fallback", return_value="legacy-only. LOW"):
-        with patch.object(council, "_stage1_collect", return_value=stage1), \
-             patch.object(council, "_stage2_rank", return_value=stage2):
+         patch.object(council.executive, "_call_with_fallback", return_value="legacy-only. LOW"):
+        with patch.object(council.executive, "_stage1_collect", return_value=stage1), \
+             patch.object(council.executive, "_stage2_rank", return_value=stage2):
             result = council.convene_council("q")
     assert not mock_advise.called
     assert result["synthesis"] == "legacy-only. LOW"
@@ -260,8 +264,71 @@ def test_convene_council_defaults_confidence_medium_when_missing():
     stage2 = {"rankings": [], "aggregate": [{"label": "A", "name": "A", "avg_position": 1, "positions": [1]}]}
     synthesis = "Answer without a confidence tag at all."
 
-    with patch.object(council, "_stage1_collect", return_value=stage1), \
-         patch.object(council, "_stage2_rank", return_value=stage2), \
-         patch.object(council, "_stage3_synthesize", return_value=synthesis):
+    with patch.object(council.executive, "_stage1_collect", return_value=stage1), \
+         patch.object(council.executive, "_stage2_rank", return_value=stage2), \
+         patch.object(council.executive, "_stage3_synthesize", return_value=synthesis):
         result = council.convene_council("q")
     assert result["confidence"] == "MEDIUM"
+
+
+# ── Module-split smoke tests ────────────────────────────────────────
+
+def test_smoke_backends_exports_callers():
+    from council.backends import (
+        _call_claude, _call_codex, _call_gemini, _call_deepseek, _call_grok,
+        _call_with_fallback, _find_claude,
+    )
+    assert callable(_call_claude)
+    assert callable(_call_with_fallback)
+    assert callable(_find_claude)
+
+
+def test_smoke_backends_find_claude_returns_string():
+    result = council.backends._find_claude()
+    assert isinstance(result, str)
+    assert len(result) > 0
+
+
+def test_smoke_backends_vision_callers_exist():
+    from council.backends import _call_gemini_vision, _call_openai_vision
+    assert callable(_call_gemini_vision)
+    assert callable(_call_openai_vision)
+
+
+def test_smoke_personas_has_expected_keys():
+    from council.personas import PERSONAS, EXECUTIVE_REVIEWERS
+    assert "bull" in PERSONAS
+    assert "bear" in PERSONAS
+    assert "ux" in PERSONAS
+    assert "claude" in EXECUTIVE_REVIEWERS
+    assert "gemini" in EXECUTIVE_REVIEWERS
+    assert "grok" in EXECUTIVE_REVIEWERS
+
+
+def test_smoke_personas_chairman_prompt_nonempty():
+    from council.personas import CHAIRMAN_PROMPT
+    assert isinstance(CHAIRMAN_PROMPT, str)
+    assert len(CHAIRMAN_PROMPT) > 50
+
+
+def test_smoke_personas_design_review_prompt_exists():
+    from council.personas import DESIGN_REVIEW_PROMPT
+    assert "visual hierarchy" in DESIGN_REVIEW_PROMPT.lower()
+
+
+def test_smoke_executive_convene_council_importable():
+    from council.executive import convene_council
+    assert callable(convene_council)
+
+
+def test_smoke_executive_parse_ranking_works():
+    from council.executive import _parse_ranking
+    text = "FINAL RANKING: Response B, Response A, Response C."
+    assert _parse_ranking(text, ["A", "B", "C"]) == ["B", "A", "C"]
+
+
+def test_smoke_reviews_functions_importable():
+    from council.reviews import codex_review, ux_review, design_council
+    assert callable(codex_review)
+    assert callable(ux_review)
+    assert callable(design_council)

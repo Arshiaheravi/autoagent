@@ -1,0 +1,351 @@
+"""LLM Council — backend callers for each model provider."""
+import json
+import logging
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+logger = logging.getLogger(__name__)
+
+try:
+    from council_usage import record_council_call
+except ImportError:
+    def record_council_call(*args, **kwargs):  # type: ignore[misc]
+        pass
+
+
+def _find_claude() -> str:
+    path = shutil.which("claude")
+    if path:
+        return path
+    return "claude"
+
+
+def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
+    """Call Claude. Prefer CLI subprocess (Max-plan billing); fall back to
+    API when CLI is unavailable."""
+    claude = _find_claude()
+    try:
+        result = subprocess.run(
+            [claude, "-p", prompt, "--output-format", "text",
+             "--max-turns", str(max_turns)],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+        return ""
+    except FileNotFoundError:
+        logger.warning("Claude CLI not found, trying API fallback")
+        return _call_claude_api(prompt, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        logger.warning("Claude CLI timed out after %ds", timeout)
+        return ""
+    except Exception as e:
+        logger.warning("Claude CLI call failed: %s", e)
+        return ""
+
+
+def _call_claude_api(prompt: str, timeout: int = 120) -> str:
+    """Call Anthropic Messages API directly and return text response."""
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+            json={
+                "model": "claude-sonnet-4-20250514",
+                "max_tokens": 1024,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        content = data.get("content", [])
+        if content:
+            text = content[0].get("text", "").strip()
+            usage = data.get("usage", {})
+            record_council_call(
+                model=data.get("model", "claude-sonnet"),
+                input_tokens=usage.get("input_tokens", 0),
+                output_tokens=usage.get("output_tokens", 0),
+            )
+            return text
+        return ""
+    except Exception as e:
+        logger.warning("Anthropic API call failed: %s", e)
+        return ""
+
+
+def _call_codex(prompt: str, timeout: int = 60) -> str:
+    """Call OpenAI via API. Returns text response."""
+    api_key = os.environ.get("OPENAI_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "gpt-5.5",
+                "messages": [{"role": "user", "content": prompt}],
+                "max_completion_tokens": 1024,
+                "temperature": 0.3,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        text = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+        usage = data.get("usage", {})
+        record_council_call(
+            model="gpt-5.5",
+            input_tokens=usage.get("prompt_tokens", 0),
+            output_tokens=usage.get("completion_tokens", 0),
+        )
+        return text
+    except Exception as e:
+        logger.warning("OpenAI API call failed: %s", e)
+        return ""
+
+
+def _call_gemini(prompt: str, timeout: int = 60) -> str:
+    """Call Gemini with a reliability-first model order."""
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        return ""
+
+    models = [
+        "gemini-2.5-pro",
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+    ]
+
+    try:
+        import requests
+    except ImportError:
+        logger.warning("requests not installed")
+        return ""
+
+    for model in models:
+        try:
+            resp = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}",
+                headers={"Content-Type": "application/json"},
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.3},
+                },
+                timeout=timeout,
+            )
+
+            if resp.status_code == 429:
+                logger.info("Gemini %s rate-limited, trying next model", model)
+                time.sleep(2)
+                continue
+
+            if resp.status_code == 503:
+                logger.info("Gemini %s overloaded, trying next model", model)
+                time.sleep(1)
+                continue
+
+            if resp.status_code >= 400:
+                body = resp.text[:200]
+                if "not found" in body.lower() or "not supported" in body.lower():
+                    logger.info("Gemini %s not available: %s", model, body[:100])
+                    continue
+                logger.warning("Gemini %s HTTP %d: %s", model, resp.status_code, body)
+                continue
+
+            data = resp.json()
+            candidates = data.get("candidates", [])
+            if candidates:
+                parts = candidates[0].get("content", {}).get("parts", [])
+                if parts:
+                    text = parts[0].get("text", "").strip()
+                    if text:
+                        usage = data.get("usageMetadata", {})
+                        record_council_call(
+                            model=f"gemini:{model}",
+                            input_tokens=usage.get("promptTokenCount", 0),
+                            output_tokens=usage.get("candidatesTokenCount", 0),
+                        )
+                        return text
+
+            prompt_feedback = data.get("promptFeedback", {})
+            block_reason = prompt_feedback.get("blockReason", "")
+            if block_reason:
+                logger.warning("Gemini %s blocked: %s", model, block_reason)
+                continue
+
+            logger.info("Gemini %s returned empty, trying next", model)
+
+        except requests.exceptions.Timeout:
+            logger.info("Gemini %s timed out after %ds, trying next", model, timeout)
+            continue
+        except Exception as e:
+            logger.warning("Gemini %s failed: %s", model, e)
+            continue
+
+    logger.warning("All Gemini models failed")
+    return ""
+
+
+def _call_deepseek(prompt: str, timeout: int = 60) -> str:
+    """Call DeepSeek V3 via API. Returns text response."""
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.deepseek.com/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "deepseek-chat",
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 1024,
+                "temperature": 0.3,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        text = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+        usage = data.get("usage", {})
+        record_council_call(
+            model="deepseek-chat",
+            input_tokens=usage.get("prompt_tokens", 0),
+            output_tokens=usage.get("completion_tokens", 0),
+        )
+        return text
+    except Exception as e:
+        logger.warning("DeepSeek API call failed: %s", e)
+        return ""
+
+
+def _call_grok(prompt: str, timeout: int = 60) -> str:
+    """Call xAI Grok via OpenAI-compatible API. Returns text response."""
+    api_key = os.environ.get("XAI_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.x.ai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "grok-3",
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 1024,
+                "temperature": 0.3,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        text = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+        usage = data.get("usage", {})
+        record_council_call(
+            model="grok-3",
+            input_tokens=usage.get("prompt_tokens", 0),
+            output_tokens=usage.get("completion_tokens", 0),
+        )
+        return text
+    except Exception as e:
+        logger.warning("xAI Grok API call failed: %s", e)
+        return ""
+
+
+def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 120) -> str:
+    """Try multiple council backends in order until one returns text."""
+    dispatch = {
+        "claude": _call_claude,
+        "openai": _call_codex,
+        "gemini": _call_gemini,
+        "deepseek": _call_deepseek,
+        "grok": _call_grok,
+    }
+    for backend in backends:
+        fn = dispatch.get(backend)
+        if fn:
+            result = fn(prompt, timeout=timeout)
+            if result:
+                return result
+    return ""
+
+
+def _call_gemini_vision(prompt: str, image_path: str, timeout: int = 120) -> str:
+    """Call Gemini with an image for visual analysis."""
+    import base64
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        with open(image_path, "rb") as f:
+            image_data = base64.b64encode(f.read()).decode("utf-8")
+        resp = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}",
+            headers={"Content-Type": "application/json"},
+            json={
+                "contents": [{
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": "image/png", "data": image_data}},
+                    ]
+                }],
+                "generationConfig": {"maxOutputTokens": 1000, "temperature": 0.3},
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        candidates = data.get("candidates", [])
+        if candidates:
+            parts = candidates[0].get("content", {}).get("parts", [])
+            if parts:
+                return parts[0].get("text", "").strip()
+        return ""
+    except Exception as e:
+        logger.warning("Gemini vision call failed: %s", e)
+        return ""
+
+
+def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str:
+    """Call GPT-5.4 with an image for visual analysis."""
+    import base64
+    api_key = os.environ.get("OPENAI_API_KEY", "")
+    if not api_key:
+        return ""
+    try:
+        import requests
+        with open(image_path, "rb") as f:
+            image_data = base64.b64encode(f.read()).decode("utf-8")
+        resp = requests.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "gpt-5.5",
+                "messages": [{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_data}"}},
+                    ],
+                }],
+                "max_completion_tokens": 1000,
+                "temperature": 0.3,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    except Exception as e:
+        logger.warning("OpenAI vision call failed: %s", e)
+        return ""
