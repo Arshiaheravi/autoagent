@@ -15,6 +15,7 @@ from .backends import (
     _call_with_fallback,
 )
 from .personas import EXECUTIVE_REVIEWERS, CHAIRMAN_PROMPT, PERSONAS
+from context import truncate_response
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +96,7 @@ def _stage2_rank(question: str, stage1_results: list[dict]) -> dict:
     label_map = {labels[i]: stage1_results[i]["name"] for i in range(len(stage1_results))}
 
     anon_block = "\n\n".join(
-        f"--- Response {labels[i]} ---\n{r['response']}"
+        f"--- Response {labels[i]} ---\n{truncate_response(r['response'], max_chars=1500)}"
         for i, r in enumerate(stage1_results)
     )
 
@@ -182,7 +183,7 @@ def _stage3_synthesize(question: str, stage1_results: list[dict],
                        stage2: dict, chairman_prompt: str | None = None) -> str:
     """Chairman synthesizes the final answer."""
     responses_block = "\n\n".join(
-        f"--- {r['name']} ---\n{r['response']}"
+        f"--- {r['name']} ---\n{truncate_response(r['response'], max_chars=1500)}"
         for r in stage1_results
     )
 
