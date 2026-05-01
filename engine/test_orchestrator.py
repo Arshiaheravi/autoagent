@@ -401,3 +401,50 @@ def test_auto_backlog_ears_quality(tmp_path, isolated_agency_home):
     for item in items:
         assert "File" in item or "file" in item, \
             f"Item lacks file scope: {item}"
+
+
+# ── recite_todos — KV-cache friendly todo recital ────────────────────
+
+def test_recital_appends_to_tail():
+    """recite_todos appends a formatted todo block to prompt tail."""
+    prompt = "You are working on project X."
+    todos = ["Fix auth bug", "Add tests for login"]
+    result = orchestrator.recite_todos(prompt, todos)
+    assert result.startswith(prompt)
+    assert result.endswith("\n")
+    assert "Fix auth bug" in result
+    assert "Add tests for login" in result
+    tail = result[len(prompt):]
+    assert "OPEN ITEMS" in tail or "TODO" in tail
+
+
+def test_recital_no_mutation():
+    """recite_todos returns new string, never mutates input."""
+    prompt = "Original prompt."
+    todos = ["Task A"]
+    original_prompt = prompt
+    original_todos = todos.copy()
+    result = orchestrator.recite_todos(prompt, todos)
+    assert prompt == original_prompt
+    assert todos == original_todos
+    assert result != prompt
+    assert result is not prompt
+
+
+def test_recital_empty_todos_returns_prompt_unchanged():
+    """recite_todos with empty list returns prompt as-is."""
+    prompt = "Working on something."
+    result = orchestrator.recite_todos(prompt, [])
+    assert result == prompt
+
+
+def test_append_only_context_invariant():
+    """append_context only adds to tail, never modifies prior content."""
+    base = "System prompt line 1.\nLine 2."
+    turn1 = orchestrator.append_context(base, "User asked about auth.")
+    assert turn1.startswith(base)
+    assert "auth" in turn1
+    turn2 = orchestrator.append_context(turn1, "Agent found a bug in login.")
+    assert turn2.startswith(turn1)
+    assert "login" in turn2
+    assert turn2[:len(turn1)] == turn1

@@ -296,3 +296,4 @@ def auto_generate_backlog(ctx: "ProjectContext") -> list[str]:
                         pass
     return items
 
+from context_utils import recite_todos, append_context  # noqa: E402, F401
