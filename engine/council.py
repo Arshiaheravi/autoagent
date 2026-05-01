@@ -281,6 +281,39 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
         return ""
 
 
+def _call_grok(prompt: str, timeout: int = 60) -> str:
+    """Call xAI Grok via OpenAI-compatible API. Returns text response."""
+    api_key = os.environ.get("XAI_API_KEY", "")
+    if not api_key:
+        logger.debug("XAI_API_KEY not set — skipping Grok council member")
+        return ""
+    try:
+        import requests
+        model = os.environ.get("XAI_COUNCIL_MODEL", "grok-4")
+        resp = requests.post(
+            "https://api.x.ai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 600,
+                "temperature": 0.7,
+            },
+            timeout=timeout,
+        )
+        data = resp.json()
+        usage = data.get("usage", {})
+        record_council_call(
+            model=model,
+            input_tokens=usage.get("prompt_tokens", 0),
+            output_tokens=usage.get("completion_tokens", 0),
+        )
+        return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    except Exception as e:
+        logger.warning("Grok council call failed: %s", e)
+        return ""
+
+
 def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 120) -> str:
     """Try multiple council backends in order until one returns text."""
     dispatch = {
@@ -288,6 +321,7 @@ def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 1
         "openai": _call_codex,
         "gemini": _call_gemini,
         "deepseek": _call_deepseek,
+        "grok": _call_grok,
     }
     for backend in backends:
         call_fn = dispatch.get(backend)
@@ -360,6 +394,16 @@ PERSONAS = {
             "subtle bugs in logic and data flow. Be precise and cite line numbers."
         ),
     },
+    "grok": {
+        "name": "Grok",
+        "backend": "grok",
+        "prompt": (
+            "You are a first-principles reasoner from a different AI system (xAI Grok). "
+            "Cut through consensus and conventional framing. Question the premises the "
+            "other reviewers accept. Look for the contrarian read that's actually correct. "
+            "Be direct, citable, and willing to call out where the obvious answer is wrong."
+        ),
+    },
     "ux": {
         "name": "UX Reviewer",
         "backend": "claude",
@@ -411,6 +455,14 @@ EXECUTIVE_REVIEWERS = {
             "and operational risks that make serious buyers hesitate"
         ),
     },
+    "grok": {
+        "name": "Grok",
+        "backend": "grok",
+        "brief": (
+            "a first-principles contrarian who challenges consensus framing and "
+            "surfaces the unconventional read that more polished reviewers miss"
+        ),
+    },
 }
 
 CHAIRMAN_PROMPT = (
@@ -454,6 +506,7 @@ def _collect_from_specs(question: str, context: str, specs: dict[str, dict], mod
         "openai": _call_codex,
         "gemini": _call_gemini,
         "deepseek": _call_deepseek,
+        "grok": _call_grok,
     }
 
     for key, spec in specs.items():
@@ -517,7 +570,7 @@ def _stage2_rank(question: str, stage1_results: list[dict]) -> dict:
         )
         ranking_text = _call_with_fallback(
             prompt,
-            backends=("claude", "openai", "gemini", "deepseek"),
+            backends=("claude", "openai", "gemini", "deepseek", "grok"),
             timeout=120,
         )
         parsed = _parse_ranking(ranking_text, labels)
@@ -621,7 +674,7 @@ def _stage3_synthesize(question: str, stage1_results: list[dict],
 
     return _call_with_fallback(
         prompt,
-        backends=("claude", "openai", "gemini", "deepseek"),
+        backends=("claude", "openai", "gemini", "deepseek", "grok"),
         timeout=180,
     )
 
