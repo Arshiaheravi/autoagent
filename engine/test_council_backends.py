@@ -264,8 +264,9 @@ def test_call_deepseek_exception_returns_empty(monkeypatch):
 def test_call_grok_success(monkeypatch):
     monkeypatch.setenv("XAI_API_KEY", "xai-test")
     mock_resp = MagicMock()
+    mock_resp.status_code = 200
     mock_resp.json.return_value = {
-        "choices": [{"message": {"content": "grok says"}}],
+        "choices": [{"message": {"content": "grok says"}, "finish_reason": "stop"}],
         "usage": {"prompt_tokens": 3, "completion_tokens": 7},
     }
     mock_requests = MagicMock()
@@ -273,6 +274,21 @@ def test_call_grok_success(monkeypatch):
     with patch.dict("sys.modules", {"requests": mock_requests}):
         result = backends._call_grok("q")
     assert result == "grok says"
+
+
+def test_call_grok_safety_refusal_returns_empty(monkeypatch):
+    monkeypatch.setenv("XAI_API_KEY", "xai-test")
+    mock_resp = MagicMock()
+    mock_resp.status_code = 403
+    mock_resp.text = '{"error":"... Failed check: SAFETY_CHECK_TYPE_BIO"}'
+    mock_resp.json.return_value = {
+        "code": "denied",
+        "error": "Content violates usage guidelines. Failed check: SAFETY_CHECK_TYPE_BIO",
+    }
+    mock_requests = MagicMock()
+    mock_requests.post.return_value = mock_resp
+    with patch.dict("sys.modules", {"requests": mock_requests}):
+        assert backends._call_grok("q") == ""
 
 
 def test_call_grok_exception_returns_empty(monkeypatch):

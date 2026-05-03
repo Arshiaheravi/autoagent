@@ -72,6 +72,8 @@ def _collect_from_specs(question: str, context: str, specs: dict[str, dict], mod
                 "backend": backend,
             })
             logger.info("Council Stage 1 (%s): %s [%s] responded (%d chars)", mode, spec["name"], backend, len(response))
+        else:
+            logger.warning("Council Stage 1 (%s): %s [%s] returned no response — persona dropped", mode, spec["name"], backend)
 
     return results
 

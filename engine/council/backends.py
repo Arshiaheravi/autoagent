@@ -232,9 +232,16 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
 
 
 def _call_grok(prompt: str, timeout: int = 60) -> str:
-    """Call xAI Grok via OpenAI-compatible API. Returns text response."""
+    """Call xAI Grok via OpenAI-compatible API. Returns text response.
+
+    xAI applies aggressive safety filters (e.g. SAFETY_CHECK_TYPE_BIO) that can
+    return HTTP 403 with no `choices` field. We log the refusal explicitly so
+    the council surface knows Grok was attempted and rejected, instead of
+    silently dropping the persona.
+    """
     api_key = os.environ.get("XAI_API_KEY", "")
     if not api_key:
+        logger.info("Grok skipped: XAI_API_KEY not set")
         return ""
     try:
         import requests
@@ -249,8 +256,32 @@ def _call_grok(prompt: str, timeout: int = 60) -> str:
             },
             timeout=timeout,
         )
+        if resp.status_code != 200:
+            body = resp.text[:500]
+            try:
+                err_data = resp.json()
+                err_msg = err_data.get("error", body)
+            except Exception:
+                err_msg = body
+            err_str = str(err_msg).lower()
+            if resp.status_code in (402, 429) or "credit" in err_str or "billing" in err_str or "quota" in err_str:
+                logger.warning("Grok billing/quota issue (HTTP %d) — top up xAI credits: %s",
+                               resp.status_code, err_msg)
+            elif resp.status_code == 403 and "safety_check" in err_str:
+                logger.warning("Grok refused (safety filter): %s", err_msg)
+            else:
+                logger.warning("Grok HTTP %d: %s", resp.status_code, err_msg)
+            return ""
         data = resp.json()
-        text = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+        choices = data.get("choices") or []
+        if not choices:
+            logger.warning("Grok returned no choices: %s", str(data)[:300])
+            return ""
+        text = choices[0].get("message", {}).get("content", "").strip()
+        if not text:
+            logger.warning("Grok returned empty content (finish_reason=%s)",
+                           choices[0].get("finish_reason"))
+            return ""
         usage = data.get("usage", {})
         record_council_call(
             model="grok-3",
