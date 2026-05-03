@@ -75,6 +75,14 @@ Add tasks you noticed are missing but should be done.
 ### Update knowledge.md
 If you found a pattern about the codebase that isn't in `autoagent/memory/knowledge.md`, add it.
 
+### Prune cross-project pollution (mandatory each META session)
+External hooks inject foreign rules into knowledge.md without project-scope check. Sweep and delete:
+- Lines under headers `# Shared from other projects` / `# Security findings from other projects`
+- `RULE: [VISUAL CHECK]` / `RULE: [STUCK]` / `RULE: [INTEGRITY]` / `RULE: [UX REVIEW]` markers
+- `METRIC:` lines with bogus aggregate stats (e.g. "0% success", "0 avg tests")
+- Duplicate RULEs (same date + same body appearing twice)
+- Rules referencing paths or stacks outside this project (e.g. `council.backends`, `engine/run.py`, V1-only paths, other projects' frameworks)
+
 ## STEP 4 — COMMIT
 Read `autoagent/PROJECT.md` for the git repo path, then:
 ```bash

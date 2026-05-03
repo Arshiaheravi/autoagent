@@ -70,6 +70,15 @@ knowledge.md grows ~500 tokens per session. When it exceeds ~15K tokens, prune:
 3. **Keep**: rules about failure recovery, composition patterns, test fixture gotchas, and anything with a WHEN condition that applies across tasks
 4. Goal: keep knowledge.md under 12K tokens. The test suite history table and WhatsApp architecture sections are evergreen — don't prune those.
 
+### Prune cross-project pollution (mandatory each META session)
+External hooks inject foreign rules into knowledge.md without project-scope check. Sweep and delete:
+- Lines under headers `# Shared from other projects` / `# Security findings from other projects`
+- `RULE: [VISUAL CHECK]` / `RULE: [STUCK]` / `RULE: [INTEGRITY]` / `RULE: [UX REVIEW]` markers
+- `METRIC:` lines with bogus aggregate stats (e.g. "0% success", "0 avg tests")
+- Duplicate RULEs (same date + same body appearing twice)
+- Rules referencing paths or stacks outside this project (e.g. `council.backends`, `engine/run.py`, V1-only paths, other projects' frameworks)
+History: 8+ cleanups recurring. Hook source fix outstanding.
+
 ## STEP 4 — COMMIT
 Read `autoagent/memory/project_root.md` for the autoagent path, then:
 ```bash
