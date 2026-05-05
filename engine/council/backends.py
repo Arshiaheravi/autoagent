@@ -23,9 +23,10 @@ def _find_claude() -> str:
     return "claude"
 
 
-def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
+def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 600) -> str:
     """Call Claude. Prefer CLI subprocess (Max-plan billing); fall back to
-    API when CLI is unavailable."""
+    API when CLI is unavailable. 600s default — long council prompts (50k+
+    chars) routinely exceed shorter limits."""
     claude = _find_claude()
     try:
         result = subprocess.run(
@@ -47,7 +48,7 @@ def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 120) -> str:
         return ""
 
 
-def _call_claude_api(prompt: str, timeout: int = 120) -> str:
+def _call_claude_api(prompt: str, timeout: int = 300) -> str:
     """Call Anthropic Messages API directly and return text response."""
     api_key = os.environ.get("ANTHROPIC_API_KEY", "")
     if not api_key:
@@ -63,7 +64,7 @@ def _call_claude_api(prompt: str, timeout: int = 120) -> str:
             },
             json={
                 "model": "claude-sonnet-4-20250514",
-                "max_tokens": 1024,
+                "max_tokens": 4096,
                 "messages": [{"role": "user", "content": prompt}],
             },
             timeout=timeout,
@@ -85,7 +86,7 @@ def _call_claude_api(prompt: str, timeout: int = 120) -> str:
         return ""
 
 
-def _call_codex(prompt: str, timeout: int = 60) -> str:
+def _call_codex(prompt: str, timeout: int = 180) -> str:
     """Call OpenAI via API. Returns text response."""
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
@@ -98,7 +99,7 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
             json={
                 "model": "gpt-5.5",
                 "messages": [{"role": "user", "content": prompt}],
-                "max_completion_tokens": 1024,
+                "max_completion_tokens": 4096,
                 "temperature": 0.3,
             },
             timeout=timeout,
@@ -117,8 +118,9 @@ def _call_codex(prompt: str, timeout: int = 60) -> str:
         return ""
 
 
-def _call_gemini(prompt: str, timeout: int = 60) -> str:
-    """Call Gemini with a reliability-first model order."""
+def _call_gemini(prompt: str, timeout: int = 180) -> str:
+    """Call Gemini with a reliability-first model order. Top-tier first per
+    council policy. 2.0-flash dropped 2026-05 — deprecated by Google."""
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
         return ""
@@ -126,7 +128,6 @@ def _call_gemini(prompt: str, timeout: int = 60) -> str:
     models = [
         "gemini-2.5-pro",
         "gemini-2.5-flash",
-        "gemini-2.0-flash",
     ]
 
     try:
@@ -142,7 +143,7 @@ def _call_gemini(prompt: str, timeout: int = 60) -> str:
                 headers={"Content-Type": "application/json"},
                 json={
                     "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.3},
+                    "generationConfig": {"maxOutputTokens": 4096, "temperature": 0.3},
                 },
                 timeout=timeout,
             )
@@ -199,7 +200,7 @@ def _call_gemini(prompt: str, timeout: int = 60) -> str:
     return ""
 
 
-def _call_deepseek(prompt: str, timeout: int = 60) -> str:
+def _call_deepseek(prompt: str, timeout: int = 180) -> str:
     """Call DeepSeek V3 via API. Returns text response."""
     api_key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not api_key:
@@ -212,7 +213,7 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
             json={
                 "model": "deepseek-chat",
                 "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 1024,
+                "max_tokens": 4096,
                 "temperature": 0.3,
             },
             timeout=timeout,
@@ -231,7 +232,7 @@ def _call_deepseek(prompt: str, timeout: int = 60) -> str:
         return ""
 
 
-def _call_grok(prompt: str, timeout: int = 60) -> str:
+def _call_grok(prompt: str, timeout: int = 180) -> str:
     """Call xAI Grok via OpenAI-compatible API. Returns text response.
 
     xAI applies aggressive safety filters (e.g. SAFETY_CHECK_TYPE_BIO) that can
@@ -251,7 +252,7 @@ def _call_grok(prompt: str, timeout: int = 60) -> str:
             json={
                 "model": "grok-3",
                 "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 1024,
+                "max_tokens": 4096,
                 "temperature": 0.3,
             },
             timeout=timeout,
@@ -294,7 +295,7 @@ def _call_grok(prompt: str, timeout: int = 60) -> str:
         return ""
 
 
-def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 120) -> str:
+def _call_with_fallback(prompt: str, backends: tuple[str, ...], timeout: int = 300) -> str:
     """Try multiple council backends in order until one returns text."""
     dispatch = {
         "claude": _call_claude,
