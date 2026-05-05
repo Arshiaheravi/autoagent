@@ -86,8 +86,14 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
         return ""
 
 
-def _call_codex(prompt: str, timeout: int = 180) -> str:
-    """Call OpenAI via API. Returns text response."""
+def _call_codex(prompt: str, timeout: int = 300) -> str:
+    """Call OpenAI via API. Returns text response.
+
+    GPT-5.5 is a reasoning model — reasoning_tokens consume the
+    max_completion_tokens budget before any visible content. On long
+    council prompts the reasoning alone runs 5–15k tokens. 16384 budget
+    + reasoning_effort=medium leaves headroom for visible output.
+    """
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
         return ""
@@ -99,14 +105,27 @@ def _call_codex(prompt: str, timeout: int = 180) -> str:
             json={
                 "model": "gpt-5.5",
                 "messages": [{"role": "user", "content": prompt}],
-                "max_completion_tokens": 4096,
-                "temperature": 0.3,
+                "max_completion_tokens": 16384,
+                "reasoning_effort": "medium",
             },
             timeout=timeout,
         )
+        if resp.status_code != 200:
+            logger.warning("OpenAI HTTP %d: %s", resp.status_code, resp.text[:300])
+            return ""
         data = resp.json()
-        text = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+        choice = data.get("choices", [{}])[0]
+        text = choice.get("message", {}).get("content", "").strip()
         usage = data.get("usage", {})
+        if not text:
+            comp = usage.get("completion_tokens_details", {})
+            logger.warning(
+                "OpenAI returned empty content (finish_reason=%s, reasoning_tokens=%s, completion_tokens=%s)",
+                choice.get("finish_reason"),
+                comp.get("reasoning_tokens"),
+                usage.get("completion_tokens"),
+            )
+            return ""
         record_council_call(
             model="gpt-5.5",
             input_tokens=usage.get("prompt_tokens", 0),

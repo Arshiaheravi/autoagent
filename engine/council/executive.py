@@ -117,7 +117,7 @@ def _stage2_rank(question: str, stage1_results: list[dict]) -> dict:
         ranking_text = _call_with_fallback(
             prompt,
             backends=("claude", "openai", "gemini", "deepseek", "grok"),
-            timeout=120,
+            timeout=300,
         )
         parsed = _parse_ranking(ranking_text, labels)
         rankings.append({
