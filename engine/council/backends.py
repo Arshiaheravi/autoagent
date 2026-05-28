@@ -16,6 +16,14 @@ except ImportError:
         pass
 
 
+def _record_usage(**kwargs):
+    """Best-effort usage logging; never fail an otherwise valid model answer."""
+    try:
+        record_council_call(**kwargs)
+    except Exception as e:
+        logger.warning("Council usage logging failed: %s", e)
+
+
 def _find_claude() -> str:
     path = shutil.which("claude")
     if path:
@@ -63,7 +71,11 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
                 "content-type": "application/json",
             },
             json={
-                "model": "claude-sonnet-4-20250514",
+                # Default to Opus 4.7 per the operator's council-top-tier
+                # pin. Override via $COUNCIL_ANTHROPIC_MODEL if you need a
+                # cheaper run.
+                "model": os.environ.get("COUNCIL_ANTHROPIC_MODEL",
+                                        "claude-opus-4-7"),
                 "max_tokens": 4096,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -74,7 +86,7 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
         if content:
             text = content[0].get("text", "").strip()
             usage = data.get("usage", {})
-            record_council_call(
+            _record_usage(
                 model=data.get("model", "claude-sonnet"),
                 input_tokens=usage.get("input_tokens", 0),
                 output_tokens=usage.get("output_tokens", 0),
@@ -103,7 +115,7 @@ def _call_codex(prompt: str, timeout: int = 300) -> str:
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "gpt-5.5",
+                "model": os.environ.get("COUNCIL_OPENAI_MODEL", "gpt-5.5"),
                 "messages": [{"role": "user", "content": prompt}],
                 "max_completion_tokens": 16384,
                 "reasoning_effort": "medium",
@@ -126,8 +138,8 @@ def _call_codex(prompt: str, timeout: int = 300) -> str:
                 usage.get("completion_tokens"),
             )
             return ""
-        record_council_call(
-            model="gpt-5.5",
+        _record_usage(
+            model=os.environ.get("COUNCIL_OPENAI_MODEL", "gpt-5.5"),
             input_tokens=usage.get("prompt_tokens", 0),
             output_tokens=usage.get("completion_tokens", 0),
         )
@@ -193,7 +205,7 @@ def _call_gemini(prompt: str, timeout: int = 180) -> str:
                     text = parts[0].get("text", "").strip()
                     if text:
                         usage = data.get("usageMetadata", {})
-                        record_council_call(
+                        _record_usage(
                             model=f"gemini:{model}",
                             input_tokens=usage.get("promptTokenCount", 0),
                             output_tokens=usage.get("candidatesTokenCount", 0),
@@ -220,17 +232,22 @@ def _call_gemini(prompt: str, timeout: int = 180) -> str:
 
 
 def _call_deepseek(prompt: str, timeout: int = 180) -> str:
-    """Call DeepSeek V3 via API. Returns text response."""
+    """Call DeepSeek via API. Returns text response.
+
+    Model defaults to `deepseek-reasoner` (DeepSeek's top-tier reasoning
+    model — per the operator's council-top-tier pin) and can be overridden
+    via `$COUNCIL_DEEPSEEK_MODEL`."""
     api_key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not api_key:
         return ""
+    model = os.environ.get("COUNCIL_DEEPSEEK_MODEL", "deepseek-reasoner")
     try:
         import requests
         resp = requests.post(
             "https://api.deepseek.com/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "deepseek-chat",
+                "model": model,
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 4096,
                 "temperature": 0.3,
@@ -240,8 +257,8 @@ def _call_deepseek(prompt: str, timeout: int = 180) -> str:
         data = resp.json()
         text = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
         usage = data.get("usage", {})
-        record_council_call(
-            model="deepseek-chat",
+        _record_usage(
+            model=model,
             input_tokens=usage.get("prompt_tokens", 0),
             output_tokens=usage.get("completion_tokens", 0),
         )
@@ -269,7 +286,7 @@ def _call_grok(prompt: str, timeout: int = 180) -> str:
             "https://api.x.ai/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "grok-3",
+                "model": os.environ.get("COUNCIL_GROK_MODEL", "grok-4"),
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 4096,
                 "temperature": 0.3,
@@ -303,8 +320,8 @@ def _call_grok(prompt: str, timeout: int = 180) -> str:
                            choices[0].get("finish_reason"))
             return ""
         usage = data.get("usage", {})
-        record_council_call(
-            model="grok-3",
+        _record_usage(
+            model=os.environ.get("COUNCIL_GROK_MODEL", "grok-4"),
             input_tokens=usage.get("prompt_tokens", 0),
             output_tokens=usage.get("completion_tokens", 0),
         )
@@ -382,7 +399,7 @@ def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "gpt-5.5",
+                "model": os.environ.get("COUNCIL_OPENAI_MODEL", "gpt-5.5"),
                 "messages": [{
                     "role": "user",
                     "content": [
