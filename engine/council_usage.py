@@ -44,6 +44,7 @@ MODEL_PRICING: dict[str, dict[str, float]] = {
     "claude-sonnet-4-7":  {"input": 3.00,  "output": 15.00},
     "claude-opus-4-6":    {"input": 15.00, "output": 75.00},
     "claude-opus-4-7":    {"input": 15.00, "output": 75.00},
+    "claude-opus-4-8":    {"input": 15.00, "output": 75.00},  # TODO: docs claim $5/$25 — verify
     # API responses sometimes echo a long model id — alias for back-compat.
     "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
 
@@ -83,6 +84,7 @@ MODEL_PROVIDER: dict[str, str] = {
     "claude-sonnet-4-7":  "anthropic",
     "claude-opus-4-6":    "anthropic",
     "claude-opus-4-7":    "anthropic",
+    "claude-opus-4-8":    "anthropic",
     "claude-sonnet-4-20250514": "anthropic",
     # ── Google Gemini ──
     "gemini-flash-lite":  "gemini",

@@ -71,11 +71,13 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
                 "content-type": "application/json",
             },
             json={
-                # Default to Opus 4.7 per the operator's council-top-tier
-                # pin. Override via $COUNCIL_ANTHROPIC_MODEL if you need a
+                # Default to Opus 4.8 per the operator's council-top-tier
+                # pin (released 2026-05-28, drop-in replacement for 4.7,
+                # same API surface, same pricing per migration guide).
+                # Override via $COUNCIL_ANTHROPIC_MODEL if you need a
                 # cheaper run.
                 "model": os.environ.get("COUNCIL_ANTHROPIC_MODEL",
-                                        "claude-opus-4-7"),
+                                        "claude-opus-4-8"),
                 "max_tokens": 4096,
                 "messages": [{"role": "user", "content": prompt}],
             },
