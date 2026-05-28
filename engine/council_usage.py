@@ -24,38 +24,95 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-# Per-model pricing in USD per 1M tokens
-# Keys match what we record (model name from API call)
+# Per-model pricing in USD per 1M tokens. Keep keys matching exactly what
+# `_record_usage(model=...)` writes — any backend call that uses a model
+# name missing from this table will silently log $0 cost.
+#
+# Pricing refreshed 2026-05-28 to cover the top-tier models the operator
+# routes through the council (Opus 4.7 / GPT-5.5 / Gemini 2.5 Pro /
+# DeepSeek Reasoner / Grok-4). Older `claude-opus-4-6` / `claude-sonnet-4-6`
+# entries retained for backwards compat with historical entries already
+# in council_usage.json.
 MODEL_PRICING: dict[str, dict[str, float]] = {
+    # ── OpenAI ──
     "gpt-4o":             {"input": 2.50,  "output": 10.00},
+    "gpt-5.5":            {"input": 5.00,  "output": 15.00},
+
+    # ── Anthropic ──
+    "claude-haiku-4-5":   {"input": 0.80,  "output": 4.00},
+    "claude-sonnet-4-6":  {"input": 3.00,  "output": 15.00},
+    "claude-sonnet-4-7":  {"input": 3.00,  "output": 15.00},
+    "claude-opus-4-6":    {"input": 15.00, "output": 75.00},
+    "claude-opus-4-7":    {"input": 15.00, "output": 75.00},
+    # API responses sometimes echo a long model id — alias for back-compat.
+    "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
+
+    # ── Google Gemini ──
+    "gemini-flash-lite":  {"input": 0.075, "output": 0.30},
     "gemini-2.5-flash":   {"input": 0.15,  "output": 0.60},
     "gemini-2.5-pro":     {"input": 1.25,  "output": 10.00},
-    "gemini-flash-lite":  {"input": 0.075, "output": 0.30},
+
+    # ── DeepSeek ──
     "deepseek-chat":      {"input": 0.27,  "output": 1.10},
-    "claude-sonnet-4-6":  {"input": 3.00,  "output": 15.00},
-    "claude-opus-4-6":    {"input": 15.00, "output": 75.00},
-    "claude-haiku-4-5":   {"input": 0.80,  "output": 4.00},
+    "deepseek-reasoner":  {"input": 0.55,  "output": 2.19},
+
+    # ── xAI Grok ──
+    "grok-3":             {"input": 3.00,  "output": 15.00},
+    "grok-4":             {"input": 5.00,  "output": 15.00},
 }
 
-# Default monthly budgets per provider (USD)
+# Default monthly budgets per provider (USD).
 DEFAULT_BUDGETS: dict[str, float] = {
     "openai":    50.0,
     "gemini":    20.0,
     "deepseek":  10.0,
     "anthropic": 30.0,
+    "xai":       20.0,
 }
 
-# Map model names to provider buckets
+# Map model names to provider buckets. Any unknown model lands in "other"
+# (see `get_provider_spending` — explicit so a typo in a backend doesn't
+# silently disappear from rollups).
 MODEL_PROVIDER: dict[str, str] = {
+    # ── OpenAI ──
     "gpt-4o":             "openai",
+    "gpt-5.5":            "openai",
+    # ── Anthropic ──
+    "claude-haiku-4-5":   "anthropic",
+    "claude-sonnet-4-6":  "anthropic",
+    "claude-sonnet-4-7":  "anthropic",
+    "claude-opus-4-6":    "anthropic",
+    "claude-opus-4-7":    "anthropic",
+    "claude-sonnet-4-20250514": "anthropic",
+    # ── Google Gemini ──
+    "gemini-flash-lite":  "gemini",
     "gemini-2.5-flash":   "gemini",
     "gemini-2.5-pro":     "gemini",
-    "gemini-flash-lite":  "gemini",
+    # Some Gemini API responses prefix with the API namespace.
+    "gemini:gemini-2.5-pro":   "gemini",
+    "gemini:gemini-2.5-flash": "gemini",
+    # ── DeepSeek ──
     "deepseek-chat":      "deepseek",
-    "claude-sonnet-4-6":  "anthropic",
-    "claude-opus-4-6":    "anthropic",
-    "claude-haiku-4-5":   "anthropic",
+    "deepseek-reasoner":  "deepseek",
+    # ── xAI Grok ──
+    "grok-3":             "xai",
+    "grok-4":             "xai",
 }
+
+
+def _normalize_model_key(model: str) -> str:
+    """Strip provider namespace prefixes some APIs add (e.g.
+    'gemini:gemini-2.5-pro' → 'gemini-2.5-pro'). Keeps the pricing /
+    provider lookups robust against minor format drift."""
+    if not model:
+        return model
+    if ":" in model:
+        # 'gemini:gemini-2.5-pro' → 'gemini-2.5-pro'
+        head, tail = model.split(":", 1)
+        if tail.startswith(head + "-") or tail == head:
+            return tail
+        return tail
+    return model
 
 _COUNCIL_USAGE_FILE = Path.home() / ".autoagent" / "council_usage.json"
 _SPENDING_CONFIG_FILE = Path.home() / ".autoagent" / "spending_config.json"
@@ -76,26 +133,48 @@ def _save(data: dict):
 
 
 def _estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
-    """Estimate cost in USD given token counts and model pricing."""
-    pricing = MODEL_PRICING.get(model)
+    """Estimate cost in USD given token counts and model pricing.
+
+    Logs a warning the first time a model has no pricing entry so silent
+    $0 rows don't become permanent dark matter in the budget surface.
+    """
+    key = _normalize_model_key(model)
+    pricing = MODEL_PRICING.get(key)
     if not pricing:
+        if key not in _missing_pricing_warned:
+            _missing_pricing_warned.add(key)
+            logger.warning(
+                "[CouncilUsage] no pricing entry for model %r — "
+                "cost will be logged as $0. Add an entry in MODEL_PRICING.",
+                key,
+            )
         return 0.0
     cost = (input_tokens / 1_000_000) * pricing["input"]
     cost += (output_tokens / 1_000_000) * pricing["output"]
     return round(cost, 6)
 
 
-def record_council_call(model: str, input_tokens: int, output_tokens: int, cost_usd: float = 0.0):
+# One-shot warning suppression: don't spam the log on every call for a
+# missing model — only the first time per process.
+_missing_pricing_warned: set[str] = set()
+
+
+def record_council_call(model: str, input_tokens: int, output_tokens: int,
+                        cost_usd: float = 0.0):
     """Record token usage from a single council API call.
 
     Args:
-        model: Model name (e.g. 'gpt-4o', 'gemini-2.5-flash')
-        input_tokens: Prompt/input token count
-        output_tokens: Completion/output token count
-        cost_usd: Actual cost if provided by API, else estimated from pricing table
+        model: Model name (e.g. 'gpt-5.5', 'deepseek-reasoner').
+        input_tokens: Prompt/input token count.
+        output_tokens: Completion/output token count.
+        cost_usd: Actual cost if provided by the API; else estimated from
+            the pricing table.
     """
     if input_tokens == 0 and output_tokens == 0:
         return
+
+    # Normalize early so all subsequent rollups key consistently.
+    model = _normalize_model_key(model)
 
     if cost_usd == 0.0:
         cost_usd = _estimate_cost(model, input_tokens, output_tokens)
@@ -108,7 +187,8 @@ def record_council_call(model: str, input_tokens: int, output_tokens: int, cost_
 
     day = data[today]
     if model not in day:
-        day[model] = {"input_tokens": 0, "output_tokens": 0, "calls": 0, "cost_usd": 0.0}
+        day[model] = {"input_tokens": 0, "output_tokens": 0,
+                      "calls": 0, "cost_usd": 0.0}
 
     entry = day[model]
     entry["input_tokens"] += input_tokens
@@ -179,7 +259,7 @@ def get_provider_spending(period: str = "month") -> dict[str, dict]:
     providers: dict[str, dict] = {}
 
     for model, totals in model_totals.items():
-        provider = MODEL_PROVIDER.get(model, "other")
+        provider = MODEL_PROVIDER.get(_normalize_model_key(model), "other")
         if provider not in providers:
             providers[provider] = {"cost_usd": 0.0, "calls": 0, "models": []}
         p = providers[provider]
@@ -188,3 +268,32 @@ def get_provider_spending(period: str = "month") -> dict[str, dict]:
         p["models"].append({"model": model, **totals})
 
     return providers
+
+
+def get_memory_layer_metrics(period: str = "week") -> dict:
+    """Surface the council memory layer rollup alongside cost/usage.
+
+    Returns the same shape as council.memory_metrics.weekly_rollup() so
+    a dashboard can display recall_rate + verdict_stability_pct next to
+    spend. Failure (memory layer not installed / DB down) returns an
+    empty placeholder rather than raising — the cost tracker must keep
+    working even if memory is offline.
+    """
+    if period == "today":
+        days = 1
+    elif period == "month":
+        days = 30
+    else:
+        days = 7
+    try:
+        from council.memory_metrics import weekly_rollup
+        return weekly_rollup(days=days)
+    except Exception as e:
+        logger.warning("[CouncilUsage] memory_layer metrics unavailable: %s: %s",
+                       type(e).__name__, str(e)[:200])
+        return {
+            "days": days, "convenes_total": 0, "convenes_with_recall": 0,
+            "recall_rate": 0.0, "verdict_stability_pct": 0.0,
+            "repeat_questions": 0, "avg_recalled_count": 0.0,
+            "error": f"{type(e).__name__}: {str(e)[:100]}",
+        }

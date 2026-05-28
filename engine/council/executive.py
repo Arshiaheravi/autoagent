@@ -17,6 +17,14 @@ from .backends import (
 from .personas import EXECUTIVE_REVIEWERS, CHAIRMAN_PROMPT, PERSONAS
 from context import truncate_response
 
+try:
+    from . import memory as council_memory
+except Exception as _mem_exc:  # pragma: no cover
+    council_memory = None
+    _COUNCIL_MEMORY_IMPORT_ERROR = _mem_exc
+else:
+    _COUNCIL_MEMORY_IMPORT_ERROR = None
+
 logger = logging.getLogger(__name__)
 
 
@@ -249,7 +257,26 @@ def convene_council(
     """
     logger.info("Council convened for: %s [mode=%s]", question[:80], mode)
 
-    stage1 = _stage1_collect(question, context, mode=mode)
+    # Pre-stage1: surface prior similar verdicts (off by default).
+    # Uses recall_combined() which fuses primary (question-sim) + R4
+    # analogical (context-sim) recall, deduped. R4 is gated separately so
+    # the primary path can ship enabled while analogical stays off.
+    # Failure here MUST NOT break the council — fall through silently.
+    recall_block = ""
+    recall_rows: list[dict] = []
+    if council_memory is not None and council_memory.is_enabled():
+        try:
+            recall_rows = council_memory.recall_combined(question, context)
+            recall_block = council_memory.format_recall_block(recall_rows)
+            if recall_block:
+                logger.info("council_memory: recalled %d prior verdict(s)", len(recall_rows))
+        except Exception as e:
+            logger.warning("council_memory recall failed: %s: %s",
+                           type(e).__name__, str(e)[:200])
+
+    effective_context = (recall_block + "\n\n" + context) if recall_block else context
+
+    stage1 = _stage1_collect(question, effective_context, mode=mode)
     if len(stage1) < 2:
         return {"question": question, "error": "Not enough council members responded"}
 
@@ -275,7 +302,7 @@ def convene_council(
     except Exception:
         pass
 
-    return {
+    result = {
         "question": question,
         "mode": mode,
         "stage1": stage1,
@@ -285,6 +312,33 @@ def convene_council(
         "confidence": confidence,
         "decision_id": decision_id,
     }
+
+    # Post-stage3: persist verdict for future recall (off by default).
+    # Best-effort — does not propagate failures.
+    if council_memory is not None and council_memory.is_enabled():
+        try:
+            row_id = council_memory.persist(
+                question=question,
+                context=context,
+                result=result,
+                project=(context.split("\n")[0][:100] if context else None),
+                decision_id_legacy=decision_id,
+                had_recall_block=bool(recall_block),
+                recalled_count=len(recall_rows),
+                recalled_ids=[r["id"] for r in recall_rows],
+            )
+            if row_id is not None:
+                result["council_memory_id"] = row_id
+                logger.info("council_memory: persisted verdict id=%s", row_id)
+        except Exception as e:
+            logger.warning("council_memory persist failed: %s: %s",
+                           type(e).__name__, str(e)[:200])
+
+    # Telemetry: how many prior verdicts were surfaced into stage1.
+    if recall_rows:
+        result["recalled_priors"] = len(recall_rows)
+
+    return result
 
 
 def convene_council_with_debate(
