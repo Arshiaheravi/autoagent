@@ -17,11 +17,13 @@ Read `.autoagent/PROJECT.md` for project rules, git paths, and test commands. Th
 ## EVERY SESSION — WHAT TO DO
 
 1. **Resume check**: Run `git status --short` and `git diff`. Finish any in-progress work before starting new. If tests are red on a clean tree, fix them first — a broken baseline compounds.
-2. **Current task check**: Read `.autoagent/memory/current_task.md`. If it has unchecked `- [ ]` steps:
-   - `git log --oneline -5` shows the task committed → clear current_task.md, go to step 3.
-   - `git status --short` shows staged files matching the task → previous session crashed mid-commit. **Do NOT re-implement.** Skip to Step 8 (tests + commit).
-   - Untracked / modified files matching the task → read them first, check off done steps, continue from first genuinely incomplete step.
-   - Otherwise continue from first unchecked step.
+2. **Current task check**: Read `.autoagent/memory/current_task.md`.
+   - **PINNED**: if the first line is `# PINNED` (case-sensitive) or the file contains `<!-- pinned -->`, the operator pinned a one-off task. **Execute it verbatim.** Do NOT switch to a backlog task or substitute your own. When complete, replace `# PINNED` with `# COMPLETED [DATE]` so the next session falls through. If genuinely impossible, append `BLOCKED:` with why and stop — do NOT silently pick something else.
+   - **Otherwise, if it has unchecked `- [ ]` steps:**
+     - `git log --oneline -5` shows the task committed → clear current_task.md, go to step 3.
+     - `git status --short` shows staged files matching the task → previous session crashed mid-commit. **Do NOT re-implement.** Skip to Step 8 (tests + commit).
+     - Untracked / modified files matching the task → read them first, check off done steps, continue from first genuinely incomplete step.
+     - Otherwise continue from first unchecked step.
 3. **Pick from backlog**: Read `.autoagent/memory/backlog.md`. Pick highest-value unchecked task you can complete autonomously. **Skip tasks marked `[Seb action]` or `blocked on external input`**.
    **Dedup check**: Before starting, `git log --oneline -20` + skim `.autoagent/memory/done.md` for similar completed work. Skip duplicates.
 4. **If backlog empty**: read the codebase, find highest-value gap, add 10 tasks, pick top one. Each new backlog item needs: a trigger (When X / If X), at least one concrete test name (`test_X_does_Y`), and quantified scope (≤4 files, est. test count).
@@ -34,6 +36,7 @@ Read `.autoagent/PROJECT.md` for project rules, git paths, and test commands. Th
    - [ ] Step 1
    - [ ] Step 2
    ```
+   **If the existing file was PINNED (Step 2):** preserve the `# PINNED` header and the operator's original task description verbatim — append your step breakdown BELOW. Never replace the operator's prompt with your own task name.
    Each step: independently verifiable, single dominant risk, clear done condition. If a step can't be verified in isolation → split it. If remaining > 5 and context is long, sub-divide into a continuation task.
    **CONTEXT_SUMMARY gate**: When context is more than half full, emit before continuing:
    ```
@@ -186,7 +189,8 @@ Steps:
    ```
    Empty sessions: `DONE: No work completed — [reason]. Next: [next backlog task].` Never paste raw CLI output.
 9. Write a reflexion to `.autoagent/memory/knowledge.md` under `### Session #N Reflexion — [DATE]`:
-   - ACCOMPLISHED: what you built
+   **VERIFY every claimed accomplishment BEFORE writing it.** For each file you claim to have modified, run `git diff --quiet -- <path>; echo $?`. Exit `0` = NO content change (macOS xattr from TCC inflates `git status`; many editors touch files without changing them). Only files where `git diff --quiet` returns `1` qualify as real accomplishments. **Writing a false ACCOMPLISHED rots the knowledge base** — every future session reads it and chains off the lie. If diff shows no real changes, write `ACCOMPLISHED: nothing — [honest reason]`, never fabricate.
+   - ACCOMPLISHED: what you built (verified by `git diff` — not `git status`)
    - FAILED: what broke or required retry, and why
    - RULE: one concrete rule (even if nothing failed — confirm what worked)
    **APPEND rules, never overwrite.** Each new rule gets a date. Rewriting old rules destroys accumulated reasoning.

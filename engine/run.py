@@ -63,6 +63,66 @@ def _log_knowledge(ctx: ProjectContext, entry: str):
     kf.write_text(existing + entry, encoding="utf-8")
 
 
+def _write_sigint_checkpoint(ctx: ProjectContext, session_num: int, session_type: str):
+    """Bug-3 fix: on SIGINT, the Claude CLI subprocess is killed before the
+    agent reaches its step-8 reflexion write. Salvage what we can by
+    extracting the last ~25 tool calls from live_events.jsonl and writing
+    a breadcrumb stub to knowledge.md so the next session can resume.
+
+    Idempotent — re-running an interrupted session reads this stub via the
+    knowledge.md tail in build_prompt and knows to pick up mid-task instead
+    of starting from scratch.
+    """
+    events_file = ctx.project_home / "live_events.jsonl"
+    last_events: list[dict] = []
+    if events_file.exists():
+        try:
+            with open(events_file, "r", encoding="utf-8", errors="replace") as fh:
+                lines = fh.readlines()[-25:]
+            for line in lines:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    last_events.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+        except OSError:
+            pass
+
+    session_events = [e for e in last_events if e.get("session") == session_num]
+    if not session_events:
+        session_events = last_events
+
+    bullets: list[str] = []
+    for e in session_events[-15:]:
+        tool = e.get("tool", "?")
+        action = e.get("action", "?")
+        target = (e.get("target") or "")[:120]
+        if tool and tool != "?":
+            bullets.append(f"  - {tool}/{action} → {target}".rstrip())
+
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    stub = (
+        f"\n### Session #{session_num} INTERRUPTED — {ts}\n"
+        f"INTERRUPTED: SIGINT before reflexion was written. "
+        f"Session type: {session_type}. Last {len(bullets)} tool calls captured below. "
+        f"Next session should read current_task.md + this trail to decide whether to resume or restart.\n"
+        f"\n#### Last tool calls before interrupt\n"
+    )
+    if bullets:
+        stub += "\n".join(bullets) + "\n"
+    else:
+        stub += "  - (no events captured in live_events.jsonl)\n"
+    stub += (
+        f"\n**For the next session:** check `git status` first — if files were modified mid-flight, "
+        f"the work may be partially done. Verify via `git diff` (not `git status`) which files actually "
+        f"changed. Then decide whether to commit-as-is, finish the partial work, or revert and restart.\n"
+    )
+    _log_knowledge(ctx, stub)
+    print(f"  [AutoAgent] SIGINT checkpoint written to knowledge.md ({len(bullets)} tool calls captured)")
+
+
 def _extract_stream_error_text(event: dict) -> str:
     """Flatten non-assistant stream-json events into searchable text."""
     parts: list[str] = []
@@ -393,6 +453,13 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             proc.terminate()
             try: proc.wait(timeout=5)
             except: proc.kill()
+        # Bug-3 fix: write a SIGINT checkpoint stub to knowledge.md so the
+        # next session can pick up where this one was killed. Pulls the last
+        # ~25 tool calls from live_events.jsonl as a breadcrumb trail.
+        try:
+            _write_sigint_checkpoint(ctx, session_num, session_type)
+        except Exception as _cp_e:
+            print(f"  [AutoAgent] checkpoint write failed: {_cp_e}")
         raise
     finally:
         if locked:
