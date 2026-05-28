@@ -226,6 +226,24 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     mode = ctx.config.get("mode", "cli")
     run_cwd = str(worktree_dir) if worktree_dir else str(ctx.project_root)
 
+    # Bug-3 fix (signal-propagation half): install an explicit Python SIGINT
+    # handler so the stdin/stdout read loop reliably interrupts to the
+    # KeyboardInterrupt handler below. Without this, SIGINT to the parent
+    # often also reaches the Claude CLI child, which closes stdout cleanly,
+    # the read loop returns normally, and the KeyboardInterrupt path
+    # (where the checkpoint is written) never fires.
+    import signal as _signal
+    _sigint_caught = [False]
+    _prev_sigint = _signal.getsignal(_signal.SIGINT)
+
+    def _on_sigint(_sig, _frame):
+        _sigint_caught[0] = True
+        raise KeyboardInterrupt
+    try:
+        _signal.signal(_signal.SIGINT, _on_sigint)
+    except (ValueError, OSError):
+        pass
+
     # Force Max auth: never let a bad ANTHROPIC_API_KEY from the shell env
     # leak into the claude subprocess. Without this, claude CLI tries API mode
     # with a potentially dead key and fast-fails every session in a loop.
@@ -465,3 +483,19 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         if locked:
             try: unlock_ctx_instruction_files(ctx)
             except Exception: pass
+        # Restore the previous SIGINT handler so we don't poison the parent
+        # supervisor's signal handling after this session returns.
+        try:
+            _signal.signal(_signal.SIGINT, _prev_sigint)
+        except (ValueError, OSError, TypeError):
+            pass
+        # Belt-and-suspenders: if SIGINT was caught but the except path
+        # above didn't fire (e.g. child died gracefully and the loop
+        # returned normally before our handler raised), write the
+        # checkpoint here. _write_sigint_checkpoint itself is idempotent
+        # in spirit — it appends a session-specific stub each time.
+        if _sigint_caught[0]:
+            try:
+                _write_sigint_checkpoint(ctx, session_num, session_type)
+            except Exception as _cp_e:
+                print(f"  [AutoAgent] checkpoint write failed (finally): {_cp_e}")
