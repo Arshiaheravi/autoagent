@@ -267,16 +267,25 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
 
 
 def write_hooks_config(ctx: ProjectContext):
-    """Write hooks config to .claude/settings.local.json in the project root."""
+    """Write hooks config to .claude/settings.local.json in the project root.
+
+    Best-effort: in sandboxed or worktree contexts the project root may be
+    read-only. Hooks are optional (the pre-push + constraint gates in run.py
+    enforce regardless), so a write failure must NOT crash the session.
+    """
     config = generate_hooks_config(ctx)
     claude_dir = ctx.project_root / ".claude"
-    claude_dir.mkdir(exist_ok=True)
     settings_file = claude_dir / "settings.local.json"
-    existing = {}
-    if settings_file.exists():
-        try:
-            existing = json.loads(settings_file.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    existing["hooks"] = config["hooks"]
-    settings_file.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+    try:
+        claude_dir.mkdir(exist_ok=True)
+        existing = {}
+        if settings_file.exists():
+            try:
+                existing = json.loads(settings_file.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        existing["hooks"] = config["hooks"]
+        settings_file.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+    except OSError as e:
+        print(f"  [AutoAgent] hooks config not installed ({settings_file}): {e}. "
+              f"Continuing — pre-push/constraint gates run regardless.")

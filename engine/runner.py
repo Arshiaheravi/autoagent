@@ -7,7 +7,7 @@ Higher-level orchestration: run_project (single project loop),
 run_continuous (multi-project round-robin), show_status, ask_mode,
 generate_dashboard.  Core single-session logic stays in run.py.
 """
-import json, time
+import json, os, time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -33,6 +33,30 @@ _launcher_spec = _ilu.spec_from_file_location("launcher_v2", Path(__file__).pare
 _launcher_mod = _ilu.module_from_spec(_launcher_spec)
 _launcher_spec.loader.exec_module(_launcher_mod)
 launch_with_retry = _launcher_mod.launch_with_retry
+
+
+# ── Branch guard ───────────────────────────────────────────────
+def _assert_branch(ctx) -> bool:
+    """Refuse to run if the project repo isn't on its configured git_branch.
+    Stops the agent committing to the wrong branch (e.g. canonical memory-layer).
+    No-op if the project has no git_branch configured."""
+    import subprocess
+    want = ctx.config.get("git_branch")
+    if not want:
+        return True
+    try:
+        cur = subprocess.run(
+            ["git", "-C", str(ctx.project_root), "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+    except Exception as e:
+        print(f"  [AutoAgent] branch check failed for {ctx.name}: {e}")
+        return False
+    if cur != want:
+        print(f"  [AutoAgent] REFUSING {ctx.name}: repo on '{cur}', expected '{want}'.\n"
+              f"             Run: git -C {ctx.project_root} checkout {want}")
+        return False
+    return True
 
 
 # ── Dashboard ──────────────────────────────────────────────────
@@ -134,15 +158,25 @@ def run_continuous(contexts: list[ProjectContext], cooldown: int = 60,
             except Exception: pass
         counters[ctx.name] = n
 
+    max_iterations = int(os.getenv("MAX_CONTINUOUS_ITERATIONS", "200"))
     idx = 0
+    iterations = 0
     try:
         while True:
+            if iterations >= max_iterations:
+                print(f"\n  [AutoAgent] Reached MAX_CONTINUOUS_ITERATIONS={max_iterations}. Stopping.")
+                break
             if _past_cutoff():
                 print(f"\n  [AutoAgent] Reached --until {until}. Stopping.")
                 break
 
             ctx = contexts[idx % len(contexts)]
             session_num = counters[ctx.name]
+
+            if not _assert_branch(ctx):
+                idx += 1
+                time.sleep(cooldown)
+                continue
 
             if not budget_ok(ctx):
                 print(f"  [AutoAgent] Budget hit for {ctx.name}, skipping.")
@@ -156,6 +190,7 @@ def run_continuous(contexts: list[ProjectContext], cooldown: int = 60,
             counters[ctx.name] = session_num + 1
             ctx.counter_file.write_text(json.dumps({"count": session_num + 1}))
 
+            iterations += 1
             idx += 1
             time.sleep(cooldown)
     except KeyboardInterrupt:
@@ -178,6 +213,9 @@ def run_project(ctx: ProjectContext, tasks_limit=None, forced_type=None, test_mo
         print(f"  Claude CLI    : {'FOUND at ' + CLAUDE if shutil.which(CLAUDE) or os.path.exists(CLAUDE) else 'NOT FOUND'}")
         print(f"  Project root  : {ctx.project_root}")
         print(f"\n  Everything looks good. Run without --test to start.\n")
+        return
+
+    if not _assert_branch(ctx):
         return
 
     # Load session counter
