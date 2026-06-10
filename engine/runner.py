@@ -112,6 +112,13 @@ def show_status(ctx: ProjectContext):
 
 # ── Mode selection ─────────────────────────────────────────────
 def ask_mode() -> str:
+    # Non-interactive launch (piped/detached stdin, cron, nohup): never block on
+    # input(). A non-EOF pipe makes input() hang forever — this once stranded an
+    # agency session for ~1h stuck on the mode prompt in total silence. Default to
+    # CLI immediately when there's no TTY.
+    import sys
+    if not sys.stdin.isatty():
+        return "cli"
     print("\n  ┌─────────────────────────────────────┐")
     print("  │       AutoAgent Agency — Mode        │")
     print("  ├─────────────────────────────────────┤")

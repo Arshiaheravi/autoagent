@@ -37,6 +37,28 @@ autonomous agent failure modes. Read this alongside task-specific skills.
 **Symptom**: Add a new test → existing tests break because of shared state or hard-coded counts
 **Fix**: Before adding any new tests, run `grep -r "call_count\|assert.*==.*[0-9]" tests/` to find hard-coded counts. Update them preemptively.
 
+### 8. Orphaned Task on Turn Cap
+**Symptom**: Session hits the turn cap mid-task — RED test commit landed, impl done in the
+working tree, but no GREEN `feat:` commit. Backlog gets marked done off the RED commit. Next
+session sees "done", advances to the next item, and builds on top of uncommitted work — the
+prior task's impl is stranded and its green commit never exists. (Happened to FL3: red
+`71be42d` committed, impl uncommitted, backlog claimed "done bundled into FL2"; next session
+went to FL4 on top of it.)
+**Fix**: (1) A task is DONE only when its `feat:` commit exists — never mark done off a
+red-test commit. (2) At session start, before picking a new task, check for an interrupted
+one: `git status` shows uncommitted changes, or `git log` shows a `test:` commit with no
+following `feat:`. If so, RESUME and finish it (green commit) before advancing. (3) If a task
+is too big for one session's turns, commit a WIP checkpoint rather than leaving it uncommitted.
+
+### 9. Silent Stdin Hang (launcher) — FIXED in code, know the shape
+**Symptom**: A non-interactive launch (`nohup`/cron/nested script) blocks FOREVER on an
+interactive `input()` prompt — no events, 0% CPU, total silence. Stranded an agency session
+~1h stuck on the CLI/API mode prompt because a piped (non-EOF) stdin never satisfied `input()`.
+**Fix**: `ask_mode()` now returns `cli` immediately when `sys.stdin.isatty()` is false, and
+`autoagent run` parses `--cli`/`--api`. RULE for any new interactive prompt: guard it with an
+`isatty()` check + a flag override + an `EOFError` fallback. Never let a detached process block
+on `input()`.
+
 ---
 
 ## PLANNING — use before multi-file changes

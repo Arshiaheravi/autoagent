@@ -10,6 +10,7 @@ from registry import get, list_projects, validate_project
 from runner import run_project, run_continuous, show_status, ask_mode
 from session_helpers import filter_sessions
 from orchestrator import generate_agent_md, list_agents
+from cli_parse import parse_positive_int
 
 
 def cmd_run(args):
@@ -25,6 +26,11 @@ def cmd_run(args):
     forced_type = None
     test_mode = "--test" in rest
     tasks_limit = None
+    forced_mode = None
+    if "--cli" in rest:
+        forced_mode = "cli"
+    elif "--api" in rest:
+        forced_mode = "api"
 
     if "--until" in rest:
         idx = rest.index("--until")
@@ -33,14 +39,15 @@ def cmd_run(args):
     if "--once" in rest:
         tasks_limit = 1
     if "--tasks" in rest:
-        idx = rest.index("--tasks")
-        if idx + 1 < len(rest):
-            tasks_limit = int(rest[idx + 1])
+        tasks_limit, err = parse_positive_int(rest, "--tasks", tasks_limit)
+        if err:
+            print(f"  Error: {err}")
+            return
     if "--type" in rest:
         idx = rest.index("--type")
         if idx + 1 < len(rest):
             forced_type = rest[idx + 1]
-            if forced_type not in ("work", "meta", "brain", "deep"):
+            if forced_type not in ("work", "meta", "brain", "deep", "audit", "knowledge"):
                 print(f"  Error: unknown session type '{forced_type}'")
                 return
 
@@ -76,20 +83,26 @@ def cmd_run(args):
     # Continuous mode for a single project
     if continuous:
         if not test_mode:
-            try:
-                ctx.config["mode"] = ask_mode()
-            except (EOFError, KeyboardInterrupt):
-                ctx.config["mode"] = "cli"
+            if forced_mode:
+                ctx.config["mode"] = forced_mode
+            else:
+                try:
+                    ctx.config["mode"] = ask_mode()
+                except (EOFError, KeyboardInterrupt):
+                    ctx.config["mode"] = "cli"
         ctx.ensure_symlink()
         run_continuous([ctx], until=until_time, forced_type=forced_type)
         return
 
-    # Ask mode if not test
+    # Mode: explicit --cli/--api wins; else prompt (auto-cli when non-interactive)
     if not test_mode:
-        try:
-            ctx.config["mode"] = ask_mode()
-        except (EOFError, KeyboardInterrupt):
-            ctx.config["mode"] = "cli"
+        if forced_mode:
+            ctx.config["mode"] = forced_mode
+        else:
+            try:
+                ctx.config["mode"] = ask_mode()
+            except (EOFError, KeyboardInterrupt):
+                ctx.config["mode"] = "cli"
         print(f"\n  [AutoAgent] Mode: {ctx.config['mode'].upper()}")
 
     ctx.ensure_symlink()
@@ -139,13 +152,15 @@ def cmd_agent(args):
         if not agents:
             print("\n  No agent performance data yet.")
             return
-        print(f"\n  {'Agent':<30} {'Sessions':>8} {'Success':>8} {'Failed':>8} {'Rate':>7} {'Avg Q':>6}")
-        print(f"  {'─' * 30} {'─' * 8} {'─' * 8} {'─' * 8} {'─' * 7} {'─' * 6}")
+        print(f"\n  {'Agent':<30} {'Sessions':>8} {'Success':>8} {'Failed':>8} {'Rate':>7} {'Avg Q':>6} {'Conf':>6}")
+        print(f"  {'─' * 30} {'─' * 8} {'─' * 8} {'─' * 8} {'─' * 7} {'─' * 6} {'─' * 6}")
         for a in agents:
             name = f"{a['project']}/{a['name']}"
             rate = f"{a['success_rate']*100:.0f}%"
             avg_q = f"{a.get('avg_quality', 0):.0f}" if a.get('avg_quality') else "—"
-            print(f"  {name:<30} {a['total_sessions']:>8} {a['successful']:>8} {a['failed']:>8} {rate:>7} {avg_q:>6}")
+            sessions = a["total_sessions"]
+            conf = "high" if sessions >= 20 else ("med" if sessions >= 5 else "low")
+            print(f"  {name:<30} {sessions:>8} {a['successful']:>8} {a['failed']:>8} {rate:>7} {avg_q:>6} {conf:>6}")
         print()
     else:
         print("  Usage: autoagent agent <list|create|stats> ...")
@@ -213,9 +228,10 @@ def cmd_logs(args):
         if idx + 1 < len(rest):
             session_type = rest[idx + 1]
     if "--last" in rest:
-        idx = rest.index("--last")
-        if idx + 1 < len(rest):
-            last_n = int(rest[idx + 1])
+        last_n, err = parse_positive_int(rest, "--last")
+        if err:
+            print(f"  Error: {err}")
+            return
     if "--search" in rest:
         idx = rest.index("--search")
         if idx + 1 < len(rest):
