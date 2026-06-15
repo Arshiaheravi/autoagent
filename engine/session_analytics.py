@@ -278,4 +278,4 @@ def get_session_type(session_num: int) -> str:
 
 
 # ── Hooks config (moved to session_hooks.py) ─────────────────
-from session_hooks import generate_hooks_config, write_hooks_config  # noqa: F401 — backward compat
+from session_hooks import generate_hooks_config, generate_hooks_settings_json, write_hooks_config  # noqa: F401 — backward compat

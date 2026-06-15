@@ -266,6 +266,17 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
     }
 
 
+def generate_hooks_settings_json(ctx: ProjectContext) -> str:
+    """Serialize the hooks config for inline delivery via `claude --settings`.
+
+    Preferred over write_hooks_config in the session spawn path: the CLI loads
+    these hooks directly from the argv string, so they apply even when the
+    project root is read-only (sandboxed / worktree contexts) — no file write,
+    no project-tree pollution. See run.py claude_args.
+    """
+    return json.dumps(generate_hooks_config(ctx))
+
+
 def write_hooks_config(ctx: ProjectContext):
     """Write hooks config to .claude/settings.local.json in the project root.
 

@@ -19,7 +19,7 @@ from session_helpers import (
     detect_frontend_changes, capture_screenshot,
     _detect_agent, _extract_test_command, _pre_push_gate,
     _constraint_gate, _sync_templates, parse_session_analytics,
-    write_hooks_config, lifetime_cost_summary, weekly_cost_summary,
+    generate_hooks_settings_json, lifetime_cost_summary, weekly_cost_summary,
     log_session_entry, SessionTimer,
 )
 from integrity import lock_ctx_instruction_files, unlock_ctx_instruction_files, snapshot_critical, check_integrity
@@ -193,8 +193,8 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     # Ensure PROMPT.md is accessible via symlink
     _sync_templates(ctx)
 
-    # Generate Claude Code hooks for quality enforcement
-    write_hooks_config(ctx)
+    # Hooks delivered inline via `claude --settings` (claude_args) — load even
+    # when project root is read-only (sandbox/worktree); no settings file write.
 
     # Interactive planning: propose plan for review before session starts
     try:
@@ -258,6 +258,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                    "--verbose",
                    "--dangerously-skip-permissions",
                    "--max-turns", str(ctx.config.get("session_max_turns", 50)),
+                   "--settings", generate_hooks_settings_json(ctx),
                    "--exclude-dynamic-system-prompt-sections"]
     if model_for_session:
         claude_args.extend(["--model", model_for_session])

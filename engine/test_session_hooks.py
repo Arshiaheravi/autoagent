@@ -12,6 +12,7 @@ from session_hooks import (
     parse_plan_edit,
     _rebuild_plan,
     generate_hooks_config,
+    generate_hooks_settings_json,
     write_hooks_config,
 )
 
@@ -197,3 +198,21 @@ def test_write_hooks_preserves_existing_keys(tmp_path):
     data = json.loads((claude_dir / "settings.local.json").read_text())
     assert data["customKey"] == "keep"
     assert "hooks" in data
+
+
+# ── generate_hooks_settings_json (inline --settings delivery) ──
+
+
+def test_settings_json_is_valid_json_with_hooks():
+    """Inline-delivery payload parses and carries the full hooks block."""
+    ctx = FakeCtx(project_root=Path("/tmp/fake"))
+    raw = generate_hooks_settings_json(ctx)
+    assert isinstance(raw, str)
+    data = json.loads(raw)
+    assert set(data["hooks"]) >= {"PreToolUse", "PostToolUse", "PreCompact"}
+
+
+def test_settings_json_matches_config_dict():
+    """JSON string is exactly the serialized generate_hooks_config dict."""
+    ctx = FakeCtx(project_root=Path("/tmp/fake"))
+    assert json.loads(generate_hooks_settings_json(ctx)) == generate_hooks_config(ctx)

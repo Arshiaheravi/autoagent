@@ -24,6 +24,7 @@ from session_analytics import (  # noqa: F401
     compute_quality_score,
     get_session_type,
     generate_hooks_config,
+    generate_hooks_settings_json,
     write_hooks_config,
 )
 
