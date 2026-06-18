@@ -2,6 +2,11 @@
 
 **When to use**: Any new UI work, landing page, marketing site, app frontend, or web artifact where animation, layout, or visual polish matters. These are the agency defaults — pick them unless the task explicitly forbids one.
 
+> **Load `claude-design.md` first.** That skill is the agency design↔code
+> standard (extract design-system manifest → Claude Design import → canvas↔Code
+> sync → self-check, unified workflow / per-brand systems). This file is the
+> code-layer toolkit it sits on top of.
+
 ## Stack
 
 1. **Framer Motion** — default animation library. Use for page transitions, hover states, scroll-triggered reveals, layout animations.
@@ -39,6 +44,7 @@ claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill
 
 ## Cross-references
 
+- `claude-design.md` — agency design↔code standard (load first for UI); Claude Design import + manifest workflow
 - `web-artifacts.md` — single-file HTML artifacts (React + Tailwind + shadcn base)
 - `design.md` — project-specific visual rules (dark theme, card aesthetic, color system)
 - `canvas-design.md` — static visual art and posters (not app UI)

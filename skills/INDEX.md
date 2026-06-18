@@ -2,10 +2,20 @@
 
 Read this first to find the right skill file before starting any task.
 
+## Skill scopes
+
+- **Universal**: safe for every project (`coding`, `testing`, `debugging`, `git`, `security`, `performance`, `clean-architecture`, `quality-standards`, `agent-patterns`, `research`, `audit`).
+- **Department**: generally reusable, but tied to a department workflow such as design, communications, documents, research, replication, or MCP building.
+- **Project-domain**: hidden from normal project prompts unless copied into a project's local skills or explicitly enabled in project config. Current shared examples that should be treated carefully: `copy-tone-calibrator`, `cultivos-voice-guide`, `crop-analysis`, `agronomist`, `drone-ops`, `data-pipeline`, `field-intelligence`, `quant-strategy`, `expansion`.
+
 ## When to use each skill
 
 | Task type | Skill file | Key workflow it provides |
 |---|---|---|
+| Any CultivOS/Jaqemate copy — register selection | `copy-tone-calibrator.md` | Picks correct register (VC pitch / open exposition / farmer-direct / academic / institutional MX) — loads before any copy task |
+| Any copy with numbers, stats, regulatory refs, claims | `claim-source-discipline.md` | Forces every stat to have a defensible source or get cut — known-offender list (exit multiples, DGAC, drone hours) |
+| EN/ES parallel copy work | `bilingual-parallel-positioning.md` | Parallel positioning not translation — EN/ES versions diverge intentionally by market |
+| CultivOS / Cerebro / Cosechera brand voice | `cultivos-voice-guide.md` | Canon phrasings, do/don't list, approved terms, factual canon, verified quotes |
 | Every session — agent meta-rules | `agent-patterns.md` | Failure modes, planning, verification contract, self-critique |
 | Every session — code quality | `clean-architecture.md` | Import style, models, health probes, rate limiting, config, logging, tier enforcement (from PolyEdge) |
 | Every session — accuracy | `quality-standards.md` | Two-commit TDD proof, behavioral test assertions, META validation, scope declaration |
@@ -17,6 +27,7 @@ Read this first to find the right skill file before starting any task.
 | Writing tests or fixing test failures | `testing.md` (+ `quality-standards.md` for two-commit proof) | Test-first spec, patching rules, what "tests pass" means |
 | Git commits and pushes | `git.md` | Two-repo protocol, commit message format, pre-commit checks |
 | Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
+| Any non-trivial UI — design↔code standard (load FIRST for UI) | `claude-design.md` | Agency design layer: extract design-system manifest → import to Claude Design → canvas↔Code sync → self-check. Unified workflow, per-brand systems |
 | New UI / landing / app frontend — animation + layout defaults | `ui-stack.md` | Framer Motion + UI/UX Pro Max skill + 21st.dev layouts |
 | Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria, recon-then-action pattern |
 | Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
