@@ -26,6 +26,43 @@ high-quality.
 
 ---
 
+## Collaboration model — B originates → A produces (agnostic council, 2026-06-18)
+
+A 4-model council (Codex/gpt-5.5, Gemini, DeepSeek, Grok) judged the two
+approaches impartially, HIGH confidence. Verdict: **sequential, not competing.**
+Full record: `autoagent/docs/design_tool_council_2026-06-18.md`.
+
+- **Claude Design (B) = the sketcher.** Wins brand fidelity, drift prevention,
+  speed-to-artifact, stakeholder decks. Use it to ORIGINATE: client workshops,
+  rapid prototypes, brand-safe mockups, pitch collateral — at the cheapest stage,
+  where its self-check enforces brand consistency before engineering starts.
+- **Agency stack (A) = the builder.** Wins produced-product design quality + code
+  maintainability. Takes B's output as a high-fidelity **spec** (not final code)
+  and ships the production frontend. Human taste + council = final gate.
+- **Handoff is ONE-WAY: B → A.** Do not trust B's code in production or rely on
+  bidirectional sync. B hands a spec/visual; A writes the real code.
+- **Earn trust before scaling B:** pilot Claude Design on 2-3 small surfaces and
+  DIFF its code output against agency-written code (measure quality + rework)
+  before giving it a larger role.
+
+## Agency learns from Claude Design
+
+Claude Design beats the agency on two things — treat those as a backlog to fold
+INTO the agency stack so A keeps closing the gap:
+1. **Self-check-against-system before output.** B verifies its work against the
+   design system before showing it. Mirror this: the `extract_design_system.py`
+   re-extract + drift diff is the agency's version — run it as a build gate so A
+   self-checks too (no new `*-` drift family, new tokens reuse existing).
+2. **Brand fidelity via real-component import.** B builds from the project's
+   actual tokens/components. Keep the agency build doing the same — design against
+   the extracted manifest, never freehand off-token. When B surfaces a cleaner
+   token/component structure during ideation, capture it back into the manifest.
+
+Review after each Claude Design pilot: what did it do better, and what of that is
+portable into `ui-stack.md` / the extractor? Log it so the agency compounds.
+
+---
+
 ## The unison principle (locked 2026-06-18)
 
 **Unified workflow, per-brand systems.** Every agency project follows the same
