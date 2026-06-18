@@ -10,10 +10,13 @@ import time
 logger = logging.getLogger(__name__)
 
 try:
-    from council_usage import record_council_call
+    from council_usage import record_council_call, check_provider_budget
 except ImportError:
     def record_council_call(*args, **kwargs):  # type: ignore[misc]
         pass
+
+    def check_provider_budget(*args, **kwargs):  # type: ignore[misc]
+        return True, "council_usage unavailable — allowed"
 
 
 def _record_usage(**kwargs):
@@ -22,6 +25,16 @@ def _record_usage(**kwargs):
         record_council_call(**kwargs)
     except Exception as e:
         logger.warning("Council usage logging failed: %s", e)
+
+
+def _budget_gate(provider: str) -> bool:
+    """Hard pre-call spend gate. Returns False (and logs) when the provider
+    is over its monthly budget, so the caller can skip the API call. Any gate
+    error fails open — see council_usage.check_provider_budget."""
+    ok, reason = check_provider_budget(provider)
+    if not ok:
+        logger.warning("[Council] budget gate BLOCKED %s — %s", provider, reason)
+    return ok
 
 
 def _find_claude() -> str:
@@ -60,6 +73,8 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
     """Call Anthropic Messages API directly and return text response."""
     api_key = os.environ.get("ANTHROPIC_API_KEY", "")
     if not api_key:
+        return ""
+    if not _budget_gate("anthropic"):
         return ""
     try:
         import requests
@@ -111,6 +126,8 @@ def _call_codex(prompt: str, timeout: int = 300) -> str:
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
         return ""
+    if not _budget_gate("openai"):
+        return ""
     try:
         import requests
         resp = requests.post(
@@ -156,6 +173,8 @@ def _call_gemini(prompt: str, timeout: int = 180) -> str:
     council policy. 2.0-flash dropped 2026-05 — deprecated by Google."""
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
+        return ""
+    if not _budget_gate("gemini"):
         return ""
 
     models = [
@@ -242,6 +261,8 @@ def _call_deepseek(prompt: str, timeout: int = 180) -> str:
     api_key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not api_key:
         return ""
+    if not _budget_gate("deepseek"):
+        return ""
     model = os.environ.get("COUNCIL_DEEPSEEK_MODEL", "deepseek-reasoner")
     try:
         import requests
@@ -281,6 +302,8 @@ def _call_grok(prompt: str, timeout: int = 180) -> str:
     api_key = os.environ.get("XAI_API_KEY", "")
     if not api_key:
         logger.info("Grok skipped: XAI_API_KEY not set")
+        return ""
+    if not _budget_gate("xai"):
         return ""
     try:
         import requests
@@ -357,6 +380,8 @@ def _call_gemini_vision(prompt: str, image_path: str, timeout: int = 120) -> str
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
         return ""
+    if not _budget_gate("gemini"):
+        return ""
     try:
         import requests
         with open(image_path, "rb") as f:
@@ -392,6 +417,8 @@ def _call_openai_vision(prompt: str, image_path: str, timeout: int = 120) -> str
     import base64
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
+        return ""
+    if not _budget_gate("openai"):
         return ""
     try:
         import requests

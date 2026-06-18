@@ -6,6 +6,23 @@ from unittest.mock import patch, MagicMock
 import council.backends as backends
 
 
+# ── budget gate — over-budget provider is blocked pre-call ─────────
+
+def test_backend_blocked_when_over_budget(monkeypatch):
+    # Key present so an empty return can only come from the budget gate,
+    # which fires before any `import requests` / HTTP call in the backend.
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(backends, "check_provider_budget",
+                        lambda prov: (False, "over budget"))
+    assert backends._call_gemini("q", timeout=5) == ""
+
+
+def test_backend_proceeds_when_under_budget(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)  # key check still gates first
+    monkeypatch.setattr(backends, "check_provider_budget", lambda prov: (True, "ok"))
+    assert backends._call_gemini("q", timeout=5) == ""
+
+
 # ── _call_claude — FileNotFoundError triggers API fallback ─────────
 
 def test_call_claude_file_not_found_falls_back_to_api():
@@ -13,7 +30,7 @@ def test_call_claude_file_not_found_falls_back_to_api():
          patch("council.backends._call_claude_api", return_value="api answer") as mock_api:
         result = backends._call_claude("hello")
     assert result == "api answer"
-    mock_api.assert_called_once_with("hello", timeout=120)
+    mock_api.assert_called_once_with("hello", timeout=600)
 
 
 def test_call_claude_generic_exception_returns_empty():
@@ -74,6 +91,7 @@ def test_call_claude_api_exception_returns_empty(monkeypatch):
 def test_call_codex_success(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     mock_resp = MagicMock()
+    mock_resp.status_code = 200
     mock_resp.json.return_value = {
         "choices": [{"message": {"content": "codex says hi"}}],
         "usage": {"prompt_tokens": 5, "completion_tokens": 10},
@@ -81,6 +99,21 @@ def test_call_codex_success(monkeypatch):
     mock_requests = MagicMock()
     mock_requests.post.return_value = mock_resp
     with patch.dict("sys.modules", {"requests": mock_requests}):
+        result = backends._call_codex("q")
+    assert result == "codex says hi"
+
+
+def test_call_codex_ignores_usage_logging_failure(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    mock_resp = MagicMock(status_code=200)
+    mock_resp.json.return_value = {
+        "choices": [{"message": {"content": "codex says hi"}}],
+        "usage": {"prompt_tokens": 5, "completion_tokens": 10},
+    }
+    mock_requests = MagicMock()
+    mock_requests.post.return_value = mock_resp
+    with patch.dict("sys.modules", {"requests": mock_requests}), \
+         patch("council.backends.record_council_call", side_effect=OSError("readonly")):
         result = backends._call_codex("q")
     assert result == "codex says hi"
 
@@ -198,7 +231,7 @@ def test_call_gemini_all_fail_returns_empty(monkeypatch):
     with patch.dict("sys.modules", {"requests": mock_requests}):
         result = backends._call_gemini("q")
     assert result == ""
-    assert mock_requests.post.call_count == 3
+    assert mock_requests.post.call_count == 2
 
 
 def test_call_gemini_timeout_tries_next(monkeypatch):

@@ -216,6 +216,38 @@ def get_budgets() -> dict[str, float]:
     return dict(DEFAULT_BUDGETS)
 
 
+def check_provider_budget(provider: str, period: str = "month") -> tuple[bool, str]:
+    """Hard pre-call budget gate for a provider.
+
+    Compares this period's spend against the monthly budget. Intended to be
+    called BEFORE a provider API call so council usage can be exposed to any
+    caller (MCP clients, supervisors, CLI) without unbounded burn.
+
+    Fail-OPEN by design: unknown provider, missing budget, or any internal
+    error returns allowed=True. A bug in the gate must never brick the
+    council — it only ever blocks when it can prove spend >= budget.
+
+    Args:
+        provider: bucket name (openai/gemini/deepseek/anthropic/xai).
+        period: comparison window; must match the budget window (monthly).
+
+    Returns:
+        (allowed, reason). reason is human-readable for logging.
+    """
+    try:
+        budgets = get_budgets()
+        limit = budgets.get(provider)
+        if limit is None:
+            return True, f"no budget defined for {provider!r} — allowed"
+        spent = get_provider_spending(period).get(provider, {}).get("cost_usd", 0.0)
+        if spent >= limit:
+            return False, f"{provider} over budget: ${spent:.2f} >= ${limit:.2f} ({period})"
+        return True, f"{provider} ok: ${spent:.2f} / ${limit:.2f} ({period})"
+    except Exception as e:  # never brick the council on a gate bug
+        logger.warning("[CouncilUsage] budget gate error for %s, failing open: %s", provider, e)
+        return True, f"gate error ({type(e).__name__}) — allowed"
+
+
 def get_spending(period: str = "week") -> dict:
     """Aggregate council spending by model for the given period.
 
