@@ -2,10 +2,12 @@
 
 **When to use**: Any new UI work, landing page, marketing site, app frontend, or web artifact where animation, layout, or visual polish matters. These are the agency defaults — pick them unless the task explicitly forbids one.
 
-> **Load `claude-design.md` first.** That skill is the agency design↔code
-> standard (extract design-system manifest → Claude Design import → canvas↔Code
-> sync → self-check, unified workflow / per-brand systems). This file is the
-> code-layer toolkit it sits on top of.
+> **This is the design ENGINE — the agency leads design.** This stack
+> (ui-ux-pro-max + frontend-design + Framer Motion + 21st.dev + council + Seb's
+> taste) out-designs Claude Design on produced-product quality (it built the
+> RedHunter UX that wowed pros). `claude-design.md` is a SUPPORTING tool used
+> alongside it for design-system enforcement, deck exports, and fast mockups —
+> not a gate the build passes through.
 
 ## Stack
 

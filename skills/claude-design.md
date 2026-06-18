@@ -1,10 +1,17 @@
 # Skill: Claude Design (Agency Design↔Code Standard)
 
-**When to use**: Any non-trivial UI work across agency projects — new pages,
-redesigns, marketing sites, dashboards, investor mockups, or fixing visual
-drift. This is the agency-wide design layer. It sits ABOVE `ui-stack.md`
-(the toolkit) and standardizes *how* every project moves between design and code
-so future work lands in unison.
+**When to use**: As a SUPPORTING tool during UI work — design-system manifest +
+drift enforcement, stakeholder exports (PDF/PPTX), and fast throwaway mockups.
+NOT as the design engine.
+
+**Who leads (decided 2026-06-18):** the AGENCY leads design. The agency's own
+stack (`ui-stack.md` — ui-ux-pro-max + frontend-design + 21st.dev + council +
+Seb's taste) has beaten Claude Design on build quality in practice (it produced
+the RedHunter landing/console UX that wowed pros). Do NOT route an agency build
+through Claude Design's canvas as a mandatory gate, and do NOT subordinate the
+proven stack to a beta tool. Use Claude Design where it adds value the agency
+stack doesn't: importing/enforcing a design-system, exporting decks, and quick
+non-designer mockups.
 
 **What Claude Design is**: Anthropic's hosted design tool (beta, paid plans, web
 + desktop). It imports a design system (from a repo, design files, or codebase),
@@ -21,11 +28,12 @@ high-quality.
 
 ## The unison principle (locked 2026-06-18)
 
-**Unified workflow, per-brand systems.** Every agency project uses Claude Design
-the same way. Each project keeps its OWN brand tokens — VNG, ChefOS, cultivOS,
-RedHunter, Hungry Cooks, 86 Clean Co are intentionally distinct and must NOT be
-flattened into one look. "In unison" = identical process + tooling + manifest
-convention, not identical visuals.
+**Unified workflow, per-brand systems.** Every agency project follows the same
+agency design workflow + manifest convention (with Claude Design as an optional
+supporting tool inside it). Each project keeps its OWN brand tokens — VNG,
+ChefOS, cultivOS, RedHunter, Hungry Cooks, 86 Clean Co are intentionally distinct
+and must NOT be flattened into one look. "In unison" = identical process +
+tooling + manifest convention, not identical visuals.
 
 What is shared across the agency:
 1. The **manifest convention** — every project's design system lives at
@@ -41,44 +49,40 @@ per-brand. See `brand-guidelines.md` for per-brand tokens.
 
 ---
 
-## Workflow (every UI task)
+## Workflow (every UI task) — agency-led
 
-1. **Extract the design system FIRST.** Don't import a drifted stylesheet into
-   Claude Design — you'd import the drift. Run the extractor:
+1. **Extract the design system FIRST** (always — tool-agnostic, valuable on its
+   own). Run the extractor:
 
    ```bash
    python3 autoagent/scripts/extract_design_system.py <project-dir|css-file> --name <Brand>
    ```
 
-   Writes `<project>/design/design-system.json` + `DESIGN_SYSTEM.md`. The output
-   reports a **drift signal** (class-prefix families with many variants) and
-   **redefined tokens** (same `--var` defined more than once). Review these — they
-   are the consolidation backlog.
+   Writes `<project>/design/design-system.json` + `DESIGN_SYSTEM.md`. Reports a
+   **drift signal** (class-prefix families with many variants) and **redefined
+   tokens** (same `--var` defined more than once) — the consolidation backlog.
 
-2. **Consolidate before treating as canon.** If the drift signal is loud (e.g.
-   cultivOS: `treatment-*` 46 variants, `intel-*` 44), that's the real problem.
-   Fix the worst offenders or note them; the goal is a system Claude Design can
-   enforce, not a snapshot of the mess.
+2. **Consolidate before treating as canon.** Loud drift (e.g. cultivOS
+   `treatment-*` 46, `intel-*` 44) is the real problem. Fix worst offenders or
+   note them.
 
-3. **Import into Claude Design.** Point it at the repo or hand it
-   `DESIGN_SYSTEM.md` / `design-system.json`. Build new screens on the canvas
-   against the brand system. Claude Design self-checks against the system before
-   showing output — this catches the exact bug class the agency keeps hand-fixing
-   (zero-CSS classes, off-token colors, nav variants).
+3. **Build with the AGENCY stack** (`ui-stack.md`: ui-ux-pro-max → frontend-design
+   → Framer Motion / 21st.dev, + council review + Seb's taste) against the brand
+   manifest. This is the design engine — it out-designs Claude Design on produced
+   product quality. This step is where the wow comes from.
 
-4. **Sync to Claude Code (both directions).**
-   - Design → build: hand the canvas design to Claude Code to generate the real
-     code (vanilla HTML/CSS for cultivOS-style projects, components for framework
-     projects).
-   - Code → design: pull an existing page onto the canvas to edit/iterate, then
-     sync back.
+4. **Use Claude Design only where it adds value** the agency stack doesn't (all
+   OPTIONAL):
+   - **Drift enforcement** — import the manifest so it flags off-token colors /
+     duplicate component variants. Useful as a *check*, not as the builder.
+   - **Fast mockups** — quick canvas throwaways for non-designers / early
+     alignment, before the agency builds the real thing.
+   - **Decks** — export to PDF/PPTX for pitches (ITESO, JPL, investors).
+   Skip Claude Design entirely when the agency output is already better (usual
+   case). Do NOT route the real build through its canvas as a mandatory gate.
 
-5. **Verify against the system.** After build, re-run the extractor and diff: new
-   tokens should reuse existing ones; new components should not add a 47th
-   `treatment-*` variant. Playwright check per `playwright.md`.
-
-6. **Export for stakeholders.** PDF/PPTX for pitches (ITESO, JPL, investors).
-   Beats hand-built decks for mockups.
+5. **Verify against the system.** Re-run the extractor and diff: new tokens reuse
+   existing ones; no new `*-` drift family. Playwright check per `playwright.md`.
 
 ---
 
@@ -103,8 +107,9 @@ large production rollout on it until out of beta.
 ## Default for new projects
 
 New agency frontends start component-based (Next.js/React + Tailwind + shadcn per
-`web-artifacts.md`) with a `<project>/design/` manifest from day one, so they are
-Claude-Design-native and stay in unison with the agency workflow.
+`web-artifacts.md`) with a `<project>/design/` manifest from day one, so they
+stay in unison with the agency workflow (and are trivially importable into Claude
+Design for enforcement/exports when useful).
 
 ## Cross-references
 
@@ -121,7 +126,9 @@ Claude-Design-native and stay in unison with the agency workflow.
   Always extract + review the drift signal first.
 - Building one design system across distinct brands → flattens brand identity.
   Per-brand tokens, shared workflow.
-- Treating Claude Design as a code generator only — its value is the
-  design-system self-check loop, not just output.
+- Routing a real agency build through Claude Design's canvas as a mandatory gate,
+  or subordinating the proven agency stack to a beta tool. Agency leads on
+  produced-product design quality; Claude Design supports (enforcement, exports,
+  mockups).
 - Starting a new frontend in vanilla HTML "for speed," then wishing it were
-  Claude-Design-native. Start component-based.
+  component-based. Start component-based.

@@ -27,8 +27,8 @@ Read this first to find the right skill file before starting any task.
 | Writing tests or fixing test failures | `testing.md` (+ `quality-standards.md` for two-commit proof) | Test-first spec, patching rules, what "tests pass" means |
 | Git commits and pushes | `git.md` | Two-repo protocol, commit message format, pre-commit checks |
 | Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
-| Any non-trivial UI — design↔code standard (load FIRST for UI) | `claude-design.md` | Agency design layer: extract design-system manifest → import to Claude Design → canvas↔Code sync → self-check. Unified workflow, per-brand systems |
-| New UI / landing / app frontend — animation + layout defaults | `ui-stack.md` | Framer Motion + UI/UX Pro Max skill + 21st.dev layouts |
+| New UI / landing / app frontend — design ENGINE (agency leads) | `ui-stack.md` | Framer Motion + UI/UX Pro Max skill + frontend-design + 21st.dev. Out-designs Claude Design on produced products |
+| Design-system manifest, drift enforcement, deck exports, fast mockups | `claude-design.md` | SUPPORTING tool only. Extractor (drift signal) + Claude Design for enforcement/PDF-PPT/mockups. Agency leads the build; per-brand systems |
 | Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria, recon-then-action pattern |
 | Research and web search tasks | `research.md` | Search strategy, evaluation criteria |
 | UI/UX design changes | `design.md` | Dark theme rules, card aesthetic patterns, anti-AI-slop principles |
