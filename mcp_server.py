@@ -38,6 +38,9 @@ from __future__ import annotations
 
 import json
 import sys
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Engine modules use bare imports (`import registry`, `from council.reviews ...`),
@@ -53,10 +56,75 @@ import cost_predictor      # noqa: E402
 from council.reviews import codex_review as _codex_review        # noqa: E402
 from council.reviews import ux_review as _ux_review              # noqa: E402
 from council.reviews import design_council as _design_council    # noqa: E402
+from council.executive import convene_council as _convene_council            # noqa: E402
+from council.executive import convene_council_with_debate as _convene_debate  # noqa: E402
 
 from mcp.server.fastmcp import FastMCP  # noqa: E402
 
 mcp = FastMCP("autoagent")
+
+# ── T2: async council job layer ────────────────────────────────────
+# convene_council / debate run 5-40 min and have a known 12-min hang risk,
+# so they must NOT block an MCP request. Pattern: submit → return job_id →
+# the call runs on a bounded worker pool → result persists to disk → client
+# polls council_result(job_id). The per-provider spend gate (council_usage)
+# still fires inside every backend; this layer adds a pre-submit refusal
+# when EVERY council provider is already over budget.
+
+# max_workers bounds concurrent council fan-outs — burn control, not perf.
+_COUNCIL_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="council")
+_JOBS_DIR = registry.AGENCY_HOME / "mcp_jobs"
+
+# Providers the executive council fans out to (stage1). If all are over
+# their monthly budget, spawning a job would only produce empty personas.
+_COUNCIL_PROVIDERS = ("anthropic", "openai", "gemini", "deepseek", "xai")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _job_path(job_id: str) -> Path:
+    return _JOBS_DIR / f"{job_id}.json"
+
+
+def _write_job(job_id: str, payload: dict) -> None:
+    """Atomically persist job state (tmp + rename) so a polling reader never
+    sees a half-written file."""
+    _JOBS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = _job_path(job_id).with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+    tmp.replace(_job_path(job_id))
+
+
+def _run_council_job(job_id: str, base: dict, fn, kwargs: dict) -> None:
+    """Worker body: run the (blocking) council call, persist the outcome."""
+    try:
+        result = fn(**kwargs)
+        base.update(status="done", finished_at=_now(), result=result)
+    except Exception as e:
+        base.update(status="error", finished_at=_now(),
+                    error=f"{type(e).__name__}: {str(e)[:500]}")
+    _write_job(job_id, base)
+
+
+def _submit(kind: str, fn, kwargs: dict, question: str) -> dict:
+    """Pre-check budget, register a job, dispatch to the pool, return job_id."""
+    allowed = [p for p in _COUNCIL_PROVIDERS
+               if council_usage.check_provider_budget(p)[0]]
+    if not allowed:
+        return {"status": "refused",
+                "error": "all council providers over monthly budget",
+                "providers": list(_COUNCIL_PROVIDERS)}
+    job_id = uuid.uuid4().hex[:12]
+    base = {"job_id": job_id, "kind": kind, "question": question[:500],
+            "status": "running", "created_at": _now(),
+            "providers_in_budget": allowed}
+    _write_job(job_id, base)
+    _COUNCIL_POOL.submit(_run_council_job, job_id, base, fn, kwargs)
+    return {"job_id": job_id, "status": "running",
+            "providers_in_budget": allowed,
+            "poll": "call council_result with this job_id"}
 
 
 def _ctx(project: str):
@@ -145,6 +213,63 @@ def predict_cost(project: str, session_type: str = "work") -> dict:
 def council_spend(period: str = "month") -> dict:
     """Council API spend bucketed by provider. period = week | month | all."""
     return council_usage.get_provider_spending(period=period)
+
+
+@mcp.tool()
+def council_convene(question: str, context: str = "", mode: str = "executive") -> dict:
+    """Start an async 3-stage council (fan-out → rank → synthesize) on a question.
+
+    Returns a job_id immediately; the council runs ~5-15 min in the
+    background. Poll council_result(job_id) for the verdict. Refused if every
+    provider is over its monthly budget.
+    """
+    return _submit("convene", _convene_council,
+                   {"question": question, "context": context, "mode": mode}, question)
+
+
+@mcp.tool()
+def council_debate(question: str, context: str = "", max_rounds: int = 3) -> dict:
+    """Start an async council WITH a debate loop — re-converges until HIGH
+    confidence or max_rounds (benches if it can't). ~15-40 min.
+
+    Returns a job_id immediately. Poll council_result(job_id).
+    """
+    return _submit("debate", _convene_debate,
+                   {"question": question, "context": context, "max_rounds": max_rounds}, question)
+
+
+@mcp.tool()
+def council_result(job_id: str) -> dict:
+    """Fetch an async council job by id. status = running|done|error|unknown.
+
+    When done, the full council dict is under "result".
+    """
+    p = _job_path(job_id)
+    if not p.exists():
+        return {"job_id": job_id, "status": "unknown"}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:
+        return {"job_id": job_id, "status": "error", "error": f"read failed: {e}"}
+
+
+@mcp.tool()
+def council_jobs(limit: int = 20) -> list[dict]:
+    """List recent async council jobs (newest first) — id, kind, status, question."""
+    if not _JOBS_DIR.exists():
+        return []
+    files = sorted(_JOBS_DIR.glob("*.json"),
+                   key=lambda f: f.stat().st_mtime, reverse=True)[:limit]
+    out = []
+    for f in files:
+        try:
+            j = json.loads(f.read_text(encoding="utf-8"))
+            out.append({k: j.get(k) for k in
+                        ("job_id", "kind", "status", "question",
+                         "created_at", "finished_at")})
+        except Exception:
+            continue
+    return out
 
 
 if __name__ == "__main__":
