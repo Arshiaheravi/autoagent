@@ -26,6 +26,8 @@ _run_spec.loader.exec_module(_run_mod)
 budget_ok = _run_mod.budget_ok
 run_session = _run_mod.run_session
 log_cost = _run_mod.log_cost
+weekly_session_ok = _run_mod.weekly_session_ok
+log_session = _run_mod.log_session
 CLAUDE = _run_mod.CLAUDE
 
 # V1 launcher.py at repo root shadows engine/launcher.py — use importlib
@@ -188,10 +190,20 @@ def run_continuous(contexts: list[ProjectContext], cooldown: int = 60,
             if not budget_ok(ctx):
                 print(f"  [AutoAgent] Budget hit for {ctx.name}, skipping.")
                 idx += 1
+                iterations += 1  # count skips so an all-over-budget loop stays bounded
+                time.sleep(cooldown)  # avoid a tight CPU spin
+                continue
+
+            if not weekly_session_ok(ctx):
+                print(f"  [AutoAgent] Weekly session budget reached for {ctx.name}, skipping.")
+                idx += 1
+                iterations += 1
+                time.sleep(cooldown)
                 continue
 
             stype = forced_type if forced_type else get_session_type(session_num)
             launch_with_retry(ctx, stype, session_num, run_fn=run_session)
+            log_session(ctx)
             generate_dashboard(ctx)
 
             counters[ctx.name] = session_num + 1
@@ -232,19 +244,36 @@ def run_project(ctx: ProjectContext, tasks_limit=None, forced_type=None, test_mo
         except Exception: pass
 
     work_done = 0
+    sessions_run = 0
+    # Absolute session ceiling: a bounded run must never spawn unlimited sessions
+    # when work sessions fail or non-work (meta/brain/audit) sessions interleave.
+    # This is the burn guard — in CLI/Max mode it's the real cap (daily $ budget
+    # does not apply there). 3x the requested work, or an env-overridable default.
+    session_cap = tasks_limit * 3 if tasks_limit else int(os.getenv("MAX_PROJECT_SESSIONS", "200"))
 
     while True:
         if tasks_limit and work_done >= tasks_limit:
             print(f"\n  [AutoAgent] Done. {work_done} sessions completed for {ctx.name}.")
             break
 
+        if sessions_run >= session_cap:
+            print(f"\n  [AutoAgent] Session ceiling {session_cap} reached for {ctx.name} "
+                  f"({work_done} work done). Stopping to prevent runaway spend.")
+            break
+
         if not budget_ok(ctx):
-            print(f"\n  [AutoAgent] Daily budget hit for {ctx.name}. Sleeping 1hr...")
-            time.sleep(3600)
-            continue
+            print(f"\n  [AutoAgent] Daily budget hit for {ctx.name}. Stopping.")
+            break
+
+        if not weekly_session_ok(ctx):
+            print(f"\n  [AutoAgent] Weekly session budget reached for {ctx.name}. "
+                  f"Stopping to preserve Claude quota for the rest of the week.")
+            break
 
         stype = forced_type if forced_type else get_session_type(session_num)
         success = launch_with_retry(ctx, stype, session_num, run_fn=run_session)
+        sessions_run += 1
+        log_session(ctx)
 
         if stype == "work" and success:
             work_done += 1

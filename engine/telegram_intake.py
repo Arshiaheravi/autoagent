@@ -23,6 +23,18 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
+
+def _universal_agent_label() -> str:
+    try:
+        from org_model import universal_agent_names
+        count = len(universal_agent_names())
+        if count:
+            return f"{count} universal agents + orchestrator"
+    except Exception:
+        pass
+    return "department-based universal agents + orchestrator"
+
+
 # Tech stack templates for auto-scaffolding
 SCAFFOLDS = {
     "fastapi": {
@@ -644,7 +656,7 @@ Track in sessions.json quality scores.
         return (
             f"✅ <b>Project '{name}' created!</b>\n\n"
             f"📁 {project_root}\n"
-            f"🤖 6 universal agents + orchestrator\n"
+            f"🤖 {_universal_agent_label()}\n"
             f"📋 5 backlog tasks ready\n"
             f"🧪 {tech_stack} scaffold with test suite\n\n"
             f"Send /run {name} to start the first session, or I'll pick it up on the next cron cycle."

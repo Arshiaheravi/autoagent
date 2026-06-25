@@ -27,7 +27,10 @@ from orchestrator import generate_agent_md, list_agents
 from dashboard_server import serve as serve_dashboard
 from init_agency import init as init_agency
 from cli_commands import cmd_run, cmd_agent, cmd_skill, cmd_logs, cmd_validate, cmd_replicate
-from cli_extras import cmd_graph, cmd_improve, cmd_usage, cmd_fallback, cmd_parallel, cmd_auto, cmd_flags, cmd_director
+from cli_extras import (
+    cmd_graph, cmd_improve, cmd_usage, cmd_fallback, cmd_parallel,
+    cmd_auto, cmd_flags, cmd_director, cmd_cleanup, cmd_org, cmd_db,
+)
 
 
 def print_usage():
@@ -48,8 +51,13 @@ def print_usage():
     autoagent skill promote <project> <skill>     Promote a project skill to shared
     autoagent dashboard                           Open live dashboard (localhost:8080)
     autoagent director                            Open the terminal agency shell
+    autoagent org [--json|--strict]             Show departments, agents, skills, loops
+    autoagent db sync [project|--all]           Sync sessions.json into agency.db
+    autoagent db audit                          Audit DB hygiene and routing confidence
+    autoagent db dedupe-sessions [--apply]      Collapse duplicate DB session rows
     autoagent logs <project> [options]             Show filtered session history
     autoagent validate <project>                  Check project health
+    autoagent cleanup [project|--path PATH]       Run Engineering cleanup crew scan
     autoagent graph <project>                     Show task dependency graph analysis
     autoagent parallel <project> [--max N]        Run parallel sessions via worktrees
     autoagent usage [project] [today|week|all]     Token usage per project
@@ -59,7 +67,7 @@ def print_usage():
   Run options:
     --once              Single session
     --tasks N           Run N sessions
-    --type work|meta|brain|deep    Force session type
+    --type work|meta|brain|deep|audit|knowledge  Force session type
     --test              Dry run (build prompt, don't execute)
     --continuous        Run sessions indefinitely (Ctrl-C to stop)
     --until HH:MM       Stop at a specific time (e.g. --until 09:00)
@@ -161,6 +169,10 @@ def main():
         "skill": lambda: cmd_skill(rest),
         "logs": lambda: cmd_logs(rest),
         "validate": lambda: cmd_validate(rest),
+        "cleanup": lambda: cmd_cleanup(rest),
+        "org": lambda: cmd_org(rest),
+        "departments": lambda: cmd_org(rest),
+        "db": lambda: cmd_db(rest),
         "dashboard": lambda: serve_dashboard(),
         "director": lambda: cmd_director(rest),
         "init": lambda: init_agency(AGENCY_HOME),

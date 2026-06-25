@@ -38,6 +38,17 @@ class WorktreeSession:
     merged: bool = False
 
 
+def _git_output(project_root: Path, args: list[str], timeout: int = 10) -> tuple[int, str, str]:
+    result = subprocess.run(
+        args,
+        cwd=str(project_root),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
+    return result.returncode, result.stdout, result.stderr
+
+
 def create_worktree(project_root: Path, agent_name: str,
                     session_num: int) -> Optional[WorktreeSession]:
     """Create an isolated git worktree for an agent session.
@@ -67,21 +78,22 @@ def create_worktree(project_root: Path, agent_name: str,
     branch_name = f"agent/{agent_name}/s{session_num}"
     worktree_dir = project_root / WORKTREE_BASE / f"{agent_name}-s{session_num}"
 
-    # Clean up stale worktree at this path if it exists
+    # Refuse to overwrite an existing worktree path or branch. They may hold
+    # unmerged agent work from a prior session.
     if worktree_dir.exists():
-        try:
-            subprocess.run(
-                ["git", "worktree", "remove", str(worktree_dir), "--force"],
-                cwd=str(project_root), capture_output=True, timeout=15
-            )
-        except Exception:
-            shutil.rmtree(worktree_dir, ignore_errors=True)
-
-    # Delete branch if it already exists (stale from previous run)
-    subprocess.run(
-        ["git", "branch", "-D", branch_name],
-        cwd=str(project_root), capture_output=True, timeout=10
-    )
+        logger.error("Worktree path already exists, refusing to overwrite: %s", worktree_dir)
+        return None
+    try:
+        branch_exists = subprocess.run(
+            ["git", "show-ref", "--verify", "--quiet", f"refs/heads/{branch_name}"],
+            cwd=str(project_root), capture_output=True, timeout=10
+        )
+        if branch_exists.returncode == 0:
+            logger.error("Branch already exists, refusing to delete: %s", branch_name)
+            return None
+    except Exception as e:
+        logger.error("Branch existence check failed: %s", e)
+        return None
 
     # Create the worktree with a new branch
     try:
@@ -161,6 +173,24 @@ def merge_worktree(ws: WorktreeSession, project_root: Path) -> bool:
         return True
 
     try:
+        branch_code, branch, _ = _git_output(
+            project_root, ["git", "rev-parse", "--abbrev-ref", "HEAD"]
+        )
+        if branch_code != 0 or branch.strip() != ws.base_branch:
+            logger.error("Refusing merge: current branch is %s, expected %s",
+                         branch.strip() or "(unknown)", ws.base_branch)
+            return False
+
+        status_code, status, _ = _git_output(project_root, ["git", "status", "--porcelain"])
+        if status_code != 0 or status.strip():
+            logger.error("Refusing merge into dirty project root: %s", project_root)
+            return False
+
+        wt_status_code, wt_status, _ = _git_output(ws.worktree_dir, ["git", "status", "--porcelain"])
+        if wt_status_code != 0 or wt_status.strip():
+            logger.error("Refusing merge: worktree has uncommitted changes at %s", ws.worktree_dir)
+            return False
+
         # Merge agent branch into base branch
         result = subprocess.run(
             ["git", "merge", ws.branch_name, "--no-ff",
@@ -187,6 +217,13 @@ def merge_worktree(ws: WorktreeSession, project_root: Path) -> bool:
 def cleanup_worktree(ws: WorktreeSession, project_root: Path,
                      delete_branch: bool = True):
     """Remove the worktree directory and optionally delete the branch."""
+    if not ws.merged and has_changes(ws):
+        logger.warning(
+            "Preserving unmerged worktree with changes: %s (branch: %s)",
+            ws.worktree_dir, ws.branch_name,
+        )
+        return
+
     try:
         subprocess.run(
             ["git", "worktree", "remove", str(ws.worktree_dir), "--force"],

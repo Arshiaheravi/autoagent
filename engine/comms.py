@@ -190,6 +190,8 @@ def ask(question: str, project: str = "", agent: str = "",
     (reply_to_message_id must match), preventing wrong-message routing.
     """
     global _pending_question, _question_message_id, _reply_text
+    if not BOT_TOKEN or CHAT_ID == 0:
+        return None
 
     prefix = "❓ <b>QUESTION</b>\n"
     if project:
@@ -198,6 +200,8 @@ def ask(question: str, project: str = "", agent: str = "",
         prefix += f"Agent: <i>{agent}</i>\n"
 
     msg_id = _send(f"{prefix}\n{question}\n\n<i>Reply within {timeout_seconds // 60}min...</i>")
+    if msg_id is None:
+        return None
 
     _pending_question = {"question": question, "project": project, "agent": agent}
     _question_message_id = msg_id

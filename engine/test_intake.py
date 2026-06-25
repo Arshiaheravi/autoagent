@@ -93,6 +93,25 @@ def test_setup_project_copies_universal_agents(tmp_path):
     assert "frontend.md" in agent_names
 
 
+def test_setup_project_skips_duplicate_agent_templates(tmp_path, isolated_agency_home):
+    agents_dir = isolated_agency_home / "templates" / "agents"
+    (agents_dir / "architect 2.md").write_text(
+        "# Architect Copy\n\nYou are a duplicate for {{project_name}}.\n",
+        encoding="utf-8",
+    )
+    project_root = tmp_path / "newproject"
+    project_root.mkdir()
+    ctx = intake.setup_project(
+        name="newproject",
+        project_root=project_root,
+        project_md="# P",
+        north_star_md="# N",
+        backlog_md="# B",
+    )
+    assert (ctx.agents_dir / "architect.md").exists()
+    assert not (ctx.agents_dir / "architect 2.md").exists()
+
+
 def test_setup_project_replaces_placeholder_in_agents(tmp_path):
     project_root = tmp_path / "newproject"
     project_root.mkdir()

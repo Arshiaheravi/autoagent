@@ -138,6 +138,13 @@ def test_build_agent_boot_prompt_no_agent(project_with_agents):
     assert ".autoagent" in boot
 
 
+def test_build_agent_boot_prompt_audit_uses_existing_security_skills(project_with_agents):
+    boot = orchestrator.build_agent_boot_prompt(project_with_agents, "security-auditor", "audit")
+    assert ".autoagent/skills/security.md" in boot
+    assert ".autoagent/skills/audit.md" in boot
+    assert "security-audit.md" not in boot
+
+
 # ── Parse orchestrator output ──
 
 def test_parse_orchestrator_output_structured():

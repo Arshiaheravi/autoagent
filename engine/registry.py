@@ -53,6 +53,10 @@ class ProjectContext:
         return self.project_home / "daily_budget.json"
 
     @property
+    def weekly_sessions_file(self) -> Path:
+        return self.project_home / "weekly_sessions.json"
+
+    @property
     def counter_file(self) -> Path:
         return self.project_home / "session_counter.json"
 
@@ -78,6 +82,11 @@ class ProjectContext:
 
     def all_skills(self) -> list[Path]:
         """Merged skill files — project-specific overrides shared if same name."""
+        try:
+            from org_model import visible_skill_paths
+            return visible_skill_paths(self)
+        except Exception:
+            pass
         seen = {}
         for d in self.skills_dirs():
             if d.exists():
@@ -99,17 +108,22 @@ class ProjectContext:
     def ensure_symlink(self):
         """Create symlink from project_root/.autoagent → project_home."""
         link = self.symlink_path()
-        if link.exists() or link.is_symlink():
+        if link.is_symlink():
             if link.is_symlink() and link.resolve() == self.project_home.resolve():
                 return  # already correct
             link.unlink()
+        elif link.exists():
+            raise FileExistsError(
+                f"Refusing to replace existing non-symlink .autoagent at {link}. "
+                "Move it aside before registering this project."
+            )
         link.symlink_to(self.project_home)
         # Add to .gitignore if not already there
         gitignore = self.project_root / ".gitignore"
         marker = ".autoagent"
         if gitignore.exists():
             content = gitignore.read_text()
-            if marker not in content:
+            if marker not in {line.strip() for line in content.splitlines()}:
                 with open(gitignore, "a") as f:
                     f.write(f"\n{marker}\n")
         else:
@@ -139,6 +153,14 @@ def register(name: str, project_root: str | Path, **overrides) -> ProjectContext
         raise FileNotFoundError(f"Project root does not exist: {project_root}")
 
     agency = _load_agency()
+    existing = agency["projects"].get(name)
+    if existing and Path(existing["path"]).resolve() != project_root:
+        raise ValueError(
+            f"'{name}' already registered to {existing['path']}. "
+            f"Re-registering it to {project_root} would repoint its home + symlink and "
+            f"bleed memory/budget/sessions across repos. "
+            f"Use a different name, or `autoagent remove {name}` first."
+        )
     agency["projects"][name] = {
         "path": str(project_root),
         "created": __import__("datetime").date.today().isoformat(),

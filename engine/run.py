@@ -57,6 +57,40 @@ def log_cost(ctx: ProjectContext, usd: float):
     ctx.budget_file.write_text(json.dumps(data, indent=2))
 
 
+def _iso_week() -> str:
+    y, w, _ = date.today().isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def weekly_session_ok(ctx: ProjectContext) -> bool:
+    """False once this ISO week's launched-session count hits weekly_session_budget.
+    Guards a tenant's Claude (Max) weekly quota so autoagent can't starve their own
+    interactive use. Unset / 0 = unlimited."""
+    budget = ctx.config.get("weekly_session_budget")
+    if not budget:
+        return True
+    wf = ctx.weekly_sessions_file
+    if not wf.exists():
+        return True
+    try:
+        data = json.loads(wf.read_text())
+        return data.get(_iso_week(), 0) < int(budget)
+    except Exception:
+        return True
+
+
+def log_session(ctx: ProjectContext):
+    """Count one launched session against the current ISO week."""
+    wf = ctx.weekly_sessions_file
+    data = {}
+    if wf.exists():
+        try: data = json.loads(wf.read_text())
+        except Exception: pass
+    key = _iso_week()
+    data[key] = data.get(key, 0) + 1
+    wf.write_text(json.dumps(data, indent=2))
+
+
 def _log_knowledge(ctx: ProjectContext, entry: str):
     kf = ctx.memory_dir / "knowledge.md"
     existing = kf.read_text(encoding="utf-8") if kf.exists() else ""

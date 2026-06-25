@@ -51,6 +51,16 @@ def cmd_run(args):
                 print(f"  Error: unknown session type '{forced_type}'")
                 return
 
+    # Agency-wide lock: block a manual run from spending concurrently with a
+    # cron/launchd run (or a second terminal) — same guard the autonomous path uses.
+    # --test is read-only, so it skips the lock.
+    if not test_mode:
+        from self_improve import _acquire_agency_lock, _release_agency_lock
+        import atexit
+        if not _acquire_agency_lock():
+            return
+        atexit.register(_release_agency_lock)
+
     # Continuous + --all mode: round-robin across all registered projects
     if continuous and run_all:
         projects = list_projects()
@@ -72,7 +82,14 @@ def cmd_run(args):
         return
 
     # Need a project name for all other modes
+    if run_all:
+        print("  Error: --all requires --continuous (round-robin across projects).")
+        print("  For one project: autoagent run <name>")
+        return
     project_name = args[0]
+    if project_name.startswith("--"):
+        print(f"  Error: expected a project name, got flag '{project_name}'. Run: autoagent list")
+        return
 
     try:
         ctx = get(project_name)

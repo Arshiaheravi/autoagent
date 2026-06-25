@@ -1,0 +1,83 @@
+{
+  "movement": "Editorial Calm",
+  "layout": {
+    "structure": "stacked",
+    "sections": [
+      "nav",
+      "hero-statement",
+      "featured-card-glasswing",
+      "latest-releases-grid",
+      "mission-and-link-list",
+      "mega-footer"
+    ]
+  },
+  "palette": {
+    "bg": "#F0EEE6",
+    "surface": "#E8E4D8",
+    "accents": [
+      "#1B1B1B",
+      "#C96442"
+    ],
+    "text": "#1B1B1B",
+    "muted": "#6B6B66"
+  },
+  "typography": {
+    "display": "'Styrene B', 'S\u00f6hne', 'Inter', system-ui, sans-serif",
+    "body": "'Tiempos Text', Georgia, 'Times New Roman', serif",
+    "mono": "'JetBrains Mono', 'S\u00f6hne Mono', ui-monospace, monospace",
+    "scale_rule": "display 5xl (clamp 48-72px) / sub 2xl / body base 16px / meta sm 13px uppercase tracked"
+  },
+  "components": [
+    {
+      "name": "nav",
+      "notes": "Slim sticky top bar, cream bg, left wordmark 'ANTHROP\\C', right links (Research, Economic Futures, Commitments, Learn) + dark pill 'Try Claude'."
+    },
+    {
+      "name": "hero",
+      "notes": "Two-column: huge serif headline left with inline underlined links 'research' and 'products', short supporting paragraph right. Generous whitespace, ~120px top padding."
+    },
+    {
+      "name": "feature-card",
+      "notes": "Full-width dark slab (#1B1B1B), rounded 12px. Left: serif title 'Project Glasswing', small caption, dark pill CTA 'Continue reading'. Right: abstract geometric mesh artwork (white wireframe on black)."
+    },
+    {
+      "name": "release-cards",
+      "notes": "3-up grid on cream bg. Each card: 'Latest releases' eyebrow, serif title ('Claude Opus 4.7', 'Claude is a space to think', 'Claude on Mars'), date meta row (NEWS / CATEGORY / date), dark pill 'Read more'."
+    },
+    {
+      "name": "mission-link-list",
+      "notes": "Left: serif statement 'At Anthropic, we build AI to serve humanity's long-term well-being.' Right: divider-separated row links with right-aligned tag labels (Responsible Scaling Policy / Academic Research / Corporate Index / Constitution)."
+    },
+    {
+      "name": "footer",
+      "notes": "Full-bleed black band. Anthropic 'A' mark top-left. 5-6 column linklist (Claude, Solutions, API, Research, Commitments, Company). Cream text on near-black. Address + socials bottom."
+    },
+    {
+      "name": "pill-button",
+      "notes": "Pill, dark #1B1B1B, white label, ~14px tracked, padding 10x18, subtle hover lift."
+    }
+  ],
+  "motion": [
+    "fade-up 12px on scroll for headline + cards",
+    "hero links underline draw on hover",
+    "pill button background shift to #C96442 on hover",
+    "feature-card mesh artwork slow parallax (4-8px)",
+    "cursor-follow subtle highlight on dark slab"
+  ],
+  "copy": {
+    "headline": "AI research and products that put safety at the frontier",
+    "subhead": "AI will have a vast impact on the world. Anthropic is a public benefit corporation dedicated to ensuring its benefits and mitigating its risks.",
+    "cta": "Try Claude"
+  },
+  "assets_needed": [
+    "Anthropic 'A' logo mark",
+    "wordmark 'ANTHROP\\C'",
+    "Project Glasswing geometric mesh artwork (SVG/PNG)",
+    "release card thumbnails (optional)",
+    "footer social icons (X, LinkedIn, YouTube)"
+  ],
+  "tech_stack_hint": "Next.js + Tailwind + framer-motion (Webflow in production)",
+  "notes": "Calm editorial layout dominated by cream paper bg and a single serif display face \u2014 feels like a research journal, not a SaaS site. Contrast comes from one inky black feature slab and pill CTAs, not color. Whitespace, restrained type scale, and the inline-underline link treatment carry the brand.",
+  "_source": "https://anthropic.com",
+  "_kind": "url"
+}

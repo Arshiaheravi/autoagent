@@ -1,0 +1,248 @@
+[
+  {
+    "time": "00:53",
+    "type": "session",
+    "raw": "redhunter-social session #1 (work) agent= \u2014 Operator dashboard polish",
+    "summary": "redhunter-social: failed \u2014 Operator dashboard polish"
+  },
+  {
+    "time": "09:12",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:12",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:12",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:12",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:04",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:05",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:05",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:05",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:18",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:19",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:19",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:19",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:56",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:56",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:56",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:56",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:08",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:08",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:08",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:09",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:12",
+    "type": "session",
+    "raw": "brasa session #1 (work) agent= \u2014 Catering Portion Calculator",
+    "summary": "brasa: shipped \u2014 Catering Portion Calculator"
+  },
+  {
+    "time": "11:12",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:13",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:13",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:14",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:13",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:13",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:13",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:14",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:21",
+    "type": "session",
+    "raw": "redhunter-social session #47 (work) agent= \u2014 Creative direction panel + live agency status",
+    "summary": "redhunter-social: failed \u2014 Creative direction panel + live agency status"
+  },
+  {
+    "time": "15:00",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "15:01",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "15:01",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "15:01",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "15:22",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "15:23",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "15:23",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "15:24",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "19:24",
+    "type": "session",
+    "raw": "redhunter-social session #66 (work) agent= \u2014 Bulk draft operations",
+    "summary": "redhunter-social: failed \u2014 Bulk draft operations"
+  },
+  {
+    "time": "20:16",
+    "type": "session",
+    "raw": "redhunter-social session #69 (work) agent= \u2014 Post engagement tracking foundation",
+    "summary": "redhunter-social: failed \u2014 Post engagement tracking foundation"
+  }
+]

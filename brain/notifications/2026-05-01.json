@@ -1,0 +1,1070 @@
+[
+  {
+    "time": "03:18",
+    "type": "session",
+    "raw": "autoagent session #98 (work) agent= \u2014 # Current Task \u2014 Agent-as-Judge MVP (BIAS-3a external verifier)",
+    "summary": "autoagent: shipped \u2014 # Current Task \u2014 Agent-as-Judge MVP (BIAS-3a external verifier)"
+  },
+  {
+    "time": "03:29",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "03:29",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "03:29",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "03:29",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "04:13",
+    "type": "session",
+    "raw": "StockCards session #7102 (work) agent= \u2014 #27 Signal outcome snapshot automation",
+    "summary": "StockCards: failed \u2014 #27 Signal outcome snapshot automation"
+  },
+  {
+    "time": "07:15",
+    "type": "session",
+    "raw": "cultivOS session #254 (work) agent= \u2014 LP9.5 \u2014 Spanish translation pass (SolutionSection, DemoTrioSection, LaunchPlanSection)",
+    "summary": "cultivOS: shipped \u2014 LP9.5 \u2014 Spanish translation pass (SolutionSection, DemoTrioSection, LaunchPlanSe"
+  },
+  {
+    "time": "07:30",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:30",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "07:30",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:30",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:34",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:34",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "07:34",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:34",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:39",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:39",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "07:39",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "07:39",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:59",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:59",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:07",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:07",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:12",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:12",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:12",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:12",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:14",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:14",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:14",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:15",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:20",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:20",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:20",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:20",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:41",
+    "type": "session",
+    "raw": "cultivOS session #255 (meta) agent= \u2014 LP9.5 \u2014 Spanish translation pass (SolutionSection, DemoTrioSection, LaunchPlanSection)",
+    "summary": "cultivOS: shipped \u2014 LP9.5 \u2014 Spanish translation pass (SolutionSection, DemoTrioSection, LaunchPlanSe"
+  },
+  {
+    "time": "10:47",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:47",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:47",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:47",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:50",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:50",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:50",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:50",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:51",
+    "type": "session",
+    "raw": "autoagent session #102 (work) agent= \u2014 Split engine/council.py (1213 LOC) \u2192 3 modules",
+    "summary": "autoagent: failed \u2014 Split engine/council.py (1213 LOC) \u2192 3 modules"
+  },
+  {
+    "time": "10:56",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:56",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:56",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:56",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:57",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:57",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:57",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:57",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:03",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:03",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:03",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:03",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:27",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:27",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:27",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:27",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:33",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:33",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:33",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:33",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:34",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:34",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:34",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:34",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:35",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:35",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:35",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:35",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:36",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:36",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:36",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:36",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:37",
+    "type": "session",
+    "raw": "autoagent session #102 (work) agent= \u2014 Manus KV-cache discipline + todo recital",
+    "summary": "autoagent: failed \u2014 Manus KV-cache discipline + todo recital"
+  },
+  {
+    "time": "11:38",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:38",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:38",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:38",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:43",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:43",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:43",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:43",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:48",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:48",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:48",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:48",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:52",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:52",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:52",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:52",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:53",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:53",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:53",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:53",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:55",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:55",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:55",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:55",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:55",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:55",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:55",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:55",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:58",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:58",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:58",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:58",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:58",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:58",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "11:58",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "11:59",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:01",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:01",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:01",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:01",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:01",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:02",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:02",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:02",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:08",
+    "type": "session",
+    "raw": "autoagent session #102 (work) agent= \u2014 JIT context utilities for council (Backlog #6)",
+    "summary": "autoagent: failed \u2014 JIT context utilities for council (Backlog #6)"
+  },
+  {
+    "time": "12:12",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:12",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:12",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:12",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:24",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:24",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:24",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:25",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:34",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:34",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:34",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:34",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:41",
+    "type": "session",
+    "raw": "autoagent session #103 (work) agent= \u2014 Fix session_analytics.py line count (353\u2192\u2264300) \u2014 Backlog #1",
+    "summary": "autoagent: failed \u2014 Fix session_analytics.py line count (353\u2192\u2264300) \u2014 Backlog #1"
+  },
+  {
+    "time": "12:45",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:45",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:45",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:45",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:56",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:56",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:56",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:56",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:59",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:59",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "12:59",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "12:59",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:06",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:06",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "13:06",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:06",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:13",
+    "type": "session",
+    "raw": "autoagent session #103 (work) agent= \u2014 Add tests for session_hooks.py (282 lines, zero coverage)",
+    "summary": "autoagent: failed \u2014 Add tests for session_hooks.py (282 lines, zero coverage)"
+  },
+  {
+    "time": "13:15",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:15",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "13:15",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:15",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:16",
+    "type": "session",
+    "raw": "autoagent session #104 (work) agent= \u2014 Add tests for session_hooks.py (282 lines, zero coverage)",
+    "summary": "autoagent: shipped \u2014 Add tests for session_hooks.py (282 lines, zero coverage)"
+  },
+  {
+    "time": "13:20",
+    "type": "session",
+    "raw": "autoagent session #105 (meta) agent= \u2014 Add tests for session_hooks.py (282 lines, zero coverage)",
+    "summary": "autoagent: shipped \u2014 Add tests for session_hooks.py (282 lines, zero coverage)"
+  },
+  {
+    "time": "13:36",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:36",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "13:36",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:36",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:42",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:42",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "13:42",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:42",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:47",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:47",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "13:47",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:47",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:50",
+    "type": "session",
+    "raw": "autoagent session #107 (work) agent= \u2014 Add tests for knowledge_compiler.py (backlog #4)",
+    "summary": "autoagent: failed \u2014 Add tests for knowledge_compiler.py (backlog #4)"
+  },
+  {
+    "time": "13:52",
+    "type": "session",
+    "raw": "autoagent session #107 (work) agent= \u2014 Add tests for knowledge_compiler.py (backlog #4)",
+    "summary": "autoagent: failed \u2014 Add tests for knowledge_compiler.py (backlog #4)"
+  },
+  {
+    "time": "13:55",
+    "type": "session",
+    "raw": "autoagent session #108 (work) agent= \u2014 Add tests for knowledge_compiler.py (backlog #4)",
+    "summary": "autoagent: failed \u2014 Add tests for knowledge_compiler.py (backlog #4)"
+  },
+  {
+    "time": "13:57",
+    "type": "session",
+    "raw": "autoagent session #108 (work) agent= \u2014 Add tests for knowledge_compiler.py (backlog #4)",
+    "summary": "autoagent: failed \u2014 Add tests for knowledge_compiler.py (backlog #4)"
+  },
+  {
+    "time": "23:33",
+    "type": "session",
+    "raw": "cultivOS session #256 (work) agent= \u2014 LP10 \u2014 Compression pass on landing copy (JPL round 2)",
+    "summary": "cultivOS: failed \u2014 LP10 \u2014 Compression pass on landing copy (JPL round 2)"
+  },
+  {
+    "time": "23:44",
+    "type": "session",
+    "raw": "cultivOS session #256 (work) agent= \u2014 LP11 \u2014 IP / License protection section (JPL round 2, Theme B)",
+    "summary": "cultivOS: failed \u2014 LP11 \u2014 IP / License protection section (JPL round 2, Theme B)"
+  },
+  {
+    "time": "23:52",
+    "type": "session",
+    "raw": "cultivOS session #257 (work) agent= \u2014 LP12 \u2014 Subscription model comparison panel (JPL round 2, Theme C)",
+    "summary": "cultivOS: shipped \u2014 LP12 \u2014 Subscription model comparison panel (JPL round 2, Theme C)"
+  }
+]

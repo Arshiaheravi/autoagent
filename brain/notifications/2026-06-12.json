@@ -1,0 +1,80 @@
+[
+  {
+    "time": "00:24",
+    "type": "session",
+    "raw": "cultivOS session #304 (work) agent= \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n"
+  },
+  {
+    "time": "01:10",
+    "type": "session",
+    "raw": "cultivOS session #304 (work) agent= \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n"
+  },
+  {
+    "time": "01:31",
+    "type": "session",
+    "raw": "cultivOS session #305 (work) agent= \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n"
+  },
+  {
+    "time": "02:06",
+    "type": "session",
+    "raw": "cultivOS session #305 (work) agent= \u2014 CR5f \u2014 Wire 8 pages into i18n",
+    "summary": "cultivOS: shipped \u2014 CR5f \u2014 Wire 8 pages into i18n"
+  },
+  {
+    "time": "02:22",
+    "type": "session",
+    "raw": "cultivOS session #306 (work) agent= \u2014 CR5h \u2014 Wire next batch of pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5h \u2014 Wire next batch of pages into i18n"
+  },
+  {
+    "time": "02:32",
+    "type": "session",
+    "raw": "cultivOS session #306 (work) agent= \u2014 CR5i \u2014 Wire next batch of pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5i \u2014 Wire next batch of pages into i18n"
+  },
+  {
+    "time": "03:03",
+    "type": "session",
+    "raw": "cultivOS session #307 (work) agent= \u2014 CR5i \u2014 Wire next batch of pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5i \u2014 Wire next batch of pages into i18n"
+  },
+  {
+    "time": "03:17",
+    "type": "session",
+    "raw": "cultivOS session #307 (work) agent= \u2014 CR6 \u2014 Spanish literals in JS renderers \u2192 t() keys",
+    "summary": "cultivOS: shipped \u2014 CR6 \u2014 Spanish literals in JS renderers \u2192 t() keys"
+  },
+  {
+    "time": "03:48",
+    "type": "session",
+    "raw": "cultivOS session #308 (work) agent= \u2014 CR6 \u2014 Spanish literals in JS renderers \u2192 t() keys",
+    "summary": "cultivOS: failed \u2014 CR6 \u2014 Spanish literals in JS renderers \u2192 t() keys"
+  },
+  {
+    "time": "04:18",
+    "type": "session",
+    "raw": "cultivOS session #308 (work) agent= \u2014 CR3 \u2014 Verify + fix /enfermedades 'Identificar' + EN-localize disease result strings",
+    "summary": "cultivOS: failed \u2014 CR3 \u2014 Verify + fix /enfermedades 'Identificar' + EN-localize disease result stri"
+  },
+  {
+    "time": "04:49",
+    "type": "session",
+    "raw": "cultivOS session #309 (work) agent= \u2014 CR7 \u2014 Bilingual EN strings in Python service layer (yield, stress, fusion)",
+    "summary": "cultivOS: failed \u2014 CR7 \u2014 Bilingual EN strings in Python service layer (yield, stress, fusion)"
+  },
+  {
+    "time": "05:19",
+    "type": "session",
+    "raw": "cultivOS session #309 (work) agent= \u2014 CR9 \u2014 Nav on orphan pages (nutrientes-suelo, plan-accion, prediccion-salud)",
+    "summary": "cultivOS: shipped \u2014 CR9 \u2014 Nav on orphan pages (nutrientes-suelo, plan-accion, prediccion-salud)"
+  },
+  {
+    "time": "05:57",
+    "type": "session",
+    "raw": "cultivOS session #310 (work) agent= \u2014 CR11 \u2014 crop tokens still raw in non-farmer-journey JS renderers",
+    "summary": "cultivOS: shipped \u2014 CR11 \u2014 crop tokens still raw in non-farmer-journey JS renderers"
+  }
+]

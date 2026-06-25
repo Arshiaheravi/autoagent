@@ -5,6 +5,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from registry import get, list_projects
+from cli_parse import parse_positive_int
 
 
 def cmd_graph(args):
@@ -130,9 +131,10 @@ def cmd_parallel(args):
     project_name = args[0]
     max_parallel = 2
     if "--max" in args:
-        idx = args.index("--max")
-        if idx + 1 < len(args):
-            max_parallel = int(args[idx + 1])
+        max_parallel, err = parse_positive_int(args, "--max", max_parallel)
+        if err:
+            print(f"  Error: {err}")
+            return
     try:
         ctx = get(project_name)
         from launcher import launch_parallel
@@ -178,3 +180,81 @@ def cmd_flags(args):
             print(f"  {flag} → {'ON' if state else 'OFF'}")
     except KeyError as e:
         print(f"  Error: {e}")
+
+
+def cmd_cleanup(args):
+    """Run the Engineering cleanup crew scan."""
+    from cleanup import run_cleanup_cli
+    run_cleanup_cli(args)
+
+
+def cmd_org(args):
+    """Show department, agent, skill, and loop organization."""
+    from org_model import build_org_report, format_org_report
+    report = build_org_report()
+    if "--json" in args:
+        import json
+        print(json.dumps(report, indent=2))
+        if "--strict" in args and not report.get("strict_ok", False):
+            raise SystemExit(1)
+        return
+    print(format_org_report(report))
+    if "--strict" in args and not report.get("strict_ok", False):
+        raise SystemExit(1)
+
+
+def cmd_db(args):
+    """Database maintenance commands."""
+    if not args or args[0] not in ("sync", "audit", "prune-test-data", "prune-orphans", "dedupe-sessions"):
+        print("  Usage: autoagent db <sync|audit|dedupe-sessions|prune-test-data|prune-orphans> [project|--all] [--apply]")
+        return
+    if args[0] == "audit":
+        from db_maintenance import audit_database, format_audit
+        print(format_audit(audit_database()))
+        return
+    if args[0] in ("prune-test-data", "prune-orphans"):
+        apply = "--apply" in args
+        from db_maintenance import (
+            prune_test_data, prune_orphans, format_prune_result,
+        )
+        if args[0] == "prune-test-data":
+            result = prune_test_data(apply=apply)
+            print(format_prune_result(result, "Prune Test Data"))
+        else:
+            result = prune_orphans(apply=apply)
+            print(format_prune_result(result, "Prune Orphans"))
+        if not apply:
+            print("  Re-run with --apply to delete these DB rows.")
+        return
+    if args[0] == "dedupe-sessions":
+        apply = "--apply" in args
+        target = next((a for a in args[1:] if not a.startswith("--")), None)
+        if target == "--all":
+            target = None
+        from db_maintenance import dedupe_sessions, format_dedupe_result
+        result = dedupe_sessions(project=target, apply=apply)
+        print(format_dedupe_result(result))
+        if not apply:
+            print("  Re-run with --apply to collapse duplicate session rows.")
+        return
+    target = args[1] if len(args) > 1 and args[1] != "--all" else None
+    from session_db_sync import sync_sessions_file_to_agency_db
+    projects = []
+    if target:
+        projects = [get(target)]
+    else:
+        for p in list_projects():
+            try:
+                projects.append(get(p["name"]))
+            except KeyError:
+                pass
+    total = 0
+    for ctx in projects:
+        try:
+            count = sync_sessions_file_to_agency_db(ctx, raise_errors=True)
+        except Exception as exc:
+            print(f"  Error syncing {ctx.name}: {exc}")
+            raise SystemExit(1)
+        total += count
+        print(f"  {ctx.name}: synced {count} session(s)")
+    print(f"  Total synced: {total}")

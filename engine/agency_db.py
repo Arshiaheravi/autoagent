@@ -58,7 +58,8 @@ def _init_schema(conn: sqlite3.Connection):
             files_changed TEXT DEFAULT '[]',
             summary TEXT DEFAULT '',
             cost_usd REAL DEFAULT 0.0,
-            quality_score INTEGER DEFAULT 0
+            quality_score INTEGER DEFAULT 0,
+            success_source TEXT DEFAULT 'explicit'
         );
         CREATE TABLE IF NOT EXISTS agents (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -133,7 +134,15 @@ def _init_schema(conn: sqlite3.Connection):
         CREATE INDEX IF NOT EXISTS idx_tasks_project_status ON tasks(project, status);
         CREATE INDEX IF NOT EXISTS idx_metrics_project ON metrics(project, metric_name, recorded_at);
     """)
+    _ensure_column(conn, "sessions", "success_source", "TEXT DEFAULT 'explicit'")
     conn.commit()
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition: str):
+    """Add a column to an existing SQLite table when a newer schema needs it."""
+    columns = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in columns:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -158,19 +167,110 @@ def log_session(project: str, session_num: int, session_type: str,
                 agent: Optional[str] = None, success: bool = False,
                 tests_before: int = 0, tests_after: int = 0,
                 files_changed: Optional[list] = None, summary: str = "",
-                cost_usd: float = 0.0, quality_score: int = 0) -> int:
+                cost_usd: float = 0.0, quality_score: int = 0,
+                success_source: str = "explicit") -> int:
     conn = _get_conn()
     cur = conn.execute(
         """INSERT INTO sessions (project, session_num, session_type, agent, success,
            tests_before, tests_after, files_changed, summary, cost_usd, quality_score,
-           finished_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))""",
+           success_source, finished_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))""",
         (project, session_num, session_type, agent, int(success),
          tests_before, tests_after, json.dumps(files_changed or []),
-         summary, cost_usd, quality_score)
+         summary, cost_usd, quality_score, success_source)
     )
     conn.commit()
     return cur.lastrowid
+
+
+def upsert_session(project: str, session_num: int, session_type: str,
+                   agent: Optional[str] = None, success: bool = False,
+                   tests_before: int = 0, tests_after: int = 0,
+                   files_changed: Optional[list] = None, summary: str = "",
+                   cost_usd: float = 0.0, quality_score: int = 0,
+                   success_source: str = "explicit") -> int:
+    """Insert or update one project/session_num row.
+
+    This is the idempotent path used when syncing sessions.json into SQLite.
+    log_session() remains append-only for callers that intentionally record
+    independent events.
+    """
+    conn = _get_conn()
+    rows = conn.execute(
+        "SELECT id FROM sessions WHERE project=? AND session_num=? ORDER BY id DESC",
+        (project, session_num),
+    ).fetchall()
+    files_json = json.dumps(files_changed or [])
+    if rows:
+        keep_id = int(rows[0]["id"])
+        duplicate_ids = [int(row["id"]) for row in rows[1:]]
+        conn.execute(
+            """UPDATE sessions SET
+               session_type=?, agent=?, success=?, tests_before=?, tests_after=?,
+               files_changed=?, summary=?, cost_usd=?, quality_score=?,
+               success_source=?,
+               finished_at=datetime('now')
+               WHERE id=?""",
+            (session_type, agent, int(success), tests_before, tests_after,
+             files_json, summary, cost_usd, quality_score, success_source, keep_id),
+        )
+        _delete_session_duplicates(conn, keep_id, duplicate_ids)
+        conn.commit()
+        return keep_id
+    return log_session(
+        project, session_num, session_type, agent=agent, success=success,
+        tests_before=tests_before, tests_after=tests_after,
+        files_changed=files_changed, summary=summary,
+        cost_usd=cost_usd, quality_score=quality_score,
+        success_source=success_source,
+    )
+
+
+def _delete_session_duplicates(conn: sqlite3.Connection, keep_id: int,
+                               duplicate_ids: list[int]) -> int:
+    """Delete duplicate session rows after retargeting task references."""
+    if not duplicate_ids:
+        return 0
+    placeholders = ",".join("?" for _ in duplicate_ids)
+    conn.execute(
+        f"UPDATE tasks SET session_id=? WHERE session_id IN ({placeholders})",
+        [keep_id, *duplicate_ids],
+    )
+    return conn.execute(
+        f"DELETE FROM sessions WHERE id IN ({placeholders})",
+        duplicate_ids,
+    ).rowcount
+
+
+def rebuild_agent_stats_from_sessions(project: Optional[str] = None) -> int:
+    """Recalculate agent summary rows from the sessions table."""
+    conn = _get_conn()
+    where = "WHERE project=? AND agent IS NOT NULL AND agent != ''" if project else "WHERE agent IS NOT NULL AND agent != ''"
+    params = (project,) if project else ()
+    rows = conn.execute(
+        f"""SELECT project, agent, COUNT(*) as total,
+                   SUM(CASE WHEN success=1 THEN 1 ELSE 0 END) as successful,
+                   SUM(CASE WHEN success=1 THEN 0 ELSE 1 END) as failed,
+                   ROUND(AVG(quality_score), 1) as avg_quality,
+                   MAX(COALESCE(finished_at, started_at)) as last_session_at
+            FROM sessions {where}
+            GROUP BY project, agent""",
+        params,
+    ).fetchall()
+    for row in rows:
+        upsert_agent(row["project"], row["agent"])
+        conn.execute(
+            """UPDATE agents SET total_sessions=?, successful=?, failed=?,
+               avg_quality=?, last_session_at=?
+               WHERE project=? AND name=?""",
+            (
+                row["total"], row["successful"] or 0, row["failed"] or 0,
+                row["avg_quality"] or 0.0, row["last_session_at"],
+                row["project"], row["agent"],
+            ),
+        )
+    conn.commit()
+    return len(rows)
 
 
 # ══════════════════════════════════════════════════════════════════

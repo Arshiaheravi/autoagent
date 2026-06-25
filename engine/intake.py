@@ -2,6 +2,7 @@
 """Project intake — set up a new project with agent team and backlog."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -65,13 +66,22 @@ def setup_project(
     (ctx.memory_dir / "knowledge.md").write_text("# Knowledge\n", encoding="utf-8")
     (ctx.memory_dir / "done.md").write_text("# Done\n", encoding="utf-8")
 
-    # Copy universal agent templates, replacing {{project_name}}
-    templates_agents = AGENCY_HOME / "templates" / "agents"
-    if templates_agents.exists():
-        for f in templates_agents.glob("*.md"):
-            content = f.read_text(encoding="utf-8")
-            content = content.replace("{{project_name}}", name)
-            (ctx.agents_dir / f.name).write_text(content, encoding="utf-8")
+    # Copy universal agent templates, replacing {{project_name}}.
+    # The department manifest is the source of truth when present; otherwise
+    # fall back to scanning templates/agents while ignoring Finder duplicates.
+    try:
+        from org_model import universal_agent_template_paths
+        universal_templates = universal_agent_template_paths(AGENCY_HOME)
+    except Exception:
+        templates_agents = AGENCY_HOME / "templates" / "agents"
+        universal_templates = [
+            f for f in sorted(templates_agents.glob("*.md"))
+            if not re.search(r"\s+\d+\.md$", f.name)
+        ] if templates_agents.exists() else []
+    for f in universal_templates:
+        content = f.read_text(encoding="utf-8")
+        content = content.replace("{{project_name}}", name)
+        (ctx.agents_dir / f.name).write_text(content, encoding="utf-8")
 
     # Add domain-specific agents
     if domain_agents:

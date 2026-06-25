@@ -99,8 +99,9 @@ def filter_skills_for_agent(all_skills: list[Path], agent_keywords: dict) -> lis
     Matches skill filename against agent keywords and universal set.
     """
     UNIVERSAL = {
-        "coding", "testing", "debugging", "git", "security",
-        "clean-architecture", "quality-standards", "agent-patterns",
+        "coding", "testing", "debugging", "git", "security", "audit",
+        "performance", "research", "clean-architecture",
+        "quality-standards", "agent-patterns",
     }
 
     agent_kw_set = set(agent_keywords.get("keywords", []))

@@ -1,0 +1,26 @@
+[
+  {
+    "time": "22:33",
+    "type": "session",
+    "raw": "cultivOS session #302 (work) agent= \u2014 CR4 \u2014 Localize shared chrome (nav/footer/placeholders)",
+    "summary": "cultivOS: failed \u2014 CR4 \u2014 Localize shared chrome (nav/footer/placeholders)"
+  },
+  {
+    "time": "22:42",
+    "type": "session",
+    "raw": "cultivOS session #302 (work) agent= \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n",
+    "summary": "cultivOS: shipped \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n"
+  },
+  {
+    "time": "23:04",
+    "type": "session",
+    "raw": "cultivOS session #303 (work) agent= \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n"
+  },
+  {
+    "time": "23:34",
+    "type": "session",
+    "raw": "cultivOS session #303 (work) agent= \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n",
+    "summary": "cultivOS: failed \u2014 CR5 \u2014 Wire ~71 unwired pages into i18n"
+  }
+]

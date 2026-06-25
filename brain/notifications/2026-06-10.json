@@ -1,0 +1,968 @@
+[
+  {
+    "time": "00:01",
+    "type": "session",
+    "raw": "redhunter-landing session #587 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:04",
+    "type": "session",
+    "raw": "redhunter-landing session #588 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:06",
+    "type": "session",
+    "raw": "redhunter-landing session #589 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:09",
+    "type": "session",
+    "raw": "redhunter-landing session #590 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:12",
+    "type": "session",
+    "raw": "redhunter-landing session #591 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:15",
+    "type": "session",
+    "raw": "redhunter-landing session #592 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:20",
+    "type": "session",
+    "raw": "redhunter-landing session #593 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:23",
+    "type": "session",
+    "raw": "redhunter-landing session #594 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:25",
+    "type": "session",
+    "raw": "redhunter-landing session #595 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:26",
+    "type": "notify",
+    "raw": "[cultivOS] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 2 errors\n  - JS errors on / (mobile): 2 errors",
+    "summary": "cultivOS: Visual issues detected after session:\n  - JS errors on / (desktop): 2 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "00:26",
+    "type": "session",
+    "raw": "cultivOS session #283 (work) agent= \u2014 FL5 \u2014 Component polish pass (apply tokens everywhere)",
+    "summary": "cultivOS: failed \u2014 FL5 \u2014 Component polish pass (apply tokens everywhere)"
+  },
+  {
+    "time": "00:27",
+    "type": "session",
+    "raw": "redhunter-landing session #596 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:30",
+    "type": "session",
+    "raw": "redhunter-landing session #597 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:34",
+    "type": "session",
+    "raw": "redhunter-landing session #598 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:37",
+    "type": "session",
+    "raw": "redhunter-landing session #599 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:39",
+    "type": "session",
+    "raw": "redhunter-landing session #600 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:41",
+    "type": "session",
+    "raw": "redhunter-landing session #601 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:44",
+    "type": "session",
+    "raw": "redhunter-landing session #602 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:47",
+    "type": "session",
+    "raw": "redhunter-landing session #603 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:50",
+    "type": "notify",
+    "raw": "[cultivOS] (visual-check) Visual issues detected after session:\n  - JS errors on / (desktop): 2 errors\n  - JS errors on / (mobile): 2 errors",
+    "summary": "cultivOS: Visual issues detected after session:\n  - JS errors on / (desktop): 2 errors\n  - JS errors on / (mob"
+  },
+  {
+    "time": "00:51",
+    "type": "session",
+    "raw": "redhunter-landing session #604 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:54",
+    "type": "session",
+    "raw": "redhunter-landing session #605 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:56",
+    "type": "session",
+    "raw": "redhunter-landing session #606 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "00:59",
+    "type": "session",
+    "raw": "redhunter-landing session #607 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:03",
+    "type": "session",
+    "raw": "redhunter-landing session #608 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:05",
+    "type": "session",
+    "raw": "redhunter-landing session #609 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:08",
+    "type": "session",
+    "raw": "redhunter-landing session #610 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:10",
+    "type": "session",
+    "raw": "redhunter-landing session #611 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:13",
+    "type": "session",
+    "raw": "redhunter-landing session #612 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:16",
+    "type": "session",
+    "raw": "redhunter-landing session #613 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:20",
+    "type": "session",
+    "raw": "redhunter-landing session #614 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:23",
+    "type": "session",
+    "raw": "redhunter-landing session #615 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:27",
+    "type": "session",
+    "raw": "redhunter-landing session #616 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:32",
+    "type": "session",
+    "raw": "redhunter-landing session #617 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:35",
+    "type": "session",
+    "raw": "redhunter-landing session #618 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:37",
+    "type": "session",
+    "raw": "redhunter-landing session #619 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:39",
+    "type": "session",
+    "raw": "redhunter-landing session #620 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:41",
+    "type": "session",
+    "raw": "redhunter-landing session #621 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:46",
+    "type": "session",
+    "raw": "redhunter-landing session #622 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:48",
+    "type": "session",
+    "raw": "redhunter-landing session #623 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:52",
+    "type": "session",
+    "raw": "redhunter-landing session #624 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:55",
+    "type": "session",
+    "raw": "redhunter-landing session #625 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "01:57",
+    "type": "session",
+    "raw": "redhunter-landing session #626 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:02",
+    "type": "session",
+    "raw": "redhunter-landing session #627 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:04",
+    "type": "session",
+    "raw": "redhunter-landing session #628 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:09",
+    "type": "session",
+    "raw": "redhunter-landing session #629 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:12",
+    "type": "session",
+    "raw": "redhunter-landing session #630 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:15",
+    "type": "session",
+    "raw": "redhunter-landing session #631 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:18",
+    "type": "session",
+    "raw": "redhunter-landing session #632 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:20",
+    "type": "session",
+    "raw": "redhunter-landing session #633 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:22",
+    "type": "session",
+    "raw": "redhunter-landing session #634 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:25",
+    "type": "session",
+    "raw": "redhunter-landing session #635 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:27",
+    "type": "session",
+    "raw": "redhunter-landing session #636 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:29",
+    "type": "session",
+    "raw": "redhunter-landing session #637 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:31",
+    "type": "session",
+    "raw": "redhunter-landing session #638 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:35",
+    "type": "session",
+    "raw": "redhunter-landing session #639 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:37",
+    "type": "session",
+    "raw": "redhunter-landing session #640 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:42",
+    "type": "session",
+    "raw": "redhunter-landing session #641 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:44",
+    "type": "session",
+    "raw": "redhunter-landing session #642 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:47",
+    "type": "session",
+    "raw": "redhunter-landing session #643 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:47",
+    "type": "session",
+    "raw": "redhunter-landing session #644 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:47",
+    "type": "session",
+    "raw": "redhunter-landing session #645 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:47",
+    "type": "session",
+    "raw": "redhunter-landing session #646 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:47",
+    "type": "session",
+    "raw": "redhunter-landing session #647 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:47",
+    "type": "session",
+    "raw": "redhunter-landing session #648 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:47",
+    "type": "session",
+    "raw": "redhunter-landing session #649 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #650 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #651 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #652 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #653 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #654 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #655 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #656 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #657 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #658 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #659 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #660 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #661 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #662 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #663 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #664 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #665 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #666 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #667 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #668 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #669 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #670 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #671 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #672 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:48",
+    "type": "session",
+    "raw": "redhunter-landing session #673 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #674 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #675 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #676 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #677 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #678 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #679 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #680 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #681 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #682 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #683 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #684 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #685 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #686 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #687 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #688 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #689 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #690 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #691 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #692 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #693 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #694 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:49",
+    "type": "session",
+    "raw": "redhunter-landing session #695 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #696 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #697 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #698 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #699 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #700 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #701 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #702 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #703 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #704 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #705 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #706 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #707 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #708 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:50",
+    "type": "session",
+    "raw": "redhunter-landing session #709 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: failed \u2014 "
+  },
+  {
+    "time": "02:53",
+    "type": "session",
+    "raw": "redhunter-landing session #710 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:55",
+    "type": "session",
+    "raw": "redhunter-landing session #711 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "02:58",
+    "type": "session",
+    "raw": "redhunter-landing session #712 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:00",
+    "type": "session",
+    "raw": "redhunter-landing session #713 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:03",
+    "type": "session",
+    "raw": "redhunter-landing session #714 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:06",
+    "type": "session",
+    "raw": "redhunter-landing session #715 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:08",
+    "type": "session",
+    "raw": "redhunter-landing session #716 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:14",
+    "type": "session",
+    "raw": "redhunter-landing session #717 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:18",
+    "type": "session",
+    "raw": "redhunter-landing session #718 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:21",
+    "type": "session",
+    "raw": "redhunter-landing session #719 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:23",
+    "type": "session",
+    "raw": "redhunter-landing session #720 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:26",
+    "type": "session",
+    "raw": "redhunter-landing session #721 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:28",
+    "type": "session",
+    "raw": "redhunter-landing session #722 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:31",
+    "type": "session",
+    "raw": "redhunter-landing session #723 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:35",
+    "type": "session",
+    "raw": "redhunter-landing session #724 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:37",
+    "type": "session",
+    "raw": "redhunter-landing session #725 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:39",
+    "type": "session",
+    "raw": "redhunter-landing session #726 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:47",
+    "type": "session",
+    "raw": "redhunter-landing session #727 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:52",
+    "type": "session",
+    "raw": "redhunter-landing session #728 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:55",
+    "type": "session",
+    "raw": "redhunter-landing session #729 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "03:58",
+    "type": "session",
+    "raw": "redhunter-landing session #730 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "04:00",
+    "type": "session",
+    "raw": "redhunter-landing session #731 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "04:04",
+    "type": "session",
+    "raw": "redhunter-landing session #732 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "04:08",
+    "type": "session",
+    "raw": "redhunter-landing session #733 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "04:11",
+    "type": "session",
+    "raw": "redhunter-landing session #734 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "04:14",
+    "type": "session",
+    "raw": "redhunter-landing session #735 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "04:18",
+    "type": "session",
+    "raw": "redhunter-landing session #736 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "04:22",
+    "type": "session",
+    "raw": "redhunter-landing session #737 (audit) agent= \u2014 done",
+    "summary": "redhunter-landing: shipped \u2014 "
+  },
+  {
+    "time": "10:54",
+    "type": "session",
+    "raw": "cultivOS session #286 (work) agent= \u2014 T0.4 \u2014 subscription cost from Farm.tier",
+    "summary": "cultivOS: shipped \u2014 T0.4 \u2014 subscription cost from Farm.tier"
+  },
+  {
+    "time": "16:13",
+    "type": "session",
+    "raw": "cultivOS session #298 (work) agent= \u2014 T2.4 \u2014 Three-scenario chart (Sin/Con cultivOS baseline)",
+    "summary": "cultivOS: shipped \u2014 T2.4 \u2014 Three-scenario chart (Sin/Con cultivOS baseline)"
+  },
+  {
+    "time": "16:44",
+    "type": "session",
+    "raw": "cultivOS session #299 (work) agent= \u2014 T2.6 \u2014 Treatment ROI leaderboard",
+    "summary": "cultivOS: failed \u2014 T2.6 \u2014 Treatment ROI leaderboard"
+  },
+  {
+    "time": "17:14",
+    "type": "session",
+    "raw": "cultivOS session #299 (work) agent= \u2014 T2.6 \u2014 Treatment ROI leaderboard",
+    "summary": "cultivOS: failed \u2014 T2.6 \u2014 Treatment ROI leaderboard"
+  },
+  {
+    "time": "17:40",
+    "type": "session",
+    "raw": "cultivOS session #300 (work) agent= \u2014 NB-EN analytics pages \u2014 mapa.html + remaining deep pages",
+    "summary": "cultivOS: failed \u2014 NB-EN analytics pages \u2014 mapa.html + remaining deep pages"
+  },
+  {
+    "time": "22:06",
+    "type": "session",
+    "raw": "cultivOS session #300 (work) agent= \u2014 AB3 \u2014 i18n gaps on mapa.html + economic-impact.html",
+    "summary": "cultivOS: shipped \u2014 AB3 \u2014 i18n gaps on mapa.html + economic-impact.html"
+  },
+  {
+    "time": "22:34",
+    "type": "session",
+    "raw": "cultivOS session #301 (work) agent= \u2014 AB5 \u2014 UX loading/empty/aria on impact pages (I3)",
+    "summary": "cultivOS: shipped \u2014 AB5 \u2014 UX loading/empty/aria on impact pages (I3)"
+  }
+]

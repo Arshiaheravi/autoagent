@@ -7,6 +7,7 @@ from unittest.mock import patch, MagicMock
 
 import cli
 import cli_commands
+import cli_extras
 import registry
 
 
@@ -80,6 +81,31 @@ def test_cmd_run_once_and_type(tmp_path):
         assert kwargs["tasks_limit"] == 1
         assert kwargs["forced_type"] == "meta"
         assert kwargs["test_mode"] is True
+
+
+def test_cmd_run_accepts_audit_and_knowledge_types(tmp_path):
+    """cmd_run accepts all rotating session types as forced types."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    with patch.object(cli_commands, "run_project") as mock_run:
+        cli_commands.cmd_run(["testproj", "--once", "--type", "audit", "--test"])
+        assert mock_run.call_args.kwargs["forced_type"] == "audit"
+    with patch.object(cli_commands, "run_project") as mock_run:
+        cli_commands.cmd_run(["testproj", "--once", "--type", "knowledge", "--test"])
+        assert mock_run.call_args.kwargs["forced_type"] == "knowledge"
+
+
+def test_cmd_run_invalid_tasks_prints_error(capsys, tmp_path):
+    """cmd_run with invalid --tasks prints an error instead of crashing."""
+    proj = tmp_path / "testproj"
+    proj.mkdir()
+    registry.register("testproj", str(proj))
+    with patch.object(cli_commands, "run_project") as mock_run:
+        cli_commands.cmd_run(["testproj", "--tasks", "many", "--test"])
+    out = capsys.readouterr().out
+    assert "expects an integer" in out
+    mock_run.assert_not_called()
 
 
 # ---------- cmd_status ----------
@@ -273,6 +299,129 @@ def test_cmd_logs(capsys, tmp_path):
     assert "Added soil endpoint" in out
     assert "Improved prompts" not in out
     assert "Built feature A" not in out
+
+
+def test_cmd_logs_invalid_last_prints_error(capsys, tmp_path):
+    """cmd_logs with invalid --last prints an error instead of crashing."""
+    proj = tmp_path / "logproj"
+    proj.mkdir()
+    registry.register("logproj", str(proj))
+    cli_commands.cmd_logs(["logproj", "--last", "nope"])
+    out = capsys.readouterr().out
+    assert "expects an integer" in out
+
+
+def test_cmd_parallel_invalid_max_prints_error(capsys):
+    """cmd_parallel with invalid --max prints an error before launch."""
+    cli_extras.cmd_parallel(["proj", "--max", "zero"])
+    out = capsys.readouterr().out
+    assert "expects an integer" in out
+
+
+def test_cmd_cleanup_delegates_to_cleanup_module():
+    """cmd_cleanup routes to the Engineering cleanup crew CLI."""
+    with patch("cleanup.run_cleanup_cli") as mock_cleanup:
+        cli_extras.cmd_cleanup(["--path", "/tmp/project"])
+
+    mock_cleanup.assert_called_once_with(["--path", "/tmp/project"])
+
+
+def test_cmd_org_prints_report(capsys):
+    """cmd_org prints the department report."""
+    with patch("org_model.build_org_report", return_value={
+        "manifest_found": True,
+        "universal_agents": ["architect"],
+        "departments": [{"name": "Engineering", "purpose": "", "agents": [], "loops": []}],
+        "warnings": [],
+        "candidate_agents": [],
+    }):
+        cli_extras.cmd_org([])
+    out = capsys.readouterr().out
+    assert "Agency Organization" in out
+    assert "Engineering" in out
+
+
+def test_cmd_org_strict_exits_on_errors():
+    """cmd_org --strict exits non-zero when the org report has strict errors."""
+    with patch("org_model.build_org_report", return_value={
+        "manifest_found": True,
+        "universal_agents": [],
+        "departments": [],
+        "errors": ["Missing universal agent template: architect.md"],
+        "warnings": ["Missing universal agent template: architect.md"],
+        "notes": [],
+        "candidate_agents": [],
+        "strict_ok": False,
+    }):
+        with pytest.raises(SystemExit):
+            cli_extras.cmd_org(["--strict"])
+
+
+def test_cmd_db_sync_project(capsys, tmp_path):
+    """cmd_db sync calls session DB sync for the requested project."""
+    proj = tmp_path / "dbproj"
+    proj.mkdir()
+    registry.register("dbproj", str(proj))
+    with patch("session_db_sync.sync_sessions_file_to_agency_db", return_value=3) as mock_sync:
+        cli_extras.cmd_db(["sync", "dbproj"])
+    out = capsys.readouterr().out
+    assert "dbproj: synced 3" in out
+    mock_sync.assert_called_once()
+    assert mock_sync.call_args.kwargs["raise_errors"] is True
+
+
+def test_cmd_db_sync_exits_on_db_error(capsys, tmp_path):
+    """cmd_db sync surfaces database errors instead of reporting zero."""
+    proj = tmp_path / "dbproj"
+    proj.mkdir()
+    registry.register("dbproj", str(proj))
+    with patch("session_db_sync.sync_sessions_file_to_agency_db", side_effect=OSError("locked")):
+        with pytest.raises(SystemExit):
+            cli_extras.cmd_db(["sync", "dbproj"])
+    out = capsys.readouterr().out
+    assert "Error syncing dbproj" in out
+
+
+def test_cmd_db_audit_prints_report(capsys):
+    with patch("db_maintenance.audit_database", return_value={
+        "totals": {"projects": 1, "sessions": 2, "agents": 1},
+        "success_sources": {"explicit": 1, "inferred": 1},
+        "test_projects": [],
+        "orphan_projects": [],
+        "missing_db_projects": [],
+        "duplicate_sessions": [],
+        "low_confidence_agents": [],
+    }):
+        cli_extras.cmd_db(["audit"])
+    assert "Agency DB Audit" in capsys.readouterr().out
+
+
+def test_cmd_db_prune_defaults_to_dry_run(capsys):
+    with patch("db_maintenance.prune_test_data", return_value={
+        "projects": ["testproject"],
+        "rows": {"sessions": 1, "projects": 1},
+        "applied": False,
+    }) as mock_prune:
+        cli_extras.cmd_db(["prune-test-data"])
+    out = capsys.readouterr().out
+    assert "DRY RUN" in out
+    assert "--apply" in out
+    mock_prune.assert_called_once_with(apply=False)
+
+
+def test_cmd_db_dedupe_defaults_to_dry_run(capsys):
+    with patch("db_maintenance.dedupe_sessions", return_value={
+        "project": None,
+        "groups": [],
+        "duplicate_rows": 0,
+        "deleted_rows": 0,
+        "applied": False,
+    }) as mock_dedupe:
+        cli_extras.cmd_db(["dedupe-sessions"])
+    out = capsys.readouterr().out
+    assert "Dedupe Sessions" in out
+    assert "--apply" in out
+    mock_dedupe.assert_called_once_with(project=None, apply=False)
 
 
 # ---------- module split checks ----------

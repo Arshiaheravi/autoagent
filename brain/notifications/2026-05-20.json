@@ -1,0 +1,92 @@
+[
+  {
+    "time": "00:23",
+    "type": "session",
+    "raw": "redhunter-social session #78 (work) agent= \u2014 P1-1 \u2014 Source quality scoring",
+    "summary": "redhunter-social: failed \u2014 P1-1 \u2014 Source quality scoring"
+  },
+  {
+    "time": "00:32",
+    "type": "session",
+    "raw": "redhunter-social session #79 (work) agent= \u2014 P1-2 \u2014 Engagement learner",
+    "summary": "redhunter-social: failed \u2014 P1-2 \u2014 Engagement learner"
+  },
+  {
+    "time": "00:41",
+    "type": "session",
+    "raw": "redhunter-social session #79 (work) agent= \u2014 P1-3 \u2014 Scored publish queue",
+    "summary": "redhunter-social: failed \u2014 P1-3 \u2014 Scored publish queue"
+  },
+  {
+    "time": "00:52",
+    "type": "session",
+    "raw": "redhunter-social session #80 (deep) agent= \u2014 P1-3 \u2014 Scored publish queue",
+    "summary": "redhunter-social: failed \u2014 P1-3 \u2014 Scored publish queue"
+  },
+  {
+    "time": "01:16",
+    "type": "session",
+    "raw": "redhunter-social session #82 (work) agent= \u2014 P2-1 \u2014 Editorial Planner (Phase 3 council mandate)",
+    "summary": "redhunter-social: failed \u2014 P2-1 \u2014 Editorial Planner (Phase 3 council mandate)"
+  },
+  {
+    "time": "01:28",
+    "type": "session",
+    "raw": "redhunter-social session #82 (work) agent= \u2014 AI disclosure labeling (P3)",
+    "summary": "redhunter-social: failed \u2014 AI disclosure labeling (P3)"
+  },
+  {
+    "time": "01:48",
+    "type": "session",
+    "raw": "redhunter-social session #83 (work) agent= \u2014 IG Reels publishing (P3)",
+    "summary": "redhunter-social: failed \u2014 IG Reels publishing (P3)"
+  },
+  {
+    "time": "01:57",
+    "type": "session",
+    "raw": "redhunter-social session #84 (work) agent= \u2014 Dashboard accessibility (P3)",
+    "summary": "redhunter-social: failed \u2014 Dashboard accessibility (P3)"
+  },
+  {
+    "time": "02:26",
+    "type": "session",
+    "raw": "redhunter-social session #86 (work) agent= \u2014 N+1 query in campaigns-data + test coverage",
+    "summary": "redhunter-social: failed \u2014 N+1 query in campaigns-data + test coverage"
+  },
+  {
+    "time": "03:18",
+    "type": "session",
+    "raw": "redhunter-social session #88 (work) agent= \u2014 P1-2 \u2014 Drafter cost tracking (spend dashboard shows $0 for LLM)",
+    "summary": "redhunter-social: failed \u2014 P1-2 \u2014 Drafter cost tracking (spend dashboard shows $0 for LLM)"
+  },
+  {
+    "time": "03:27",
+    "type": "session",
+    "raw": "redhunter-social session #89 (work) agent= \u2014 P1-SEC-1 \u2014 Rate limiting on dashboard mutation routes",
+    "summary": "redhunter-social: failed \u2014 P1-SEC-1 \u2014 Rate limiting on dashboard mutation routes"
+  },
+  {
+    "time": "03:50",
+    "type": "session",
+    "raw": "redhunter-social session #90 (brain) agent= \u2014 P3-2 \u2014 Expand source connectors (Reddit r/netsec + RSS)",
+    "summary": "redhunter-social: failed \u2014 P3-2 \u2014 Expand source connectors (Reddit r/netsec + RSS)"
+  },
+  {
+    "time": "04:21",
+    "type": "session",
+    "raw": "redhunter-social session #92 (work) agent= \u2014 P2-2 \u2014 Cadence engine",
+    "summary": "redhunter-social: failed \u2014 P2-2 \u2014 Cadence engine"
+  },
+  {
+    "time": "04:30",
+    "type": "session",
+    "raw": "redhunter-social session #92 (work) agent= \u2014 P2-2 \u2014 Fix O(n\u00b2) in computeDeltas",
+    "summary": "redhunter-social: failed \u2014 P2-2 \u2014 Fix O(n\u00b2) in computeDeltas"
+  },
+  {
+    "time": "05:02",
+    "type": "session",
+    "raw": "redhunter-social session #94 (work) agent= \u2014 P2-1 \u2014 Render sandbox timeout + fallback",
+    "summary": "redhunter-social: failed \u2014 P2-1 \u2014 Render sandbox timeout + fallback"
+  }
+]

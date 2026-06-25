@@ -1,0 +1,20 @@
+[
+  {
+    "time": "22:42",
+    "type": "session",
+    "raw": "redhunter-social session #73 (work) agent= \u2014 P0-2 \u2014 Publish circuit breaker",
+    "summary": "redhunter-social: failed \u2014 P0-2 \u2014 Publish circuit breaker"
+  },
+  {
+    "time": "23:48",
+    "type": "session",
+    "raw": "redhunter-social session #76 (work) agent= \u2014 P1-SEC-4 \u2014 Engagement-sync truncation + IG token fix",
+    "summary": "redhunter-social: failed \u2014 P1-SEC-4 \u2014 Engagement-sync truncation + IG token fix"
+  },
+  {
+    "time": "23:56",
+    "type": "session",
+    "raw": "redhunter-social session #77 (work) agent= \u2014 P1-SEC-6 \u2014 Medium findings batch (M1, M2, M5-M8)",
+    "summary": "redhunter-social: failed \u2014 P1-SEC-6 \u2014 Medium findings batch (M1, M2, M5-M8)"
+  }
+]

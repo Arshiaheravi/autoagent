@@ -43,6 +43,39 @@ def test_log_session_returns_id():
     assert isinstance(sid, int) and sid > 0
 
 
+def test_upsert_session_updates_existing_session_num():
+    agency_db.upsert_project("p", "/p")
+    sid1 = agency_db.upsert_session("p", 1, "work", agent="architect", success=False,
+                                    summary="first")
+    sid2 = agency_db.upsert_session("p", 1, "work", agent="architect", success=True,
+                                    tests_after=12, summary="updated")
+    sessions = agency_db.get_recent_sessions("p", limit=10)
+    assert sid1 == sid2
+    assert len(sessions) == 1
+    assert sessions[0]["success"] == 1
+    assert sessions[0]["tests_after"] == 12
+    assert sessions[0]["summary"] == "updated"
+    assert sessions[0]["success_source"] == "explicit"
+
+
+def test_upsert_session_collapses_duplicate_rows():
+    agency_db.upsert_project("p", "/p")
+    old_id = agency_db.log_session("p", 1, "work", agent="old", success=False)
+    newer_id = agency_db.log_session("p", 1, "work", agent="newer", success=False)
+    task_id = agency_db.add_task("p", "Task")
+    agency_db.update_task(task_id, "done", session_id=old_id)
+
+    sid = agency_db.upsert_session("p", 1, "work", agent="coder", success=True)
+
+    assert sid == newer_id
+    sessions = agency_db.get_recent_sessions("p", limit=10)
+    assert len(sessions) == 1
+    assert sessions[0]["id"] == newer_id
+    assert sessions[0]["agent"] == "coder"
+    task = agency_db.get_tasks("p", status="done")[0]
+    assert task["session_id"] == newer_id
+
+
 def test_get_recent_sessions_by_project():
     agency_db.upsert_project("a", "/a")
     agency_db.upsert_project("b", "/b")
@@ -386,6 +419,7 @@ def test_agency_db_split_preserves_imports():
         assert hasattr(agency_db, name), f"agency_db missing re-export {name}"
     # Verify agency_db retains the write functions natively
     for name in ("upsert_project", "log_session", "upsert_agent",
+                 "upsert_session", "rebuild_agent_stats_from_sessions",
                  "update_agent_stats", "add_knowledge", "add_task",
                  "update_task", "log_message", "record_metric"):
         assert hasattr(agency_db, name), f"agency_db missing {name}"
@@ -424,6 +458,19 @@ def test_agent_metrics_zero_quality():
     agency_db.update_agent_stats("p", "tester", success=False, quality=0)
     agent = agency_db.get_agents("p")[0]
     assert agent["avg_quality"] == 50.0
+
+
+def test_rebuild_agent_stats_from_sessions_is_idempotent():
+    agency_db.upsert_project("p", "/p")
+    agency_db.upsert_session("p", 1, "work", agent="coder", success=True, quality_score=80)
+    agency_db.upsert_session("p", 2, "work", agent="coder", success=False, quality_score=40)
+    assert agency_db.rebuild_agent_stats_from_sessions("p") == 1
+    assert agency_db.rebuild_agent_stats_from_sessions("p") == 1
+    agent = agency_db.get_agents("p")[0]
+    assert agent["total_sessions"] == 2
+    assert agent["successful"] == 1
+    assert agent["failed"] == 1
+    assert agent["avg_quality"] == 60.0
 
 
 def test_agents_stats_cli_output(capsys):

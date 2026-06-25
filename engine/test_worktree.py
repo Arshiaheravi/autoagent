@@ -17,9 +17,8 @@ def test_create_worktree_success(tmp_path):
     fake_runs = [
         # git rev-parse --abbrev-ref HEAD
         MagicMock(stdout="main\n", returncode=0),
-        # git worktree remove (stale cleanup — won't run, dir doesn't exist)
-        # git branch -D (stale branch cleanup)
-        MagicMock(returncode=0),
+        # git show-ref branch existence check
+        MagicMock(returncode=1),
         # git worktree add
         MagicMock(returncode=0, stderr=""),
     ]
@@ -49,7 +48,7 @@ def test_create_worktree_git_failure(tmp_path):
     """create_worktree returns None when git worktree add fails."""
     fake_runs = [
         MagicMock(stdout="main\n", returncode=0),  # rev-parse
-        MagicMock(returncode=0),  # branch -D
+        MagicMock(returncode=1),  # branch does not exist
         MagicMock(returncode=1, stderr="fatal: already exists"),  # worktree add
     ]
 
@@ -64,7 +63,7 @@ def test_create_worktree_exception_during_rev_parse(tmp_path):
     """create_worktree defaults to 'main' if rev-parse throws."""
     fake_runs = [
         Exception("not a git repo"),  # rev-parse throws
-        MagicMock(returncode=0),  # branch -D
+        MagicMock(returncode=1),  # branch does not exist
         MagicMock(returncode=0, stderr=""),  # worktree add
     ]
 
@@ -80,6 +79,27 @@ def test_create_worktree_exception_during_rev_parse(tmp_path):
 
     assert ws is not None
     assert ws.base_branch == "main"
+
+
+def test_create_worktree_refuses_existing_path(tmp_path):
+    """create_worktree refuses to overwrite an existing worktree path."""
+    with patch("worktree.subprocess.run",
+               return_value=MagicMock(stdout="main\n", returncode=0)):
+        with patch("worktree.Path.exists", return_value=True):
+            ws = create_worktree(tmp_path, "frontend", 42)
+    assert ws is None
+
+
+def test_create_worktree_refuses_existing_branch(tmp_path):
+    """create_worktree refuses to delete an existing agent branch."""
+    fake_runs = [
+        MagicMock(stdout="main\n", returncode=0),  # rev-parse
+        MagicMock(returncode=0),  # branch exists
+    ]
+    with patch("worktree.subprocess.run", side_effect=fake_runs):
+        with patch("worktree.Path.exists", return_value=False):
+            ws = create_worktree(tmp_path, "frontend", 42)
+    assert ws is None
 
 
 # --------------- has_changes ---------------
@@ -126,10 +146,15 @@ def test_has_changes_exception():
 def test_merge_worktree_success(tmp_path):
     """merge_worktree returns True and sets merged=True on success."""
     ws = WorktreeSession("a", 1, "agent/a/s1", Path("/tmp/wt"), "main")
+    fake_runs = [
+        MagicMock(stdout="main\n", stderr="", returncode=0),  # current branch
+        MagicMock(stdout="", stderr="", returncode=0),  # main status
+        MagicMock(stdout="", stderr="", returncode=0),  # worktree status
+        MagicMock(returncode=0),  # merge
+    ]
 
     with patch("worktree.has_changes", return_value=True):
-        with patch("worktree.subprocess.run",
-                   return_value=MagicMock(returncode=0)):
+        with patch("worktree.subprocess.run", side_effect=fake_runs):
             result = merge_worktree(ws, tmp_path)
 
     assert result is True
@@ -152,6 +177,9 @@ def test_merge_worktree_conflict(tmp_path):
     ws = WorktreeSession("a", 1, "agent/a/s1", Path("/tmp/wt"), "main")
 
     fake_runs = [
+        MagicMock(stdout="main\n", stderr="", returncode=0),  # current branch
+        MagicMock(stdout="", stderr="", returncode=0),  # main status
+        MagicMock(stdout="", stderr="", returncode=0),  # worktree status
         MagicMock(returncode=1, stderr="CONFLICT"),  # merge fails
         MagicMock(returncode=0),  # merge --abort
     ]
@@ -159,6 +187,46 @@ def test_merge_worktree_conflict(tmp_path):
         with patch("worktree.subprocess.run", side_effect=fake_runs):
             result = merge_worktree(ws, tmp_path)
 
+    assert result is False
+    assert ws.merged is False
+
+
+def test_merge_worktree_refuses_wrong_base_branch(tmp_path):
+    """merge_worktree refuses to merge unless project root is on the base branch."""
+    ws = WorktreeSession("a", 1, "agent/a/s1", Path("/tmp/wt"), "main")
+    with patch("worktree.has_changes", return_value=True):
+        with patch("worktree.subprocess.run",
+                   return_value=MagicMock(stdout="feature\n", stderr="", returncode=0)):
+            result = merge_worktree(ws, tmp_path)
+    assert result is False
+    assert ws.merged is False
+
+
+def test_merge_worktree_refuses_dirty_project_root(tmp_path):
+    """merge_worktree refuses to merge into a dirty main worktree."""
+    ws = WorktreeSession("a", 1, "agent/a/s1", Path("/tmp/wt"), "main")
+    fake_runs = [
+        MagicMock(stdout="main\n", stderr="", returncode=0),  # current branch
+        MagicMock(stdout="M file.py\n", stderr="", returncode=0),  # dirty root
+    ]
+    with patch("worktree.has_changes", return_value=True):
+        with patch("worktree.subprocess.run", side_effect=fake_runs):
+            result = merge_worktree(ws, tmp_path)
+    assert result is False
+    assert ws.merged is False
+
+
+def test_merge_worktree_refuses_uncommitted_worktree_changes(tmp_path):
+    """merge_worktree refuses uncommitted worktree changes so cleanup preserves them."""
+    ws = WorktreeSession("a", 1, "agent/a/s1", Path("/tmp/wt"), "main")
+    fake_runs = [
+        MagicMock(stdout="main\n", stderr="", returncode=0),  # current branch
+        MagicMock(stdout="", stderr="", returncode=0),  # main status
+        MagicMock(stdout="M file.py\n", stderr="", returncode=0),  # dirty worktree
+    ]
+    with patch("worktree.has_changes", return_value=True):
+        with patch("worktree.subprocess.run", side_effect=fake_runs):
+            result = merge_worktree(ws, tmp_path)
     assert result is False
     assert ws.merged is False
 
@@ -203,11 +271,23 @@ def test_cleanup_worktree_skips_branch_delete_if_not_merged(tmp_path):
         calls.append(a[0] if a else kw.get("args"))
         return MagicMock(returncode=0)
 
-    with patch("worktree.subprocess.run", side_effect=track_run):
-        cleanup_worktree(ws, tmp_path)
+    with patch("worktree.has_changes", return_value=False):
+        with patch("worktree.subprocess.run", side_effect=track_run):
+            cleanup_worktree(ws, tmp_path)
 
     # Should NOT have branch -d call
     assert not any("branch" in str(c) and "-d" in str(c) for c in calls)
+
+
+def test_cleanup_worktree_preserves_unmerged_changes(tmp_path):
+    """cleanup_worktree leaves an unmerged worktree in place when it has changes."""
+    ws = WorktreeSession("a", 1, "agent/a/s1", Path("/tmp/wt"), "main", merged=False)
+
+    with patch("worktree.has_changes", return_value=True), \
+         patch("worktree.subprocess.run") as mock_run:
+        cleanup_worktree(ws, tmp_path)
+
+    mock_run.assert_not_called()
 
 
 # --------------- list_active_worktrees ---------------

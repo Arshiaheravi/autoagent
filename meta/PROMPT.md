@@ -30,6 +30,15 @@ Look for:
 
 **Code churn monitor** (arxiv 2604.00917 Agents in the Wild): Run `git -C <project> log --since="7 days ago" --pretty=format:"%h %s" | head -20`, then `git -C <project> diff --stat HEAD~20 HEAD` on the features the agent shipped. If >60% of agent-committed files have been re-modified within 7 days, agent spec specificity is too low — tighten the backlog template (add explicit return shape, key names, edge cases) before next WORK session. Agent code that survives = good specs; agent code that gets rewritten = missing specs.
 
+## STEP 1.5 — PRUNE KNOWLEDGE.MD POLLUTION (always)
+External self-improve analyzers (`engine/self_improve_analyzers.py::share_knowledge_across_projects` + `share_security_findings_across_projects`) inject cross-project rules into `autoagent/memory/knowledge.md` every analyzer run. This is recurring noise — prune it every META session, not just when noticed.
+Strip these blocks/lines:
+- Any block beginning with `# Shared from other projects` (and rules under it until the next `## ` or `# ` heading or two consecutive blank lines).
+- Any block beginning with `# Security findings from other projects` (same rule).
+- Any standalone `RULE: [INTEGRITY]`, `RULE: [VISUAL CHECK]`, `RULE: [STUCK]`, `RULE: [UX REVIEW]`, or `METRIC: [...]` lines that contradict reality (e.g. "0% success" when activity log shows shipped sessions).
+Keep: anything that names project-specific internals (services, ORM, API patterns, domain concepts) — that's project-relevant even if it landed via the analyzer.
+Increment the count in the "Pruning History" line of knowledge.md.
+
 ## STEP 2 — DIAGNOSE
 For each failure pattern, ask:
 - Is there a rule missing from `.autoagent/PROMPT.md`?

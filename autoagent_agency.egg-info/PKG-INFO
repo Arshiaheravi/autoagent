@@ -6,6 +6,8 @@ Author: Arshia Heravi, Seb San
 License: MIT
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
+Requires-Dist: python-dotenv>=1.0
+Requires-Dist: requests>=2.28
 
 # AutoAgent Agency
 
@@ -54,9 +56,14 @@ Requires: Python 3.11+, [Claude Code CLI](https://claude.ai/code) with a Max sub
 | `autoagent run <project> --test` | Dry run |
 | `autoagent list` | All projects + session counts |
 | `autoagent status <project>` | Spend + recent activity |
+| `autoagent cleanup <project>` | Engineering cleanup crew scan |
 | `autoagent agent list <project>` | List agent team |
 | `autoagent agent create <project> <name> "desc"` | Create agent from description |
 | `autoagent dashboard` | Live dashboard (localhost:8080) |
+| `autoagent org [--strict]` | Show departments, agents, skills, and loops |
+| `autoagent db sync [project]` | Backfill sessions.json into agency.db for routing |
+| `autoagent db audit` | Check DB hygiene and routing-confidence issues |
+| `autoagent db dedupe-sessions [--apply]` | Collapse duplicate DB session rows |
 | `autoagent register <name> <path>` | Register existing repo |
 | `autoagent migrate <v1-dir>` | Import V1 project |
 
@@ -67,11 +74,15 @@ Requires: Python 3.11+, [Claude Code CLI](https://claude.ai/code) with a Max sub
 - **META** (every 5th) — read failure logs, improve prompts and skills
 - **BRAIN** (every 10th) — research web for new techniques
 - **DEEP** (every 20th) — combined META + BRAIN
+- **AUDIT** (every 25th) — security review and risk backlog generation
+- **KNOWLEDGE** (every 50th) — compile durable project knowledge
 
 **Agent teams** per project:
-- 6 universal agents ship with every project (Architect, Test Writer, Frontend, Infra, UX Researcher, Educator)
+- 14 universal agent templates ship by department: Engineering, Product and Design, Growth and Communications, Research and Intelligence
 - Domain agents are generated during intake or created with `autoagent agent create`
 - Backlog tasks tagged with `[agent: name]` route to the right specialist
+- Project-domain skills are hidden from normal prompts unless they are project-local or explicitly enabled in project config
+- `autoagent org --strict` audits the department roster and fails on missing templates, duplicate templates, or bad manifest references
 
 **Self-improvement loop:**
 1. Work sessions build features with TDD
@@ -84,8 +95,8 @@ Requires: Python 3.11+, [Claude Code CLI](https://claude.ai/code) with a Max sub
 ```
 ~/.autoagent/
 ├── engine/              # Core Python (cli, run, registry, intake, orchestrator, dashboard)
-├── templates/           # Shared prompts + 6 universal agent templates
-├── skills/              # 30+ universal skill files
+├── templates/           # Shared prompts, department manifest, universal agent templates
+├── skills/              # Shared skill library with manifest-based scoping
 └── projects/            # Per-project isolated state
     └── <project>/
         ├── PROJECT.md, NORTH_STAR.md

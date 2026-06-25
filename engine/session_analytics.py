@@ -155,6 +155,12 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
     for s in sessions:
         if s.get("session") == session_num:
             updated = False
+            if "success" not in s or s.get("success") != bool(success):
+                s["success"] = bool(success)
+                updated = True
+            if agent and not s.get("agent"):
+                s["agent"] = agent
+                updated = True
             if cost_usd and cost_usd > 0 and (s.get("cost_usd", 0.0) or 0.0) == 0.0:
                 s["cost_usd"] = round(float(cost_usd), 4)
                 updated = True
@@ -165,6 +171,11 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
                 ctx.sessions_file.write_text(
                     json.dumps(sessions, indent=2), encoding="utf-8",
                 )
+            try:
+                from session_db_sync import sync_session_entry_to_agency_db
+                sync_session_entry_to_agency_db(ctx, s, success=success)
+            except Exception:
+                pass
             return
 
     # Extract task name from current_task.md (if present)
@@ -227,6 +238,7 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
         "time": datetime.now().strftime("%H:%M"),
         "type": session_type,
         "agent": agent,
+        "success": bool(success),
         "task": task_name,
         "summary": summary or format_session_label(
             session_num, agent=agent, task=task_name or session_type,
@@ -262,6 +274,11 @@ def log_session_entry(ctx: ProjectContext, session_num: int,
     ctx.sessions_file.write_text(
         json.dumps(sessions, indent=2, ensure_ascii=False), encoding="utf-8"
     )
+    try:
+        from session_db_sync import sync_session_entry_to_agency_db
+        sync_session_entry_to_agency_db(ctx, entry, success=success)
+    except Exception:
+        pass
     label = format_session_label(session_num, agent=agent, task=task_name or session_type,
                                   files_count=len(files_changed), test_count=test_count, success=success)
     print(f"  [AutoAgent] {label} logged to sessions.json")

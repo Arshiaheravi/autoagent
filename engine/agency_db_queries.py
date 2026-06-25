@@ -232,29 +232,19 @@ def agency_summary() -> dict:
 def migrate_from_files():
     """Import existing sessions.json and knowledge.md into the database."""
     from registry import list_projects, get
-    from agency_db import upsert_project, log_session, add_knowledge, upsert_agent
+    from agency_db import upsert_project, add_knowledge, upsert_agent
 
     for p in list_projects():
         try:
             ctx = get(p["name"])
             upsert_project(p["name"], str(ctx.project_root))
 
-            # Import sessions.json
+            # Import sessions.json idempotently
             if ctx.sessions_file.exists():
                 try:
-                    sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
-                    for s in sessions:
-                        snum = s.get("session", 0)
-                        stype = s.get("type", "work")
-                        success = s.get("success", False)
-                        agent = s.get("agent")
-                        q = s.get("quality", {})
-                        tests = q.get("tests_after", 0) if isinstance(q, dict) else 0
-                        if not isinstance(tests, (int, float)):
-                            tests = 0
-                        log_session(p["name"], snum, stype, agent=agent,
-                                    success=bool(success), tests_after=int(tests))
-                    logger.info("Migrated %d sessions for %s", len(sessions), p["name"])
+                    from session_db_sync import sync_sessions_file_to_agency_db
+                    count = sync_sessions_file_to_agency_db(ctx)
+                    logger.info("Migrated %d sessions for %s", count, p["name"])
                 except Exception as e:
                     logger.warning("Failed to migrate sessions for %s: %s", p["name"], e)
 

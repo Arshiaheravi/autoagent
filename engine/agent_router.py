@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 
 # Agents below this success rate are deprioritized
 MIN_SUCCESS_RATE = 0.40
+MIN_AGENT_SESSIONS = 5
 
 
 def get_agent_success_rate(project: str, agent_name: str, task_type: str) -> float:
@@ -36,6 +37,18 @@ def get_agent_success_rate(project: str, agent_name: str, task_type: str) -> flo
     return row["wins"] / total
 
 
+def get_agent_session_count(project: str, agent_name: str, task_type: str) -> int:
+    """Return how many matching sessions exist for an agent/task type."""
+    from agency_db import _get_conn
+
+    conn = _get_conn()
+    row = conn.execute(
+        "SELECT COUNT(*) as total FROM sessions WHERE project=? AND agent=? AND session_type=?",
+        (project, agent_name, task_type),
+    ).fetchone()
+    return int(row["total"] if row else 0)
+
+
 def pick_best_agent(
     project: str,
     task_type: str,
@@ -51,20 +64,12 @@ def pick_best_agent(
     scored = []
     for agent in candidates:
         rate = get_agent_success_rate(project, agent, task_type)
-        # Get session count for tiebreaking
-        from agency_db import _get_conn
-
-        conn = _get_conn()
-        row = conn.execute(
-            "SELECT COUNT(*) as cnt FROM sessions WHERE project=? AND agent=? AND session_type=?",
-            (project, agent, task_type),
-        ).fetchone()
-        count = row["cnt"] if row else 0
+        count = get_agent_session_count(project, agent, task_type)
 
         scored.append((agent, rate, count))
 
-    # Filter out agents with zero history
-    with_history = [(a, r, c) for a, r, c in scored if c > 0]
+    # Filter out agents without enough history to make a routing decision
+    with_history = [(a, r, c) for a, r, c in scored if c >= MIN_AGENT_SESSIONS]
     if not with_history:
         return None
 
@@ -82,6 +87,9 @@ def maybe_swap_agent(project: str, agent_name: str, session_type: str,
                      agents_dir: Path) -> str:
     """If current agent is underperforming, swap to a better one. Returns agent name."""
     rate = get_agent_success_rate(project, agent_name, session_type)
+    count = get_agent_session_count(project, agent_name, session_type)
+    if count < MIN_AGENT_SESSIONS:
+        return agent_name
     if rate >= MIN_SUCCESS_RATE:
         return agent_name
     if not agents_dir.is_dir():

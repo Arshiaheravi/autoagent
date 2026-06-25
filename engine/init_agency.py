@@ -29,14 +29,9 @@ def init(agency_home: Path):
             "defaults": {"model": "claude-opus-4-6", "session_max_turns": 50}
         }, indent=2), encoding="utf-8")
 
-    # Copy engine files
+    # Copy managed engine files
     engine_src = REPO_ROOT / "engine"
-    if engine_src.exists():
-        for f in engine_src.glob("*.py"):
-            if f.name.startswith("test_"):
-                continue
-            dst = agency_home / "engine" / f.name
-            shutil.copy2(f, dst)
+    _sync_engine(engine_src, agency_home / "engine")
 
     # Copy templates (don't overwrite user customizations)
     _sync_dir(REPO_ROOT / "templates", agency_home / "templates")
@@ -67,3 +62,40 @@ def _sync_dir(src: Path, dst: Path):
             target.parent.mkdir(parents=True, exist_ok=True)
             if not target.exists():
                 shutil.copy2(f, target)
+
+
+def _sync_engine(src: Path, dst: Path):
+    """Copy runtime engine Python files recursively, excluding tests/caches."""
+    if not src.exists():
+        return
+    dst.mkdir(parents=True, exist_ok=True)
+
+    # If a top-level module became a package, remove the stale module so the
+    # installed runtime cannot accidentally import old code.
+    package_module_conflicts = set()
+    for init_file in src.rglob("__init__.py"):
+        package_rel = init_file.parent.relative_to(src)
+        if not package_rel.parts:
+            continue
+        conflict_rel = package_rel.parent / f"{package_rel.name}.py"
+        package_module_conflicts.add(conflict_rel)
+        conflict = dst / conflict_rel
+        if conflict.is_file():
+            conflict.unlink()
+
+    for f in src.rglob("*.py"):
+        rel = f.relative_to(src)
+        if rel in package_module_conflicts or _skip_engine_file(rel):
+            continue
+        target = dst / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, target)
+
+
+def _skip_engine_file(rel: Path) -> bool:
+    """Return True for files that should not be deployed to agency home."""
+    return (
+        rel.name.startswith("test_")
+        or rel.name == "conftest.py"
+        or "__pycache__" in rel.parts
+    )

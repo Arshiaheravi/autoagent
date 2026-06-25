@@ -1,0 +1,8 @@
+[
+  {
+    "time": "17:21",
+    "type": "notify",
+    "raw": "[replicator] (replicator) Replica brief ready: /Users/SebSan/Documents/autoagent/brain/replicate/anthropic-com-20260420-1720/brief.md\nEdit the brief, then run: autoagent replicate --resume anthropic-com-20260420-1720",
+    "summary": "replicator: Replica brief ready: /Users/SebSan/Documents/autoagent/brain/replicate/anthropic-com-20260420-1720/b"
+  }
+]

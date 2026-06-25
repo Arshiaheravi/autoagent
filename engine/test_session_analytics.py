@@ -1,11 +1,20 @@
 """Tests for session_analytics.py — log_session_entry functional tests."""
 import json
+import threading
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 import pytest
+import agency_db
 from registry import ProjectContext
 import session_analytics as sa
+
+
+@pytest.fixture(autouse=True)
+def _isolated_agency_db(tmp_path, monkeypatch):
+    monkeypatch.setattr(agency_db, "_DB_PATH", tmp_path / "agency.db")
+    monkeypatch.setattr(agency_db, "_local", threading.local())
+    yield
 
 
 # ── Helpers ──────────────────────────────────────────────────────────
@@ -63,6 +72,9 @@ def test_log_session_entry_writes_json(tmp_path):
     assert "health scoring" in entry["summary"]
     assert "services/health.py" in entry["files"]
     assert entry["tests"]["status"] in ("pass", "fail", "skip")
+    db_sessions = agency_db.get_recent_sessions(ctx.name)
+    assert len(db_sessions) == 1
+    assert db_sessions[0]["session_num"] == 42
 
 
 def test_log_session_entry_skips_duplicate(tmp_path):
@@ -81,6 +93,7 @@ def test_log_session_entry_skips_duplicate(tmp_path):
     sessions = json.loads(ctx.sessions_file.read_text(encoding="utf-8"))
     assert len(sessions) == 1  # no duplicate added
     assert sessions[0]["summary"] == "already logged"
+    assert agency_db.get_recent_sessions(ctx.name)[0]["session_num"] == 10
 
 
 def test_log_session_entry_ghost_note(tmp_path):

@@ -51,6 +51,17 @@ def test_fallback_when_no_history():
     assert result is None
 
 
+def test_fallback_when_history_is_too_small():
+    """Routing waits for enough session history before choosing."""
+    from agent_router import pick_best_agent
+
+    db.upsert_agent("proj", "alice")
+    _seed_sessions("proj", "alice", "work", successes=4, failures=0)
+
+    result = pick_best_agent("proj", "work", ["alice"])
+    assert result is None
+
+
 def test_routing_with_tied_rates():
     """When agents are tied on success rate, prefer the one with more sessions."""
     from agent_router import pick_best_agent
@@ -112,3 +123,17 @@ def test_swap_below_threshold():
     # Even if "bad" is listed first, "ok" should be picked
     result = pick_best_agent("proj", "work", ["bad", "ok"])
     assert result == "ok"
+
+
+def test_maybe_swap_keeps_agent_with_small_sample(tmp_path):
+    """Do not swap an agent based on one noisy failed session."""
+    from agent_router import maybe_swap_agent
+
+    agents_dir = tmp_path / "agents"
+    agents_dir.mkdir()
+    (agents_dir / "bad.md").write_text("# Bad", encoding="utf-8")
+    (agents_dir / "ok.md").write_text("# OK", encoding="utf-8")
+    _seed_sessions("proj", "bad", "work", successes=0, failures=1)
+    _seed_sessions("proj", "ok", "work", successes=6, failures=0)
+
+    assert maybe_swap_agent("proj", "bad", "work", agents_dir) == "bad"

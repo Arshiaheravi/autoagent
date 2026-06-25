@@ -6,6 +6,9 @@
 
 ## Priority: Features that make FODECIJAL demo compelling + strengthen the grant application
 
+## NOTE 2026-05-26
+This file is the framework-template backlog at `~/Documents/autoagent/memory/`. The LIVE backlog autoagent runtime reads is at `~/Documents/.autoagent/memory/backlog.md` (dot-prefix). Edit there for active sprints.
+
 ---
 
 - #159 removed — GET /api/farms/{farm_id}/data-completeness already implemented (api/completeness.py, services/intelligence/completeness.py, tests/test_data_completeness.py).

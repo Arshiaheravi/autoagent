@@ -117,6 +117,23 @@ def test_project_context_symlink_idempotent(fake_project, isolated_agency_home):
     assert (fake_project / ".autoagent").is_symlink()
 
 
+def test_project_context_symlink_refuses_existing_file(fake_project, isolated_agency_home):
+    """ensure_symlink refuses to delete a real project .autoagent file."""
+    ctx = registry.ProjectContext(
+        name="test",
+        project_root=fake_project,
+        agency_home=isolated_agency_home,
+    )
+    ctx.ensure_dirs()
+    existing = fake_project / ".autoagent"
+    existing.write_text("keep me")
+
+    with pytest.raises(FileExistsError):
+        ctx.ensure_symlink()
+
+    assert existing.read_text() == "keep me"
+
+
 # ── Register / Get / List / Remove ──
 
 def test_register_creates_project(fake_project):
@@ -268,6 +285,40 @@ def test_shared_skill_available_to_all_projects(fake_project, isolated_agency_ho
     # proj_b should now see the shared skill
     b_skill_names = [p.name for p in ctx_b.all_skills()]
     assert "special.md" in b_skill_names
+
+
+def test_project_domain_shared_skill_hidden_by_default(fake_project, isolated_agency_home):
+    """Manifest-scoped project-domain skills do not leak into generic projects."""
+    (isolated_agency_home / "templates" / "departments.json").write_text(json.dumps({
+        "skill_scopes": {
+            "universal": ["coding"],
+            "project_domain": ["crop-analysis"],
+        }
+    }), encoding="utf-8")
+    (isolated_agency_home / "skills" / "coding.md").write_text("# Coding", encoding="utf-8")
+    (isolated_agency_home / "skills" / "crop-analysis.md").write_text("# Crop Analysis", encoding="utf-8")
+
+    ctx = registry.register("generic", fake_project)
+    assert [p.name for p in ctx.all_skills()] == ["coding.md"]
+
+
+def test_project_domain_local_skill_remains_visible(fake_project, isolated_agency_home):
+    """Project-local domain skills remain visible even when shared domain skills are hidden."""
+    (isolated_agency_home / "templates" / "departments.json").write_text(json.dumps({
+        "skill_scopes": {
+            "universal": ["coding"],
+            "project_domain": ["crop-analysis"],
+        }
+    }), encoding="utf-8")
+    (isolated_agency_home / "skills" / "coding.md").write_text("# Coding", encoding="utf-8")
+    (isolated_agency_home / "skills" / "crop-analysis.md").write_text("# Shared Crop", encoding="utf-8")
+
+    ctx = registry.register("cultivos", fake_project)
+    (ctx.project_home / "skills" / "crop-analysis.md").write_text("# Local Crop", encoding="utf-8")
+
+    skills = {p.name: p for p in ctx.all_skills()}
+    assert sorted(skills) == ["coding.md", "crop-analysis.md"]
+    assert skills["crop-analysis.md"].read_text(encoding="utf-8") == "# Local Crop"
 
 
 def test_knowledge_cross_pollination(fake_project, isolated_agency_home):

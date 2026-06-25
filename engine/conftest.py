@@ -32,6 +32,17 @@ def isolated_agency_home(tmp_path, monkeypatch):
     except (ImportError, AttributeError):
         pass
 
+    # self_improve computes AGENCY_LOCK = AGENCY_HOME/".agency.lock" at IMPORT
+    # time, so patching registry.AGENCY_HOME above doesn't reach it. Isolate the
+    # lock per-test too — otherwise cmd_run's PID lock (released only at process
+    # exit via atexit) leaks across tests: the first cmd_run test writes pytest's
+    # live PID, and a later cmd_run test sees a "held" lock and bails.
+    try:
+        import self_improve
+        monkeypatch.setattr(self_improve, "AGENCY_LOCK", home / ".agency.lock")
+    except (ImportError, AttributeError):
+        pass
+
     # Create minimal directory skeleton
     for d in ["projects", "skills", "templates/agents", "templates/meta"]:
         (home / d).mkdir(parents=True, exist_ok=True)

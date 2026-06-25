@@ -67,7 +67,7 @@ def test_init_preserves_existing_agency_json(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_init_copies_engine_files_excludes_tests(tmp_path):
-    """init() copies .py files from engine/ but skips test_* files."""
+    """init() copies runtime .py files recursively but skips test files."""
     home = tmp_path / "agency"
     home.mkdir()
 
@@ -77,14 +77,46 @@ def test_init_copies_engine_files_excludes_tests(tmp_path):
     engine_src.mkdir(parents=True)
     (engine_src / "cli.py").write_text("# cli")
     (engine_src / "run.py").write_text("# run")
+    (engine_src / "council.py").write_text("# stale module")
     (engine_src / "test_cli.py").write_text("# test")
+    (engine_src / "conftest.py").write_text("# pytest")
+    package = engine_src / "council"
+    package.mkdir()
+    (package / "__init__.py").write_text("# package")
+    (package / "backends.py").write_text("# backends")
+    (package / "test_backends.py").write_text("# test")
 
     with patch.object(init_agency, "REPO_ROOT", fake_repo):
         init_agency.init(home)
 
     assert (home / "engine" / "cli.py").exists()
     assert (home / "engine" / "run.py").exists()
+    assert (home / "engine" / "council" / "__init__.py").exists()
+    assert (home / "engine" / "council" / "backends.py").exists()
+    assert not (home / "engine" / "council.py").exists()
     assert not (home / "engine" / "test_cli.py").exists()
+    assert not (home / "engine" / "conftest.py").exists()
+    assert not (home / "engine" / "council" / "test_backends.py").exists()
+
+
+def test_init_removes_stale_module_when_package_exists(tmp_path):
+    """init() removes old module files that conflict with deployed packages."""
+    home = tmp_path / "agency"
+    home.mkdir()
+    stale = home / "engine" / "council.py"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("# old council")
+
+    fake_repo = tmp_path / "fake_repo"
+    package = fake_repo / "engine" / "council"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("# new council")
+
+    with patch.object(init_agency, "REPO_ROOT", fake_repo):
+        init_agency.init(home)
+
+    assert not stale.exists()
+    assert (home / "engine" / "council" / "__init__.py").exists()
 
 
 # ---------------------------------------------------------------------------
