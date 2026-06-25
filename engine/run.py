@@ -282,7 +282,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     # leak into the claude subprocess. Without this, claude CLI tries API mode
     # with a potentially dead key and fast-fails every session in a loop.
     child_env = os.environ.copy()
-    child_env.pop("ANTHROPIC_API_KEY", None)
+    byok_key = (ctx.config.get("anthropic_api_key")
+                or os.environ.get("BYOK_ANTHROPIC_API_KEY"))
+    if byok_key:
+        child_env["ANTHROPIC_API_KEY"] = str(byok_key)
+    else:
+        child_env.pop("ANTHROPIC_API_KEY", None)
 
     # Model routing by session_type (falls back to top-level "model" key)
     models_map = ctx.config.get("models") or {}

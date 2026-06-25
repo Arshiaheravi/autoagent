@@ -71,7 +71,8 @@ def _call_claude(prompt: str, max_turns: int = 1, timeout: int = 600) -> str:
 
 def _call_claude_api(prompt: str, timeout: int = 300) -> str:
     """Call Anthropic Messages API directly and return text response."""
-    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    api_key = (os.environ.get("COUNCIL_ANTHROPIC_API_KEY")
+               or os.environ.get("ANTHROPIC_API_KEY", ""))
     if not api_key:
         return ""
     if not _budget_gate("anthropic"):

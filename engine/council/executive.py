@@ -211,7 +211,7 @@ def _stage3_synthesize(question: str, stage1_results: list[dict],
         f"Synthesize the council's best thinking into a decisive recommendation."
     )
 
-    if os.environ.get("ANTHROPIC_API_KEY"):
+    if os.environ.get("COUNCIL_ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"):
         try:
             from advisor import advise
             text = advise(

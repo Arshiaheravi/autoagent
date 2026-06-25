@@ -101,12 +101,14 @@ def advise(
         if the SDK call fails or the API key is missing.
     """
     if client is None:
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            logger.warning("advise() skipped — ANTHROPIC_API_KEY not set")
+        advisor_key = (os.environ.get("COUNCIL_ANTHROPIC_API_KEY")
+                       or os.environ.get("ANTHROPIC_API_KEY"))
+        if not advisor_key:
+            logger.warning("advise() skipped — no ANTHROPIC/COUNCIL_ANTHROPIC key set")
             return ""
         try:
             import anthropic
-            client = anthropic.Anthropic()
+            client = anthropic.Anthropic(api_key=advisor_key)
         except Exception as e:
             logger.warning("advise() skipped — SDK init failed: %s", e)
             return ""
