@@ -318,6 +318,43 @@ def test_meta_reads_quality_scores(tmp_path):
     assert "quality" in prompt.lower() or "score" in prompt.lower()
 
 
+# ── _build_child_env (BYOK key handling) ──────────────────────
+
+def test_build_child_env_injects_byok_from_config(tmp_path, monkeypatch):
+    """A configured anthropic_api_key is injected into the child env (tenant billing)."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("BYOK_ANTHROPIC_API_KEY", raising=False)
+    ctx = _make_ctx(tmp_path, config={"anthropic_api_key": "sk-tenant"})
+    env = run_module._build_child_env(ctx)
+    assert env["ANTHROPIC_API_KEY"] == "sk-tenant"
+
+
+def test_build_child_env_injects_from_byok_env_var(tmp_path, monkeypatch):
+    """$BYOK_ANTHROPIC_API_KEY is honored when config carries no key."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("BYOK_ANTHROPIC_API_KEY", "sk-env")
+    ctx = _make_ctx(tmp_path, config={})
+    env = run_module._build_child_env(ctx)
+    assert env["ANTHROPIC_API_KEY"] == "sk-env"
+
+
+def test_build_child_env_strips_dead_key_when_no_byok(tmp_path, monkeypatch):
+    """Without BYOK configured, a stray ANTHROPIC_API_KEY is stripped so Max auth wins."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-dead-shell-key")
+    monkeypatch.delenv("BYOK_ANTHROPIC_API_KEY", raising=False)
+    ctx = _make_ctx(tmp_path, config={})
+    env = run_module._build_child_env(ctx)
+    assert "ANTHROPIC_API_KEY" not in env
+
+
+def test_build_child_env_config_wins_over_byok_env(tmp_path, monkeypatch):
+    """ctx.config key takes precedence over the $BYOK_ANTHROPIC_API_KEY fallback."""
+    monkeypatch.setenv("BYOK_ANTHROPIC_API_KEY", "sk-env")
+    ctx = _make_ctx(tmp_path, config={"anthropic_api_key": "sk-config"})
+    env = run_module._build_child_env(ctx)
+    assert env["ANTHROPIC_API_KEY"] == "sk-config"
+
+
 # ── File size guards ──��──────────────────────────────────────
 
 def test_run_py_under_600_lines():

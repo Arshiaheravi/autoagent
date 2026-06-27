@@ -184,6 +184,24 @@ def _extract_stream_error_text(event: dict) -> str:
 _SENTINEL = object()  # distinguishes "no override" from "explicitly generic (None)"
 
 
+def _build_child_env(ctx: ProjectContext) -> dict:
+    """Build the subprocess env for the claude CLI (BYOK-aware).
+
+    When an Anthropic key is configured (``ctx.config["anthropic_api_key"]`` or
+    ``$BYOK_ANTHROPIC_API_KEY``) inject it so the executor bills the tenant's key.
+    Otherwise STRIP ``ANTHROPIC_API_KEY`` so a dead shell key can't force the CLI
+    into API mode and fast-fail every session — Max auth wins by default.
+    """
+    child_env = os.environ.copy()
+    byok_key = (ctx.config.get("anthropic_api_key")
+                or os.environ.get("BYOK_ANTHROPIC_API_KEY"))
+    if byok_key:
+        child_env["ANTHROPIC_API_KEY"] = str(byok_key)
+    else:
+        child_env.pop("ANTHROPIC_API_KEY", None)
+    return child_env
+
+
 def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                 agent_override=_SENTINEL, worktree_dir=None) -> bool:
     """Run a single agent session."""
@@ -278,16 +296,9 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     except (ValueError, OSError):
         pass
 
-    # Force Max auth: never let a bad ANTHROPIC_API_KEY from the shell env
-    # leak into the claude subprocess. Without this, claude CLI tries API mode
-    # with a potentially dead key and fast-fails every session in a loop.
-    child_env = os.environ.copy()
-    byok_key = (ctx.config.get("anthropic_api_key")
-                or os.environ.get("BYOK_ANTHROPIC_API_KEY"))
-    if byok_key:
-        child_env["ANTHROPIC_API_KEY"] = str(byok_key)
-    else:
-        child_env.pop("ANTHROPIC_API_KEY", None)
+    # BYOK-aware subprocess env: inject the tenant key when configured, else strip
+    # ANTHROPIC_API_KEY so a dead shell key can't force CLI API-mode. See _build_child_env.
+    child_env = _build_child_env(ctx)
 
     # Model routing by session_type (falls back to top-level "model" key)
     models_map = ctx.config.get("models") or {}
