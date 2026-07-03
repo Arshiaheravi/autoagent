@@ -67,6 +67,11 @@ def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
     judge_verdicts.jsonl instead of a single opaque string. Never swallows it.
     """
     prompt = RUBRIC_PROMPT.format(summary=session_summary, diff=diff_text[:8000])
+    # timeout is generous: a nested `claude -p` spawned while the session's own
+    # claude is active contends on the OAuth/token path and can idle ~2 min
+    # before responding (measured ~121s). A short timeout was the original
+    # silent failure. The clean fix is an SDK-based judge (no nested CLI); until
+    # then, 240s lets the real call complete.
     try:
         result = subprocess.run(
             ["claude", "-p", prompt,
@@ -74,11 +79,11 @@ def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
              "--max-turns", "1",
              "--dangerously-skip-permissions",
              "--output-format", "json"],
-            capture_output=True, text=True, timeout=90,
+            capture_output=True, text=True, timeout=240,
             stdin=subprocess.DEVNULL,
         )
     except subprocess.TimeoutExpired:
-        return {"score": 5, "reason": "judge LLM timed out after 90s"}
+        return {"score": 5, "reason": "judge LLM timed out after 240s"}
     except Exception as e:  # surface, do not swallow
         return {"score": 5, "reason": f"judge LLM errored: {type(e).__name__}: {e}"}
 

@@ -203,9 +203,9 @@ class TestCallJudgeLLM:
     def test_timeout_reported(self):
         import subprocess
         from judge import _call_judge_llm
-        with patch("judge.subprocess.run", side_effect=subprocess.TimeoutExpired("claude", 90)):
+        with patch("judge.subprocess.run", side_effect=subprocess.TimeoutExpired("claude", 240)):
             r = _call_judge_llm("d", "s")
-        assert r["reason"] == "judge LLM timed out after 90s"
+        assert r["reason"] == "judge LLM timed out after 240s"
 
 
 class TestRubricScore:
