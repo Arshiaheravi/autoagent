@@ -134,6 +134,80 @@ class TestInferSessionSignals:
         assert sig["tests_passed"] is None
 
 
+class TestCallJudgeLLM:
+    """Parse the `--output-format json` envelope from the Claude CLI.
+
+    subprocess.run is mocked, so these run WITHOUT a live CLI call — they lock
+    in the parsing logic (the live CLI hop is confirmed separately from a real
+    terminal; it cannot run nested inside another Claude process).
+    """
+
+    def _run(self, returncode=0, stdout="", stderr=""):
+        return MagicMock(returncode=returncode, stdout=stdout, stderr=stderr)
+
+    def test_json_envelope_success(self):
+        from judge import _call_judge_llm
+        envelope = json.dumps({"type": "result", "subtype": "success",
+                               "is_error": False,
+                               "result": '{"score": 8, "reason": "solid feature, tests included"}'})
+        with patch("judge.subprocess.run", return_value=self._run(stdout=envelope)):
+            r = _call_judge_llm("real diff", "built feature X")
+        assert r == {"score": 8, "reason": "solid feature, tests included"}
+
+    def test_json_envelope_with_markdown_fences_in_result(self):
+        from judge import _call_judge_llm
+        envelope = json.dumps({"type": "result", "subtype": "success", "is_error": False,
+                               "result": '```json\n{"score": 3, "reason": "trivial"}\n```'})
+        with patch("judge.subprocess.run", return_value=self._run(stdout=envelope)):
+            r = _call_judge_llm("d", "s")
+        assert r["score"] == 3 and r["reason"] == "trivial"
+
+    def test_error_result_is_surfaced_not_swallowed(self):
+        from judge import _call_judge_llm
+        envelope = json.dumps({"type": "result", "subtype": "error_max_turns",
+                               "is_error": True, "result": "hit max turns"})
+        with patch("judge.subprocess.run", return_value=self._run(stdout=envelope)):
+            r = _call_judge_llm("d", "s")
+        assert r["score"] == 5
+        assert "error result" in r["reason"] and "hit max turns" in r["reason"]
+
+    def test_nonzero_exit_reports_stderr(self):
+        from judge import _call_judge_llm
+        with patch("judge.subprocess.run", return_value=self._run(returncode=1, stderr="auth failed")):
+            r = _call_judge_llm("d", "s")
+        assert r["score"] == 5
+        assert "exit 1" in r["reason"] and "auth failed" in r["reason"]
+
+    def test_empty_output_reported(self):
+        from judge import _call_judge_llm
+        with patch("judge.subprocess.run", return_value=self._run(stdout="   ")):
+            r = _call_judge_llm("d", "s")
+        assert r["reason"] == "judge LLM returned empty output"
+
+    def test_plain_text_reply_fallback(self):
+        # If the CLI ever returns the reply unwrapped, still parse it.
+        from judge import _call_judge_llm
+        with patch("judge.subprocess.run",
+                   return_value=self._run(stdout='{"score": 7, "reason": "ok"}')):
+            r = _call_judge_llm("d", "s")
+        assert r["score"] == 7 and r["reason"] == "ok"
+
+    def test_reply_without_json_reported(self):
+        from judge import _call_judge_llm
+        envelope = json.dumps({"type": "result", "subtype": "success", "is_error": False,
+                               "result": "I cannot score this."})
+        with patch("judge.subprocess.run", return_value=self._run(stdout=envelope)):
+            r = _call_judge_llm("d", "s")
+        assert r["score"] == 5 and "no JSON" in r["reason"]
+
+    def test_timeout_reported(self):
+        import subprocess
+        from judge import _call_judge_llm
+        with patch("judge.subprocess.run", side_effect=subprocess.TimeoutExpired("claude", 90)):
+            r = _call_judge_llm("d", "s")
+        assert r["reason"] == "judge LLM timed out after 90s"
+
+
 class TestRubricScore:
     """Rubric scoring — mocked LLM call."""
 

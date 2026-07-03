@@ -54,14 +54,17 @@ def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
     """Grade a session diff via a fresh, headless Claude CLI call.
 
     Mirrors the proven-working session invocation in run.py: headless `-p`
-    with `--dangerously-skip-permissions` and stdin closed, so the call never
-    stalls on a permission/trust prompt (the original bug — a bare `claude -p`
-    blocked until the 60s timeout, so every verdict fell back to borderline).
+    with `--dangerously-skip-permissions`, `--output-format json`, and stdin
+    closed. The `json` format is the one run.py exercises successfully in the
+    real loop; the CLI *default* format was what hung until the 60s timeout, so
+    every verdict fell back to borderline. `json` wraps the reply as
+    `{"type":"result","result":"<text>", "is_error":bool, ...}` — we pull
+    `.result` out (and tolerate a plain-text reply as a fallback).
 
     Fails LOUD: on any failure the REAL reason (timeout / non-zero exit +
-    stderr / empty output / no-JSON / parse error) is returned in `reason`, so
-    a persistent failure is diagnosable from judge_verdicts.jsonl instead of a
-    single opaque string. Never silently swallows the cause.
+    stderr / error-result / empty output / no-JSON / parse error) is returned
+    in `reason`, so a persistent failure is diagnosable from
+    judge_verdicts.jsonl instead of a single opaque string. Never swallows it.
     """
     prompt = RUBRIC_PROMPT.format(summary=session_summary, diff=diff_text[:8000])
     try:
@@ -69,7 +72,8 @@ def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
             ["claude", "-p", prompt,
              "--model", "claude-sonnet-4-6",
              "--max-turns", "1",
-             "--dangerously-skip-permissions"],
+             "--dangerously-skip-permissions",
+             "--output-format", "json"],
             capture_output=True, text=True, timeout=90,
             stdin=subprocess.DEVNULL,
         )
@@ -82,15 +86,29 @@ def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
         err = (result.stderr or result.stdout or "").strip().replace("\n", " ")
         return {"score": 5, "reason": f"judge LLM exit {result.returncode}: {err[:160] or 'no output'}"}
 
-    text = (result.stdout or "").strip()
-    if not text:
+    raw = (result.stdout or "").strip()
+    if not raw:
         return {"score": 5, "reason": "judge LLM returned empty output"}
-    start = text.find("{")
-    end = text.rfind("}") + 1
-    if start < 0 or end <= start:
-        return {"score": 5, "reason": f"judge LLM output had no JSON: {text[:120]}"}
+
+    # Unwrap the --output-format json envelope; fall back to raw stdout if the
+    # CLI ever emits the reply as plain text instead.
+    reply = raw
     try:
-        parsed = json.loads(text[start:end])
+        wrapper = json.loads(raw)
+    except json.JSONDecodeError:
+        wrapper = None
+    if isinstance(wrapper, dict) and ("result" in wrapper or "is_error" in wrapper or "subtype" in wrapper):
+        if wrapper.get("is_error") or wrapper.get("subtype") not in (None, "success"):
+            detail = str(wrapper.get("result") or wrapper.get("subtype") or "error")
+            return {"score": 5, "reason": f"judge LLM error result: {detail[:160]}"}
+        reply = str(wrapper.get("result", raw))
+
+    start = reply.find("{")
+    end = reply.rfind("}") + 1
+    if start < 0 or end <= start:
+        return {"score": 5, "reason": f"judge LLM reply had no JSON: {reply[:120]}"}
+    try:
+        parsed = json.loads(reply[start:end])
     except json.JSONDecodeError as e:
         return {"score": 5, "reason": f"judge LLM JSON parse error: {e}"}
 
