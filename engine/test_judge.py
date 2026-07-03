@@ -72,6 +72,31 @@ class TestDeterministicChecks:
         assert result["exit_code"] == 0
         assert result["verdict"] == "PASS"
 
+    def test_no_tests_ran_is_not_a_reject(self, tmp_project):
+        # META/BRAIN/infra sessions run no pytest suite -> tests_passed is None.
+        # "No tests ran" must not be treated as "tests failed" (the false-REJECT bug).
+        from judge import deterministic_check
+        result = deterministic_check(
+            tests_passed=None,
+            exit_code=0,
+            diff_text="edited PROMPT.md and a skill file",
+            claimed_success=True,
+        )
+        assert result["tests_pass"] is None
+        assert result["verdict"] == "PASS"
+
+    def test_no_tests_but_empty_diff_still_rejects(self, tmp_project):
+        # Guard the other side: no tests AND no diff while claiming success
+        # is still a REJECT (nothing actually changed).
+        from judge import deterministic_check
+        result = deterministic_check(
+            tests_passed=None,
+            exit_code=0,
+            diff_text="",
+            claimed_success=True,
+        )
+        assert result["verdict"] == "REJECT"
+
 
 class TestRubricScore:
     """Rubric scoring — mocked LLM call."""

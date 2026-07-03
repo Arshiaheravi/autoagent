@@ -303,10 +303,20 @@ def post_session_improve(ctx: ProjectContext) -> dict:
                 ["git", "-C", str(ctx.project_root), "diff", "HEAD~1", "HEAD"],
                 capture_output=True, text=True, timeout=10,
             )
+            # Tri-state: "pass"->True, "fail"->False, anything else (skip /
+            # absent, i.e. META/BRAIN/infra sessions that run no suite)->None.
+            # Passing None keeps a no-test session from being rejected as if
+            # its tests had failed.
+            _tests_status = last.get("tests", {}).get("status")
+            _tests_passed = (
+                True if _tests_status == "pass"
+                else False if _tests_status == "fail"
+                else None
+            )
             verdict = judge_session(
                 session_id=str(last.get("session", "?")),
                 diff_text=diff_result.stdout[:8000],
-                tests_passed=last.get("tests", {}).get("status") == "pass",
+                tests_passed=_tests_passed,
                 exit_code=0 if last.get("success") else 1,
                 claimed_success=bool(last.get("success")),
                 session_summary=last.get("summary", ""),
