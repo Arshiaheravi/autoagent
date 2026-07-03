@@ -98,6 +98,42 @@ class TestDeterministicChecks:
         assert result["verdict"] == "REJECT"
 
 
+class TestInferSessionSignals:
+    """Derive judge inputs from schema-varying session.json entries."""
+
+    def test_success_true_and_tests_pass(self):
+        from judge import infer_session_signals
+        sig = infer_session_signals({"success": True, "tests": {"status": "pass"}})
+        assert sig == {"tests_passed": True, "exit_code": 0, "claimed_success": True}
+
+    def test_missing_success_but_tests_pass_is_not_failure(self):
+        # The real bug: some session entries omit `success` entirely. A missing
+        # field must NOT be read as failure (was forcing exit_code=1 -> REJECT).
+        from judge import infer_session_signals
+        sig = infer_session_signals({"tests": {"status": "pass"}, "summary": "did B3"})
+        assert sig["exit_code"] == 0
+        assert sig["tests_passed"] is True
+        assert sig["claimed_success"] is True
+
+    def test_explicit_success_false_is_failure(self):
+        from judge import infer_session_signals
+        sig = infer_session_signals({"success": False, "tests": {"status": "pass"}})
+        assert sig["exit_code"] == 1
+
+    def test_failed_tests_is_failure(self):
+        from judge import infer_session_signals
+        sig = infer_session_signals({"tests": {"status": "fail"}})
+        assert sig["exit_code"] == 1
+        assert sig["tests_passed"] is False
+
+    def test_no_tests_and_no_success_is_not_failure(self):
+        # brain/infra session: no suite, no success field -> not a failure
+        from judge import infer_session_signals
+        sig = infer_session_signals({"type": "brain", "tests": {"status": "skip"}})
+        assert sig["exit_code"] == 0
+        assert sig["tests_passed"] is None
+
+
 class TestRubricScore:
     """Rubric scoring — mocked LLM call."""
 

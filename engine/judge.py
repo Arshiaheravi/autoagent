@@ -115,6 +115,35 @@ def apply_rubric(diff_text: str, session_summary: str) -> dict[str, Any]:
     return {"score": score, "reason": reason, "verdict": verdict}
 
 
+def infer_session_signals(session_entry: dict[str, Any]) -> dict[str, Any]:
+    """Derive judge inputs from a sessions.json entry whose schema VARIES.
+
+    Some entries omit `success` entirely (brain/infra runs) and some run no
+    test suite (`status` = "skip"/absent). The absence of a field is NEVER a
+    failure signal — only an explicit `success is False` or a failed suite
+    (`status == "fail"`) counts as failure. Reading a missing `success` as
+    failure was making the judge REJECT legit sessions at the deterministic
+    stage, short-circuiting the rubric so the LLM channel never ran.
+
+    Returns the tri-state tests_passed (True/False/None), an exit_code that is
+    1 only on a real failure signal, and a claimed_success flag.
+    """
+    tests_status = (session_entry.get("tests") or {}).get("status")
+    tests_passed = (
+        True if tests_status == "pass"
+        else False if tests_status == "fail"
+        else None
+    )
+    success = session_entry.get("success")
+    failed = (success is False) or (tests_status == "fail")
+    claimed = bool(success) if success is not None else (tests_passed is True)
+    return {
+        "tests_passed": tests_passed,
+        "exit_code": 1 if failed else 0,
+        "claimed_success": claimed,
+    }
+
+
 def judge_session(
     session_id: str,
     diff_text: str,

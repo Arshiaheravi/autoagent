@@ -295,7 +295,7 @@ def post_session_improve(ctx: ProjectContext) -> dict:
 
     # Agent-as-Judge — external session verdict
     try:
-        from judge import judge_session, write_verdict
+        from judge import judge_session, write_verdict, infer_session_signals
         sessions_data = json.loads(ctx.sessions_file.read_text()) if ctx.sessions_file.exists() else []
         if sessions_data:
             last = sessions_data[-1]
@@ -303,22 +303,16 @@ def post_session_improve(ctx: ProjectContext) -> dict:
                 ["git", "-C", str(ctx.project_root), "diff", "HEAD~1", "HEAD"],
                 capture_output=True, text=True, timeout=10,
             )
-            # Tri-state: "pass"->True, "fail"->False, anything else (skip /
-            # absent, i.e. META/BRAIN/infra sessions that run no suite)->None.
-            # Passing None keeps a no-test session from being rejected as if
-            # its tests had failed.
-            _tests_status = last.get("tests", {}).get("status")
-            _tests_passed = (
-                True if _tests_status == "pass"
-                else False if _tests_status == "fail"
-                else None
-            )
+            # Derive tests_passed (tri-state), exit_code, claimed_success from
+            # the (schema-varying) session entry. Absence of a field is not a
+            # failure signal — see infer_session_signals.
+            sig = infer_session_signals(last)
             verdict = judge_session(
                 session_id=str(last.get("session", "?")),
                 diff_text=diff_result.stdout[:8000],
-                tests_passed=_tests_passed,
-                exit_code=0 if last.get("success") else 1,
-                claimed_success=bool(last.get("success")),
+                tests_passed=sig["tests_passed"],
+                exit_code=sig["exit_code"],
+                claimed_success=sig["claimed_success"],
                 session_summary=last.get("summary", ""),
             )
             verdicts_file = ctx.memory_dir / "judge_verdicts.jsonl"
