@@ -3,6 +3,7 @@
 import json
 import pytest
 from pathlib import Path
+from unittest.mock import patch
 
 import registry
 
@@ -206,10 +207,21 @@ def test_post_session_improve_with_sessions(tmp_path):
     ]
     ctx.sessions_file.write_text(json.dumps(sessions))
     (ctx.memory_dir / "knowledge.md").write_text("# Knowledge\n")
-    result = post_session_improve(ctx)
+    # Mock the rubric LLM call — otherwise post_session_improve spawns a real
+    # `claude -p` subprocess (nested-claude latency ~2 min, needs live auth),
+    # which has no place in a unit test.
+    with patch("judge._call_judge_llm", return_value={"score": 8, "reason": "mocked"}):
+        result = post_session_improve(ctx)
     assert result["quality_gate"]["ok"] is True
     assert result["quality_gate"]["delta"] == 5
     assert "METRIC:" in result["metrics"]
+    # Judge ran on the mocked call and its timing was recorded.
+    assert result["judge"]["verdict"] == "ACCEPT"
+    assert "elapsed_s" in result["judge"]
+    verdict_line = json.loads(
+        (ctx.memory_dir / "judge_verdicts.jsonl").read_text().strip().splitlines()[-1]
+    )
+    assert "judge_elapsed_s" in verdict_line
 
 
 # ── generate_skill edge cases ─────────────────────────────────
