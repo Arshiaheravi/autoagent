@@ -307,6 +307,7 @@ def post_session_improve(ctx: ProjectContext) -> dict:
             # the (schema-varying) session entry. Absence of a field is not a
             # failure signal — see infer_session_signals.
             sig = infer_session_signals(last)
+            _judge_t0 = time.monotonic()
             verdict = judge_session(
                 session_id=str(last.get("session", "?")),
                 diff_text=diff_result.stdout[:8000],
@@ -315,9 +316,17 @@ def post_session_improve(ctx: ProjectContext) -> dict:
                 claimed_success=sig["claimed_success"],
                 session_summary=last.get("summary", ""),
             )
+            # Wall-clock of the whole judge (dominated by the rubric LLM call).
+            # Recorded so nested-claude latency is visible in judge_verdicts.jsonl
+            # without a manual stopwatch — decides whether the SDK judge is worth it.
+            verdict["judge_elapsed_s"] = round(time.monotonic() - _judge_t0, 1)
             verdicts_file = ctx.memory_dir / "judge_verdicts.jsonl"
             write_verdict(verdict, verdicts_file)
-            results["judge"] = {"verdict": verdict["verdict"], "disagreement": verdict["disagreement"]}
+            results["judge"] = {
+                "verdict": verdict["verdict"],
+                "disagreement": verdict["disagreement"],
+                "elapsed_s": verdict["judge_elapsed_s"],
+            }
     except Exception as e:
         logger.debug("judge check skipped: %s", e)
 
