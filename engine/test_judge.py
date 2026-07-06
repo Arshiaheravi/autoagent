@@ -13,6 +13,18 @@ def tmp_project(tmp_path):
     return tmp_path
 
 
+@pytest.fixture(autouse=True)
+def _no_judge_key(monkeypatch):
+    """Default every test to the CLI judge path by clearing any ambient key.
+
+    Without this, a developer with ANTHROPIC_API_KEY exported would route the
+    CLI-parsing tests through the SDK path and their subprocess mock would go
+    unused. SDK/dispatch tests opt back in explicitly.
+    """
+    for k in ("JUDGE_ANTHROPIC_API_KEY", "COUNCIL_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+
+
 def _make_session_entry(session_id="s42", success=True, cost=0.12):
     return {
         "session": session_id,
@@ -206,6 +218,107 @@ class TestCallJudgeLLM:
         with patch("judge.subprocess.run", side_effect=subprocess.TimeoutExpired("claude", 240)):
             r = _call_judge_llm("d", "s")
         assert r["reason"] == "judge LLM timed out after 240s"
+
+
+class TestJudgeApiKey:
+    """Key precedence: JUDGE > COUNCIL > ANTHROPIC > None."""
+
+    def test_none_when_unset(self):
+        from judge import _judge_api_key
+        assert _judge_api_key() is None  # autouse fixture clears all three
+
+    def test_judge_key_wins(self, monkeypatch):
+        from judge import _judge_api_key
+        monkeypatch.setenv("JUDGE_ANTHROPIC_API_KEY", "j")
+        monkeypatch.setenv("COUNCIL_ANTHROPIC_API_KEY", "c")
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "a")
+        assert _judge_api_key() == "j"
+
+    def test_falls_through_to_anthropic(self, monkeypatch):
+        from judge import _judge_api_key
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "a")
+        assert _judge_api_key() == "a"
+
+
+class TestJudgeSDKPath:
+    """In-process SDK judge — client injected, no network hop."""
+
+    def _client(self, text):
+        block = MagicMock()
+        block.type = "text"
+        block.text = text
+        c = MagicMock()
+        c.messages.create.return_value = MagicMock(content=[block])
+        return c
+
+    def test_sdk_parses_verdict_and_sends_model(self):
+        from judge import _call_judge_llm_sdk
+        client = self._client('{"score": 8, "reason": "solid feature, tests included"}')
+        r = _call_judge_llm_sdk("real diff", "built X", "k", client=client)
+        assert r == {"score": 8, "reason": "solid feature, tests included"}
+        assert client.messages.create.call_args.kwargs["model"] == "claude-sonnet-4-6"
+
+    def test_sdk_concatenates_multiple_text_blocks(self):
+        from judge import _call_judge_llm_sdk
+        b1, b2 = MagicMock(), MagicMock()
+        b1.type, b1.text = "text", '{"score": 7,'
+        b2.type, b2.text = "text", ' "reason": "ok"}'
+        client = MagicMock()
+        client.messages.create.return_value = MagicMock(content=[b1, b2])
+        r = _call_judge_llm_sdk("d", "s", "k", client=client)
+        assert r["score"] == 7 and r["reason"] == "ok"
+
+    def test_sdk_api_error_returns_none_for_fallback(self):
+        from judge import _call_judge_llm_sdk
+        client = MagicMock()
+        client.messages.create.side_effect = RuntimeError("overloaded")
+        assert _call_judge_llm_sdk("d", "s", "k", client=client) is None
+
+    def test_sdk_empty_output_returns_none_for_fallback(self):
+        from judge import _call_judge_llm_sdk
+        assert _call_judge_llm_sdk("d", "s", "k", client=self._client("   ")) is None
+
+    def test_sdk_reply_without_json_is_a_verdict_not_fallback(self):
+        # A reply that arrives but lacks JSON is a genuine bad verdict (score 5),
+        # not an infra failure — mirror the CLI path, no fallback.
+        from judge import _call_judge_llm_sdk
+        r = _call_judge_llm_sdk("d", "s", "k", client=self._client("I cannot score this."))
+        assert r is not None and r["score"] == 5 and "no JSON" in r["reason"]
+
+
+class TestJudgeDispatch:
+    """_call_judge_llm routing: SDK when key present, CLI fallback otherwise."""
+
+    def test_no_key_uses_cli(self, monkeypatch):
+        import judge
+        sdk_spy = MagicMock()
+        monkeypatch.setattr(judge, "_call_judge_llm_sdk", sdk_spy)
+        envelope = json.dumps({"type": "result", "subtype": "success", "is_error": False,
+                               "result": '{"score": 6, "reason": "cli path"}'})
+        with patch("judge.subprocess.run",
+                   return_value=MagicMock(returncode=0, stdout=envelope, stderr="")):
+            r = judge._call_judge_llm("d", "s")  # autouse fixture => no key
+        assert r == {"score": 6, "reason": "cli path"}
+        sdk_spy.assert_not_called()
+
+    def test_key_present_uses_sdk_and_skips_cli(self, monkeypatch):
+        import judge
+        monkeypatch.setattr(judge, "_judge_api_key", lambda: "k")
+        monkeypatch.setattr(judge, "_call_judge_llm_sdk",
+                            lambda *a, **k: {"score": 9, "reason": "sdk path"})
+        cli_spy = MagicMock()
+        monkeypatch.setattr(judge, "_call_judge_llm_cli", cli_spy)
+        r = judge._call_judge_llm("d", "s")
+        assert r == {"score": 9, "reason": "sdk path"}
+        cli_spy.assert_not_called()
+
+    def test_sdk_failure_falls_back_to_cli(self, monkeypatch):
+        import judge
+        monkeypatch.setattr(judge, "_judge_api_key", lambda: "k")
+        monkeypatch.setattr(judge, "_call_judge_llm_sdk", lambda *a, **k: None)
+        monkeypatch.setattr(judge, "_call_judge_llm_cli",
+                            lambda *a, **k: {"score": 4, "reason": "cli fallback"})
+        assert judge._call_judge_llm("d", "s") == {"score": 4, "reason": "cli fallback"}
 
 
 class TestRubricScore:

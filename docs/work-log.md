@@ -1,3 +1,33 @@
+## 2026-07-05 — Opt-in SDK judge: skip the 117s nested-claude CLI
+
+**Why:** the Agent-as-Judge rubric call (`engine/judge.py:_call_judge_llm`) shells
+out to a nested `claude -p`. Measured 117.7s on a trivial diff — standalone, with
+no concurrent session claude — so the cost is CLI cold-start + inference, NOT the
+OAuth contention the old comment blamed. In the live loop the judge runs in
+`post_session_improve` after the session claude has already exited, so contention
+never applied. An in-process Anthropic SDK call is the only real fix.
+
+**Changed (`engine/judge.py`):**
+- `_call_judge_llm` is now a dispatcher: fast SDK path when a judge key is set,
+  else the unchanged CLI path (renamed `_call_judge_llm_cli`).
+- `_call_judge_llm_sdk` — `client.messages.create` on `JUDGE_MODEL`, returns the
+  parsed rubric, or `None` on any infra failure (import/init/API/empty) so the
+  caller falls back to CLI instead of pinning every verdict at 5.
+- `_judge_api_key` — `JUDGE_ANTHROPIC_API_KEY` > `COUNCIL_ANTHROPIC_API_KEY` >
+  `ANTHROPIC_API_KEY` > None. Opt-in because the SDK bills API rates while the
+  session/CLI judge rides the Max plan (no env key by design).
+- `_parse_rubric_reply` — single JSON-extraction path shared by SDK + CLI.
+
+**Behavior:** zero change unless a judge key is set — the loop stays on the free
+117s CLI path by default. Set `JUDGE_ANTHROPIC_API_KEY` (in `.env` or the
+LaunchAgent plist) to switch the judge to a ~5-15s SDK call (trivial per-call
+cost; fires only on deterministic-pass sessions).
+
+**Verified:** `test_judge.py` 38 pass (0.47s, hermetic — +12 SDK/dispatch/key
+tests, autouse fixture pins existing tests to CLI path); judge+self_improve+
+post_session 68 pass. Real-SDK smoke: bad key fails fast (0.7s) → clean CLI
+fallback, fail-loud logged. Valid-key SDK latency not measured — no key in env.
+
 ## 2026-06-13 — Fix hooks writepath bug: inline `--settings` delivery
 
 **Why:** `engine/run.py` installed Claude Code quality-gate hooks by writing

@@ -5,9 +5,16 @@ rubric-scored LLM review. Runs as independent evaluator with no shared
 context from the session being graded.
 """
 import json
+import logging
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
+
+# Rubric model — same tier the CLI path uses, kept in one place for both paths.
+JUDGE_MODEL = "claude-sonnet-4-6"
 
 RUBRIC_PROMPT = """You are a code review judge. Score this session diff 0-10.
 
@@ -50,7 +57,83 @@ def deterministic_check(
     return checks
 
 
-def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
+def _judge_api_key() -> str | None:
+    """API key for the fast in-process SDK judge, or None to use the CLI path.
+
+    Opt-in by design. The loop's session claude is billed via the Max plan
+    through the `claude` CLI (OAuth in ~/.claude, no env key), and the CLI judge
+    rides that same free auth. An SDK call instead bills API rates, so it only
+    activates when a key is explicitly set. Precedence lets the judge reuse the
+    council key without introducing a new secret.
+    """
+    return (os.environ.get("JUDGE_ANTHROPIC_API_KEY")
+            or os.environ.get("COUNCIL_ANTHROPIC_API_KEY")
+            or os.environ.get("ANTHROPIC_API_KEY")
+            or None)
+
+
+def _parse_rubric_reply(reply: str) -> dict[str, Any]:
+    """Extract {"score", "reason"} from a model reply. Shared by both judge paths.
+
+    Fail-loud: a reply with no JSON or unparseable JSON returns the borderline
+    score 5 with the real reason, never a swallowed exception.
+    """
+    start = reply.find("{")
+    end = reply.rfind("}") + 1
+    if start < 0 or end <= start:
+        return {"score": 5, "reason": f"judge LLM reply had no JSON: {reply[:120]}"}
+    try:
+        parsed = json.loads(reply[start:end])
+    except json.JSONDecodeError as e:
+        return {"score": 5, "reason": f"judge LLM JSON parse error: {e}"}
+    try:
+        score = int(parsed.get("score", 5))
+    except (TypeError, ValueError):
+        score = 5
+    reason = str(parsed.get("reason", "")).strip() or "no reason given"
+    return {"score": score, "reason": reason}
+
+
+def _call_judge_llm_sdk(diff_text: str, session_summary: str, api_key: str,
+                        client: Any = None) -> dict[str, Any] | None:
+    """Grade a session diff via an in-process Anthropic SDK call.
+
+    ~10s versus the CLI path's ~120s (a nested `claude -p` cold-start, measured
+    117.7s on 2026-07-05 with no concurrent session claude — the cost is CLI
+    spawn + inference, not OAuth contention). Returns the parsed rubric on
+    success, or None on any INFRASTRUCTURE failure (SDK import/init, API error,
+    empty output) so the caller falls back to the CLI path instead of pinning
+    every verdict at 5. A reply that arrives but lacks JSON is a genuine (bad)
+    verdict, not an infra failure, so it is parsed and returned like the CLI path.
+    """
+    prompt = RUBRIC_PROMPT.format(summary=session_summary, diff=diff_text[:8000])
+    if client is None:
+        try:
+            import anthropic
+            client = anthropic.Anthropic(api_key=api_key)
+        except Exception as e:  # import or client init
+            logger.warning("judge SDK init failed, falling back to CLI: %s", e)
+            return None
+    try:
+        resp = client.messages.create(
+            model=JUDGE_MODEL,
+            max_tokens=256,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        reply = "".join(
+            getattr(b, "text", "") for b in resp.content
+            if getattr(b, "type", None) == "text"
+        ).strip()
+    except Exception as e:  # API error / malformed response
+        logger.warning("judge SDK call failed, falling back to CLI: %s", e)
+        return None
+    if not reply:
+        logger.warning("judge SDK returned empty output, falling back to CLI")
+        return None
+    return _parse_rubric_reply(reply)
+
+
+def _call_judge_llm_cli(diff_text: str, session_summary: str) -> dict[str, Any]:
     """Grade a session diff via a fresh, headless Claude CLI call.
 
     Mirrors the proven-working session invocation in run.py: headless `-p`
@@ -61,21 +144,23 @@ def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
     `{"type":"result","result":"<text>", "is_error":bool, ...}` — we pull
     `.result` out (and tolerate a plain-text reply as a fallback).
 
+    Free path: rides the `claude` CLI's Max-plan OAuth (no API key). Slow —
+    ~120s cold-start — so it is the fallback when no judge API key is set.
+
     Fails LOUD: on any failure the REAL reason (timeout / non-zero exit +
     stderr / error-result / empty output / no-JSON / parse error) is returned
     in `reason`, so a persistent failure is diagnosable from
     judge_verdicts.jsonl instead of a single opaque string. Never swallows it.
     """
     prompt = RUBRIC_PROMPT.format(summary=session_summary, diff=diff_text[:8000])
-    # timeout is generous: a nested `claude -p` spawned while the session's own
-    # claude is active contends on the OAuth/token path and can idle ~2 min
-    # before responding (measured ~121s). A short timeout was the original
-    # silent failure. The clean fix is an SDK-based judge (no nested CLI); until
-    # then, 240s lets the real call complete.
+    # timeout is generous: the nested `claude -p` cold-start alone runs ~120s
+    # (measured 117.7s). A short timeout was the original silent failure; 240s
+    # lets the real call complete. The SDK path (_call_judge_llm_sdk) avoids
+    # this entirely when a judge key is configured.
     try:
         result = subprocess.run(
             ["claude", "-p", prompt,
-             "--model", "claude-sonnet-4-6",
+             "--model", JUDGE_MODEL,
              "--max-turns", "1",
              "--dangerously-skip-permissions",
              "--output-format", "json"],
@@ -108,21 +193,22 @@ def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
             return {"score": 5, "reason": f"judge LLM error result: {detail[:160]}"}
         reply = str(wrapper.get("result", raw))
 
-    start = reply.find("{")
-    end = reply.rfind("}") + 1
-    if start < 0 or end <= start:
-        return {"score": 5, "reason": f"judge LLM reply had no JSON: {reply[:120]}"}
-    try:
-        parsed = json.loads(reply[start:end])
-    except json.JSONDecodeError as e:
-        return {"score": 5, "reason": f"judge LLM JSON parse error: {e}"}
+    return _parse_rubric_reply(reply)
 
-    try:
-        score = int(parsed.get("score", 5))
-    except (TypeError, ValueError):
-        score = 5
-    reason = str(parsed.get("reason", "")).strip() or "no reason given"
-    return {"score": score, "reason": reason}
+
+def _call_judge_llm(diff_text: str, session_summary: str) -> dict[str, Any]:
+    """Grade a session diff. Fast SDK path when a judge key is set, else CLI.
+
+    See _judge_api_key for why the SDK path is opt-in. On any SDK infrastructure
+    failure the CLI path runs, so a misconfigured key degrades latency, never
+    correctness.
+    """
+    key = _judge_api_key()
+    if key:
+        sdk = _call_judge_llm_sdk(diff_text, session_summary, key)
+        if sdk is not None:
+            return sdk
+    return _call_judge_llm_cli(diff_text, session_summary)
 
 
 def apply_rubric(diff_text: str, session_summary: str) -> dict[str, Any]:
