@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Optional
 
 from registry import register, get, ProjectContext, AGENCY_HOME
+from models import DEFAULT_MODEL
 
 
 def setup_project(
@@ -47,7 +48,7 @@ def setup_project(
 
     # Write project.json
     project_json = {
-        "model": "claude-opus-4-8",
+        "model": DEFAULT_MODEL,
         "daily_limit_usd": 50.0,
         "session_max_turns": 50,
     }

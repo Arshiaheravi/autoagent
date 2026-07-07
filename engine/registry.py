@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from models import DEFAULT_MODEL
+
 AGENCY_HOME = Path(os.environ.get("AUTOAGENT_HOME", Path.home() / ".autoagent"))
 
 
@@ -148,7 +150,7 @@ def _load_agency() -> dict:
     f = _agency_file()
     if f.exists():
         return json.loads(f.read_text(encoding="utf-8"))
-    return {"projects": {}, "defaults": {"model": "claude-opus-4-8", "session_max_turns": 50}}
+    return {"projects": {}, "defaults": {"model": DEFAULT_MODEL, "session_max_turns": 50}}
 
 
 def _save_agency(data: dict):

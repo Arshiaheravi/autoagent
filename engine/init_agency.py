@@ -4,6 +4,8 @@ import json
 import shutil
 from pathlib import Path
 
+from models import DEFAULT_MODEL
+
 
 # Source of truth for bundled assets — relative to this file's location in the repo
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +28,7 @@ def init(agency_home: Path):
     if not agency_file.exists():
         agency_file.write_text(json.dumps({
             "projects": {},
-            "defaults": {"model": "claude-opus-4-8", "session_max_turns": 50}
+            "defaults": {"model": DEFAULT_MODEL, "session_max_turns": 50}
         }, indent=2), encoding="utf-8")
 
     # Copy managed engine files

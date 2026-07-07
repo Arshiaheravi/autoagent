@@ -320,9 +320,10 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
     # ANTHROPIC_API_KEY so a dead shell key can't force CLI API-mode. See _build_child_env.
     child_env = _build_child_env(ctx)
 
-    # Model routing by session_type (falls back to top-level "model" key)
-    models_map = ctx.config.get("models") or {}
-    model_for_session = models_map.get(session_type) or ctx.config.get("model")
+    # Model routing by session_type — config models.{type} → config model →
+    # the models.py tier default (SSoT). Always resolves to a real id.
+    from models import resolve_model
+    model_for_session = resolve_model(ctx.config, session_type)
     claude_args = [CLAUDE, "-p", boot_prompt,
                    "--output-format", "stream-json",
                    "--verbose",
