@@ -1,6 +1,6 @@
 # Skill: Replicate (URL or Image → Build Plan)
 
-**When to use**: Seb drops a website URL, social post, or design screenshot and says
+**When to use**: The operator drops a website URL, social post, or design screenshot and says
 "clone this / replicate this / build this." Terminal-native port of Anthropic's
 Claude Design (Opus Labs product) — capture reference, extract spec, human
 annotates, executor builds.
@@ -57,8 +57,8 @@ Written as `brief.md` (human-readable) + `brief.json` (machine-readable).
 ### Phase 3 — Handoff
 
 `engine/replicator.py::handoff(brief_path, ctx)`:
-1. Telegram notify Seb — "Replica brief ready. Annotate or approve."
-2. Wait for `brief.md` edits (Seb adds constraints, changes palette, vetoes sections)
+1. Notify the operator — "Replica brief ready. Annotate or approve."
+2. Wait for `brief.md` edits (operator adds constraints, changes palette, vetoes sections)
 3. `council.convene_council()` reviews brief — 3-stage multi-model check
 4. Write approved brief to project backlog as a new task:
    `Replicate: <url-or-image-slug> per brief brain/replicate/<slug>/brief.md`
@@ -93,7 +93,7 @@ Non-blocking — if the a11y call fails or times out, brief still ships without 
 ## Critical rules
 
 - Screenshot + DOM beats screenshot alone — always grab both for URLs
-- Seb-in-loop mandatory before build — spec is a draft, not a contract
+- Human-in-loop mandatory before build — spec is a draft, not a contract
 - Cap single capture at 2 viewports — no full-device-matrix bloat
 - Never build production code in Phase 2 — spec only. Building is executor's job.
 - Attribution: replica briefs must name the source URL in `brief.md` header.
@@ -106,9 +106,9 @@ autoagent replicate https://example.com
 autoagent replicate ~/Downloads/landing-screenshot.png
 autoagent replicate ~/Downloads/brand-brief.pdf
 autoagent replicate ~/Downloads/design-spec.docx
-autoagent replicate https://example.com --project cultivOS  # merge with project design system + brand assets + a11y
+autoagent replicate https://example.com --project myapp  # merge with project design system + brand assets + a11y
 autoagent replicate https://example.com --no-wait           # skip human annotation, straight to council
-autoagent replicate --resume <slug> --project cultivOS      # after annotating brief.md
+autoagent replicate --resume <slug> --project myapp      # after annotating brief.md
 ```
 
 ## Output location

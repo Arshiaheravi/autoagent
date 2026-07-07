@@ -24,7 +24,7 @@ app.include_router(users.router)
 
 ## 2. Single models.py — all ORM in one file
 
-**Bad:** Scattering models across `models/farm.py`, `models/soil.py`, `models/health.py` etc.
+**Bad:** Scattering models across `models/order.py`, `models/user.py`, `models/item.py` etc.
 **Good:** One `models.py` with all ORM classes. Under 200 lines? One file. Over 200? Split by domain but keep it to 3-4 files max.
 
 **Why:** A developer should be able to see ALL database tables by opening ONE file. Scattered models mean nobody knows the full schema.
@@ -120,8 +120,8 @@ def check_tier_limit(user, feature, value):
 
 ## 8. API response format — always a dict, never bare arrays
 
-**Bad:** `return [farm1, farm2, farm3]`
-**Good:** `return {"data": [farm1, farm2, farm3], "meta": {"total": 3}}`
+**Bad:** `return [item1, item2, item3]`
+**Good:** `return {"data": [item1, item2, item3], "meta": {"total": 3}}`
 
 Bare arrays can't be extended. Dicts can always add metadata.
 

@@ -1,13 +1,12 @@
 # Skill: UI Stack (Default Frontend Toolkit)
 
-**When to use**: Any new UI work, landing page, marketing site, app frontend, or web artifact where animation, layout, or visual polish matters. These are the agency defaults — pick them unless the task explicitly forbids one.
+**When to use**: Any new UI work, landing page, marketing site, app frontend, or web artifact where animation, layout, or visual polish matters. These are the default tools — pick them unless the task explicitly forbids one.
 
-> **This is the design ENGINE — the agency leads design.** This stack
-> (ui-ux-pro-max + frontend-design + Framer Motion + 21st.dev + council + Seb's
-> taste) out-designs Claude Design on produced-product quality (it built the
-> RedHunter UX that wowed pros). `claude-design.md` is a SUPPORTING tool used
-> alongside it for design-system enforcement, deck exports, and fast mockups —
-> not a gate the build passes through.
+> **This is the design ENGINE.** This stack (ui-ux-pro-max + frontend-design +
+> Framer Motion + 21st.dev) leads the build on produced-product quality.
+> `claude-design.md` is a SUPPORTING tool used alongside it for design-system
+> enforcement, deck exports, and fast mockups — not a gate the build passes
+> through.
 
 ## Stack
 
@@ -46,7 +45,7 @@ claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill
 
 ## Cross-references
 
-- `claude-design.md` — agency design↔code standard (load first for UI); Claude Design import + manifest workflow
+- `claude-design.md` — design↔code standard (load first for UI); Claude Design import + manifest workflow
 - `web-artifacts.md` — single-file HTML artifacts (React + Tailwind + shadcn base)
 - `design.md` — project-specific visual rules (dark theme, card aesthetic, color system)
 - `canvas-design.md` — static visual art and posters (not app UI)

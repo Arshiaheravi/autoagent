@@ -16,7 +16,7 @@ Before every commit ask:
 - Did I change project source/tests/assets? → commit to the project repo with the `agent:` prefix.
 - Stage only the paths you intended (`git add <paths>`), never `git add .` blindly.
 
-## COMMIT MESSAGE FORMAT — EXPANDED (arxiv 2604.07502)
+## COMMIT MESSAGE FORMAT — EXPANDED
 The 50-character convention was written for humans; agents read commit messages as cheap, persistent context. Expand beyond a one-line summary so the NEXT session can reconstruct intent without re-reading the diff.
 
 **Required structure** for any non-trivial commit:
@@ -30,17 +30,17 @@ Tests: <count before → after>, <key test names if distinctive>
 
 Example (good):
 ```
-agent: add cooperative risk aggregate — ecosystem demo
+agent: add order-total aggregate endpoint — dashboard summary
 
-Composed the per-item assessment across members
-(considered recomputing per-group but rejected — duplicates item logic).
-Assumes overall_level = max across items (high > medium > low).
-Tests: 3128 → 3137, incl. mixed-severity aggregation and empty-group 404.
+Composed the per-line-item totals across an order
+(considered recomputing per-group but rejected — duplicates line-item logic).
+Assumes order_total = sum across line items, tax applied last.
+Tests: 3128 → 3137, incl. mixed-currency aggregation and empty-order 404.
 ```
 
 Example (bad — forces re-read of diff next session):
 ```
-agent: outbreak risk endpoint
+agent: order total endpoint
 ```
 
 Why it matters: a future ghost-recovery session reading `git log --oneline -3` to cross-check activity_log can identify the task from the subject line alone; a debugging session can identify WHICH alternatives were rejected without re-running the analysis.

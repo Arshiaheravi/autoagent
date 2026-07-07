@@ -8,17 +8,20 @@ Source: Agency accuracy audit (March 28, 2026). Overall grade B (7.9/10). These 
 
 ## 1. TDD — Two-Commit Proof (target: 2/2)
 
-Every feature task produces TWO commits, not one:
+Every feature task produces TWO commits, not one. Both use the project's
+configured commit prefix from PROJECT.md (`<prefix>`, e.g. `agent`) — see
+git.md for the message format; this section only sets the two-commit policy.
 
 **Commit 1 — Tests only:**
 ```
-test: add failing tests for [task name]
+<prefix>(test): add failing tests for [task name]
 ```
-Contains ONLY test files. Tests MUST fail when run. If they pass, the tests are wrong.
+Contains ONLY test files. Tests MUST fail when run — verify with the
+fail-before check in testing.md. If they pass, the tests are wrong.
 
 **Commit 2 — Implementation:**
 ```
-feat: implement [task name] — all tests passing
+<prefix>(feat): implement [task name] — all tests passing
 ```
 Contains ONLY source files. Tests now pass.
 
@@ -55,19 +58,19 @@ Every test MUST assert on response BODY, not just status code:
 
 **Bad:**
 ```python
-def test_get_farms(client):
-    res = client.get("/api/farms")
+def test_list_items(client):
+    res = client.get("/api/items")
     assert res.status_code == 200  # proves nothing about correctness
 ```
 
 **Good:**
 ```python
-def test_get_farms(client, seed_farm):
-    res = client.get("/api/farms")
+def test_list_items(client, seed_item):
+    res = client.get("/api/items")
     assert res.status_code == 200
     data = res.json()
     assert len(data["data"]) == 1
-    assert data["data"][0]["name"] == "Rancho Don Manuel"
+    assert data["data"][0]["name"] == "Widget One"
 ```
 
 ### Frontend tests
@@ -82,8 +85,8 @@ def test_pdf_button(client):
 
 **Good:**
 ```python
-def test_pdf_report_downloads(client, seed_farm):
-    res = client.post(f"/api/farms/{farm_id}/report")
+def test_pdf_report_downloads(client, seed_item):
+    res = client.post(f"/api/items/{item_id}/report")
     assert res.status_code == 200
     assert res.headers["content-type"] == "application/pdf"
     assert res.content[:4] == b"%PDF"

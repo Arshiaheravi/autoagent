@@ -43,7 +43,7 @@ When ANY function uses `from module import func` INSIDE the function body:
 
 ### MANDATORY: verify ORM columns BEFORE writing fixtures
 Before writing ANY model constructor call in a test, grep the project's ORM models file for the actual column names. Do not trust memory — guessed column names have burned past sessions. Common traps:
-- Columns are often named differently than you'd guess (e.g. `state`/`total_hectares` vs `location`/`size_hectares`) — verify against the model.
+- Columns are often named differently than you'd guess (e.g. `status`/`total_amount` vs `state`/`amount`) — verify against the model.
 - `nullable=False` columns must be populated in the fixture.
 Fast check: `grep -n "= Column" <project models file>` scoped to the table, or read the class directly. One grep saves a full debug cycle.
 
@@ -61,8 +61,7 @@ PYTHONPATH="$PWD/src" pytest tests/test_X.py -v
 Expected result: all new tests show FAILED or ERROR. If any new test unexpectedly PASSES before implementation:
 - Either the feature already exists (run `git status` + `grep` to confirm)
 - Or the test has a logic error (assert always-true condition)
-Never assume tests fail — verify it. A test that passes against no implementation is testing nothing.
-(Source: arxiv 2604.05100 — fail-before/pass-after validation is essential for reliable TDD)
+Never assume tests fail — verify it. A test that passes against no implementation is testing nothing. Fail-before / pass-after is what makes the test trustworthy: it proves the test can actually detect the absence of the feature.
 
 ## VERIFICATION CONTRACT — state before coding
 Before writing ANY feature code, state the full verification criteria:
@@ -86,7 +85,7 @@ curl -s "$PROJECT_URL/api/<resource>" | python3 -m json.tool
 Unit tests passing ≠ feature working. Always verify the full flow at least once.
 
 ## TEST RESILIENCE UNDER CODE EVOLUTION
-When MODIFYING existing code (not new features), run existing tests BEFORE writing new ones to verify you haven't broken them. LLM-generated tests drop to 66% pass rate when code changes — because they pattern-match syntax, not behavior. (Source: arxiv 2603.23443)
+When MODIFYING existing code (not new features), run existing tests BEFORE writing new ones to verify you haven't broken them. Agent-generated tests are especially brittle under code change because they tend to pattern-match syntax rather than behavior — a rename can break a test that never exercised the renamed thing.
 - **Prefer behavioral assertions**: Assert what a function RETURNS or what side effect occurs, not how internal code is structured. `assert response.status_code == 200` survives refactors; `assert mock_internal_fn.called_with(...)` breaks on rename.
 - **Stable baseline tests**: When updating a feature, keep existing tests intact and add new ones for new behavior — don't regenerate the entire test file.
 - **Regression awareness**: After modifying code, verify tests fail appropriately when the feature is broken (not just that they pass when it works). If a test passes regardless of the code change, it's testing nothing.
