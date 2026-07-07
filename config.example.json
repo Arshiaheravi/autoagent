@@ -1,7 +1,7 @@
 {
   "_comment": "Copy this to config.json and fill in your values. config.json is gitignored — never commit it.",
 
-  "model":             "claude-opus-4-6",
+  "model":             "claude-opus-4-8",
   "daily_limit_usd":   15.0,
   "healer_weekly_usd":   75.0,
   "healer_attempt_estimate_usd": 1.50,

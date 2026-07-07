@@ -10,7 +10,7 @@ Format: {
         "gpt-4o":            {"input_tokens": 1200, "output_tokens": 400, "calls": 3, "cost_usd": 0.007},
         "gemini-2.5-flash":  {"input_tokens": 800,  "output_tokens": 300, "calls": 2, "cost_usd": 0.0003},
         "deepseek-chat":     {"input_tokens": 600,  "output_tokens": 200, "calls": 1, "cost_usd": 0.0004},
-        "claude-sonnet-4-6": {"input_tokens": 900,  "output_tokens": 350, "calls": 2, "cost_usd": 0.008},
+        "claude-sonnet-5":   {"input_tokens": 900,  "output_tokens": 350, "calls": 2, "cost_usd": 0.008},
     }
 }
 
@@ -28,23 +28,25 @@ logger = logging.getLogger(__name__)
 # `_record_usage(model=...)` writes — any backend call that uses a model
 # name missing from this table will silently log $0 cost.
 #
-# Pricing refreshed 2026-05-28 to cover the top-tier models the operator
-# routes through the council (Opus 4.7 / GPT-5.5 / Gemini 2.5 Pro /
-# DeepSeek Reasoner / Grok-4). Older `claude-opus-4-6` / `claude-sonnet-4-6`
-# entries retained for backwards compat with historical entries already
-# in council_usage.json.
+# Pricing refreshed 2026-07-07 to the current Claude family (Fable 5 /
+# Opus 4.8 / Sonnet 5 / Haiku 4.5) plus the other providers the operator
+# routes through the council. Older `claude-opus-4-6/4-7` / `claude-sonnet-4-6`
+# entries retained for backwards compat with historical council_usage.json rows.
+# NOTE: Opus-tier is $5/$25 (not $15/$75 — that was an Opus-3-era error that
+# inflated estimated spend ~3x and tripped the budget gate early).
 MODEL_PRICING: dict[str, dict[str, float]] = {
     # ── OpenAI ──
     "gpt-4o":             {"input": 2.50,  "output": 10.00},
     "gpt-5.5":            {"input": 5.00,  "output": 15.00},
 
     # ── Anthropic ──
-    "claude-haiku-4-5":   {"input": 0.80,  "output": 4.00},
+    "claude-haiku-4-5":   {"input": 1.00,  "output": 5.00},
+    "claude-sonnet-5":    {"input": 3.00,  "output": 15.00},
     "claude-sonnet-4-6":  {"input": 3.00,  "output": 15.00},
-    "claude-sonnet-4-7":  {"input": 3.00,  "output": 15.00},
-    "claude-opus-4-6":    {"input": 15.00, "output": 75.00},
-    "claude-opus-4-7":    {"input": 15.00, "output": 75.00},
-    "claude-opus-4-8":    {"input": 15.00, "output": 75.00},  # TODO: docs claim $5/$25 — verify
+    "claude-opus-4-8":    {"input": 5.00,  "output": 25.00},
+    "claude-opus-4-7":    {"input": 5.00,  "output": 25.00},
+    "claude-opus-4-6":    {"input": 5.00,  "output": 25.00},
+    "claude-fable-5":     {"input": 10.00, "output": 50.00},
     # API responses sometimes echo a long model id — alias for back-compat.
     "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
 
@@ -80,11 +82,12 @@ MODEL_PROVIDER: dict[str, str] = {
     "gpt-5.5":            "openai",
     # ── Anthropic ──
     "claude-haiku-4-5":   "anthropic",
+    "claude-sonnet-5":    "anthropic",
     "claude-sonnet-4-6":  "anthropic",
-    "claude-sonnet-4-7":  "anthropic",
-    "claude-opus-4-6":    "anthropic",
-    "claude-opus-4-7":    "anthropic",
     "claude-opus-4-8":    "anthropic",
+    "claude-opus-4-7":    "anthropic",
+    "claude-opus-4-6":    "anthropic",
+    "claude-fable-5":     "anthropic",
     "claude-sonnet-4-20250514": "anthropic",
     # ── Google Gemini ──
     "gemini-flash-lite":  "gemini",

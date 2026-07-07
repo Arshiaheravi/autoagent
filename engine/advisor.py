@@ -24,8 +24,8 @@ Usage:
     text = advise(
         system_prompt="You are the chairman...",
         task="Should we deploy this migration?",
-        executor_model="claude-sonnet-4-6",
-        advisor_model="claude-opus-4-7",
+        executor_model="claude-sonnet-5",
+        advisor_model="claude-opus-4-8",
         max_tokens=2048,
     )
 """
@@ -37,8 +37,8 @@ from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_EXECUTOR = "claude-sonnet-4-6"
-DEFAULT_ADVISOR = "claude-opus-4-7"
+DEFAULT_EXECUTOR = "claude-sonnet-5"
+DEFAULT_ADVISOR = "claude-opus-4-8"
 ADVISOR_TOOL_BETA = "advisor-tool-2026-03-01"
 ADVISOR_TOOL_TYPE = "advisor_20260301"
 

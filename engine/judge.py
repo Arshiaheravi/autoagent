@@ -14,7 +14,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 # Rubric model — same tier the CLI path uses, kept in one place for both paths.
-JUDGE_MODEL = "claude-sonnet-4-6"
+JUDGE_MODEL = "claude-sonnet-5"
 
 RUBRIC_PROMPT = """You are a code review judge. Score this session diff 0-10.
 

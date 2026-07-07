@@ -175,7 +175,7 @@ Steps:
    ```json
    {"session": N, "date": "YYYY-MM-DD", "time": "HH:MM", "type": "work|meta|brain",
     "summary": "ONE plain-English sentence — what changed and why it matters to users",
-    "files": ["..."], "cost_usd": 0.0, "model": "claude-sonnet-4-6",
+    "files": ["..."], "cost_usd": 0.0, "model": "claude-sonnet-5",
     "tests": {"before": N, "after": N, "status": "pass|fail|skip"},
     "frontend": {"status": "pass|fail|skip", "checks": N, "failures": 0, "notes": ""}}
    ```

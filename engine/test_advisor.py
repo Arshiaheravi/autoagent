@@ -47,12 +47,12 @@ def test_build_system_prompt_strips_trailing_whitespace_before_appending():
 # ── tool payload shape ───────────────────────────────────────────────
 
 def test_build_tools_declares_advisor_type_and_model():
-    tools = advisor._build_tools("claude-opus-4-7")
+    tools = advisor._build_tools("claude-opus-4-8")
     assert len(tools) == 1
     tool = tools[0]
     assert tool["type"] == advisor.ADVISOR_TOOL_TYPE
     assert tool["name"] == "advisor"
-    assert tool["model"] == "claude-opus-4-7"
+    assert tool["model"] == "claude-opus-4-8"
 
 
 # ── advise() happy + failure paths ───────────────────────────────────

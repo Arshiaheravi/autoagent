@@ -112,7 +112,7 @@ def _call_claude(messages: list) -> dict:
     """Call Claude API and parse JSON response."""
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
     response = client.messages.create(
-        model="claude-sonnet-4-6",
+        model="claude-sonnet-5",
         max_tokens=1024,
         system=SYSTEM_PROMPT,
         messages=messages,

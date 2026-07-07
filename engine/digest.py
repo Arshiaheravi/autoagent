@@ -76,7 +76,7 @@ def _gather_context(since_hours: int = 12) -> str:
 def _call_claude(system: str, user: str) -> str:
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
     response = client.messages.create(
-        model="claude-sonnet-4-6",
+        model="claude-sonnet-5",
         max_tokens=400,
         system=system,
         messages=[{"role": "user", "content": user}],

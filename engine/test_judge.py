@@ -256,7 +256,7 @@ class TestJudgeSDKPath:
         client = self._client('{"score": 8, "reason": "solid feature, tests included"}')
         r = _call_judge_llm_sdk("real diff", "built X", "k", client=client)
         assert r == {"score": 8, "reason": "solid feature, tests included"}
-        assert client.messages.create.call_args.kwargs["model"] == "claude-sonnet-4-6"
+        assert client.messages.create.call_args.kwargs["model"] == "claude-sonnet-5"
 
     def test_sdk_concatenates_multiple_text_blocks(self):
         from judge import _call_judge_llm_sdk

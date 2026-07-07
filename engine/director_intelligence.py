@@ -143,7 +143,7 @@ def respond(user_message: str) -> str:
     try:
         client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
         response = client.messages.create(
-            model="claude-sonnet-4-6",
+            model="claude-sonnet-5",
             max_tokens=512,
             system=full_system,
             messages=_history,
