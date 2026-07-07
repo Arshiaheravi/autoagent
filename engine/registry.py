@@ -87,10 +87,20 @@ class ProjectContext:
             return visible_skill_paths(self)
         except Exception:
             pass
+        # Fail CLOSED: if scoping can't be computed, still hide shared
+        # project-domain skills rather than exposing every client's skills.
+        try:
+            from org_model import hidden_project_domain_skills
+            hidden = hidden_project_domain_skills(self)
+        except Exception:
+            hidden = set()
+        shared_dir = self.agency_home / "skills"
         seen = {}
         for d in self.skills_dirs():
             if d.exists():
                 for p in d.glob("*.md"):
+                    if d == shared_dir and p.stem in hidden:
+                        continue
                     seen[p.name] = p
         return sorted(seen.values(), key=lambda p: p.name)
 
@@ -138,7 +148,7 @@ def _load_agency() -> dict:
     f = _agency_file()
     if f.exists():
         return json.loads(f.read_text(encoding="utf-8"))
-    return {"projects": {}, "defaults": {"model": "claude-opus-4-6", "session_max_turns": 50}}
+    return {"projects": {}, "defaults": {"model": "claude-opus-4-8", "session_max_turns": 50}}
 
 
 def _save_agency(data: dict):

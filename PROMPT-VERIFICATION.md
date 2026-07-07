@@ -54,7 +54,7 @@ VERIFICATION REPORT:
 - Import check: PASS / FAIL
 - Tests: PASS (N passed) / FAIL (N failed)
 - Frontend: PASS / SKIP (reason) / FAIL
-- Audit (Marcus): PASS / FAIL (blocking issue: ...)
+- Audit: PASS / FAIL (blocking issue: ...)
 TDD: YES
   Commit 1 (tests): [hash] — X tests failed
   Commit 2 (impl):  [hash] — X tests passed
@@ -69,8 +69,8 @@ For feature tasks, the TDD two-commit proof (`test:` then `feat:`, see `PROMPT-W
 
 **COMMIT REMINDERS** (re-read at every commit):
 - ❗ NEVER `git add autoagent/` from project root — it is in .gitignore and will fail
-- ❗ Use `py` not `python3` on Windows
-- ❗ Project branch is `main`; autoagent branch is `V2` — they are different
+- ❗ Use the project's configured Python command (`python3` on the Linux/macOS runner)
+- ❗ Commit to the project's default branch from PROJECT.md — never assume a branch name
 - ❗ Clear current_task.md IMMEDIATELY after push (not after logging)
 
 0. **WAL marker — write PENDING log entry BEFORE the project commit** (ghost-commit prevention). Append to `.autoagent/memory/activity_log.md`:

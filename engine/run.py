@@ -328,15 +328,18 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                     stable_parts.append(f"\n\n<<{label}>>\n{path.read_text(encoding='utf-8')}")
                 except Exception:
                     continue
+        injected_skills: set[str] = set()
         for skills_dir in ctx.skills_dirs():
             for name in ("INDEX.md", "agent-patterns.md"):
+                if name in injected_skills:
+                    continue
                 sp = skills_dir / name
                 if sp.exists():
                     try:
                         stable_parts.append(f"\n\n<<SKILL:{name}>>\n{sp.read_text(encoding='utf-8')}")
                     except Exception:
                         continue
-                    break
+                    injected_skills.add(name)
         system_prompt = "".join(stable_parts).strip()
         if system_prompt:
             claude_args.extend(["--append-system-prompt", system_prompt])

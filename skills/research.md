@@ -26,11 +26,6 @@ Add to `autoagent/brain/sources.md` so it's never re-read:
 - [URL] — [what it covers] — read [date]
 ```
 
-## COMPETITIVE RESEARCH
-Current competitors: Trade Ideas ($89-178/mo), TrendSpider ($89-349/mo), SwingTradeBot ($24.99/mo)
-Our moat: Canadian-first, TFSA framing, per-signal R:R, win rate transparency, gamification
-No competitor publishes win rates — this is our #1 differentiator to build toward
-
 ## RESEARCH SESSION END
 Always end with at least 3 concrete findings saved to knowledge.md.
 An empty knowledge.md after a research session = session failed.

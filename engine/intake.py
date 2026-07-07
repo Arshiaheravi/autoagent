@@ -47,8 +47,8 @@ def setup_project(
 
     # Write project.json
     project_json = {
-        "model": "claude-opus-4-6",
-        "daily_limit_usd": 999.0,
+        "model": "claude-opus-4-8",
+        "daily_limit_usd": 50.0,
         "session_max_turns": 50,
     }
     if tech_stack:

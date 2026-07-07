@@ -605,3 +605,36 @@ def test_session_timeout_logs_knowledge(tmp_path):
     assert timer.timed_out is True
     assert len(log_lines) == 1
     assert log_lines[0] == "timeout fired"
+
+
+# ── _sync_templates respects project-domain skill scoping ────
+
+def _seed_scoped_skills():
+    """Write a universal + a project-domain skill and a manifest scoping the latter."""
+    import json
+    home = registry.AGENCY_HOME
+    (home / "skills").mkdir(parents=True, exist_ok=True)
+    (home / "skills" / "coding.md").write_text("# universal")
+    (home / "skills" / "crop-analysis.md").write_text("# project-domain")
+    (home / "templates").mkdir(parents=True, exist_ok=True)
+    (home / "templates" / "departments.json").write_text(
+        json.dumps({"skill_scopes": {"project_domain": ["crop-analysis"]}})
+    )
+
+
+def test_sync_templates_hides_project_domain_skill(tmp_path):
+    """A project that hasn't enabled project-domain skills must NOT get crop-analysis synced."""
+    _seed_scoped_skills()
+    ctx = _make_ctx(tmp_path, config={})
+    sh._sync_templates(ctx)
+    proj_skills = ctx.project_home / "skills"
+    assert (proj_skills / "coding.md").exists()          # universal copied
+    assert not (proj_skills / "crop-analysis.md").exists()  # project-domain withheld
+
+
+def test_sync_templates_copies_project_domain_when_enabled(tmp_path):
+    """When the project opts in, the project-domain skill IS synced."""
+    _seed_scoped_skills()
+    ctx = _make_ctx(tmp_path, config={"include_project_domain_skills": True})
+    sh._sync_templates(ctx)
+    assert (ctx.project_home / "skills" / "crop-analysis.md").exists()

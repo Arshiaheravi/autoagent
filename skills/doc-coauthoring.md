@@ -40,9 +40,9 @@ Before finalizing, simulate a fresh reader:
 - Build section-by-section, not all at once
 - Final quality check: read the whole thing as if you've never seen it
 
-## StockCards usage
+## Project usage
 
-- Investor one-pager
-- Signal methodology documentation
-- API documentation for Pro users
+- Investor / stakeholder one-pager
+- Methodology documentation
+- API documentation
 - Feature spec before building

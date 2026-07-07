@@ -89,7 +89,7 @@
       "agents": [
         {"name": "researcher", "scope": "universal", "template": true}
       ],
-      "skills": ["research", "autoresearch", "mcp-builder", "skill-creator", "replicate", "project_context"],
+      "skills": ["research", "autoresearch", "mcp-builder", "skill-creator", "replicate"],
       "loops": ["brain", "deep", "knowledge", "replicate", "skill-generation"]
     },
     {

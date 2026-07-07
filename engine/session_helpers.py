@@ -311,12 +311,22 @@ def _sync_templates(ctx: ProjectContext):
             if not dst.exists():
                 _sh.copy2(f, dst)
 
-    # Merge skills: shared → project_home/skills/ (don't overwrite domain skills)
+    # Merge skills: shared → project_home/skills/ — but SKIP project-domain skills
+    # this project hasn't enabled. Copying them in would make them permanently
+    # visible (project-local always overrides scoping), leaking one client's
+    # domain skills into another's project.
     shared_skills = ctx.agency_home / "skills"
     project_skills = ctx.project_home / "skills"
     project_skills.mkdir(exist_ok=True)
     if shared_skills.exists():
+        try:
+            from org_model import hidden_project_domain_skills
+            hidden = hidden_project_domain_skills(ctx)
+        except Exception:
+            hidden = set()
         for f in shared_skills.glob("*.md"):
+            if f.stem in hidden:
+                continue
             dst = project_skills / f.name
             if not dst.exists():
                 _sh.copy2(f, dst)

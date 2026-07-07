@@ -40,7 +40,7 @@ ws.title = "Signals"
 headers = ["Ticker", "Signal", "Score", "Pattern", "Date"]
 for col, h in enumerate(headers, 1):
     cell = ws.cell(row=1, column=col, value=h)
-    cell.font = Font(bold=True)
+    cell.font = Font(bold=True, color="FFFFFF")
     cell.fill = PatternFill("solid", start_color="1F2937")
 
 # Data rows

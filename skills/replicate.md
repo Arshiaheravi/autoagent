@@ -2,7 +2,7 @@
 
 **When to use**: Seb drops a website URL, social post, or design screenshot and says
 "clone this / replicate this / build this." Terminal-native port of Anthropic's
-Claude Design (Opus 4.7 Labs product) — capture reference, extract spec, Seb
+Claude Design (Opus Labs product) — capture reference, extract spec, human
 annotates, executor builds.
 
 **When NOT to use**: original design from text prompt (use `canvas-design.md` or
@@ -35,7 +35,7 @@ Artifacts written to `brain/replicate/<slug>/`:
 
 ### Phase 2 — Spec
 
-`engine/replicator.py::extract_spec(capture)` calls Claude Opus 4.7 with the
+`engine/replicator.py::extract_spec(capture)` calls Claude Opus with the
 screenshot(s). Returns structured brief JSON:
 
 ```json

@@ -25,8 +25,8 @@ Create a new skill so future sessions don't re-derive the same knowledge.
 
 [...]
 
-## StockCards usage
-[How this applies specifically to this project]
+## Project usage
+[How this applies to the CURRENT project — read PROJECT.md, never a past project]
 ```
 
 ## Quality checklist before saving
@@ -35,7 +35,7 @@ Create a new skill so future sessions don't re-derive the same knowledge.
 - [ ] Contains at least one working code example or command
 - [ ] Includes at least one "CRITICAL" or "NEVER" rule (the non-obvious gotcha)
 - [ ] Under 100 lines — if longer, split into sections or trim examples
-- [ ] Has a "StockCards usage" section grounding it in the actual project
+- [ ] Has a "Project usage" section grounding it in the current project (from PROJECT.md)
 
 ## After creating
 

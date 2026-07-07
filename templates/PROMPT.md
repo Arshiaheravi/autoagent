@@ -24,7 +24,7 @@ Read `.autoagent/PROJECT.md` for project rules, git paths, and test commands. Th
      - `git status --short` shows staged files matching the task → previous session crashed mid-commit. **Do NOT re-implement.** Skip to Step 8 (tests + commit).
      - Untracked / modified files matching the task → read them first, check off done steps, continue from first genuinely incomplete step.
      - Otherwise continue from first unchecked step.
-3. **Pick from backlog**: Read `.autoagent/memory/backlog.md`. Pick highest-value unchecked task you can complete autonomously. **Skip tasks marked `[Seb action]` or `blocked on external input`**.
+3. **Pick from backlog**: Read `.autoagent/memory/backlog.md`. Pick highest-value unchecked task you can complete autonomously. **Skip tasks marked `[needs-human]` or `blocked on external input`**.
    **Dedup check**: Before starting, `git log --oneline -20` + skim `.autoagent/memory/done.md` for similar completed work. Skip duplicates.
 4. **If backlog empty**: read the codebase, find highest-value gap, add 10 tasks, pick top one. Each new backlog item needs: a trigger (When X / If X), at least one concrete test name (`test_X_does_Y`), and quantified scope (≤4 files, est. test count).
 5. **Pick the right skill file**: read `.autoagent/skills/INDEX.md`, find the matching row, read ONLY that skill file. Examples: backend route → `coding.md`, xlsx → `xlsx.md`, PDF → `pdf.md`, UI → `design.md` + `playwright.md`, commit → `git.md`, tests → `testing.md`, pre-commit check → `audit.md`. No match → proceed without one; create a skill file if a reusable pattern emerges.

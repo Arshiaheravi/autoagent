@@ -175,6 +175,19 @@ def visible_skill_paths(ctx: Any) -> list[Path]:
     return sorted(seen.values(), key=lambda p: p.name)
 
 
+def hidden_project_domain_skills(ctx: Any) -> set[str]:
+    """Skill stems this project must NOT see (project-domain, not enabled here).
+
+    Single source of truth for which shared skills stay hidden from a project, so
+    template sync and the registry fallback scope identically and one client's
+    domain skills never leak into another's project-local skills dir.
+    """
+    if _project_domain_enabled(ctx):
+        return set()
+    agency_home = getattr(ctx, "agency_home", None)
+    return project_domain_skill_names(agency_home) - _project_domain_allowlist(ctx)
+
+
 def build_org_report(agency_home: Path | str | None = None) -> dict[str, Any]:
     """Build a read-only organization report for CLI and tests."""
     home = _home(agency_home)

@@ -26,7 +26,7 @@ Read this first to find the right skill file before starting any task.
 | Slow route / performance issue | `performance.md` | N+1 queries, async blocking, caching, parallel fetches |
 | Writing tests or fixing test failures | `testing.md` (+ `quality-standards.md` for two-commit proof) | Test-first spec, patching rules, what "tests pass" means |
 | Git commits and pushes | `git.md` | Two-repo protocol, commit message format, pre-commit checks |
-| Frontend HTML/CSS/JS changes | `coding.md` | Frontend patterns section |
+| New UI / landing / app frontend | `ui-stack.md` | Modern stack (framework + design engine) — agency leads the build |
 | New UI / landing / app frontend — design ENGINE (agency leads) | `ui-stack.md` | Framer Motion + UI/UX Pro Max skill + frontend-design + 21st.dev. Out-designs Claude Design on produced products |
 | Design-system manifest, drift enforcement, deck exports, fast mockups | `claude-design.md` | SUPPORTING tool only. Extractor (drift signal) + Claude Design for enforcement/PDF-PPT/mockups. Agency leads the build; per-brand systems |
 | Playwright UI checks | `playwright.md` | How to run checks, pass/fail criteria, recon-then-action pattern |
@@ -49,7 +49,7 @@ Read this first to find the right skill file before starting any task.
 | Animated GIFs for Slack | `slack-gif.md` | PIL + imageio, emoji/message sizes, animation techniques |
 | Creating new skill files | `skill-creator.md` | Skill file format, quality checklist, when to create vs reuse |
 | Visual art / posters / design images | `canvas-design.md` | 2-phase: philosophy (.md) then canvas (.png/.pdf), 90% visual 10% text |
-| Replicate/clone website, post, or screenshot reference | `replicate.md` | capture (Playwright/image) → spec (Claude Opus 4.7 vision) → Seb annotate → council → executor. CLI: `autoagent replicate <url|image>` |
+| Replicate/clone website, post, or screenshot reference | `replicate.md` | capture (Playwright/image) → spec (Claude Opus vision) → human annotate → council → executor. CLI: `autoagent replicate <url|image>` |
 | NDVI, thermal, health scoring, crop disease | `crop-analysis.md` | NDVI interpretation, health score formula, seasonal calibration, disease lookup |
 | Treatment recommendations, organic practices, soil health | `agronomist.md` | Treatment protocol format, organic-first, water budget, natural fertilizers |
 | Drone flight planning, fleet management, AFAC compliance | `drone-ops.md` | Mission planner, weather go/no-go, battery rotation, fleet specs |

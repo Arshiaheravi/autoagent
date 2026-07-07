@@ -23,12 +23,9 @@ Over-engineering is the #1 agent failure mode. 3 lines that work > 30 that are "
 - Python command: `python3` (macOS) — not `py`, not `python`
 - Dependency direction: `api/ → services/ → utils/` — never import backwards
 
-## FRONTEND PATTERNS (cultivOS)
-- Frontend is single-page files in `frontend/` — separate `.html`, `.js` per page
-- Spanish-first UX: all farmer-facing text in Spanish; codebase and comments in English
-- No emojis in code or UI (except flag emojis for locale)
-- API base: `http://localhost:8000`
-- No build step, no frameworks — vanilla HTML/CSS/JS only
+## FRONTEND
+- For any UI / landing / app frontend, use the `ui-stack.md` skill — modern stack and design engine, agency-led. Do not hard-code a stack or language here.
+- Follow the current project's existing frontend conventions (read PROJECT.md and the repo before adding files).
 
 ## DICT KEY CONTRACT — CHECK ALL 3 LAYERS
 When a function returns a dict with new keys:

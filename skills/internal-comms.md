@@ -56,8 +56,8 @@ team newsletters, leadership updates, FAQ responses, project updates.
 - Owners on every action item (not "the team")
 - Problems section: never omit, never sugarcoat
 
-## StockCards usage
+## Project usage
 
-- Weekly agent activity summary to Seb
-- Incident report when a deployment breaks signals
-- Changelog for Pro users when major features ship
+- Weekly agent activity summary to the project owner
+- Incident report when a deployment breaks
+- Changelog for users when major features ship

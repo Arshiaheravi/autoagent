@@ -4,7 +4,9 @@
 
 def _is_operator_only(task_name: str) -> bool:
     lowered = task_name.lower()
-    return "seb action" in lowered or "blocked" in lowered
+    # "seb action" kept for backward compat with existing backlogs.
+    markers = ("needs-human", "needs human", "human action", "seb action", "blocked")
+    return any(m in lowered for m in markers)
 
 
 def _current_task_summary(ctx) -> tuple[str | None, str | None]:

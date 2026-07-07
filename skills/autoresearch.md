@@ -34,7 +34,7 @@ Take any existing skill, define what "good output" looks like as binary yes/no c
 3. **Eval criteria** — What 3-6 binary yes/no checks define a good output? (these are your "test questions" — see [references/eval-guide.md](references/eval-guide.md) for how to write good evals)
 4. **Runs per experiment** — How many times should we run the skill per mutation? Default: 5. (more runs = more reliable scores, but slower and more expensive. 5 is the sweet spot for most skills.)
 5. **Run interval** — How often should experiments cycle? Default: every 2 minutes. (shorter = faster iteration, but costs more)
-6. **Budget cap** — Optional. Max number of experiment cycles before stopping. Default: no cap (runs until you stop it).
+6. **Budget cap** — Max number of experiment cycles before stopping. Default: 20 cycles. Also stops on a wall-clock or spend ceiling. An uncapped loop on paid compute is banned (hard-loop-cap rule).
 
 ---
 
@@ -192,9 +192,9 @@ This is the core autoresearch loop. Once started, run autonomously until stopped
 
 8. **Repeat.** Go back to step 1 of the loop.
 
-**NEVER STOP.** Once the loop starts, do not pause to ask the user if you should continue. They may be away from the computer. Run autonomously until:
+**Run autonomously — don't pause to ask if you should continue.** The user may be away. Run until any stop condition, then stop cleanly (do not run forever):
 - The user manually stops you
-- You hit the budget cap (if one was set)
+- You hit the budget cap (default 20 cycles) or the wall-clock/spend ceiling
 - You hit 95%+ pass rate for 3 consecutive experiments (diminishing returns)
 
 **If you run out of ideas:** Re-read the failing outputs. Try combining two previous near-miss mutations. Try a completely different approach to the same problem. Try removing things instead of adding them. Simplification that maintains the score is a win.

@@ -26,7 +26,7 @@ def init(agency_home: Path):
     if not agency_file.exists():
         agency_file.write_text(json.dumps({
             "projects": {},
-            "defaults": {"model": "claude-opus-4-6", "session_max_turns": 50}
+            "defaults": {"model": "claude-opus-4-8", "session_max_turns": 50}
         }, indent=2), encoding="utf-8")
 
     # Copy managed engine files

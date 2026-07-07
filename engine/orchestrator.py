@@ -173,7 +173,7 @@ REASON: <one sentence why this agent>
 - If ready tasks are listed above, pick from those first (their dependencies are satisfied)
 - If the task has an [agent: X] hint, prefer that agent
 - If no agent matches, output AGENT: none
-- Never pick a task marked "blocked" or "Seb action"
+- Never pick a task marked "blocked" or "needs-human"
 - Do not start working on the task — just pick and assign
 """
 

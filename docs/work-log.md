@@ -55,3 +55,7 @@ only. The top-level `run.py` (legacy `py launcher.py`, used by cultivOS sprints)
 never wrote hooks and still runs gate-less — giving it real gates needs the hook
 commands rewritten for an absolute engine path + project `PYTHONPATH`; deferred.
 
+
+## 2026-07-07 — Agentric launch readiness review
+Ran a 12-agent review of skills/, templates/agents/, PROMPT-*.md, meta/, docs/, and engine/ architecture against the Agentric multi-tenant launch lens. Verdict: **NOT-READY**, fixable in a focused 1–2 week strip-and-scope sprint. Full prioritized plan (8 P0 blockers incl. a security emergency, 10 P1, 7 P2, 14 quick wins) in `docs/AGENTRIC_LAUNCH_REVIEW.md`. Review only — no source changed.
+Reasoning: the engine's tenancy guardrail, prompt hardening, and failure-catalog IP are sound; the blockers are almost all strip-and-scope of past-client (CultivOS/StockCards) content baked into "universal" assets, plus stale model ids and 4 runtime bypasses of the skill gate.
