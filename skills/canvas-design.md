@@ -49,7 +49,7 @@ c.save()
 - **90% visual, 10% text** — ideas through form/color/space, not paragraphs
 - **No overlapping elements** — every element has breathing room and clear separation
 - **Nothing falls off the canvas** — proper margins throughout
-- **Fonts from `./canvas-fonts/`** — use design-forward typography, not system fonts
+- **Design-forward typography** — pick expressive, characterful fonts over default system fonts (use a project fonts dir if one exists, else a well-chosen installed face)
 - **Subtle conceptual reference** — embed the topic's "soul" invisibly into the composition
   (only those who know will catch it — like a jazz musician quoting another song)
 - **Refine, don't add** — second pass = make existing elements more cohesive, not more elements

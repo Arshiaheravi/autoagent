@@ -5,28 +5,29 @@ calculators, tools that run entirely in the browser with no backend.
 
 ## Stack
 
-React 18 + TypeScript + Vite + Tailwind CSS + shadcn/ui, bundled into a single HTML file.
+A single self-contained HTML file. Use vanilla JS/CSS, or React via inlined UMD
+builds — whatever the artifact needs — with every dependency embedded in the file.
 
 ## Workflow
 
-```bash
-# 1. Initialize project
-bash scripts/init-artifact.sh my-artifact
+Write ONE `.html` file directly and iterate on it. There is no scaffold/bundle
+step and no build toolchain — the deliverable is the file itself.
 
-# 2. Develop
-cd my-artifact && npm run dev
-
-# 3. Bundle into single self-contained HTML
-bash scripts/bundle-artifact.sh my-artifact
-# → outputs bundle.html (all JS/CSS embedded, no external deps)
-```
+1. Write the artifact as a single `.html` with all markup, CSS in a `<style>`
+   block, and JS in a `<script>` block. If you need React, paste the minified
+   UMD `react`/`react-dom` source inline (or a small hand-rolled component
+   layer) — never a CDN `<script src>`.
+2. Open the file in a browser (or the project's Playwright check) to verify it
+   renders and the console is clean.
+3. Ship the file. If the project has a preferred artifacts directory in
+   `.autoagent/PROJECT.md`, write there; otherwise alongside the feature.
 
 ## Design rules (from Anthropic)
 
 - Avoid centered layouts, purple gradients, uniform rounded corners, Inter font — these scream AI-generated
-- Use shadcn/ui components (40+ pre-installed)
+- Give it a distinctive, context-appropriate visual identity — unique type, cohesive palette, micro-interactions
 - Dark theme preferred for trading/data tools
-- Every component must work without a network connection
+- Every element must work without a network connection
 
 ## Example use cases
 

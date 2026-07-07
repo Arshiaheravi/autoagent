@@ -6,7 +6,8 @@
 
 ```bash
 python -m markitdown presentation.pptx   # extract text
-python scripts/thumbnail.py presentation.pptx  # generate slide thumbnails
+# Slide thumbnails (for visual QA) — via LibreOffice headless if available:
+soffice --headless --convert-to pdf presentation.pptx && pdftoppm -png presentation.pdf slide
 ```
 
 ## Create from scratch (PptxgenJS)

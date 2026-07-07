@@ -58,16 +58,24 @@ new Table({
 
 ## Validate after creating
 
+A .docx is a zip — opening it with python-docx raises on a corrupt file:
+
 ```bash
-python scripts/office/validate.py output.docx
+python -c "import docx; docx.Document('output.docx'); print('ok')"
 ```
 
 ## Edit existing document (unpack → edit XML → repack)
 
+A .docx is a zip archive; edit its XML in place with unzip/zip:
+
 ```bash
-python scripts/office/unpack.py document.docx unpacked/
+# Unpack
+mkdir unpacked && unzip -o document.docx -d unpacked
+
 # edit XML in unpacked/word/document.xml
-python scripts/office/pack.py unpacked/ output.docx --original document.docx
+
+# Repack (zip from inside the dir so paths are relative)
+cd unpacked && zip -r ../output.docx . && cd ..
 ```
 
 ## Read content
