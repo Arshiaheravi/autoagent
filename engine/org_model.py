@@ -175,6 +175,11 @@ def visible_skill_paths(ctx: Any) -> list[Path]:
     return sorted(seen.values(), key=lambda p: p.name)
 
 
+def project_domain_enabled(ctx: Any) -> bool:
+    """True if this project has opted into project-domain skills."""
+    return _project_domain_enabled(ctx)
+
+
 def hidden_project_domain_skills(ctx: Any) -> set[str]:
     """Skill stems this project must NOT see (project-domain, not enabled here).
 

@@ -374,3 +374,32 @@ def test_runner_py_under_300_lines():
     runner_file = Path(__file__).parent / "runner.py"
     line_count = len(runner_file.read_text().splitlines())
     assert line_count <= 300, f"runner.py is {line_count} lines (limit: 300)"
+
+
+_INDEX_SAMPLE = (
+    "# Index\ngeneric coding row\n\n"
+    "<!-- PROJECT-DOMAIN-START -->\n## Project-domain\ncrop-analysis row\n"
+    "<!-- PROJECT-DOMAIN-END -->\n"
+)
+
+
+class _FakeCtx:
+    def __init__(self, config):
+        self.config = config
+        self.agency_home = "."
+
+
+def test_scope_index_strips_project_domain_when_disabled():
+    """A project without project_domain enabled gets no project-domain rows injected."""
+    out = run_module._scope_index_text(_INDEX_SAMPLE, _FakeCtx({}))
+    assert "generic coding row" in out
+    assert "crop-analysis" not in out
+    assert "PROJECT-DOMAIN" not in out
+
+
+def test_scope_index_keeps_project_domain_when_enabled():
+    """A project that opts in keeps the project-domain rows."""
+    out = run_module._scope_index_text(
+        _INDEX_SAMPLE, _FakeCtx({"include_project_domain_skills": True})
+    )
+    assert "crop-analysis" in out

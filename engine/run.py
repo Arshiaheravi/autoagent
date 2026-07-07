@@ -35,6 +35,26 @@ def _find_claude() -> str:
 CLAUDE = _find_claude()
 
 
+def _scope_index_text(text: str, ctx) -> str:
+    """Strip the fenced project-domain block from INDEX.md unless this project
+    enables project-domain skills, so a generic tenant's system prompt never
+    carries another client's routing rows."""
+    import re
+    try:
+        from org_model import project_domain_enabled
+        if project_domain_enabled(ctx):
+            return text
+    except Exception:
+        pass  # fail closed: strip the project-domain block
+    stripped = re.sub(
+        r"\n?<!-- PROJECT-DOMAIN-START.*?PROJECT-DOMAIN-END -->\n?",
+        "\n",
+        text,
+        flags=re.DOTALL,
+    )
+    return stripped.rstrip() + "\n"
+
+
 # ── Budget ─────────────────────────────────────────────────────
 def budget_ok(ctx: ProjectContext) -> bool:
     today = str(date.today())
@@ -336,9 +356,12 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                 sp = skills_dir / name
                 if sp.exists():
                     try:
-                        stable_parts.append(f"\n\n<<SKILL:{name}>>\n{sp.read_text(encoding='utf-8')}")
+                        text = sp.read_text(encoding="utf-8")
                     except Exception:
                         continue
+                    if name == "INDEX.md":
+                        text = _scope_index_text(text, ctx)
+                    stable_parts.append(f"\n\n<<SKILL:{name}>>\n{text}")
                     injected_skills.add(name)
         system_prompt = "".join(stable_parts).strip()
         if system_prompt:
