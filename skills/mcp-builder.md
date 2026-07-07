@@ -6,7 +6,7 @@ e.g. give Claude access to a custom API, database, or service.
 ## What is MCP
 
 MCP servers expose tools that Claude can call. You build the server, Claude calls it.
-StockCards use case: expose yfinance, Alpaca, or internal signal DB as MCP tools.
+Example use case: expose an external API or an internal database as MCP tools.
 
 ## 4-phase workflow
 
@@ -25,7 +25,7 @@ npm install @modelcontextprotocol/sdk
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
-const server = new Server({ name: "stockcards-mcp", version: "1.0.0" },
+const server = new Server({ name: "example-mcp", version: "1.0.0" },
   { capabilities: { tools: {} } }
 );
 
@@ -74,7 +74,7 @@ Questions must be: independent, read-only, have verifiable answers.
 ```json
 {
   "mcpServers": {
-    "stockcards": {
+    "example": {
       "command": "node",
       "args": ["/path/to/mcp-server/dist/index.js"]
     }

@@ -19,7 +19,7 @@ Do NOT jump to solutions. Read every line of the traceback.
 
 ### Step 2 — Reproduce it
 ```bash
-py -m pytest tests/test_routes.py::test_get_dashboard -xvs
+pytest tests/test_routes.py::test_get_route -xvs   # use the project's test command
 ```
 If you can't reproduce it, you can't fix it. Add a failing test FIRST that proves the bug exists.
 
@@ -27,9 +27,9 @@ If you can't reproduce it, you can't fix it. Add a failing test FIRST that prove
 Binary search the call chain:
 ```python
 # Add temporary print at each layer to find where None enters
-print(f"DEBUG screener result: {result}")   # is it None here?
-print(f"DEBUG signal object: {signal}")      # or here?
-print(f"DEBUG signal.score: {signal.score}") # or here?
+print(f"DEBUG fetch result: {result}")   # is it None here?
+print(f"DEBUG item object: {item}")       # or here?
+print(f"DEBUG item.value: {item.value}")  # or here?
 ```
 Find the EXACT line where the value becomes wrong. Remove debug prints after.
 
@@ -41,28 +41,29 @@ if signal is not None:  # hiding the problem
 ```
 Good fix (root cause):
 ```python
-# Find WHY signal is None and fix THAT
-# e.g. screener returned empty list → need a fallback
+# Find WHY the value is None and fix THAT
+# e.g. the upstream call returned an empty list → need a fallback
 ```
 
 ### Step 5 — Verify and prevent recurrence
 ```bash
-py -m pytest tests/ -q --ignore=tests/test_e2e.py
+# use the project's test command from PROJECT.md
+pytest tests/ -q --ignore=tests/test_e2e.py
 ```
 - Test count must not drop
 - Add a test specifically for this bug so it never silently returns
 - If it was a data-type mismatch, add a type check at the boundary
 
-## Common bug patterns in StockCards
+## Common bug patterns
 
 | Symptom | Common cause | Where to look |
 |---------|-------------|---------------|
-| `KeyError` in response | Missing field in Pydantic model | `models/signals.py` |
-| `AttributeError: NoneType` | yfinance returned empty data | `services/screener.py` |
-| Test passes locally, fails in CI | env var not set | `config.py` defaults |
-| Frontend shows wrong data | snake_case vs camelCase mismatch | `app.js` key names |
-| Score unexpectedly 0 | New scoring param not wired through | `signals.py` → `dashboard.py` |
-| Import error on startup | Circular import or missing `include_router` | `app.py` |
+| `KeyError` in response | Missing field in the response model | the model that shapes that response |
+| `AttributeError: NoneType` | An upstream/API call returned empty data | the service that makes that call |
+| Test passes locally, fails in CI | env var not set | config defaults |
+| Frontend shows wrong data | snake_case vs camelCase mismatch | the client's key names |
+| Value unexpectedly 0 | New param not wired through the layers | trace the param from route → service |
+| Import error on startup | Circular import or missing route registration | the app/router entry point |
 
 ## When stuck after 15 minutes
 

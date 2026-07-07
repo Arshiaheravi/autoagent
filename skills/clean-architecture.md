@@ -1,25 +1,23 @@
-# Clean Architecture — Standards from PolyEdge
+# Clean Architecture — Backend Standards
 
-When to read: every session that touches backend code. These are non-negotiable patterns learned from Arshia's PolyEdge codebase.
-
-Source: Code review of PolyEdge (March 2026). These patterns are cleaner than what cultivOS/StockCards/KitchenIntelligence currently do.
+When to read: every session that touches backend code. Non-negotiable patterns, distilled from production FastAPI code review.
 
 ## 1. App entry point — no import walls
 
-**Bad (cultivOS):**
+**Bad (import wall):**
 ```python
-from cultivos.api.alerts import router as alerts_router
-from cultivos.api.carbon import router as carbon_router
-from cultivos.api.auth import router as auth_router
+from myapp.api.alerts import router as alerts_router
+from myapp.api.billing import router as billing_router
+from myapp.api.auth import router as auth_router
 # ... 26 more lines of this
 ```
 
-**Good (PolyEdge):**
+**Good (one import line):**
 ```python
-from app.routes import admin, alerts, auth, bettors, follows, markets, payments
+from app.routes import admin, alerts, auth, billing, users
 
 app.include_router(auth.router)
-app.include_router(bettors.router)
+app.include_router(users.router)
 ```
 
 **Rule:** Import the module, not the router. Use `module.router` when registering. If you have more than 10 router imports, create a `routes/__init__.py` that exports them or use a loop.
@@ -148,7 +146,7 @@ One fixture per concept. Don't build a 50-line fixture factory. Keep it readable
 
 ## Apply to existing projects
 
-When working on cultivOS, StockCards, or KitchenIntelligence:
+When applying these to an existing project:
 1. Don't refactor everything at once — fix patterns as you touch files
 2. New code MUST follow these patterns
 3. If you're adding a new route file, import it the clean way

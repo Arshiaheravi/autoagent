@@ -35,7 +35,7 @@ signal_map = {s.ticker: s for s in signals}
 
 ### 2. Blocking I/O on async routes
 ```python
-# WRONG — blocks the entire event loop while yfinance fetches
+# WRONG — blocks the entire event loop while the external API fetches
 @router.get("/dashboard")
 async def get_dashboard():
     data = yf.download("AAPL")  # sync call inside async route
@@ -64,7 +64,7 @@ hist = ticker.history(period="6mo")  # RSI needs ~14 bars minimum
 ### 4. Re-fetching data already in cache
 ```python
 # Always check cache first for expensive API calls
-from src.stockcards.services.cache import cache
+from myapp.services.cache import cache  # use the project's cache module
 
 cached = await cache.get(f"signal:{ticker}")
 if cached:
@@ -106,17 +106,17 @@ async def get_dashboard():
 
 Run it, read the output — the slowest step is where to optimize.
 
-## StockCards-specific performance rules
+## General performance rules
 
-- **Screener**: Never call yfinance for >75 tickers in a single request — batch in groups of 25
-- **Dashboard endpoint**: Must respond in <3s — cache aggressive (5 min TTL for signal data)
-- **Analysis functions** (`services/analysis.py`): Pure functions, no I/O — inherently fast
-- **Redis cache**: Always try cache first before yfinance — saves 2-3s per ticker batch
+- **External APIs**: Never fan out unbounded calls in one request — batch and cap the batch size.
+- **User-facing endpoints**: Set a latency budget (e.g. <3s) and cache aggressively behind it (short TTL for volatile data).
+- **Analysis/processing functions**: Pure, no I/O — inherently fast; keep I/O at the edges.
+- **Cache-first**: Always try the cache before an expensive external call.
 
 ## Quick wins when a route is slow
 
-1. Add caching with 5-min TTL
+1. Add caching with a short TTL
 2. Check for N+1 DB queries
-3. Move sync yfinance calls to `run_in_executor`
-4. Reduce historical data window (6mo instead of 1y)
+3. Move sync/blocking calls to `run_in_executor`
+4. Fetch only the data window the calculation needs
 5. Parallelize with `asyncio.gather`

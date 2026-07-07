@@ -12,10 +12,10 @@ ANTHROPIC_API_KEY = "sk-ant-..."
 ADMIN_PASSWORD = "supersecret"
 
 # CORRECT — always from environment
-from src.stockcards.config import settings
+from myapp.config import settings  # the project's typed settings object
 api_key = settings.anthropic_api_key
 ```
-Check: `grep -r "sk-ant\|ghp_\|password.*=.*['\"]" src/` — should return nothing.
+Check: `grep -rn "sk-ant\|ghp_\|password.*=.*['\"]" <source dir>` — should return nothing.
 
 ### 2. Parameterize all database queries
 ```python
@@ -29,8 +29,8 @@ user = db.query(User).filter(User.email == email).first()
 ### 3. Validate all user input at the boundary
 ```python
 # WRONG — trusting user-supplied data
-ticker = request.query_params.get("ticker")
-data = fetch_yfinance(ticker)  # could be "../../../etc/passwd"
+raw = request.query_params.get("path")
+data = read_resource(raw)  # could be "../../../etc/passwd"
 
 # CORRECT — validate before use
 ticker = request.query_params.get("ticker", "").upper().strip()
@@ -53,17 +53,18 @@ except Exception as e:
 ### 5. Rate limiting on all public endpoints
 ```python
 # Auth endpoints especially — prevent brute force
-# Already in auth_rate_limit — reference existing pattern
-from src.stockcards.routes.auth import limiter
+# Reference the project's existing limiter/rate-limit pattern (grep for it first)
+from myapp.routes.auth import limiter
 ```
 
 ### 6. Admin endpoints always require authentication
 ```python
-# Every admin route must have this dependency
-from src.stockcards.routes.admin import _require_admin
+# Every admin route must depend on the project's admin-auth guard
+# (find it: grep for the existing admin routes and reuse their dependency)
+from myapp.routes.admin import require_admin
 
 @router.post("/admin/something")
-async def admin_action(admin=Depends(_require_admin)):
+async def admin_action(admin=Depends(require_admin)):
     ...
 ```
 
@@ -77,17 +78,17 @@ async def admin_action(admin=Depends(_require_admin)):
 - [ ] **Security Misconfiguration**: Debug mode off in production? No open CORS `*`?
 - [ ] **Outdated Dependencies**: No known CVEs in requirements.txt?
 
-## StockCards-specific checks
+## Repo security checks
 
 ```bash
-# Check for hardcoded secrets
-grep -rn "sk-ant\|ghp_\|password\s*=\s*['\"]" src/ autoagent/
+# Check for hardcoded secrets (scope to the project's source dir)
+grep -rn "sk-ant\|ghp_\|password\s*=\s*['\"]" <source dir>
 
 # Check for SQL injection risk
-grep -rn "f\".*SELECT\|f\".*INSERT\|f\".*UPDATE" src/
+grep -rn "f\".*SELECT\|f\".*INSERT\|f\".*UPDATE" <source dir>
 
-# Check admin routes have auth
-grep -rn "@router\." src/stockcards/routes/admin.py | head -20
+# Check admin routes have auth (point at the project's admin routes file)
+grep -rn "@router\." <admin routes file> | head -20
 ```
 
 ## If you find a security issue
