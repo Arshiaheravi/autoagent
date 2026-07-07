@@ -14,14 +14,13 @@ Make the smallest change that solves the problem. Before every edit ask:
 - "Am I adding an abstraction for ONE use case?" → don't, just write the code
 Over-engineering is the #1 agent failure mode. 3 lines that work > 30 that are "cleaner".
 
-## PYTHON BACKEND PATTERNS (cultivOS)
-- New route: create in `src/cultivos/api/`, register in `src/cultivos/api/__init__.py` and mounted in `src/cultivos/app.py`
-- New service: create in `src/cultivos/services/`, import in the route handler
-- New model: add Pydantic model to `src/cultivos/models/`, ORM model to `src/cultivos/db/models.py`
-- Pure functions only in service files — no HTTP, no S3, no side effects inside processing functions
-- All settings through `config.py` Pydantic Settings — never raw `os.getenv()` in routes
-- Python command: `python3` (macOS) — not `py`, not `python`
-- Dependency direction: `api/ → services/ → utils/` — never import backwards
+## BACKEND PATTERNS
+- Follow the project's EXISTING layout — read the repo first, mirror where routes, services, and models already live. Never assume a path; find the pattern and match it.
+- New route → new service → new model: place each in the directory the project already uses for that layer, and register it the same way existing ones are registered.
+- Pure functions only in service/processing files — no HTTP, no object-storage, no side effects inside processing functions.
+- All settings through a single typed config object (e.g. Pydantic Settings) — never raw `os.getenv()` scattered in routes.
+- Use the project's configured Python/run command (from PROJECT.md); default `python3` on the Linux/macOS runner.
+- Dependency direction flows one way (routes → services → utils) — never import backwards.
 
 ## FRONTEND
 - For any UI / landing / app frontend, use the `ui-stack.md` skill — modern stack and design engine, agency-led. Do not hard-code a stack or language here.
@@ -72,9 +71,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 ```
-In cultivOS this slots into `create_app()` — pass `lifespan=lifespan` to the FastAPI constructor.
+Wire this into the app the way the project already constructs it (e.g. an app factory) — pass `lifespan=lifespan` to the FastAPI constructor.
 
 ## AFTER WRITING CODE
-- Import check: `python3 -c "from cultivos.app import create_app; print('OK')"`
-- Run tests: `cd /Users/SebSan/Documents/cultivOS && PYTHONPATH="$PWD/src" pytest tests/ -q`
+- Import check: import the module you changed and confirm it loads (use the project's package path, not a hardcoded one).
+- Run tests: use the project's test command from PROJECT.md, run from the project root.
 - Fix ALL failures — never commit red

@@ -1,29 +1,20 @@
 # Skill: Git
 
-## TWO SEPARATE REPOS — CRITICAL
-- cultivOS source code → project repo (`/Users/SebSan/Documents/cultivOS`)
-- AutoAgent itself → autoagent repo (`/Users/SebSan/Documents/autoagent`)
-- `autoagent/` is in .gitignore of cultivOS — NEVER `git add autoagent/` from the project root
-
-## PROJECT REPO (cultivOS code changes)
+## COMMIT TO THE PROJECT REPO
+Work happens in the project's own repo. Read its root path, default branch, and any
+commit rules from PROJECT.md — never hardcode or assume them.
 ```bash
-git -C "/Users/SebSan/Documents/cultivOS" add src/ frontend/ tests/ requirements.txt
-git -C "/Users/SebSan/Documents/cultivOS" commit -m "agent: <what> — <why>"
-git -C "/Users/SebSan/Documents/cultivOS" push origin main
+git -C "$PROJECT" add <changed paths>
+git -C "$PROJECT" commit -m "agent: <what> — <why>"
+git -C "$PROJECT" push origin <default-branch>
 ```
-
-## AUTOAGENT REPO (agent improvements)
-```bash
-git -C "/Users/SebSan/Documents/autoagent" add .
-git -C "/Users/SebSan/Documents/autoagent" commit -m "meta: <what>"
-git -C "/Users/SebSan/Documents/autoagent" push origin V2
-```
+- `$PROJECT` = the project root from PROJECT.md; `<default-branch>` = the branch PROJECT.md specifies.
+- The engine's `.autoagent/` symlink is gitignored inside the project — NEVER `git add .autoagent/` (or `autoagent/`) from the project root.
 
 ## DECISION RULE
 Before every commit ask:
-- Changed src/, frontend/, tests/, images/? → cultivOS repo (`agent:` prefix)
-- Changed autoagent/? → AutoAgent repo (`meta:` prefix, branch V2)
-- Changed both? → TWO commits, one per repo
+- Did I change project source/tests/assets? → commit to the project repo with the `agent:` prefix.
+- Stage only the paths you intended (`git add <paths>`), never `git add .` blindly.
 
 ## COMMIT MESSAGE FORMAT — EXPANDED (arxiv 2604.07502)
 The 50-character convention was written for humans; agents read commit messages as cheap, persistent context. Expand beyond a one-line summary so the NEXT session can reconstruct intent without re-reading the diff.
@@ -39,12 +30,12 @@ Tests: <count before → after>, <key test names if distinctive>
 
 Example (good):
 ```
-agent: add cooperative outbreak-risk aggregate — FODECIJAL ecosystem demo
+agent: add cooperative risk aggregate — ecosystem demo
 
-Composed compute_disease_risk_assessment per field across member farms
-(considered recomputing per-cooperative but rejected — duplicates field logic).
-Assumes overall_risk_level = max across farms (high > medium > low).
-Tests: 3128 → 3137, incl. mixed-severity aggregation and empty-cooperative 404.
+Composed the per-item assessment across members
+(considered recomputing per-group but rejected — duplicates item logic).
+Assumes overall_level = max across items (high > medium > low).
+Tests: 3128 → 3137, incl. mixed-severity aggregation and empty-group 404.
 ```
 
 Example (bad — forces re-read of diff next session):
@@ -57,7 +48,7 @@ Why it matters: a future ghost-recovery session reading `git log --oneline -3` t
 ## BEFORE COMMITTING
 1. Run tests — they must be green (non-regression gate: count_after ≥ count_before)
 2. `git diff --stat` — confirm you changed what you intended
-3. Never force push to main / V2
+3. Never force push to the default/shared branch
 4. Never commit .env files or API keys
 5. Never skip hooks (`--no-verify`) unless the user explicitly authorizes it
 
