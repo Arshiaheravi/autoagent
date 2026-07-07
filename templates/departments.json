@@ -49,7 +49,6 @@
         {"name": "product-strategist", "scope": "universal", "template": true}
       ],
       "skills": [
-        "design",
         "ui-stack",
         "playwright",
         "web-artifacts",
@@ -70,10 +69,8 @@
       ],
       "skills": [
         "claim-source-discipline",
-        "bilingual-parallel-positioning",
         "doc-coauthoring",
         "internal-comms",
-        "brand-guidelines",
         "slack-gif",
         "pdf",
         "docx",
@@ -116,6 +113,10 @@
       "audit"
     ],
     "project_domain": [
+      "project_context",
+      "design",
+      "brand-guidelines",
+      "bilingual-parallel-positioning",
       "copy-tone-calibrator",
       "cultivos-voice-guide",
       "crop-analysis",

@@ -1,6 +1,6 @@
 ---
 name: claim-source-discipline
-description: Use this skill ANY time Sebastián is writing or reviewing copy that contains numerical claims, percentages, market sizing, regulatory references, comparative claims, financial projections, savings statistics, drought/climate stats, yield improvements, exit multiples, or named government programs. Triggers on landing pages, pitch decks, grant applications (FODECIJAL, Impulsora, NRC-IRAP, NSERC, CAAIN, SR&ED), investor materials, partnership briefs, marketing copy, and anything where a stat will be on a public surface or in front of an evaluator. Enforces the rule that every numerical or factual claim either has a defensible primary source or gets cut. This is high-leverage because Sebastián's memory explicitly flags repeated claim/source failures (inflated savings percentages, regulatory body confusion, exit multiples without comp anchors, drought stats without dates) — use proactively even if he doesn't ask.
+description: Use this skill ANY time you are writing or reviewing copy that contains numerical claims, percentages, market sizing, regulatory references, comparative claims, financial projections, savings statistics, climate stats, performance improvements, exit multiples, or named government programs. Triggers on landing pages, pitch decks, grant applications, investor materials, partnership briefs, marketing copy, and anything where a stat will be on a public surface or in front of an evaluator. Enforces the rule that every numerical or factual claim either has a defensible primary source or gets cut. High-leverage because a single wrong number permanently costs credibility with sophisticated readers — use proactively even if not asked. Common repeat offenders: inflated savings percentages, regulatory-body confusion, exit multiples without comp anchors, stats without dates.
 ---
 
 # Claim & Source Discipline
@@ -14,7 +14,7 @@ Every numerical or factual claim in copy meets one of two standards before it sh
 
 A claim that meets neither standard gets cut. No exceptions for "it sounds about right" or "I've seen this number elsewhere."
 
-This discipline exists because credibility loss from one wrong number is permanent with sophisticated readers (FODECIJAL evaluators, Canadian academics, biotech VCs). One unsourced "84% of municipios" or one wrong regulatory body name is enough to lose the room.
+This discipline exists because credibility loss from one wrong number is permanent with sophisticated readers (grant evaluators, academics, investors). One unsourced "84% of [population]" or one wrong regulatory body name is enough to lose the room.
 
 ## Source hierarchy
 
@@ -111,4 +111,4 @@ The phrase "to be measured, not asserted" is the standard Sebastián-voice frame
 
 - For audience-appropriate framing of sourced claims, see `copy-tone-calibrator`.
 - For EN/ES parallel sourcing (Mexican vs Canadian primary sources), see `bilingual-parallel-positioning`.
-- For CultivOS-specific factual canon (the exact stats that have been verified), see `cultivos-voice-guide`.
+- For a project's verified factual canon (the exact stats that have been checked), see that project's voice/brand guide.

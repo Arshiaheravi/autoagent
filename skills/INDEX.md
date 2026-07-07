@@ -6,7 +6,7 @@ Read this first to find the right skill file before starting any task.
 
 - **Universal**: safe for every project (`coding`, `testing`, `debugging`, `git`, `security`, `performance`, `clean-architecture`, `quality-standards`, `agent-patterns`, `research`, `audit`).
 - **Department**: generally reusable, but tied to a department workflow such as design, communications, documents, research, replication, or MCP building.
-- **Project-domain**: hidden from normal project prompts unless copied into a project's local skills or explicitly enabled in project config. Current shared examples that should be treated carefully: `copy-tone-calibrator`, `cultivos-voice-guide`, `crop-analysis`, `agronomist`, `drone-ops`, `data-pipeline`, `field-intelligence`, `quant-strategy`, `expansion`.
+- **Project-domain**: hidden from a project's prompt unless that project enables `project_domain` in its config (enforced at runtime by the skill gate). Current project-domain skills: `project_context`, `design`, `brand-guidelines`, `bilingual-parallel-positioning`, `copy-tone-calibrator`, `cultivos-voice-guide`, `crop-analysis`, `agronomist`, `drone-ops`, `data-pipeline`, `field-intelligence`, `quant-strategy`, `expansion`. Generic design/brand work routes to `ui-stack.md` instead.
 
 ## When to use each skill
 
