@@ -1,7 +1,7 @@
 # Skill: Slack GIF Creator
 
 **When to use**: Creating animated GIFs for Slack — emoji reactions, announcement GIFs,
-signal alert animations, celebration GIFs for milestones.
+alert animations, celebration GIFs for milestones.
 
 ## Specs
 
@@ -49,12 +49,12 @@ imageio.mimsave('output.gif', frames, fps=30, loop=0)
 - **Fade**: linear interpolation of alpha channel
 - **Zoom**: scale transform from center outward
 
-## Common GIF ideas for StockCards
+## Common GIF ideas
 
-- PLAY signal fires → green card flips in with glow
-- Milestone GIF → "+112% 🎯" counter animating up
-- Market open alert → bell ringing animation
-- Breakout detected → upward arrow launching
+- Status change → card flips in with a glow
+- Milestone GIF → counter animating up to the number
+- Alert → bell ringing animation
+- Event detected → arrow / burst launching
 
 ## Optimization
 

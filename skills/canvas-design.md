@@ -62,9 +62,9 @@ Before saving the final output ask: *"How can I make what's already here more of
 - Color palette more unified?
 - Typography more integrated into the design?
 
-## StockCards usage
+## Project usage
 
-- Marketing poster for signal launches
-- Visual explanation of a pattern type (flag, pennant as art)
-- Investor one-page visual (abstract representation of the strategy)
+- Marketing poster for a launch
+- Visual explanation of a concept or pattern
+- Investor one-page visual (abstract representation of the product/strategy)
 - Social media image assets

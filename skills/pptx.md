@@ -1,6 +1,6 @@
 # Skill: PPTX (PowerPoint Presentations)
 
-**When to use**: Creating or editing .pptx files — pitch decks, signal reports, investor slides, dashboards.
+**When to use**: Creating or editing .pptx files — pitch decks, reports, investor slides, dashboards.
 
 ## Read existing presentation
 
@@ -24,7 +24,7 @@ const pptx = new PptxGenJS();
 pptx.layout = 'LAYOUT_WIDE'; // 16:9
 
 const slide = pptx.addSlide();
-slide.addText('Title Text', { x: 0.5, y: 0.5, w: 9, h: 1.5, fontSize: 36, bold: true, color: '00c896' });
+slide.addText('Title Text', { x: 0.5, y: 0.5, w: 9, h: 1.5, fontSize: 36, bold: true, color: '2563EB' });
 slide.addText('Body text here', { x: 0.5, y: 2.0, w: 9, h: 4, fontSize: 18 });
 
 // Add image
@@ -60,6 +60,6 @@ cd xml_content && zip -r ../output.pptx .
 - Check for: overlapping text, overflow, low contrast, misaligned elements
 - Fix at least one issue per slide before declaring done
 
-## StockCards usage
-For signal summary decks or investor presentations.
+## Project usage
+For report decks or investor presentations.
 Return as `FileResponse("/tmp/deck.pptx", media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation")`.

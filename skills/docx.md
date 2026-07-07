@@ -76,5 +76,5 @@ python scripts/office/pack.py unpacked/ output.docx --original document.docx
 pandoc --track-changes=all document.docx -o output.md
 ```
 
-## StockCards usage
+## Project usage
 For downloadable Word reports: generate to `/tmp/report.docx`, return as `FileResponse`.

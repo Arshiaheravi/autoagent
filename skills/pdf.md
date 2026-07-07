@@ -64,9 +64,9 @@ doc = SimpleDocTemplate("report.pdf", pagesize=letter)
 styles = getSampleStyleSheet()
 story = []
 
-story.append(Paragraph("StockCards Signal Report", styles['Title']))
+story.append(Paragraph("Report Title", styles['Title']))
 story.append(Spacer(1, 12))
-story.append(Paragraph("Generated signal details...", styles['Normal']))
+story.append(Paragraph("Report body content...", styles['Normal']))
 
 doc.build(story)
 ```
@@ -97,9 +97,9 @@ with open("encrypted.pdf", "wb") as f:
 | OCR scanned PDF | pytesseract + pdf2image |
 | Command-line merge | `qpdf --empty --pages f1.pdf f2.pdf -- out.pdf` |
 
-## StockCards usage
+## Project usage
 
-For downloadable PDF reports (e.g. signal summary PDF):
+For downloadable PDF reports:
 - Generate to `/tmp/report.pdf`
 - Return as `FileResponse("/tmp/report.pdf", media_type="application/pdf")`
 - Add route to `routes/export.py`

@@ -1,7 +1,7 @@
 # Skill: Algorithmic Art (p5.js)
 
 **When to use**: Creating generative/interactive visual artifacts — pattern visualizations,
-animated signal charts, procedural backgrounds, data art.
+animated charts, procedural backgrounds, data art.
 
 ## Two-phase workflow
 
@@ -61,7 +61,7 @@ function draw() {
 Beauty must emerge from the system — not from manually placing elements.
 Each seed reveals a different facet of the same underlying algorithm.
 
-## StockCards usage
-- Animated pattern type explainers (flag, pennant, triangle forming)
-- Signal strength visualizer
-- Market mood art (fear/greed expressed as generative noise)
+## Project usage
+- Animated concept explainers (a process or pattern forming step by step)
+- Data-strength visualizer
+- Mood/atmosphere art (a metric expressed as generative noise)

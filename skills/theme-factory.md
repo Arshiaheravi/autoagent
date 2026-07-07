@@ -24,10 +24,10 @@
 3. Apply colors and fonts consistently across ALL elements — headings, body, backgrounds, accents
 4. Ensure contrast ratio is readable (4.5:1 minimum for body text)
 
-## StockCards dark theme (already defined)
+## Respect the project's own theme
 
-StockCards uses its own theme — do NOT apply theme-factory presets to the main app.
-Use theme-factory only for:
+If the project already defines its own theme / design system, do NOT apply
+theme-factory presets to the main app. Use theme-factory only for:
 - Exported PDFs / reports
 - Investor presentations
 - One-off standalone HTML artifacts

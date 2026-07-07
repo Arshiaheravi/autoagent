@@ -28,12 +28,12 @@ bash scripts/bundle-artifact.sh my-artifact
 - Dark theme preferred for trading/data tools
 - Every component must work without a network connection
 
-## StockCards use cases
+## Example use cases
 
-- Signal pattern visualizer (interactive chart in a single HTML file)
-- Backtesting calculator (run what-if scenarios in browser)
-- Pattern recognition tutorial (animated flag/pennant explanation)
-- Exportable dashboard (send a standalone HTML to investors)
+- Data visualizer (interactive chart in a single HTML file)
+- What-if calculator (run scenarios in the browser)
+- Interactive tutorial (animated concept explanation)
+- Exportable dashboard (send a standalone HTML to stakeholders)
 
 ## Key principle
 

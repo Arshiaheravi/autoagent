@@ -1,7 +1,7 @@
 # Skill: Excel / XLSX
 
 **When to use**: Any task where output is a spreadsheet, or input is an .xlsx/.csv file.
-Trigger for: export signals as Excel, build financial models, clean tabular data, add charts.
+Trigger for: export data as Excel, build financial models, clean tabular data, add charts.
 
 ## Libraries
 
@@ -34,10 +34,10 @@ from openpyxl.styles import Font, PatternFill
 
 wb = Workbook()
 ws = wb.active
-ws.title = "Signals"
+ws.title = "Report"
 
 # Headers
-headers = ["Ticker", "Signal", "Score", "Pattern", "Date"]
+headers = ["Item", "Category", "Score", "Type", "Date"]
 for col, h in enumerate(headers, 1):
     cell = ws.cell(row=1, column=col, value=h)
     cell.font = Font(bold=True, color="FFFFFF")
@@ -51,7 +51,7 @@ for i, row in enumerate(data, 2):
 ws.column_dimensions['A'].width = 12
 ws.column_dimensions['B'].width = 10
 
-wb.save('signals.xlsx')
+wb.save('report.xlsx')
 ```
 
 ## Reading existing Excel
@@ -78,7 +78,7 @@ all_sheets = pd.read_excel('file.xlsx', sheet_name=None) # all sheets as dict
 
 After writing formulas, verify: no `#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?` errors.
 
-## StockCards usage
+## Project usage
 
-Signal export endpoint already exists at `GET /api/export/signals` (see `routes/export.py`).
-For new Excel outputs: write to `/tmp/` first, then return as `FileResponse`.
+For Excel outputs: write to `/tmp/` first, then return as `FileResponse`. If the
+project already has an export route, reuse it — grep before adding a new one.
