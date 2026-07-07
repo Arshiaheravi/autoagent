@@ -4,7 +4,7 @@
 - Write tests ALONGSIDE the feature — not after
 - One test per branch (if/elif/else) minimum
 - Run `PYTHONPATH="$PWD/src" pytest tests/ --collect-only -q` first — catches import errors before full run
-- Test command: `cd /Users/SebSan/Documents/cultivOS && PYTHONPATH="$PWD/src" pytest tests/ -q --basetemp=/tmp/pytest-$$`
+- Test command: use the project's test command from PROJECT.md, run from the project root, with per-session basetemp isolation (e.g. `pytest -q --basetemp=/tmp/pytest-$$`)
 - **Per-session basetemp isolation** (MANDATORY when concurrent sessions may be running): append `--basetemp=/tmp/pytest-$$` (or `/tmp/pytest-<session-num>`) so concurrent pytest runs don't thrash a shared tmpdir. Session #340 skipped the full suite because two other pytests were competing for `.pytest_cache` / default tmp, and session #342 fixed it with per-session basetemp. Without this, concurrent sessions cascade into flaky fixtures and sessions skip the non-regression gate citing "pytest thrashing" — which silently disables one of the two mandatory commit checks. (Source: sessions #340 + #341 META + #342 follow-up)
 
 ## TEST-FIRST SPECIFICATION (evals-as-specs pattern)
@@ -20,34 +20,32 @@ The test list becomes the acceptance criteria — if all 3 pass, the feature is 
 
 ## PATCHING — MOST COMMON SOURCE OF FAILURES
 - ALWAYS patch at the namespace where the name is looked up
-- If route does `from cultivos.services.X import func` → patch `cultivos.api.routefile.func`
-- NOT `cultivos.services.X.func` — that's the wrong binding
+- If route does `from myapp.services.X import func` → patch `myapp.api.routefile.func`
+- NOT `myapp.services.X.func` — that's the wrong binding
 - Patch the guard function, not the third-party symbol
+- (Use the current project's actual module paths — the `myapp.*` names are illustrative.)
 
 ### Intra-function imports
 When ANY function uses `from module import func` INSIDE the function body:
 - The import runs at call time, looking up `func` from `module` directly
 - The calling module NEVER holds a reference to `func`
-- CORRECT: patch `cultivos.services.weather_client.fetch_weather`
-- WRONG: patch `cultivos.api.weather.fetch_weather` (if the import is inside the function)
+- CORRECT: patch `myapp.services.weather_client.fetch_weather`
+- WRONG: patch `myapp.api.weather.fetch_weather` (if the import is inside the function)
 - Rule: trace the import statement to its origin module, patch there
 
 ### Float formatting in test assertions
 - `:.0f` uses banker's rounding in Python: 112.51 → "113", not "112"
 - Safer: assert a substring that doesn't depend on rounding
 
-## CULTIVOS TEST FIXTURES
-- conftest.py uses `lambda: db` for dependency override (not a generator)
-- Tests use in-memory SQLite via fixtures
-- For nested resources (soil under field under farm), create parent entities first in test setup
-- Follow the existing test pattern: create farm → create field → test the nested resource
+## TEST FIXTURES
+- Follow the project's existing conftest.py / fixture conventions — read them before adding fixtures.
+- For nested resources (child under parent under grandparent), create parent entities first in test setup, in the order the existing tests use.
 
 ### MANDATORY: verify ORM columns BEFORE writing fixtures
-Before writing ANY `Farm(...)`, `Field(...)`, `SoilAnalysis(...)` etc. constructor call in a test, grep `src/cultivos/db/models.py` for the actual column names. Do not trust memory — guessed column names have burned sessions #44, #114, #161, #252. Common traps:
-- Farm uses `state` + `total_hectares` (NOT `location` / `size_hectares`)
-- Field uses `farm_id` + `hectares` + `crop_type` — verify before adding others
-- nullable=False columns must be populated in the fixture
-Fast check: `grep -n "^    [a-z_]* = Column" src/cultivos/db/models.py | grep -A0 "<TableName>"` or read the class directly. One grep saves a full debug cycle.
+Before writing ANY model constructor call in a test, grep the project's ORM models file for the actual column names. Do not trust memory — guessed column names have burned past sessions. Common traps:
+- Columns are often named differently than you'd guess (e.g. `state`/`total_hectares` vs `location`/`size_hectares`) — verify against the model.
+- `nullable=False` columns must be populated in the fixture.
+Fast check: `grep -n "= Column" <project models file>` scoped to the table, or read the class directly. One grep saves a full debug cycle.
 
 ## TEST STRUCTURE — FROM ECC TDD SKILL
 - **One assert per test**: Each test verifies exactly one behavior. Multiple asserts hide which one failed.
@@ -70,9 +68,9 @@ Never assume tests fail — verify it. A test that passes against no implementat
 Before writing ANY feature code, state the full verification criteria:
 ```
 # Verifying [feature]:
-# 1. PYTHONPATH="$PWD/src" pytest tests/test_X.py::test_new_feature → passes
-# 2. python3 -c "from src.cultivos.app import create_app; print('OK')" → OK
-# 3. curl http://localhost:8000/api/endpoint → includes new_field in response
+# 1. <project test command> tests/test_X.py::test_new_feature → passes
+# 2. import the changed module and confirm it loads → OK
+# 3. hit the actual endpoint (curl the project's dev URL) → includes new_field in response
 ```
 Feature is done when ALL criteria pass — not when the code looks correct.
 
@@ -82,8 +80,8 @@ When testing for presence or absence of specific terms in generated content (e.g
 ## END-TO-END VERIFICATION (not just unit tests)
 After unit tests pass, verify as a real user would:
 ```bash
-# Start backend, hit the actual endpoint
-curl -s http://localhost:8000/api/farms | python3 -m json.tool
+# Start backend, hit the actual endpoint (use the project's dev URL + a real route)
+curl -s "$PROJECT_URL/api/<resource>" | python3 -m json.tool
 ```
 Unit tests passing ≠ feature working. Always verify the full flow at least once.
 
@@ -100,5 +98,5 @@ When MODIFYING existing code (not new features), run existing tests BEFORE writi
 - Never commit if count drops — investigate why
 
 ## IMPORT CHECK BEFORE TESTS
-`python3 -c "from src.cultivos.app import create_app; print('OK')"`
+Import the app/module you changed (using the project's package path) and confirm it loads.
 If this fails, fix imports first — pytest will fail on collection.
