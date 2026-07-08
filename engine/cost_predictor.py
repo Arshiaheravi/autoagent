@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Optional
 
 from registry import ProjectContext
+from models import DEFAULT_DAILY_LIMIT_USD
 
 # Default estimate when no history exists (conservative mid-range)
 _DEFAULT_COST_USD = 0.35
@@ -44,7 +45,7 @@ def predict_session_cost(ctx: ProjectContext, session_type: str,
         confidence = "high" if len(recent) >= 5 else "medium"
 
     # Budget check
-    limit = daily_limit or ctx.config.get("daily_limit_usd", 15.0)
+    limit = daily_limit or ctx.config.get("daily_limit_usd", DEFAULT_DAILY_LIMIT_USD)
     today_spent = spent_today if spent_today is not None else _get_today_spend(ctx)
     remaining = limit - today_spent
 

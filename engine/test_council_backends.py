@@ -125,6 +125,31 @@ def test_call_claude_api_exception_returns_empty(monkeypatch):
     assert result == ""
 
 
+def test_call_claude_api_missing_model_logs_real_priced_id(monkeypatch):
+    # When the API response omits "model", usage must be attributed to a REAL
+    # priced id (the model we actually requested) — not the old "claude-sonnet"
+    # default, which is absent from MODEL_PRICING/MODEL_PROVIDER (→ $0 / "other").
+    import council_usage as cu
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.delenv("COUNCIL_ANTHROPIC_MODEL", raising=False)
+    captured = {}
+    monkeypatch.setattr(backends, "_record_usage",
+                        lambda **kw: captured.update(kw))
+    mock_resp = MagicMock()
+    mock_resp.json.return_value = {
+        "content": [{"text": "hi"}],
+        "usage": {"input_tokens": 5, "output_tokens": 7},
+        # NOTE: no "model" key — forces the fallback default
+    }
+    mock_requests = MagicMock()
+    mock_requests.post.return_value = mock_resp
+    with patch.dict("sys.modules", {"requests": mock_requests}):
+        assert backends._call_claude_api("q") == "hi"
+    assert captured["model"] == "claude-opus-4-8"
+    assert captured["model"] in cu.MODEL_PRICING  # real, priced
+    assert cu.MODEL_PROVIDER.get(captured["model"]) == "anthropic"
+
+
 # ── _call_codex ────────────────────────────────────────────────────
 
 def test_call_codex_success(monkeypatch):

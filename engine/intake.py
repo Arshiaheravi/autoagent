@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Optional
 
 from registry import register, get, ProjectContext, AGENCY_HOME
-from models import DEFAULT_MODEL
+from models import DEFAULT_MODEL, DEFAULT_DAILY_LIMIT_USD
 
 
 def setup_project(
@@ -49,7 +49,7 @@ def setup_project(
     # Write project.json
     project_json = {
         "model": DEFAULT_MODEL,
-        "daily_limit_usd": 50.0,
+        "daily_limit_usd": DEFAULT_DAILY_LIMIT_USD,
         "session_max_turns": 50,
     }
     if tech_stack:

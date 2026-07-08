@@ -21,6 +21,12 @@ HAIKU_4_5 = "claude-haiku-4-5"  # fastest/cheapest; simple tasks
 # Default model for a fresh project/agency when config names none.
 DEFAULT_MODEL = OPUS_4_8
 
+# Default daily API spend cap (USD) for a project whose config omits
+# `daily_limit_usd`. SSoT so the writer (intake) and the readers (budget gate,
+# cost predictor, status) can't drift — they used to split 50.0 vs 15.0.
+# Only enforced in API mode; a documented no-op under CLI/Max routing.
+DEFAULT_DAILY_LIMIT_USD = 50.0
+
 # Per-session-type tier defaults. Work sessions run the cheaper near-Opus tier;
 # deliberation sessions (meta/brain/deep/audit) run Opus. Overridable per project
 # via config `models.{type}` or top-level `model`.

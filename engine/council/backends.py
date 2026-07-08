@@ -112,6 +112,12 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
         return ""
     if not _budget_gate("anthropic"):
         return ""
+    # Default to Opus 4.8 per the operator's council-top-tier pin (drop-in for
+    # 4.7, same API surface + pricing). Override via $COUNCIL_ANTHROPIC_MODEL.
+    # Hoisted so the request and the usage-logging fallback below share ONE id
+    # — a real, priced MODEL_PRICING key. (Was "claude-sonnet", absent from the
+    # pricing/provider tables → $0 logged under provider "other".)
+    model_id = os.environ.get("COUNCIL_ANTHROPIC_MODEL", "claude-opus-4-8")
     try:
         import requests
         resp = requests.post(
@@ -122,13 +128,7 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
                 "content-type": "application/json",
             },
             json={
-                # Default to Opus 4.8 per the operator's council-top-tier
-                # pin (released 2026-05-28, drop-in replacement for 4.7,
-                # same API surface, same pricing per migration guide).
-                # Override via $COUNCIL_ANTHROPIC_MODEL if you need a
-                # cheaper run.
-                "model": os.environ.get("COUNCIL_ANTHROPIC_MODEL",
-                                        "claude-opus-4-8"),
+                "model": model_id,
                 "max_tokens": 4096,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -140,7 +140,7 @@ def _call_claude_api(prompt: str, timeout: int = 300) -> str:
             text = content[0].get("text", "").strip()
             usage = data.get("usage", {})
             _record_usage(
-                model=data.get("model", "claude-sonnet"),
+                model=data.get("model", model_id),
                 input_tokens=usage.get("input_tokens", 0),
                 output_tokens=usage.get("output_tokens", 0),
             )

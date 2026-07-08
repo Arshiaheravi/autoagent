@@ -91,6 +91,24 @@ def test_session_type_deep():
     assert get_session_type(60) == "deep"
 
 
+# ── council ship-review gate cadence (guards the run.py:489 fix) ──────
+# The gate is `session_type == "work" and session_num % 5 == 1`. The OLD
+# gate used `% 5 == 0`, which is DEAD: get_session_type sends every multiple
+# of 5 to a non-work type, so no session is ever both work and % 5 == 0.
+# These lock the routing coupling the fix relies on.
+
+def test_council_gate_old_residue_never_fires():
+    """`% 5 == 0` sessions are never work — the old gate could never fire."""
+    assert not any(get_session_type(n) == "work" for n in range(5, 201, 5))
+
+
+def test_council_gate_new_residue_always_work():
+    """`% 5 == 1` always lands on a work session, so the new gate fires."""
+    fires = [n for n in range(1, 201) if n % 5 == 1]
+    assert fires  # non-empty
+    assert all(get_session_type(n) == "work" for n in fires)
+
+
 # ── budget_ok ───���─────────────────────────────────────────────
 
 def test_budget_ok_no_file(tmp_path):

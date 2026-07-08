@@ -23,6 +23,7 @@ from session_helpers import (
     log_session_entry, SessionTimer,
 )
 from integrity import lock_ctx_instruction_files, unlock_ctx_instruction_files, snapshot_critical, check_integrity
+from models import DEFAULT_DAILY_LIMIT_USD
 
 def _find_claude() -> str:
     found = shutil.which("claude")
@@ -58,7 +59,7 @@ def _scope_index_text(text: str, ctx) -> str:
 # ── Budget ─────────────────────────────────────────────────────
 def budget_ok(ctx: ProjectContext) -> bool:
     today = str(date.today())
-    limit = ctx.config.get("daily_limit_usd", 15.0)
+    limit = ctx.config.get("daily_limit_usd", DEFAULT_DAILY_LIMIT_USD)
     if not ctx.budget_file.exists():
         return True
     try:
@@ -485,8 +486,14 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
             _log_knowledge(ctx, f"\nRULE: [STUCK] Session #{session_num} — score {fs['score']}. Hot: {hot}. Break task smaller.\n")
             success = False
 
-        # Council gate: convene on every 5th work session
-        if success and session_type == "work" and session_num % 5 == 0:
+        # Council gate: periodic ship-review on work sessions. Gate on
+        # session_num % 5 == 1 — under the routing cadence (get_session_type
+        # sends every multiple of 5 to meta/brain/deep/audit/knowledge) that
+        # residue always lands on a WORK session, so the council fires ~every
+        # 5th session. The `session_type == "work"` guard keeps it correct even
+        # if the cadence changes (it just fires less often, never wrongly).
+        # NOTE: `% 5 == 0` was dead — those session_nums are never work.
+        if success and session_type == "work" and session_num % 5 == 1:
             try:
                 from council import convene_council
                 diff = subprocess.run(["git", "diff", "--stat", "HEAD~1"], cwd=str(ctx.project_root),

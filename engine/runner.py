@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from registry import ProjectContext
+from models import DEFAULT_DAILY_LIMIT_USD
 from session_helpers import (
     get_session_type, build_prompt, parse_session_analytics,
     lifetime_cost_summary, weekly_cost_summary,
@@ -87,7 +88,7 @@ def show_status(ctx: ProjectContext):
     if ctx.budget_file.exists():
         try: spent = json.loads(ctx.budget_file.read_text()).get(today, 0.0)
         except Exception: pass
-    limit = ctx.config.get("daily_limit_usd", 15.0)
+    limit = ctx.config.get("daily_limit_usd", DEFAULT_DAILY_LIMIT_USD)
 
     # Session analytics from sessions.json
     analytics = parse_session_analytics(ctx.sessions_file)
