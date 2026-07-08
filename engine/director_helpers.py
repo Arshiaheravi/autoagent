@@ -25,7 +25,7 @@ def get_agency_context() -> str:
 
         ctx = f"""You are the Director of AutoAgent Agency — an autonomous AI development organization.
 You manage {summary['projects']} projects with {summary['agents']} specialized agents.
-You report to Seb (the human founder) via Telegram. Be concise, direct, no fluff.
+You report to the operator via Telegram. Be concise, direct, no fluff.
 
 Projects: {', '.join(p['name'] for p in projects)}
 Sessions: {summary['total_sessions']} total
@@ -94,12 +94,25 @@ def handle_command(cmd: str) -> str:
             return f"Error: {e}"
 
     elif cmd == "/deploy":
-        try:
-            resp = requests.get("https://www.stockcards.ca/api/health", timeout=10)
-            sc_status = "UP" if resp.status_code == 200 else f"DOWN ({resp.status_code})"
-        except Exception:
-            sc_status = "UNREACHABLE"
-        return f"🚀 <b>Deploy Status</b>\n\nStockCards: {sc_status}\ncultivOS: Local only (not deployed)"
+        # Ping each project's configured health_url (per-project config, no
+        # hardcoded client endpoints). Projects without one show "Local only".
+        from registry import list_projects, get
+        lines = []
+        for p in list_projects():
+            try:
+                url = (get(p["name"]).config or {}).get("health_url")
+            except Exception:
+                url = None
+            if not url:
+                lines.append(f"{p['name']}: Local only (not deployed)")
+                continue
+            try:
+                resp = requests.get(url, timeout=10)
+                status = "UP" if resp.status_code == 200 else f"DOWN ({resp.status_code})"
+            except Exception:
+                status = "UNREACHABLE"
+            lines.append(f"{p['name']}: {status}")
+        return "🚀 <b>Deploy Status</b>\n\n" + ("\n".join(lines) if lines else "No projects registered.")
 
     elif cmd == "/agents":
         try:

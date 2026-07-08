@@ -23,7 +23,7 @@ def _get_comms():
 # ── Command Handler ───────────────────────────────────────────────
 
 def _handle_command(text: str):
-    """Handle slash commands from Seb."""
+    """Handle slash commands from the operator."""
     c = _get_comms()
     cmd = text.strip().lower().split()[0]
 

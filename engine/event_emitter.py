@@ -9,7 +9,7 @@ def emit(events_file: Path, **kwargs):
     """Append a structured event to the JSONL file.
 
     Usage:
-        emit(path, project="cultivOS", session=7, type="tool_use",
+        emit(path, project="myapp", session=7, type="tool_use",
              action="writing", target="src/app.py")
     """
     event = {

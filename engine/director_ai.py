@@ -9,15 +9,26 @@ import subprocess
 from pathlib import Path
 
 
+def _project_names() -> list[str]:
+    """Registered project names, from the registry — never a hardcoded roster.
+    Empty list if the registry can't be read (fallback answers degrade to the
+    all-projects query rather than crashing)."""
+    try:
+        from registry import list_projects
+        return [p["name"] for p in list_projects()]
+    except Exception:
+        return []
+
+
 def ask_claude(question: str) -> str:
     """Use Claude CLI to answer complex questions with full agency context."""
     from director_helpers import get_agency_context
     context = get_agency_context()
     prompt = f"""{context}
 
-Seb (the agency owner) is messaging you on Telegram. Respond concisely (under 300 chars if possible, max 1000). Be direct, no fluff. You have access to all project state.
+The operator is messaging you on Telegram. Respond concisely (under 300 chars if possible, max 1000). Be direct, no fluff. You have access to all project state.
 
-Seb says: {question}
+Operator says: {question}
 
 Respond:"""
 
@@ -54,7 +65,7 @@ def _fallback_answer(question: str) -> str:
         # Failure questions
         if "fail" in q or "broke" in q or "error" in q or "wrong" in q or "issue" in q:
             project = None
-            for name in ["cultivOS", "StockCards", "KitchenIntelligence", "autoagent"]:
+            for name in _project_names():
                 if name.lower() in q:
                     project = name
                     break
@@ -73,12 +84,13 @@ def _fallback_answer(question: str) -> str:
         if "agent" in q:
             if "how many" in q or "count" in q:
                 s = agency_summary()
-                return f"53 agents across {s['projects']} projects. {s['total_sessions']} sessions run, {s['knowledge_rules']} rules learned."
+                total_agents = sum(len(get_agents(n)) for n in _project_names())
+                return f"{total_agents} agents across {s['projects']} projects. {s['total_sessions']} sessions run, {s['knowledge_rules']} rules learned."
             if "top" in q or "best" in q or "perform" in q:
                 return handle_command("/agents")
             if "list" in q:
                 lines = ["<b>Agents by project:</b>\n"]
-                for name in ["cultivOS", "StockCards", "KitchenIntelligence", "autoagent"]:
+                for name in _project_names():
                     agents = get_agents(name)
                     if agents:
                         names = ", ".join(a["name"] for a in agents[:8])
@@ -88,7 +100,7 @@ def _fallback_answer(question: str) -> str:
         # Session questions
         if "session" in q or "recent" in q or "today" in q or "last" in q:
             project = None
-            for name in ["cultivOS", "StockCards", "KitchenIntelligence", "autoagent"]:
+            for name in _project_names():
                 if name.lower() in q:
                     project = name
                     break
@@ -100,8 +112,8 @@ def _fallback_answer(question: str) -> str:
             return "\n".join(lines)
 
         # Project questions
-        if "project" in q or "cultivOS" in q.lower() or "stockcard" in q or "kitchen" in q:
-            for name in ["cultivOS", "StockCards", "KitchenIntelligence", "autoagent"]:
+        if "project" in q or any(n.lower() in q for n in _project_names()):
+            for name in _project_names():
                 if name.lower() in q:
                     from agency_db import get_session_stats
                     stats = get_session_stats(name)
@@ -137,7 +149,7 @@ def _fallback_answer(question: str) -> str:
         # Greeting
         if q in ("hi", "hello", "hey", "yo", "sup"):
             s = agency_summary()
-            return f"Hey Seb. {s['projects']} projects, {s['agents']} agents, {s['tasks_pending']} tasks pending. What do you need?"
+            return f"Agency status: {s['projects']} projects, {s['agents']} agents, {s['tasks_pending']} tasks pending. What do you need?"
 
         return "I can answer about: agents, sessions, failures, projects, deploys, backlogs, knowledge. Or try /status, /backlog, /agents, /deploy."
     except Exception as e:

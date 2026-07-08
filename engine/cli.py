@@ -5,12 +5,12 @@ AutoAgent Agency — CLI Entry Point
 
 Usage:
     autoagent list                              # list all projects
-    autoagent run cultivOS --once               # single session
-    autoagent run cultivOS --tasks 6            # N sessions
-    autoagent run cultivOS --once --type meta   # force session type
-    autoagent run cultivOS --test               # dry run
-    autoagent status cultivOS                   # show spend + recent activity
-    autoagent register cultivOS /path/to/repo   # register existing project
+    autoagent run myapp --once                  # single session
+    autoagent run myapp --tasks 6               # N sessions
+    autoagent run myapp --once --type meta      # force session type
+    autoagent run myapp --test                  # dry run
+    autoagent status myapp                       # show spend + recent activity
+    autoagent register myapp /path/to/repo      # register existing project
     autoagent migrate /path/to/v1/autoagent     # import V1 project
 """
 import sys

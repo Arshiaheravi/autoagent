@@ -18,8 +18,15 @@ def _resolve_project_name(name: str) -> str:
 
 def cmd_screenshot(cmd: str) -> str:
     parts = cmd.split()
-    project = parts[1] if len(parts) > 1 else "StockCards"
-    project = _resolve_project_name(project)
+    if len(parts) > 1:
+        project = _resolve_project_name(parts[1])
+    else:
+        # Default to the first registered project — no hardcoded client name.
+        from registry import list_projects
+        projs = list_projects()
+        if not projs:
+            return "No projects registered. Usage: /screenshot <project>"
+        project = projs[0]["name"]
     try:
         from visual_check import take_screenshots
         from registry import get
@@ -93,7 +100,7 @@ def cmd_flags(cmd: str) -> str:
 def cmd_council(cmd: str) -> str:
     question = cmd[8:].strip()
     if not question:
-        return "Usage: /council <question>\n\nExample: /council Should we deploy cultivOS to Railway this week?"
+        return "Usage: /council <question>\n\nExample: /council Should we deploy myapp to Railway this week?"
     try:
         from council import convene_council
         result = convene_council(question)

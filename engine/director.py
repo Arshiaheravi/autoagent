@@ -2,7 +2,7 @@
 """Agent Director — Claude on Telegram.
 
 Long-running process that:
-1. Listens for Seb's Telegram messages
+1. Listens for the operator's Telegram messages
 2. Responds with full agency context (projects, sessions, agents, deploys)
 3. Runs commands (status, deploy checks, backlog management)
 4. Forwards agent questions and routes replies
@@ -128,7 +128,7 @@ def _format_distill_result(result: dict) -> str:
 
 
 def handle_message(text: str) -> str:
-    """Process a message from Seb and return a response.
+    """Process a message from the operator and return a response.
 
     Uses Claude CLI for complex questions, built-in handlers for commands.
     """
@@ -236,7 +236,7 @@ def main():
                     if not text and not photo:
                         continue
 
-                    # Reset conversation history if Seb hasn't messaged in 2+ hours
+                    # Reset conversation history if the operator hasn't messaged in 2+ hours
                     idle_seconds = time.time() - last_message_time
                     if idle_seconds > 7200:
                         try:

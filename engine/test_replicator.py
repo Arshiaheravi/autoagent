@@ -176,7 +176,7 @@ def test_write_brief_generates_md_and_json(tmp_path):
     assert "Minimal Precision" in md
     assert "#0a0a0a" in md
     assert "Ship fast" in md
-    assert "Seb annotations" in md
+    assert "Operator annotations" in md
     data = json.loads((tmp_path / "brief.json").read_text(encoding="utf-8"))
     assert data["movement"] == "Minimal Precision"
 

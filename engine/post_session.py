@@ -92,7 +92,7 @@ def run_post_session_hooks(ctx: ProjectContext, session_num: int,
     except Exception as e:
         logger.debug("Activity log auto-refresh skipped: %s", e)
 
-    # Notify Seb via Telegram
+    # Notify the operator via Telegram
     try:
         from comms import session_complete
         ct = ctx.memory_dir / "current_task.md"

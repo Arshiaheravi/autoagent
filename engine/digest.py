@@ -84,7 +84,7 @@ def _call_claude(system: str, user: str) -> str:
     return response.content[0].text.strip()
 
 
-_DIGEST_SYSTEM = """You write short agency digests for a technical founder (Seb) who runs an autonomous AI development agency.
+_DIGEST_SYSTEM = """You write short agency digests for the technical founder who runs an autonomous AI development agency.
 
 Style:
 - Coles notes — dense, useful, no padding

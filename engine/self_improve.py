@@ -164,7 +164,7 @@ def run_autonomous(project_names: Optional[list[str]] = None,
         0 */2 * * * cd ~/Documents/autoagent && python3 engine/self_improve.py auto
 
     Or with specific projects:
-        python3 engine/self_improve.py auto cultivOS StockCards
+        python3 engine/self_improve.py auto myapp otherapp
     """
     from runner import run_project, generate_dashboard
     from session_helpers import get_session_type

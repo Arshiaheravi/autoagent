@@ -16,7 +16,7 @@ AGENCY_HOME = Path(os.environ.get("AUTOAGENT_HOME", Path.home() / ".autoagent"))
 class ProjectContext:
     """All paths and config for one project. No globals, no module-level state."""
     name: str
-    project_root: Path          # e.g., /Users/SebSan/Documents/cultivOS
+    project_root: Path          # e.g., /path/to/myapp
     agency_home: Path           # ~/.autoagent
     config: dict = field(default_factory=dict)
 

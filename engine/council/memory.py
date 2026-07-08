@@ -4,8 +4,8 @@ Stores every convene_council() outcome in Postgres+pgvector and surfaces
 prior-similar verdicts ahead of the next stage-1 collect, so the council
 stops thinking cold about questions it has already answered.
 
-Storage: `council_episodic` on the `autoagency_memory` database hosted by
-the `redhunter-memory-pg` container (port 5433). Schema in
+Storage: `council_episodic` on the `autoagency_memory` Postgres database
+(set COUNCIL_MEMORY_DSN to point at it). Schema in
 `migrations/001_council_memory.sql`. Bootstrap via
 `scripts/bootstrap_council_memory.sh`.
 
@@ -32,7 +32,11 @@ logger = logging.getLogger(__name__)
 
 DSN          = os.environ.get(
     "COUNCIL_MEMORY_DSN",
-    "postgresql://redhunter:redhunter_local_dev@127.0.0.1:5433/autoagency_memory",
+    # Neutral local default — set COUNCIL_MEMORY_DSN for a real deployment.
+    # (No credential is shipped; the memory layer is opt-in via
+    # COUNCIL_MEMORY_ENABLED and connects lazily, so this only matters when
+    # enabled without a DSN, which then fails loudly at connect.)
+    "postgresql://autoagency:autoagency@127.0.0.1:5432/autoagency_memory",
 )
 EMBED_MODEL  = os.environ.get("COUNCIL_MEMORY_EMBED_MODEL", "text-embedding-3-small")
 EMBED_DIM    = int(os.environ.get("COUNCIL_MEMORY_EMBED_DIM", "1536"))

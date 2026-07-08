@@ -183,7 +183,7 @@ _reply_text: str = ""
 
 def ask(question: str, project: str = "", agent: str = "",
         timeout_seconds: int = 300) -> Optional[str]:
-    """Send a question and wait for Seb's reply (up to timeout).
+    """Send a question and wait for the operator's reply (up to timeout).
 
     Returns the reply text, or None if timeout.
     Only accepts replies that are threaded to the specific question message
@@ -289,7 +289,7 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "test":
         print("Sent:", notify("Agency comms test — all systems operational.", project="AutoAgent"))
-        session_complete("cultivOS", 200, "WORK", True, agent="agronomist", summary="Quick test")
+        session_complete("myapp", 200, "WORK", True, agent="coder", summary="Quick test")
     elif cmd == "listen":
         _send("🤖 Agency listener started. Send /help for commands.")
         start_listener()

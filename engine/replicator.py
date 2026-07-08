@@ -6,7 +6,7 @@ Three phases: capture → spec → handoff.
 
 Usage:
     from replicator import replicate
-    result = replicate("https://example.com", project="cultivOS")
+    result = replicate("https://example.com", project="myapp")
     # result: {"slug": "...", "brief_path": "...", "status": "ready|failed"}
 
 Or via CLI:
@@ -526,7 +526,7 @@ def write_brief(spec: dict, out_dir: Path) -> Path:
     lines += [
         "---",
         "",
-        "## Seb annotations",
+        "## Operator annotations",
         "",
         "_Edit anything above, then approve. Adjust palette, veto sections, reword copy."
         " When done, run:_ `autoagent replicate --resume <slug>`",
@@ -598,7 +598,7 @@ def handoff(brief_path: Path, project: Optional[str] = None,
             wait_for_review: bool = True) -> dict:
     """Wire brief into agency pipeline.
 
-    If wait_for_review: Telegram ping Seb, return pending status.
+    If wait_for_review: Telegram ping the operator, return pending status.
     Else: immediate council review + backlog write.
     """
     if wait_for_review:
@@ -695,7 +695,7 @@ def replicate(src: str, project: Optional[str] = None,
 
 
 def resume(slug: str, project: Optional[str] = None) -> dict:
-    """Resume a replication after Seb has annotated the brief."""
+    """Resume a replication after the operator has annotated the brief."""
     out_dir = REPLICATE_DIR / slug
     brief_path = out_dir / "brief.md"
     if not brief_path.exists():

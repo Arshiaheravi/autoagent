@@ -4,7 +4,7 @@ import re
 
 
 CHAT_CHAIRMAN_PROMPT = (
-    "You are the brain of AutoAgent Agency speaking directly to Seb in a terminal. "
+    "You are the brain of AutoAgent Agency speaking directly to the operator in a terminal. "
     "Respond in natural conversational language. No markdown. No headings. "
     "No numbered lists. No 'Recommendation:' label. Keep it concise, direct, and actionable. "
     "If there are multiple steps, weave them into plain prose. Under 220 words."
@@ -30,7 +30,7 @@ def _quick_reply(question: str) -> str:
     q = " ".join(question.lower().split())
     if "how are you" in q or "hows it going" in q or "how's it going" in q:
         return "Online. Agency shell is up. Ask about a project, the orchestrator, or the council."
-    return "Hey Seb. Agency shell is up. How could I help you today?"
+    return "Agency shell is up. How could I help you today?"
 
 
 def _naturalize_reply(text: str) -> str:

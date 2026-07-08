@@ -65,7 +65,7 @@ def test_ask_brain_greeting_is_terse(monkeypatch):
 
     import director_brain
     result = director_brain.ask_brain("hello")
-    assert result == "Hey Seb. Agency shell is up. How could I help you today?"
+    assert result == "Agency shell is up. How could I help you today?"
 
 
 def test_naturalize_reply_flattens_lists(monkeypatch):
