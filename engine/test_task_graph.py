@@ -29,6 +29,19 @@ class TestParseBacklog:
         assert g.nodes["T2"].depends_on == ["T1"]
         assert g.nodes["T3"].depends_on == ["T1", "T2"]
 
+    def test_duplicate_dependency_deduped_no_false_cycle(self):
+        """A dep listed twice must not inflate in_degree into a phantom cycle."""
+        lines = [
+            "- [ ] [T1] setup",
+            "- [ ] [T2] build (depends: T1, T1)",
+        ]
+        g = TaskGraph.from_backlog("\n".join(lines))
+        assert g.nodes["T2"].depends_on == ["T1"]   # deduped, order preserved
+        assert g.has_cycle() is False               # was True before the fix
+        order = [n.id for n in g.topological_order()]
+        assert set(order) == {"T1", "T2"}           # all nodes ordered, T1 first
+        assert order.index("T1") < order.index("T2")
+
     def test_done_tasks_marked(self):
         """[x] lines are parsed as done."""
         lines = [

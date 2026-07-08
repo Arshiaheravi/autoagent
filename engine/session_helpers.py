@@ -132,9 +132,11 @@ def _detect_agent(ctx: ProjectContext, session_type: str) -> str | None:
                 if agent_file.exists():
                     return hint
                 break
-            # Capture first task line for auto-routing
+            # Capture first task-header line for auto-routing. (Was an
+            # unsatisfiable guard — `not startswith("#") and startswith("###")`
+            # is never true — which left the auto_route fallback below dead.)
             stripped = line.strip()
-            if not task_text and stripped and not stripped.startswith("#") and stripped.startswith("###"):
+            if not task_text and stripped.startswith("###"):
                 task_text = stripped
 
     # Auto-route: match task text against agent keyword index

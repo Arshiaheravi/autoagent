@@ -67,7 +67,10 @@ def _parse_line(line: str, order: int) -> Optional[TaskNode]:
     depends_on = []
     dep_m = _DEPENDS_RE.search(rest)
     if dep_m:
-        depends_on = [d.strip() for d in dep_m.group(1).split(",")]
+        # Dedupe (order-preserving): a dep listed twice would inflate in_degree
+        # past what the single decrement per dependent can undo, producing a
+        # phantom cycle that disables parallel execution.
+        depends_on = list(dict.fromkeys(d.strip() for d in dep_m.group(1).split(",")))
         rest = _DEPENDS_RE.sub("", rest)
 
     # Extract agent hint

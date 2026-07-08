@@ -204,8 +204,11 @@ def inject_production_metrics(ctx: ProjectContext) -> str:
     success_rate = sum(1 for s in recent if s.get("success") or s.get("quality", {}).get("score", 0) > 50) / len(recent)
     test_counts = []
     for s in recent:
-        q = s.get("quality", {})
-        tc = q.get("tests_after", 0) if isinstance(q, dict) else 0
+        # Test count lives in the nested `tests` dict (tests.after), NOT under
+        # `quality` — the quality dict only carries `score`. Reading
+        # quality.tests_after always yielded 0, so this metric was stuck at 0.
+        t = s.get("tests") or {}
+        tc = t.get("after", 0) if isinstance(t, dict) else 0
         if not isinstance(tc, (int, float)):
             tc = 0
         test_counts.append(tc)

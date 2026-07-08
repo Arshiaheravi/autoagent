@@ -226,7 +226,7 @@ def _find_test_gaps(project_root: Path) -> list[dict]:
         if has_tests:
             for tf in project_root.rglob(f"{expected_test}.py"):
                 content = tf.read_text(encoding="utf-8", errors="ignore")
-                test_count += content.count("\ndef test_")
+                test_count += len(re.findall(r"^\s*def test_", content, re.M))  # counts class-based tests too
                 break
 
         gaps.append({

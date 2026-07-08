@@ -133,6 +133,19 @@ def inspect_command(command: str) -> InspectorResult:
                 severity="block",
             )
 
+    # Block secret access. MUST run before the exfil warning below: a command
+    # that both touches a secret and exfiltrates (e.g. `cat .env | curl ...`)
+    # would otherwise hit the warning early-return and be downgraded from BLOCK
+    # to allowed-with-warning. Block-severity checks always precede warnings.
+    for pattern in _SECRET_PATTERNS:
+        if pattern.search(command):
+            return InspectorResult(
+                allowed=False,
+                reason=f"Blocked: attempt to access secrets/credentials",
+                inspector="secrets",
+                severity="block",
+            )
+
     # Flag exfiltration attempts (warning, not block — could be legitimate)
     for pattern in _EXFIL_COMMANDS:
         if pattern.search(command):
@@ -141,16 +154,6 @@ def inspect_command(command: str) -> InspectorResult:
                 reason=f"Warning: potential data exfiltration",
                 inspector="egress",
                 severity="warning",
-            )
-
-    # Block secret access
-    for pattern in _SECRET_PATTERNS:
-        if pattern.search(command):
-            return InspectorResult(
-                allowed=False,
-                reason=f"Blocked: attempt to access secrets/credentials",
-                inspector="secrets",
-                severity="block",
             )
 
     return InspectorResult(allowed=True)

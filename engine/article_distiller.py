@@ -61,12 +61,16 @@ def _append_to_distilled(entry: dict) -> None:
     today = datetime.now().strftime("%Y-%m-%d")
     timestamp = datetime.now().strftime("%H:%M")
     tags_str = ", ".join(entry.get("tags", []))
+    # Use .get with defaults (like the rest of the module) — a model response
+    # missing any key must not KeyError here and be reported as a distillation
+    # failure after the entry already passed the score/redundancy bar.
+    claim = entry.get("claim", "")
     block = (
-        f"\n## {today} {timestamp} — {entry['claim'][:80]}\n"
-        f"**Score:** {entry['score']}/5  |  **Tags:** {tags_str}\n\n"
-        f"**Claim:** {entry['claim']}\n\n"
-        f"**Rule:** {entry['rule']}\n\n"
-        f"**Why practical:** {entry['why_practical']}\n"
+        f"\n## {today} {timestamp} — {claim[:80]}\n"
+        f"**Score:** {entry.get('score', 0)}/5  |  **Tags:** {tags_str}\n\n"
+        f"**Claim:** {claim}\n\n"
+        f"**Rule:** {entry.get('rule', '')}\n\n"
+        f"**Why practical:** {entry.get('why_practical', '')}\n"
     )
     with open(DISTILLED_PATH, "a", encoding="utf-8") as f:
         f.write(block)

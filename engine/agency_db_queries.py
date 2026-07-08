@@ -7,7 +7,7 @@ import json
 import logging
 from typing import Optional
 
-from agency_db import _get_conn
+from agency_db import _get_conn, _DB_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -273,7 +273,7 @@ def migrate_from_files():
         except Exception as e:
             logger.warning("Migration failed for %s: %s", p["name"], e)
 
-    logger.info("Migration complete. DB: %s", _get_conn)
+    logger.info("Migration complete. DB: %s", _DB_PATH)
 
 
 # ══════════════════════════════════════════════════════════════════

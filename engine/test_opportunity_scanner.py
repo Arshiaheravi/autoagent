@@ -78,6 +78,26 @@ def test_stale_backlog_detected(tmp_path):
     assert any("reporting" in s["action"].lower() or "csv" in s["action"].lower() for s in stale)
 
 
+def test_date_in_task_title_does_not_corrupt_section_date(tmp_path):
+    """A date inside a task title must NOT be read as a section date header.
+
+    Before the fix, `### 2. ... 2026-04-02 ...` was parsed as a date header,
+    overwriting current_date with a recent date so the older task under the
+    real 2026-03-15 header stopped being flagged as stale."""
+    backlog_md = tmp_path / "backlog.md"
+    _write(backlog_md, """\
+        # Backlog
+        ## 2026-03-15
+        ### 1. Investigate the 2026-04-02 outage regression
+        - acceptance: test_outage
+    """)
+    stale = _detect_stale_backlog(backlog_md, today="2026-04-20", threshold_days=7)
+    # The task sits under 2026-03-15 (36 days old) → must be flagged despite the
+    # 2026-04-02 date embedded in its title.
+    assert len(stale) == 1
+    assert "outage" in stale[0]["action"].lower()
+
+
 def test_stale_backlog_not_triggered_when_recent(tmp_path):
     """Backlog items within threshold don't get flagged."""
     backlog_md = tmp_path / "backlog.md"

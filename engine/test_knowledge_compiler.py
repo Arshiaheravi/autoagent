@@ -204,11 +204,16 @@ class TestCollectRawData:
 
     def test_reads_sessions(self, tmp_path):
         ctx = _make_ctx(tmp_path)
-        sessions = [{"session_num": 1, "type": "WORK", "success": True, "summary": "Built auth", "agent": "coder", "tests_after": 10}]
+        # Canonical schema written by session_analytics.log_session_entry:
+        # key "session" (not "session_num") and nested "tests".after.
+        sessions = [{"session": 1, "type": "WORK", "success": True,
+                     "summary": "Built auth", "agent": "coder",
+                     "tests": {"before": 0, "after": 10, "status": "pass"}}]
         ctx.sessions_file.write_text(json.dumps(sessions), encoding="utf-8")
         raw = collect_raw_data(ctx)
         assert len(raw["session_history"]) == 1
-        assert raw["session_history"][0]["num"] == 1
+        assert raw["session_history"][0]["num"] == 1  # not None
+        assert raw["session_history"][0]["tests"] == 10
 
     def test_reads_activity_log(self, tmp_path):
         ctx = _make_ctx(tmp_path)

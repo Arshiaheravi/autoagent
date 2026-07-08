@@ -94,12 +94,15 @@ def collect_raw_data(ctx: ProjectContext) -> dict:
             sessions = json.loads(sf.read_text(encoding="utf-8"))
             for s in sessions[-50:]:  # last 50 sessions
                 raw["session_history"].append({
-                    "num": s.get("session_num"),
+                    # Canonical keys are "session" and nested "tests".after —
+                    # not "session_num"/"tests_after". The old keys made every
+                    # num None (→ "#None" fed to the wiki-compile prompt).
+                    "num": s.get("session"),
                     "type": s.get("type"),
                     "success": s.get("success"),
                     "summary": s.get("summary", ""),
                     "agent": s.get("agent"),
-                    "tests": s.get("tests_after", 0),
+                    "tests": (s.get("tests") or {}).get("after", 0),
                 })
         except Exception:
             pass

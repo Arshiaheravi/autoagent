@@ -20,11 +20,20 @@ Usage:
 """
 import json
 import logging
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 from registry import ProjectContext
+
+
+def _session_id(p: Path) -> int:
+    """Numeric session id from a `session_{n}.jsonl` filename. Lexicographic
+    sorting is wrong once ids reach two digits (session_10 < session_2); sort
+    on this instead. Non-numeric names sort first (-1)."""
+    m = re.search(r"session_(\d+)", p.stem)
+    return int(m.group(1)) if m else -1
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +152,7 @@ def load_last_failed_trace(ctx: ProjectContext) -> Optional[list[dict]]:
     traces_dir = ctx.memory_dir / "traces"
     if not traces_dir.exists():
         return None
-    for trace_file in sorted(traces_dir.glob("session_*.jsonl"), reverse=True):
+    for trace_file in sorted(traces_dir.glob("session_*.jsonl"), key=_session_id, reverse=True):
         try:
             first_line = trace_file.read_text(encoding="utf-8").split("\n", 1)[0]
             header = json.loads(first_line)
@@ -202,6 +211,6 @@ def _truncate_input(inp: dict) -> dict:
 
 def _prune_traces(traces_dir: Path, keep: int = 20):
     """Keep only the N most recent trace files."""
-    traces = sorted(traces_dir.glob("session_*.jsonl"))
+    traces = sorted(traces_dir.glob("session_*.jsonl"), key=_session_id)
     for old in traces[:-keep]:
         old.unlink(missing_ok=True)

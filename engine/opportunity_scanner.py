@@ -48,24 +48,27 @@ def _detect_stale_backlog(
     current_date = None
 
     for line in text.splitlines():
-        # Date headers: ## YYYY-MM-DD or ## 2026-03-15
-        d = _parse_date(line)
-        if d and line.strip().startswith("#"):
-            current_date = d
+        # Task headers: ### N. Task title. Checked FIRST so a date embedded in a
+        # task title (e.g. "### 5. Fix the 2026-03-15 outage") is not mistaken
+        # for a date section header and doesn't corrupt current_date.
+        task_match = re.match(r"###\s+\d+\.\s+(.+)", line)
+        if task_match:
+            if current_date and current_date < cutoff:
+                task_name = task_match.group(1).strip()
+                days_old = (today_date - current_date).days
+                opportunities.append({
+                    "trigger": f"When backlog item is stale for {days_old} days",
+                    "action": f"Prioritize or remove stale task: {task_name}",
+                    "acceptance": "test_stale_items_resolved",
+                    "scope": "memory/backlog.md",
+                    "category": "stale-backlog",
+                })
             continue
 
-        # Task headers: ### N. Task title
-        task_match = re.match(r"###\s+\d+\.\s+(.+)", line)
-        if task_match and current_date and current_date < cutoff:
-            task_name = task_match.group(1).strip()
-            days_old = (today_date - current_date).days
-            opportunities.append({
-                "trigger": f"When backlog item is stale for {days_old} days",
-                "action": f"Prioritize or remove stale task: {task_name}",
-                "acceptance": "test_stale_items_resolved",
-                "scope": "memory/backlog.md",
-                "category": "stale-backlog",
-            })
+        # Date section headers: a whole-line `## YYYY-MM-DD` only (anchored so
+        # `### N.` task lines and dates inside titles never match here).
+        if re.match(r"##\s+\d{4}-\d{2}-\d{2}\s*$", line.strip()):
+            current_date = _parse_date(line)
 
     return opportunities
 

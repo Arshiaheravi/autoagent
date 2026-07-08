@@ -523,11 +523,11 @@ def _finalize_intake(chat_id: int) -> str:
     hard_rules = answers[6] if len(answers) > 6 else ""
     extra = answers[7] if len(answers) > 7 else ""
 
-    # Normalize tech stack
+    # Normalize tech stack. Check explicit stacks BEFORE the "pick for me"
+    # catch-all — a substring match on "pick" would otherwise force fastapi even
+    # when the answer names a stack (e.g. "pick nextjs").
     ts = tech_stack.lower().strip()
-    if "pick" in ts or "you choose" in ts or "don't know" in ts or "idk" in ts:
-        tech_stack = "fastapi"
-    elif "next" in ts:
+    if "next" in ts:
         tech_stack = "nextjs"
     elif "react" in ts and "native" not in ts:
         tech_stack = "react"
@@ -539,6 +539,8 @@ def _finalize_intake(chat_id: int) -> str:
         tech_stack = "go"
     elif "rust" in ts:
         tech_stack = "rust"
+    elif "pick" in ts or "you choose" in ts or "don't know" in ts or "idk" in ts:
+        tech_stack = "fastapi"
     else:
         tech_stack = "fastapi"  # default
 

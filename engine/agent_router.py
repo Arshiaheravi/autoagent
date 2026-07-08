@@ -94,7 +94,10 @@ def maybe_swap_agent(project: str, agent_name: str, session_type: str,
         return agent_name
     if not agents_dir.is_dir():
         return agent_name
-    candidates = [f.stem for f in agents_dir.glob("*.md")]
+    # Exclude orchestrator.md — it's the routing role, not a task specialist
+    # (mirrors list_agents / org_model). Otherwise it can be swapped in to run
+    # a work task.
+    candidates = [f.stem for f in agents_dir.glob("*.md") if f.stem != "orchestrator"]
     better = pick_best_agent(project, session_type, candidates)
     if better and better != agent_name:
         logger.info("Routing: %s (%.0f%%) → %s", agent_name, rate * 100, better)
