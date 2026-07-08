@@ -73,6 +73,14 @@ DEFAULT_BUDGETS: dict[str, float] = {
     "xai":       20.0,
 }
 
+# Comped-council spend cap per TENANT per calendar month (USD). Signed product
+# decision for Agentric: every tenant gets council access on the house up to
+# this ceiling, then the gate blocks further council calls for that tenant until
+# the month rolls over. Override via spending_config.json "tenant_council_cap".
+# The provider budgets above protect the operator's *total* API spend; this cap
+# protects per-tenant margin — the two gates stack.
+DEFAULT_TENANT_COUNCIL_CAP: float = 40.0
+
 # Map model names to provider buckets. Any unknown model lands in "other"
 # (see `get_provider_spending` — explicit so a typo in a backend doesn't
 # silently disappear from rollups).
@@ -121,6 +129,12 @@ def _normalize_model_key(model: str) -> str:
 
 _COUNCIL_USAGE_FILE = Path.home() / ".autoagent" / "council_usage.json"
 _SPENDING_CONFIG_FILE = Path.home() / ".autoagent" / "spending_config.json"
+# Tenant-scoped comped-council ledger. Kept separate from the global
+# council_usage.json so the existing global rollups stay untouched (single
+# source of truth for each surface): global = operator's total API spend,
+# tenant = per-tenant comped-council spend for the $40/mo cap.
+# Shape: {tenant: {"YYYY-MM": {"cost_usd": float, "calls": int}}}
+_TENANT_USAGE_FILE = Path.home() / ".autoagent" / "council_tenant_usage.json"
 
 
 def _load() -> dict:
@@ -165,7 +179,7 @@ _missing_pricing_warned: set[str] = set()
 
 
 def record_council_call(model: str, input_tokens: int, output_tokens: int,
-                        cost_usd: float = 0.0):
+                        cost_usd: float = 0.0, tenant: str | None = None):
     """Record token usage from a single council API call.
 
     Args:
@@ -174,6 +188,9 @@ def record_council_call(model: str, input_tokens: int, output_tokens: int,
         output_tokens: Completion/output token count.
         cost_usd: Actual cost if provided by the API; else estimated from
             the pricing table.
+        tenant: When set, the same cost is also attributed to this tenant's
+            monthly comped-council ledger for the $40/mo cap. None (agency
+            /single-tenant) touches only the global ledger.
     """
     if input_tokens == 0 and output_tokens == 0:
         return
@@ -183,6 +200,14 @@ def record_council_call(model: str, input_tokens: int, output_tokens: int,
 
     if cost_usd == 0.0:
         cost_usd = _estimate_cost(model, input_tokens, output_tokens)
+
+    # Attribute to the tenant ledger too (best-effort — a tenant-ledger write
+    # failure must not lose the global-ledger record below).
+    if tenant:
+        try:
+            record_tenant_council_call(tenant, cost_usd)
+        except Exception as e:
+            logger.warning("[CouncilUsage] tenant ledger write failed for %s: %s", tenant, e)
 
     today = str(date.today())
     data = _load()
@@ -249,6 +274,92 @@ def check_provider_budget(provider: str, period: str = "month") -> tuple[bool, s
     except Exception as e:  # never brick the council on a gate bug
         logger.warning("[CouncilUsage] budget gate error for %s, failing open: %s", provider, e)
         return True, f"gate error ({type(e).__name__}) — allowed"
+
+
+# ── tenant-scoped comped-council ledger ($40/tenant/month cap) ──────────────
+
+def _month_key(d: date | None = None) -> str:
+    """Calendar-month bucket key, e.g. '2026-07'."""
+    d = d or date.today()
+    return f"{d.year:04d}-{d.month:02d}"
+
+
+def _load_tenant() -> dict:
+    if not _TENANT_USAGE_FILE.exists():
+        return {}
+    try:
+        return json.loads(_TENANT_USAGE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_tenant(data: dict):
+    _TENANT_USAGE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    _TENANT_USAGE_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def get_tenant_council_cap() -> float:
+    """Monthly per-tenant comped-council cap (USD). spending_config.json
+    'tenant_council_cap' overrides the signed $40 default."""
+    if _SPENDING_CONFIG_FILE.exists():
+        try:
+            cfg = json.loads(_SPENDING_CONFIG_FILE.read_text(encoding="utf-8"))
+            val = cfg.get("tenant_council_cap")
+            if isinstance(val, (int, float)) and val > 0:
+                return float(val)
+        except Exception:
+            pass
+    return DEFAULT_TENANT_COUNCIL_CAP
+
+
+def record_tenant_council_call(tenant: str, cost_usd: float, calls: int = 1):
+    """Attribute comped-council spend to one tenant's current-month bucket.
+
+    No-op when tenant is falsy (single-tenant / agency-internal council) or the
+    cost is non-positive, so the agency's own council never accretes a phantom
+    tenant ledger.
+    """
+    if not tenant or cost_usd <= 0:
+        return
+    month = _month_key()
+    data = _load_tenant()
+    trow = data.setdefault(tenant, {})
+    mrow = trow.setdefault(month, {"cost_usd": 0.0, "calls": 0})
+    mrow["cost_usd"] = round(mrow["cost_usd"] + cost_usd, 6)
+    mrow["calls"] += calls
+    _save_tenant(data)
+
+
+def get_tenant_monthly_spend(tenant: str, month: str | None = None) -> float:
+    """This tenant's comped-council spend for the given month (default: now)."""
+    if not tenant:
+        return 0.0
+    month = month or _month_key()
+    return float(_load_tenant().get(tenant, {}).get(month, {}).get("cost_usd", 0.0))
+
+
+def check_tenant_budget(tenant: str | None) -> tuple[bool, str]:
+    """Hard pre-call gate for one tenant's monthly comped-council cap.
+
+    Mirrors check_provider_budget's contract exactly:
+      - tenant None/empty → allowed (single-tenant / agency-internal council).
+      - Fail-OPEN on any internal error: a gate bug must never brick a paying
+        tenant's product — it only blocks when it can PROVE spend >= cap.
+      - Blocks only when this month's spend is already at/over the cap.
+
+    Returns (allowed, human-readable reason).
+    """
+    if not tenant:
+        return True, "no tenant — allowed (single-tenant)"
+    try:
+        cap = get_tenant_council_cap()
+        spent = get_tenant_monthly_spend(tenant)
+        if spent >= cap:
+            return False, f"tenant {tenant!r} over council cap: ${spent:.2f} >= ${cap:.2f} (month)"
+        return True, f"tenant {tenant!r} ok: ${spent:.2f} / ${cap:.2f} (month)"
+    except Exception as e:  # never brick a tenant on a gate bug
+        logger.warning("[CouncilUsage] tenant gate error for %s, failing open: %s", tenant, e)
+        return True, f"tenant gate error ({type(e).__name__}) — allowed"
 
 
 def get_spending(period: str = "week") -> dict:

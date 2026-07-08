@@ -12,8 +12,14 @@ from typing import Optional
 
 from .backends import (
     _call_claude, _call_codex, _call_gemini, _call_deepseek, _call_grok,
-    _call_with_fallback,
+    _call_with_fallback, set_council_tenant, reset_council_tenant,
 )
+
+try:
+    from council_usage import check_tenant_budget
+except Exception:  # council_usage optional at import time
+    def check_tenant_budget(tenant):  # type: ignore[misc]
+        return True, "council_usage unavailable — allowed"
 from .personas import EXECUTIVE_REVIEWERS, CHAIRMAN_PROMPT, PERSONAS
 from context import truncate_response
 
@@ -263,88 +269,106 @@ def convene_council(
     # for single-tenant/back-compat callers that don't pass one.
     project_key = project or (context.split("\n")[0][:100] if context else None)
 
-    # Pre-stage1: surface prior similar verdicts (off by default).
-    # Uses recall_combined() which fuses primary (question-sim) + R4
-    # analogical (context-sim) recall, deduped. R4 is gated separately so
-    # the primary path can ship enabled while analogical stays off.
-    # Failure here MUST NOT break the council — fall through silently.
-    recall_block = ""
-    recall_rows: list[dict] = []
-    if council_memory is not None and council_memory.is_enabled():
-        try:
-            recall_rows = council_memory.recall_combined(question, context, project=project_key)
-            recall_block = council_memory.format_recall_block(recall_rows)
-            if recall_block:
-                logger.info("council_memory: recalled %d prior verdict(s)", len(recall_rows))
-        except Exception as e:
-            logger.warning("council_memory recall failed: %s: %s",
-                           type(e).__name__, str(e)[:200])
+    # Hard per-tenant comped-council cap. Gate BEFORE any provider call so a
+    # capped tenant burns nothing further this month. Only fires on an explicit
+    # project (multi-tenant) — the context-first-line fallback is not a real
+    # tenant boundary and must not gate the agency's own council.
+    if project is not None:
+        allowed, reason = check_tenant_budget(project)
+        if not allowed:
+            logger.warning("[Council] skipped — %s", reason)
+            return {"question": question, "error": "tenant council budget exceeded",
+                    "budget_exceeded": True, "reason": reason,
+                    "confidence": "LOW", "synthesis": "", "winner": None}
 
-    effective_context = (recall_block + "\n\n" + context) if recall_block else context
-
-    stage1 = _stage1_collect(question, effective_context, mode=mode)
-    if len(stage1) < 2:
-        return {"question": question, "error": "Not enough council members responded"}
-
-    stage2 = _stage2_rank(question, stage1)
-    synthesis = _stage3_synthesize(question, stage1, stage2, chairman_prompt=chairman_prompt)
-
-    confidence = "MEDIUM"
-    for level in ("HIGH", "LOW", "MEDIUM"):
-        if level in synthesis.upper()[-50:]:
-            confidence = level
-            break
-
-    winner = stage2["aggregate"][0]["name"] if stage2["aggregate"] else "Unknown"
-
-    decision_id = None
+    # Bind the tenant for every provider call in this run so spend is attributed
+    # to (and gated per) the tenant. Reset in finally — never leak across calls.
+    _tenant_token = set_council_tenant(project)
     try:
-        from agency_db import log_council_decision
-        decision_id = log_council_decision(
-            project=project_key or "unknown",
-            session_num=0, question=question[:500],
-            winner=winner, confidence=confidence, synthesis=synthesis[:1000],
-        )
-    except Exception:
-        pass
+        # Pre-stage1: surface prior similar verdicts (off by default).
+        # Uses recall_combined() which fuses primary (question-sim) + R4
+        # analogical (context-sim) recall, deduped. R4 is gated separately so
+        # the primary path can ship enabled while analogical stays off.
+        # Failure here MUST NOT break the council — fall through silently.
+        recall_block = ""
+        recall_rows: list[dict] = []
+        if council_memory is not None and council_memory.is_enabled():
+            try:
+                recall_rows = council_memory.recall_combined(question, context, project=project_key)
+                recall_block = council_memory.format_recall_block(recall_rows)
+                if recall_block:
+                    logger.info("council_memory: recalled %d prior verdict(s)", len(recall_rows))
+            except Exception as e:
+                logger.warning("council_memory recall failed: %s: %s",
+                               type(e).__name__, str(e)[:200])
 
-    result = {
-        "question": question,
-        "mode": mode,
-        "stage1": stage1,
-        "stage2": stage2,
-        "synthesis": synthesis,
-        "winner": winner,
-        "confidence": confidence,
-        "decision_id": decision_id,
-    }
+        effective_context = (recall_block + "\n\n" + context) if recall_block else context
 
-    # Post-stage3: persist verdict for future recall (off by default).
-    # Best-effort — does not propagate failures.
-    if council_memory is not None and council_memory.is_enabled():
+        stage1 = _stage1_collect(question, effective_context, mode=mode)
+        if len(stage1) < 2:
+            return {"question": question, "error": "Not enough council members responded"}
+
+        stage2 = _stage2_rank(question, stage1)
+        synthesis = _stage3_synthesize(question, stage1, stage2, chairman_prompt=chairman_prompt)
+
+        confidence = "MEDIUM"
+        for level in ("HIGH", "LOW", "MEDIUM"):
+            if level in synthesis.upper()[-50:]:
+                confidence = level
+                break
+
+        winner = stage2["aggregate"][0]["name"] if stage2["aggregate"] else "Unknown"
+
+        decision_id = None
         try:
-            row_id = council_memory.persist(
-                question=question,
-                context=context,
-                result=result,
-                project=project_key,
-                decision_id_legacy=decision_id,
-                had_recall_block=bool(recall_block),
-                recalled_count=len(recall_rows),
-                recalled_ids=[r["id"] for r in recall_rows],
+            from agency_db import log_council_decision
+            decision_id = log_council_decision(
+                project=project_key or "unknown",
+                session_num=0, question=question[:500],
+                winner=winner, confidence=confidence, synthesis=synthesis[:1000],
             )
-            if row_id is not None:
-                result["council_memory_id"] = row_id
-                logger.info("council_memory: persisted verdict id=%s", row_id)
-        except Exception as e:
-            logger.warning("council_memory persist failed: %s: %s",
-                           type(e).__name__, str(e)[:200])
+        except Exception:
+            pass
 
-    # Telemetry: how many prior verdicts were surfaced into stage1.
-    if recall_rows:
-        result["recalled_priors"] = len(recall_rows)
+        result = {
+            "question": question,
+            "mode": mode,
+            "stage1": stage1,
+            "stage2": stage2,
+            "synthesis": synthesis,
+            "winner": winner,
+            "confidence": confidence,
+            "decision_id": decision_id,
+        }
 
-    return result
+        # Post-stage3: persist verdict for future recall (off by default).
+        # Best-effort — does not propagate failures.
+        if council_memory is not None and council_memory.is_enabled():
+            try:
+                row_id = council_memory.persist(
+                    question=question,
+                    context=context,
+                    result=result,
+                    project=project_key,
+                    decision_id_legacy=decision_id,
+                    had_recall_block=bool(recall_block),
+                    recalled_count=len(recall_rows),
+                    recalled_ids=[r["id"] for r in recall_rows],
+                )
+                if row_id is not None:
+                    result["council_memory_id"] = row_id
+                    logger.info("council_memory: persisted verdict id=%s", row_id)
+            except Exception as e:
+                logger.warning("council_memory persist failed: %s: %s",
+                               type(e).__name__, str(e)[:200])
+
+        # Telemetry: how many prior verdicts were surfaced into stage1.
+        if recall_rows:
+            result["recalled_priors"] = len(recall_rows)
+
+        return result
+    finally:
+        reset_council_tenant(_tenant_token)
 
 
 def convene_council_with_debate(

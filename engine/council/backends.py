@@ -1,4 +1,5 @@
 """LLM Council — backend callers for each model provider."""
+import contextvars
 import json
 import logging
 import os
@@ -10,7 +11,8 @@ import time
 logger = logging.getLogger(__name__)
 
 try:
-    from council_usage import record_council_call, check_provider_budget
+    from council_usage import (record_council_call, check_provider_budget,
+                               check_tenant_budget)
 except ImportError:
     def record_council_call(*args, **kwargs):  # type: ignore[misc]
         pass
@@ -18,19 +20,52 @@ except ImportError:
     def check_provider_budget(*args, **kwargs):  # type: ignore[misc]
         return True, "council_usage unavailable — allowed"
 
+    def check_tenant_budget(*args, **kwargs):  # type: ignore[misc]
+        return True, "council_usage unavailable — allowed"
+
+
+# Ambient tenant for the in-flight council, set by convene_council so every
+# provider call in this call stack attributes spend to (and is gated by) the
+# right tenant WITHOUT threading a param through all eight backend callers.
+# Council runs sequentially (no thread fan-out) so a ContextVar is sufficient;
+# None = agency-internal / single-tenant (untenanted global behaviour).
+_current_tenant: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "council_current_tenant", default=None)
+
+
+def set_council_tenant(tenant: str | None):
+    """Bind the tenant for the current council run. Returns the ContextVar
+    token — pass it to reset_council_tenant() in a finally block."""
+    return _current_tenant.set(tenant)
+
+
+def reset_council_tenant(token) -> None:
+    """Restore the tenant binding captured by set_council_tenant()."""
+    try:
+        _current_tenant.reset(token)
+    except Exception:
+        pass
+
 
 def _record_usage(**kwargs):
     """Best-effort usage logging; never fail an otherwise valid model answer."""
     try:
+        kwargs.setdefault("tenant", _current_tenant.get())
         record_council_call(**kwargs)
     except Exception as e:
         logger.warning("Council usage logging failed: %s", e)
 
 
 def _budget_gate(provider: str) -> bool:
-    """Hard pre-call spend gate. Returns False (and logs) when the provider
-    is over its monthly budget, so the caller can skip the API call. Any gate
-    error fails open — see council_usage.check_provider_budget."""
+    """Hard pre-call spend gate. Returns False (and logs) when the provider is
+    over its monthly budget OR the in-flight tenant is over its comped-council
+    cap, so the caller skips the API call. Any gate error fails open — see
+    council_usage.check_provider_budget / check_tenant_budget."""
+    tenant = _current_tenant.get()
+    tok, treason = check_tenant_budget(tenant)
+    if not tok:
+        logger.warning("[Council] tenant cap BLOCKED %s — %s", provider, treason)
+        return False
     ok, reason = check_provider_budget(provider)
     if not ok:
         logger.warning("[Council] budget gate BLOCKED %s — %s", provider, reason)

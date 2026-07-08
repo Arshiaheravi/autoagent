@@ -23,6 +23,45 @@ def test_backend_proceeds_when_under_budget(monkeypatch):
     assert backends._call_gemini("q", timeout=5) == ""
 
 
+# ── tenant cap gate — bound tenant over cap blocks every provider call ─────
+
+def test_backend_blocked_when_tenant_over_cap(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(backends, "check_provider_budget", lambda prov: (True, "ok"))
+    monkeypatch.setattr(backends, "check_tenant_budget",
+                        lambda t: (False, "over council cap") if t else (True, "ok"))
+    tok = backends.set_council_tenant("acme")
+    try:
+        assert backends._call_gemini("q", timeout=5) == ""  # tenant gate fires
+    finally:
+        backends.reset_council_tenant(tok)
+
+
+def test_tenant_gate_noop_when_unbound(monkeypatch):
+    # No tenant bound → tenant gate must not block; provider gate/key still apply.
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(backends, "check_provider_budget", lambda prov: (True, "ok"))
+    called = {"tenant": "sentinel"}
+
+    def _capture(t):
+        called["tenant"] = t
+        return (True, "ok")
+    monkeypatch.setattr(backends, "check_tenant_budget", _capture)
+    backends._budget_gate("gemini")
+    assert called["tenant"] is None  # unbound context passes None through
+
+
+def test_set_reset_tenant_no_leak(monkeypatch):
+    tok = backends.set_council_tenant("acme")
+    backends.reset_council_tenant(tok)
+    seen = {}
+    monkeypatch.setattr(backends, "check_provider_budget", lambda prov: (True, "ok"))
+    monkeypatch.setattr(backends, "check_tenant_budget",
+                        lambda t: seen.setdefault("t", t) or (True, "ok"))
+    backends._budget_gate("gemini")
+    assert seen["t"] is None  # reset restored the unbound default
+
+
 # ── _call_claude — FileNotFoundError triggers API fallback ─────────
 
 def test_call_claude_file_not_found_falls_back_to_api():
