@@ -237,6 +237,7 @@ def convene_council(
     context: str = "",
     chairman_prompt: str | None = None,
     mode: str = "executive",
+    project: str | None = None,
 ) -> dict:
     """Run a full 3-stage council on a question.
 
@@ -257,6 +258,11 @@ def convene_council(
     """
     logger.info("Council convened for: %s [mode=%s]", question[:80], mode)
 
+    # Tenant key for memory scoping + decision log. An explicit project is the
+    # multi-tenant isolation boundary; fall back to the context's first line only
+    # for single-tenant/back-compat callers that don't pass one.
+    project_key = project or (context.split("\n")[0][:100] if context else None)
+
     # Pre-stage1: surface prior similar verdicts (off by default).
     # Uses recall_combined() which fuses primary (question-sim) + R4
     # analogical (context-sim) recall, deduped. R4 is gated separately so
@@ -266,7 +272,7 @@ def convene_council(
     recall_rows: list[dict] = []
     if council_memory is not None and council_memory.is_enabled():
         try:
-            recall_rows = council_memory.recall_combined(question, context)
+            recall_rows = council_memory.recall_combined(question, context, project=project_key)
             recall_block = council_memory.format_recall_block(recall_rows)
             if recall_block:
                 logger.info("council_memory: recalled %d prior verdict(s)", len(recall_rows))
@@ -295,7 +301,7 @@ def convene_council(
     try:
         from agency_db import log_council_decision
         decision_id = log_council_decision(
-            project=context.split("\n")[0][:100] if context else "unknown",
+            project=project_key or "unknown",
             session_num=0, question=question[:500],
             winner=winner, confidence=confidence, synthesis=synthesis[:1000],
         )
@@ -321,7 +327,7 @@ def convene_council(
                 question=question,
                 context=context,
                 result=result,
-                project=(context.split("\n")[0][:100] if context else None),
+                project=project_key,
                 decision_id_legacy=decision_id,
                 had_recall_block=bool(recall_block),
                 recalled_count=len(recall_rows),
@@ -347,6 +353,7 @@ def convene_council_with_debate(
     max_rounds: int = 3,
     bench_dir: Optional[Path] = None,
     task_id: Optional[str] = None,
+    project: Optional[str] = None,
 ) -> dict:
     """Run convene_council with a debate loop. If confidence is not HIGH after
     the first synthesis, feed the draft back to personas so they can point out
@@ -360,7 +367,7 @@ def convene_council_with_debate(
         - "bench_path": Path to bench file (only when status == "benched")
     """
     rounds: list[dict] = []
-    final = convene_council(question, context)
+    final = convene_council(question, context, project=project)
     rounds.append({
         "round": 1,
         "confidence": final.get("confidence", "MEDIUM"),
@@ -381,7 +388,7 @@ def convene_council_with_debate(
             f"Identify the SPECIFIC points you still disagree with or that remain "
             f"underspecified. Do not restate agreement. If you agree fully, say 'CONVERGED'."
         )
-        final = convene_council(question, debate_ctx)
+        final = convene_council(question, debate_ctx, project=project)
         rounds.append({
             "round": round_num,
             "confidence": final.get("confidence", "MEDIUM"),
@@ -441,7 +448,8 @@ def council_pick_task(project_name: str, ready_tasks: list[dict],
 
     result = convene_council(
         f"Which task should {project_name} work on next for maximum impact?",
-        context=f"North Star:\n{north_star[:500]}\n\nReady tasks:\n{task_list}"
+        context=f"North Star:\n{north_star[:500]}\n\nReady tasks:\n{task_list}",
+        project=project_name,
     )
 
     synthesis = result.get("synthesis", "")

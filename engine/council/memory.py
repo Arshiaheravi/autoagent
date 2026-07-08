@@ -218,11 +218,16 @@ def recall_similar(
     *,
     k: int | None = None,
     min_sim: float | None = None,
+    project: str | None = None,
 ) -> list[dict[str, Any]]:
     """Return up to k prior verdicts ranked by question cosine similarity.
 
     Filters out anything below `min_sim`. Same-question (exact hash) match is
     excluded so a re-run doesn't recall itself.
+
+    `project` scopes recall to one tenant's verdicts — REQUIRED for multi-tenant
+    isolation. When None, recall is unscoped (single-tenant back-compat); passing
+    it None in a shared multi-tenant store leaks other tenants' verdicts.
 
     Empty list = no recall (cold start, no similar history, or memory disabled).
     """
@@ -241,10 +246,12 @@ def recall_similar(
                 FROM council_episodic
                 WHERE question_hash <> %s
                   AND question_embedding IS NOT NULL
+                  AND (%s::text IS NULL OR project = %s)
                 ORDER BY question_embedding <=> %s::vector
                 LIMIT %s
                 """,
-                (_vec_literal(q_vec), q_hash, _vec_literal(q_vec), k * 2),
+                (_vec_literal(q_vec), q_hash, project, project,
+                 _vec_literal(q_vec), k * 2),
             )
             rows = cur.fetchall()
         out: list[dict[str, Any]] = []
@@ -278,9 +285,12 @@ def recall_analogical(
     q_max_sim: float | None = None,
     c_min_sim: float | None = None,
     exclude_ids: list[int] | None = None,
+    project: str | None = None,
 ) -> list[dict[str, Any]]:
     """R4 traversal — surface prior verdicts whose CONTEXT matches even
     when the QUESTION embedding doesn't clear the primary recall floor.
+
+    `project` scopes recall to one tenant (see recall_similar); None = unscoped.
 
     From Orus interview lift #2: "skill learned days ago surfaces on an
     obliquely-related question because the situation matches." Primary
@@ -335,11 +345,12 @@ def recall_analogical(
                   AND question_embedding IS NOT NULL
                   AND context_embedding  IS NOT NULL
                   AND (NOT (%s::bigint[] && ARRAY[id]))
+                  AND (%s::text IS NULL OR project = %s)
                 ORDER BY context_embedding <=> %s::vector
                 LIMIT %s
                 """,
                 (_vec_literal(q_vec), _vec_literal(c_vec), q_hash,
-                 exclude_ids, _vec_literal(c_vec), k * 4),
+                 exclude_ids, project, project, _vec_literal(c_vec), k * 4),
             )
             rows = cur.fetchall()
     except Exception as e:
@@ -427,6 +438,7 @@ def recall_combined(
     context: str = "",
     *,
     k: int | None = None,
+    project: str | None = None,
 ) -> list[dict[str, Any]]:
     """Convenience helper used by executive.py: primary recall first, then
     R4 analogical with the primary ids excluded, return one merged list.
@@ -434,11 +446,13 @@ def recall_combined(
     Order: primary rows first (direct question matches), R4 rows after
     (oblique context matches). Capped at `k` total.
 
+    `project` scopes recall to one tenant (see recall_similar); None = unscoped.
+
     Empty list if the memory gate is off."""
     if not is_enabled():
         return []
     k = k if k is not None else RECALL_K
-    primary = recall_similar(question, context, k=k)
+    primary = recall_similar(question, context, k=k, project=project)
     remaining = max(0, k - len(primary))
     analogical: list[dict[str, Any]] = []
     if remaining > 0 and is_r4_enabled() and context and context.strip():
@@ -446,6 +460,7 @@ def recall_combined(
             question, context,
             k=remaining,
             exclude_ids=[r["id"] for r in primary],
+            project=project,
         )
     return primary + analogical
 

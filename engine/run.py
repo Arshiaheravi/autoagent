@@ -492,7 +492,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
                 diff = subprocess.run(["git", "diff", "--stat", "HEAD~1"], cwd=str(ctx.project_root),
                                       capture_output=True, text=True, timeout=10).stdout[:1000]
                 if diff.strip():
-                    cr = convene_council(f"Ship this change to {ctx.name}?", context=f"Diff:\n{diff}")
+                    cr = convene_council(f"Ship this change to {ctx.name}?", context=f"Diff:\n{diff}", project=ctx.name)
                     print(f"  [Council] {cr.get('confidence','?')} — {cr.get('winner','?')}")
                     if cr.get("confidence") == "LOW":
                         _log_knowledge(ctx, f"\nRULE: [COUNCIL] #{session_num} LOW confidence.\n")
