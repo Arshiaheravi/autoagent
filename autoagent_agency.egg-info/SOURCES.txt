@@ -84,6 +84,7 @@ engine/replicator.py
 engine/retry.py
 engine/run.py
 engine/runner.py
+engine/sandbox.py
 engine/self_improve.py
 engine/self_improve_analyzers.py
 engine/session_analytics.py
@@ -156,6 +157,7 @@ engine/test_retry.py
 engine/test_run.py
 engine/test_run_sessions.py
 engine/test_runner.py
+engine/test_sandbox.py
 engine/test_self_improve.py
 engine/test_self_improve_analyzers.py
 engine/test_session_analytics.py

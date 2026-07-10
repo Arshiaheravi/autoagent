@@ -372,14 +372,18 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         logger.debug("prompt caching setup skipped: %s", e)
 
     session_cost_usd = 0.0
+    # Execution sandbox (Fork A): LocalRunner is the default and returns the
+    # command unchanged; ContainerRunner wraps it in `docker run` with the
+    # tenant's volume + injected key. Either way we get (argv, popen_kwargs).
+    from sandbox import get_runner
+    launch_argv, launch_kwargs = get_runner(ctx).wrap(claude_args, run_cwd, child_env)
     try:
         proc = subprocess.Popen(
-            claude_args,
-            cwd=run_cwd,
+            launch_argv,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", errors="replace",
-            env=child_env,
+            **launch_kwargs,
         )
         max_dur = ctx.config.get("session_max_duration", ctx.config.get("session_max_seconds", 1800))
         stimer = SessionTimer(proc, max_dur)
