@@ -4,6 +4,7 @@
 import io, json, logging, os, shutil, subprocess, sys
 from datetime import date, datetime
 from pathlib import Path
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -205,16 +206,25 @@ def _extract_stream_error_text(event: dict) -> str:
 _SENTINEL = object()  # distinguishes "no override" from "explicitly generic (None)"
 
 
-def _build_child_env(ctx: ProjectContext) -> dict:
-    """Build the subprocess env for the claude CLI (BYOK-aware).
+def _vault_byok_key() -> Optional[str]:
+    """Tenant BYOK key from the encrypted vault (Phase 3); None unless
+    AUTOAGENT_VAULT_KEY set AND tenant has a vault, else config/env as before."""
+    if not os.environ.get("AUTOAGENT_VAULT_KEY"):
+        return None
+    try:
+        import vault; from tenant import current_tenant
+        return vault.get_secret(current_tenant().tenant_id, "ANTHROPIC_API_KEY")
+    except Exception:
+        return None
 
-    When an Anthropic key is configured (``ctx.config["anthropic_api_key"]`` or
-    ``$BYOK_ANTHROPIC_API_KEY``) inject it so the executor bills the tenant's key.
-    Otherwise STRIP ``ANTHROPIC_API_KEY`` so a dead shell key can't force the CLI
-    into API mode and fast-fail every session — Max auth wins by default.
-    """
+
+def _build_child_env(ctx: ProjectContext) -> dict:
+    """Build the subprocess env for the claude CLI (BYOK-aware): inject the tenant
+    key (vault > config > $BYOK_ANTHROPIC_API_KEY) so it bills the tenant, else
+    STRIP ANTHROPIC_API_KEY so a dead shell key can't force CLI API-mode."""
     child_env = os.environ.copy()
-    byok_key = (ctx.config.get("anthropic_api_key")
+    byok_key = (_vault_byok_key()
+                or ctx.config.get("anthropic_api_key")
                 or os.environ.get("BYOK_ANTHROPIC_API_KEY"))
     if byok_key:
         child_env["ANTHROPIC_API_KEY"] = str(byok_key)
@@ -372,9 +382,8 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         logger.debug("prompt caching setup skipped: %s", e)
 
     session_cost_usd = 0.0
-    # Execution sandbox (Fork A): LocalRunner is the default and returns the
-    # command unchanged; ContainerRunner wraps it in `docker run` with the
-    # tenant's volume + injected key. Either way we get (argv, popen_kwargs).
+    # Execution sandbox (Fork A): LocalRunner default = unchanged; ContainerRunner
+    # wraps in `docker run` with the tenant volume + injected key. -> (argv, kwargs).
     from sandbox import get_runner
     launch_argv, launch_kwargs = get_runner(ctx).wrap(claude_args, run_cwd, child_env)
     try:

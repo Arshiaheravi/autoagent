@@ -175,10 +175,12 @@ engine/test_test_gap_detector.py
 engine/test_tool_inspector.py
 engine/test_trace_capture.py
 engine/test_usage.py
+engine/test_vault.py
 engine/test_worktree.py
 engine/tool_inspector.py
 engine/trace_capture.py
 engine/usage.py
+engine/vault.py
 engine/visual_check.py
 engine/worktree.py
 engine/council/__init__.py
