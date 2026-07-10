@@ -9,6 +9,7 @@ Pure analysis/utility functions:
 """
 import json
 import logging
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -16,6 +17,16 @@ from typing import Optional
 from registry import ProjectContext, list_projects, get
 
 logger = logging.getLogger(__name__)
+
+
+def cross_project_sharing_enabled() -> bool:
+    """Whether learned rules / security findings may flow BETWEEN projects.
+
+    Off by default. In a multi-tenant deployment every project is a separate
+    tenant, so copying one client's knowledge.md rules into another's is a
+    cross-tenant data bleed. Enable only for a single-owner fleet via
+    AUTOAGENT_CROSS_PROJECT_SHARING=1. Re-read per call so tests can toggle."""
+    return os.environ.get("AUTOAGENT_CROSS_PROJECT_SHARING", "").lower() in ("1", "true", "yes", "on")
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -31,6 +42,10 @@ def share_knowledge_across_projects() -> int:
 
     Returns count of rules shared.
     """
+    # Tenant isolation: never bleed rules between projects unless explicitly
+    # opted in (single-owner fleet). See cross_project_sharing_enabled().
+    if not cross_project_sharing_enabled():
+        return 0
     projects = list_projects()
     if len(projects) < 2:
         return 0
@@ -117,6 +132,9 @@ def share_security_findings_across_projects() -> int:
 
     Returns count of findings shared.
     """
+    # Tenant isolation: gated with the same opt-in as rule sharing.
+    if not cross_project_sharing_enabled():
+        return 0
     projects = list_projects()
     if len(projects) < 2:
         return 0

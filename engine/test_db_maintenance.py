@@ -50,6 +50,33 @@ def test_prune_test_data_apply_deletes_rows(tmp_path, monkeypatch):
     assert agency_db.get_projects() == []
 
 
+def test_prune_never_deletes_a_registered_tenant(tmp_path, monkeypatch):
+    # A live tenant named like a test project ("acme-test") must NOT be pruned —
+    # registration is the safety boundary. Guards against a cascade-delete of a
+    # paying client whose name happens to match the disposable pattern.
+    monkeypatch.setattr(agency_db, "_DB_PATH", tmp_path / "agency.db")
+    monkeypatch.setattr(agency_db, "_local", threading.local())
+    monkeypatch.setattr(db_maintenance, "_registered_project_names",
+                        lambda: {"acme-test", "demo-co"})
+    agency_db.upsert_project("acme-test", "/clients/acme-test")
+    agency_db.upsert_project("demo-co", "/clients/demo-co")
+    agency_db.upsert_project("testproject", "/tmp/throwaway")  # unregistered → disposable
+    agency_db.upsert_session("acme-test", 1, "work", agent="coder", success=True)
+
+    result = db_maintenance.prune_test_data(apply=True)
+    assert result["projects"] == ["testproject"]           # only the unregistered one
+    names = {p["name"] for p in agency_db.get_projects()}
+    assert names == {"acme-test", "demo-co"}               # both live tenants survive
+
+
+def test_is_disposable_requires_unregistered():
+    reg = {"acme-test"}
+    assert db_maintenance._is_disposable("testproject", reg) is True
+    assert db_maintenance._is_disposable("acme-test", reg) is False   # registered
+    assert db_maintenance._is_disposable("mytestprojectx", reg) is False  # not a whole-name match
+    assert db_maintenance._is_disposable("realclient", reg) is False
+
+
 def test_dedupe_sessions_dry_run_does_not_delete(tmp_path, monkeypatch):
     monkeypatch.setattr(agency_db, "_DB_PATH", tmp_path / "agency.db")
     monkeypatch.setattr(agency_db, "_local", threading.local())

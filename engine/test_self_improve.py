@@ -9,6 +9,13 @@ import registry
 
 
 @pytest.fixture(autouse=True)
+def _enable_cross_project_sharing(monkeypatch):
+    """Cross-project rule/finding sharing is gated off by default (tenant
+    isolation). This file's tests exercise the sharing mechanism, so enable it."""
+    monkeypatch.setenv("AUTOAGENT_CROSS_PROJECT_SHARING", "1")
+
+
+@pytest.fixture(autouse=True)
 def isolated_agency_home(tmp_path, monkeypatch):
     """Isolate AGENCY_HOME so tests don't touch real data."""
     home = tmp_path / "agency"

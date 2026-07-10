@@ -58,7 +58,22 @@ def _make_multi_project(tmp_path, names, rules_map):
 
 # ── share_knowledge_across_projects ────────────────────────────────
 
+def test_cross_project_sharing_off_by_default(tmp_path, monkeypatch):
+    # Tenant isolation: both share functions must no-op unless explicitly opted in.
+    monkeypatch.delenv("AUTOAGENT_CROSS_PROJECT_SHARING", raising=False)
+    with patch("self_improve_analyzers.list_projects",
+               return_value=[{"name": "a"}, {"name": "b"}]):
+        assert share_knowledge_across_projects() == 0
+        assert share_security_findings_across_projects() == 0
+
+
 class TestShareKnowledge:
+    @pytest.fixture(autouse=True)
+    def _enable_sharing(self, monkeypatch):
+        # These tests exercise the sharing MECHANISM, which is gated off by
+        # default — enable it so the mechanism runs.
+        monkeypatch.setenv("AUTOAGENT_CROSS_PROJECT_SHARING", "1")
+
     def test_no_projects(self):
         with patch("self_improve_analyzers.list_projects", return_value=[]):
             assert share_knowledge_across_projects() == 0
@@ -131,6 +146,10 @@ class TestShareKnowledge:
 # ── share_security_findings_across_projects ────────────────────────
 
 class TestShareSecurityFindings:
+    @pytest.fixture(autouse=True)
+    def _enable_sharing(self, monkeypatch):
+        monkeypatch.setenv("AUTOAGENT_CROSS_PROJECT_SHARING", "1")
+
     def test_no_projects(self):
         with patch("self_improve_analyzers.list_projects", return_value=[]):
             assert share_security_findings_across_projects() == 0

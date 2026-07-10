@@ -184,14 +184,19 @@ def generate_hooks_config(ctx: ProjectContext) -> dict:
         "sys.exit(1) if r and r.returncode == 0 else sys.exit(0)"
         "\""
     )
-    # Full inspector pipeline — checks paths, commands, secrets, egress
+    # Full inspector pipeline — checks paths, commands, secrets, egress.
+    # exit(2) is REQUIRED to actually block a PreToolUse call in Claude Code;
+    # any other non-zero exit is non-blocking (the tool would still run). This is
+    # the security guard (dangerous commands / secret access / exfil), so a
+    # disallowed call must hard-block. (gitignore_check above stays exit(1) on
+    # purpose — hard-blocking every gitignored write would brick memory/config.)
     inspector_check = (
         "python3 -c \""
         "import sys,json,os; sys.path.insert(0,os.environ.get('PYTHONPATH','engine'));"
         "from tool_inspector import inspect_tool_call;"
         "d=json.load(sys.stdin);"
         "r=inspect_tool_call(d.get('tool_name',''),d.get('tool_input',{}));"
-        "sys.exit(1) if not r.allowed else None"
+        "(sys.stderr.write((getattr(r,'reason','') or 'blocked by inspector')+chr(10)), sys.exit(2)) if not r.allowed else None"
         "\""
     )
     syntax_check = (

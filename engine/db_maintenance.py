@@ -4,8 +4,19 @@ import re
 from typing import Iterable
 
 
-TEST_PROJECT_RE = re.compile(r"(^|[-_])(test|demo|sample|fixture|tmp)([-_]|$)|testproject", re.I)
+# Name pattern for *disposable* projects. Note this is NEVER sufficient on its
+# own to delete — prune_test_data also requires the project to be UNREGISTERED
+# (a registered project is a live tenant and is never pruned, whatever its name).
+# `testproject` is anchored to a whole name so it can't match e.g. "mytestprojectx".
+TEST_PROJECT_RE = re.compile(r"(^|[-_])(test|demo|sample|fixture|tmp)([-_]|$)|^testproject\d*$", re.I)
 LOW_CONFIDENCE_MIN_SESSIONS = 5
+
+
+def _is_disposable(name: str, registered: set[str]) -> bool:
+    """A project is disposable only if its name looks like a test project AND it
+    is not currently registered. Registration is the tenant-safety boundary: a
+    live client is never deleted, even if it's named 'acme-test' or 'demo-co'."""
+    return bool(TEST_PROJECT_RE.search(name)) and name not in registered
 
 
 def _registered_project_names() -> set[str]:
@@ -74,7 +85,7 @@ def audit_database() -> dict:
     conn = _get_conn()
     registered = _registered_project_names()
     db_projects = _db_project_names()
-    test_projects = sorted(p for p in db_projects if TEST_PROJECT_RE.search(p))
+    test_projects = sorted(p for p in db_projects if _is_disposable(p, registered))
     orphan_projects = sorted(db_projects - registered) if registered else []
     missing_db_projects = sorted(registered - db_projects) if registered else []
     duplicates = [
@@ -188,8 +199,13 @@ def _delete_project_rows(projects: list[str], apply: bool = False) -> dict:
 
 
 def prune_test_data(apply: bool = False) -> dict:
-    """Dry-run or delete rows for obvious test/demo projects."""
-    projects = sorted(p for p in _db_project_names() if TEST_PROJECT_RE.search(p))
+    """Dry-run or delete rows for disposable test/demo projects.
+
+    Only deletes projects that name-match the test pattern AND are NOT registered
+    — so a live tenant is never cascade-deleted regardless of its name.
+    """
+    registered = _registered_project_names()
+    projects = sorted(p for p in _db_project_names() if _is_disposable(p, registered))
     return _delete_project_rows(projects, apply=apply)
 
 
