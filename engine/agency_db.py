@@ -27,6 +27,18 @@ _DB_PATH = current_tenant().db_path
 _local = threading.local()
 
 
+def _tenant_id() -> str:
+    """Owning tenant for rows written by this process.
+
+    Ambient (per-tenant container = one tenant per process). Every INSERT stamps
+    it so the eventual shared-Postgres + RLS cutover (Fork B) is a connection-layer
+    change, not a schema/code change. INVARIANT: a SQLite file is never shared
+    across tenants — the file (now) or RLS (later) is the read boundary, so reads
+    don't filter on tenant_id. Do not co-mingle tenants in one SQLite DB.
+    """
+    return current_tenant().tenant_id
+
+
 def _get_conn() -> sqlite3.Connection:
     """Get thread-local database connection."""
     if not hasattr(_local, "conn") or _local.conn is None:
@@ -44,12 +56,14 @@ def _init_schema(conn: sqlite3.Connection):
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS projects (
             name TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             path TEXT NOT NULL,
             created_at TEXT DEFAULT (datetime('now')),
             config TEXT DEFAULT '{}'
         );
         CREATE TABLE IF NOT EXISTS sessions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             project TEXT NOT NULL REFERENCES projects(name),
             session_num INTEGER NOT NULL,
             session_type TEXT NOT NULL,
@@ -67,6 +81,7 @@ def _init_schema(conn: sqlite3.Connection):
         );
         CREATE TABLE IF NOT EXISTS agents (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             project TEXT NOT NULL REFERENCES projects(name),
             name TEXT NOT NULL,
             display_name TEXT,
@@ -81,6 +96,7 @@ def _init_schema(conn: sqlite3.Connection):
         );
         CREATE TABLE IF NOT EXISTS knowledge (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             project TEXT NOT NULL REFERENCES projects(name),
             rule TEXT NOT NULL,
             source TEXT DEFAULT '',
@@ -92,6 +108,7 @@ def _init_schema(conn: sqlite3.Connection):
         );
         CREATE TABLE IF NOT EXISTS tasks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             project TEXT NOT NULL REFERENCES projects(name),
             title TEXT NOT NULL,
             description TEXT DEFAULT '',
@@ -105,6 +122,7 @@ def _init_schema(conn: sqlite3.Connection):
         );
         CREATE TABLE IF NOT EXISTS messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             direction TEXT NOT NULL,
             message_type TEXT DEFAULT 'notify',
             project TEXT,
@@ -116,6 +134,7 @@ def _init_schema(conn: sqlite3.Connection):
         );
         CREATE TABLE IF NOT EXISTS metrics (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             project TEXT NOT NULL REFERENCES projects(name),
             metric_name TEXT NOT NULL,
             value REAL NOT NULL,
@@ -123,6 +142,7 @@ def _init_schema(conn: sqlite3.Connection):
         );
         CREATE TABLE IF NOT EXISTS council_decisions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             project TEXT NOT NULL REFERENCES projects(name),
             session_num INTEGER NOT NULL,
             question TEXT NOT NULL,
@@ -139,6 +159,10 @@ def _init_schema(conn: sqlite3.Connection):
         CREATE INDEX IF NOT EXISTS idx_metrics_project ON metrics(project, metric_name, recorded_at);
     """)
     _ensure_column(conn, "sessions", "success_source", "TEXT DEFAULT 'explicit'")
+    # Backfill tenant_id on DBs created before multi-tenant scoping (Fork B).
+    for _t in ("projects", "sessions", "agents", "knowledge", "tasks",
+               "messages", "metrics", "council_decisions"):
+        _ensure_column(conn, _t, "tenant_id", "TEXT NOT NULL DEFAULT 'default'")
     conn.commit()
 
 
@@ -156,9 +180,9 @@ def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition
 def upsert_project(name: str, path: str, config: Optional[dict] = None):
     conn = _get_conn()
     conn.execute(
-        "INSERT INTO projects (name, path, config) VALUES (?, ?, ?) "
+        "INSERT INTO projects (name, tenant_id, path, config) VALUES (?, ?, ?, ?) "
         "ON CONFLICT(name) DO UPDATE SET path=excluded.path, config=excluded.config",
-        (name, path, json.dumps(config or {}))
+        (name, _tenant_id(), path, json.dumps(config or {}))
     )
     conn.commit()
 
@@ -175,11 +199,11 @@ def log_session(project: str, session_num: int, session_type: str,
                 success_source: str = "explicit") -> int:
     conn = _get_conn()
     cur = conn.execute(
-        """INSERT INTO sessions (project, session_num, session_type, agent, success,
+        """INSERT INTO sessions (tenant_id, project, session_num, session_type, agent, success,
            tests_before, tests_after, files_changed, summary, cost_usd, quality_score,
            success_source, finished_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))""",
-        (project, session_num, session_type, agent, int(success),
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))""",
+        (_tenant_id(), project, session_num, session_type, agent, int(success),
          tests_before, tests_after, json.dumps(files_changed or []),
          summary, cost_usd, quality_score, success_source)
     )
@@ -285,12 +309,12 @@ def upsert_agent(project: str, name: str, display_name: str = "",
                  keywords: Optional[list] = None, owned_files: Optional[list] = None):
     conn = _get_conn()
     conn.execute(
-        """INSERT INTO agents (project, name, display_name, keywords, owned_files)
-           VALUES (?, ?, ?, ?, ?)
+        """INSERT INTO agents (tenant_id, project, name, display_name, keywords, owned_files)
+           VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT(project, name) DO UPDATE SET
            display_name=excluded.display_name, keywords=excluded.keywords,
            owned_files=excluded.owned_files""",
-        (project, name, display_name or name, json.dumps(keywords or []),
+        (_tenant_id(), project, name, display_name or name, json.dumps(keywords or []),
          json.dumps(owned_files or []))
     )
     conn.commit()
@@ -330,8 +354,8 @@ def add_knowledge(project: str, rule: str, source: str = "",
         conn.commit()
         return existing["id"]
     cur = conn.execute(
-        "INSERT INTO knowledge (project, rule, source, is_universal) VALUES (?, ?, ?, ?)",
-        (project, rule, source, int(is_universal))
+        "INSERT INTO knowledge (tenant_id, project, rule, source, is_universal) VALUES (?, ?, ?, ?, ?)",
+        (_tenant_id(), project, rule, source, int(is_universal))
     )
     conn.commit()
     return cur.lastrowid
@@ -345,8 +369,8 @@ def add_task(project: str, title: str, description: str = "",
              agent_hint: str = "", priority: int = 0) -> int:
     conn = _get_conn()
     cur = conn.execute(
-        "INSERT INTO tasks (project, title, description, agent_hint, priority) VALUES (?, ?, ?, ?, ?)",
-        (project, title, description, agent_hint, priority)
+        "INSERT INTO tasks (tenant_id, project, title, description, agent_hint, priority) VALUES (?, ?, ?, ?, ?, ?)",
+        (_tenant_id(), project, title, description, agent_hint, priority)
     )
     conn.commit()
     return cur.lastrowid
@@ -370,9 +394,9 @@ def log_message(direction: str, content: str, message_type: str = "notify",
                 project: str = "", agent: str = "", reply_to: Optional[int] = None) -> int:
     conn = _get_conn()
     cur = conn.execute(
-        """INSERT INTO messages (direction, content, message_type, project, agent, reply_to)
-           VALUES (?, ?, ?, ?, ?, ?)""",
-        (direction, content, message_type, project, agent, reply_to)
+        """INSERT INTO messages (tenant_id, direction, content, message_type, project, agent, reply_to)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (_tenant_id(), direction, content, message_type, project, agent, reply_to)
     )
     conn.commit()
     return cur.lastrowid
@@ -385,8 +409,8 @@ def log_message(direction: str, content: str, message_type: str = "notify",
 def record_metric(project: str, metric_name: str, value: float):
     conn = _get_conn()
     conn.execute(
-        "INSERT INTO metrics (project, metric_name, value) VALUES (?, ?, ?)",
-        (project, metric_name, value)
+        "INSERT INTO metrics (tenant_id, project, metric_name, value) VALUES (?, ?, ?, ?)",
+        (_tenant_id(), project, metric_name, value)
     )
     conn.commit()
 
@@ -400,9 +424,9 @@ def log_council_decision(project: str, session_num: int, question: str,
                          synthesis: str = "") -> int:
     conn = _get_conn()
     cur = conn.execute(
-        """INSERT INTO council_decisions (project, session_num, question, winner, confidence, synthesis)
-           VALUES (?, ?, ?, ?, ?, ?)""",
-        (project, session_num, question, winner, confidence, synthesis)
+        """INSERT INTO council_decisions (tenant_id, project, session_num, question, winner, confidence, synthesis)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (_tenant_id(), project, session_num, question, winner, confidence, synthesis)
     )
     conn.commit()
     return cur.lastrowid

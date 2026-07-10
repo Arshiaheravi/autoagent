@@ -45,6 +45,67 @@ def test_tenant_is_immutable():
         raise AssertionError("Tenant should be frozen/immutable")
 
 
+def _fresh_db(monkeypatch, tmp_path, name="t.db"):
+    import agency_db
+    monkeypatch.setattr(agency_db, "_DB_PATH", tmp_path / name)
+    agency_db._local.conn = None
+    return agency_db
+
+
+def test_writes_stamp_ambient_tenant(monkeypatch, tmp_path):
+    monkeypatch.setenv("AUTOAGENT_TENANT_ID", "acme")
+    db = _fresh_db(monkeypatch, tmp_path)
+    db.upsert_project("shop", "/tmp/shop")
+    db.log_session("shop", 1, "work", agent="eng", success=True)
+    db.add_task("shop", "do a thing")
+    conn = db._get_conn()
+    assert conn.execute("SELECT tenant_id FROM projects WHERE name='shop'").fetchone()[0] == "acme"
+    assert conn.execute("SELECT tenant_id FROM sessions WHERE project='shop'").fetchone()[0] == "acme"
+    assert conn.execute("SELECT tenant_id FROM tasks WHERE project='shop'").fetchone()[0] == "acme"
+    db._local.conn = None
+
+
+def test_stamp_follows_current_tenant(monkeypatch, tmp_path):
+    """Same DB, two tenants writing => each row carries its own owner."""
+    db = _fresh_db(monkeypatch, tmp_path)
+    monkeypatch.setenv("AUTOAGENT_TENANT_ID", "acme")
+    db.upsert_project("a", "/tmp/a")
+    monkeypatch.setenv("AUTOAGENT_TENANT_ID", "globex")
+    db.upsert_project("b", "/tmp/b")
+    conn = db._get_conn()
+    assert conn.execute("SELECT tenant_id FROM projects WHERE name='a'").fetchone()[0] == "acme"
+    assert conn.execute("SELECT tenant_id FROM projects WHERE name='b'").fetchone()[0] == "globex"
+    db._local.conn = None
+
+
+def test_default_tenant_stamp_when_env_unset(monkeypatch, tmp_path):
+    monkeypatch.delenv("AUTOAGENT_TENANT_ID", raising=False)
+    db = _fresh_db(monkeypatch, tmp_path)
+    db.upsert_project("p", "/tmp/p")
+    conn = db._get_conn()
+    assert conn.execute("SELECT tenant_id FROM projects WHERE name='p'").fetchone()[0] == "default"
+    db._local.conn = None
+
+
+def test_legacy_db_backfills_tenant_column(monkeypatch, tmp_path):
+    """A DB predating tenant scoping gets the column added, defaulting to 'default'."""
+    import sqlite3
+    dbfile = tmp_path / "legacy.db"
+    conn = sqlite3.connect(str(dbfile))
+    conn.executescript(
+        "CREATE TABLE projects (name TEXT PRIMARY KEY, path TEXT NOT NULL, "
+        "created_at TEXT, config TEXT DEFAULT '{}');"
+        "INSERT INTO projects (name, path) VALUES ('old', '/tmp/old');"
+    )
+    conn.commit()
+    conn.close()
+    db = _fresh_db(monkeypatch, tmp_path, name="legacy.db")
+    conn = db._get_conn()  # triggers _init_schema => _ensure_column backfill
+    row = conn.execute("SELECT tenant_id FROM projects WHERE name='old'").fetchone()
+    assert row[0] == "default"
+    db._local.conn = None
+
+
 def test_registry_home_derives_from_tenant(monkeypatch, tmp_path):
     """registry.AGENCY_HOME and agency_db._DB_PATH resolve to the same tenant root."""
     root = tmp_path / "tenant_root"
