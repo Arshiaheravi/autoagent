@@ -36,6 +36,7 @@ engine/conftest.py
 engine/constraint_checker.py
 engine/context.py
 engine/context_utils.py
+engine/control_pg.py
 engine/cost_predictor.py
 engine/council_usage.py
 engine/creative_brief.py
@@ -109,6 +110,7 @@ engine/test_comms.py
 engine/test_comms_handlers.py
 engine/test_constraint_checker.py
 engine/test_context.py
+engine/test_control_pg.py
 engine/test_cost_predictor.py
 engine/test_council.py
 engine/test_council_backends.py
