@@ -106,21 +106,11 @@ Requires: Python 3.11+, [Claude Code CLI](https://claude.ai/code) with a Max sub
         └── sessions.json
 ```
 
-## Currently managing
-
-| Project | Domain | Tests | Sessions |
-|---------|--------|-------|----------|
-| cultivOS | Agricultural intelligence (Jalisco) | 265+ | 40+ |
-| StockCards | Fintech / trading cards | 1558+ | 3+ |
-| KitchenIntelligence | Food operations | 77+ | 3+ |
-| autoagent | Self-improvement | 148 | 20+ |
-
 ## Tests
 
 ```bash
-cd engine && python3 -m pytest test_*.py -q
-# 148 tests across 7 test files
-# registry, intake, orchestrator, dashboard, packaging, integration, run
+cd engine && python3 -X utf8 -m pytest . -q
+# 1093 tests across 70 test files
 ```
 
 ## Built by

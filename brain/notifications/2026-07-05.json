@@ -1,0 +1,20 @@
+[
+  {
+    "time": "11:01",
+    "type": "session",
+    "raw": "autoagency session #31 (meta) agent= \u2014 done",
+    "summary": "autoagency: shipped \u2014 "
+  },
+  {
+    "time": "23:27",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "23:27",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  }
+]

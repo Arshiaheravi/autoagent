@@ -14,12 +14,16 @@ import logging
 import sqlite3
 import threading
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
-_DB_PATH = Path.home() / ".autoagent" / "agency.db"
+# Control DB path derives from the Tenant SSoT — same root as registry.AGENCY_HOME,
+# so relocating a tenant (AUTOAGENT_HOME) moves its projects AND its DB together.
+# (Previously hardcoded ~/.autoagent, which silently ignored AUTOAGENT_HOME.)
+from tenant import current_tenant  # noqa: E402
+
+_DB_PATH = current_tenant().db_path
 _local = threading.local()
 
 

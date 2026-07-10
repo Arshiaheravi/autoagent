@@ -1,0 +1,122 @@
+[
+  {
+    "time": "09:47",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:49",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:49",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:49",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:53",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:53",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:53",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:53",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:56",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "09:57",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:57",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "09:57",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:04",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:05",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:05",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:05",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:20",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "10:20",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:20",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "10:20",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  }
+]

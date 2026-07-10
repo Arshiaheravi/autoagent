@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Project registry — CRUD for managing multiple projects."""
 import json
-import os
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
 from models import DEFAULT_MODEL
+from tenant import current_tenant
 
-AGENCY_HOME = Path(os.environ.get("AUTOAGENT_HOME", Path.home() / ".autoagent"))
+# Tenant SSoT: root, control DB, and scoping stay aligned. Honours AUTOAGENT_HOME.
+AGENCY_HOME = current_tenant().data_root
 
 
 @dataclass
