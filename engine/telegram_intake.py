@@ -24,6 +24,23 @@ from typing import Optional
 logger = logging.getLogger(__name__)
 
 
+def _unique_project_name(base: str) -> str:
+    """Return `base`, or `base-2`/`base-3`/… if a project with that name is
+    already registered — so a new tenant never collides with an existing one's
+    home dir / symlink / db row / `/run <name>`."""
+    try:
+        from registry import list_projects
+        taken = {p["name"] for p in list_projects()}
+    except Exception:
+        taken = set()
+    if base not in taken:
+        return base
+    i = 2
+    while f"{base}-{i}" in taken:
+        i += 1
+    return f"{base}-{i}"
+
+
 def _universal_agent_label() -> str:
     try:
         from org_model import universal_agent_names
@@ -544,9 +561,13 @@ def _finalize_intake(chat_id: int) -> str:
     else:
         tech_stack = "fastapi"  # default
 
-    # Generate project name
-    name = problem.split()[0:3]
-    name = "-".join(w.lower().strip(".,!?") for w in name if w.isalpha())[:30] or "new-project"
+    # Generate project name — must be UNIQUE across tenants. The first ≤3 words
+    # of the problem often collide (many clients start "Build a marketplace…"),
+    # and a collision would repoint another tenant's home dir + symlink + db row
+    # + `/run <name>`. Suffix -2/-3/… until free.
+    base = problem.split()[0:3]
+    base = "-".join(w.lower().strip(".,!?") for w in base if w.isalpha())[:30] or "new-project"
+    name = _unique_project_name(base)
 
     # Determine project root
     if "fresh" in repo_path.lower() or "scratch" in repo_path.lower() or not repo_path.strip():

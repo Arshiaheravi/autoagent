@@ -2,10 +2,13 @@
 # -*- coding: utf-8 -*-
 """Session helpers: prompt building, agent detection, gates, template syncing."""
 import json
+import logging
 import re
 import subprocess
 import threading
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 from registry import ProjectContext
 from orchestrator import parse_agent_hint
@@ -222,34 +225,46 @@ def capture_screenshot(ctx: ProjectContext, session_num: int,
 
 # ── Pre-push test gate ────────────────────────────────────────
 def _extract_test_command(ctx: ProjectContext) -> str | None:
-    """Parse the test command from PROJECT.md (code block under ### Test Command)."""
-    if not ctx.project_file.exists():
-        return None
-    content = ctx.project_file.read_text(encoding="utf-8")
-    m = re.search(r'###\s*Test Command\s*\n```[^\n]*\n(.+?)\n```', content, re.DOTALL)
-    if not m:
-        return None
-    return m.group(1).strip()
+    """Test command — PROJECT.md `### Test Command` block first, then project.json
+    `test_command` (fallback; scaffolded projects only set the config key)."""
+    if ctx.project_file.exists():
+        content = ctx.project_file.read_text(encoding="utf-8")
+        m = re.search(r'###\s*Test Command\s*\n```[^\n]*\n(.+?)\n```', content, re.DOTALL)
+        if m:
+            return m.group(1).strip()
+    cfg_cmd = (ctx.config or {}).get("test_command")
+    return cfg_cmd.strip() if isinstance(cfg_cmd, str) and cfg_cmd.strip() else None
+
+
+# Allowlisted runners (shell=False) so a config/PROJECT.md string can't run any binary.
+_TEST_RUNNERS = {"pytest", "python", "python3", "npm", "npx", "node", "yarn", "pnpm",
+                 "cargo", "go", "make", "poetry", "uv", "bundle", "rspec", "dotnet",
+                 "mvn", "gradle", "deno", "jest", "vitest", "tox", "rake", "phpunit"}
 
 
 def _pre_push_gate(ctx: ProjectContext, session_num: int = 0) -> bool:
-    """Run the project's test suite. Return True if all tests pass, False if any fail."""
+    """Run the project's tests. True if they pass (or the gate can't run the
+    command), False if they fail. Unrunnable commands are SKIPPED but LOGGED."""
     import shlex
     test_cmd = _extract_test_command(ctx)
-    if not test_cmd: return True
-    first_word = test_cmd.strip().split()[0] if test_cmd.strip() else ""
-    if first_word not in {"pytest","python","python3","npm","npx","node","cargo","go","make"}:
+    if not test_cmd:
+        return True
+    stripped = test_cmd.strip()
+    first_word = stripped.split()[0] if stripped else ""
+    if any(op in stripped for op in ("&&", "||", "|", ";", "`", "$(")) or first_word not in _TEST_RUNNERS:
+        logger.warning("[pre-push gate] SKIPPED for %s — cannot run %r shell-free; "
+                       "simplify to one allowlisted test runner to enable it.", ctx.name, test_cmd)
         return True
     try:
-        result = subprocess.run(
-            shlex.split(test_cmd), shell=False, cwd=str(ctx.project_root),
-            capture_output=True, text=True, timeout=300,
-        )
+        result = subprocess.run(shlex.split(test_cmd), shell=False, cwd=str(ctx.project_root),
+                                capture_output=True, text=True, timeout=300)
         return result.returncode == 0
     except subprocess.TimeoutExpired:
+        logger.warning("[pre-push gate] timed out for %s", ctx.name)
         return False
-    except Exception:
-        return True  # gate shouldn't block on unexpected errors
+    except Exception as e:
+        logger.warning("[pre-push gate] SKIPPED for %s — %r failed: %s", ctx.name, test_cmd, e)
+        return True
 
 
 # ── Constraint gate ───────────────────────────────────────────

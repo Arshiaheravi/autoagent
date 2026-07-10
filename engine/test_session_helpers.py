@@ -153,6 +153,39 @@ def test_extract_test_command_missing(tmp_path):
     assert sh._extract_test_command(ctx) is None
 
 
+def test_extract_test_command_config_fallback(tmp_path):
+    """Falls back to project.json test_command (scaffolded projects set only this)."""
+    ctx = _make_ctx(tmp_path, config={"test_command": "pytest -q"})
+    # PROJECT.md has no ### Test Command block → config is used.
+    assert sh._extract_test_command(ctx) == "pytest -q"
+
+
+def test_pre_push_gate_skips_compound_command_without_running(tmp_path):
+    from unittest.mock import patch
+    ctx = _make_ctx(tmp_path, config={"test_command": "cd x && pytest -q"})
+    with patch.object(sh.subprocess, "run") as run:
+        assert sh._pre_push_gate(ctx) is True   # skipped, not failed
+        run.assert_not_called()                  # compound never executed shell-free
+
+
+def test_pre_push_gate_skips_unrecognized_runner(tmp_path):
+    from unittest.mock import patch
+    ctx = _make_ctx(tmp_path, config={"test_command": "./scripts/test.sh"})
+    with patch.object(sh.subprocess, "run") as run:
+        assert sh._pre_push_gate(ctx) is True
+        run.assert_not_called()
+
+
+def test_pre_push_gate_runs_recognized_runner(tmp_path):
+    from unittest.mock import patch, MagicMock
+    ctx = _make_ctx(tmp_path, config={"test_command": "pytest -q"})
+    with patch.object(sh.subprocess, "run", return_value=MagicMock(returncode=0)) as run:
+        assert sh._pre_push_gate(ctx) is True
+        run.assert_called_once()
+    with patch.object(sh.subprocess, "run", return_value=MagicMock(returncode=1)):
+        assert sh._pre_push_gate(ctx) is False   # real failure now blocks
+
+
 # ── parse_session_analytics ─────────────────────────────────
 
 def _write_sessions(path, sessions):
