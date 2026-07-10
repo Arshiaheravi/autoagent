@@ -1,3 +1,32 @@
+## 2026-07-10 — Self-serve isolation Phase 1: Tenant SSoT + tenant_id scoping
+
+**Why:** self-serve SaaS (strangers sign up, run their own agents) needs a real
+per-tenant boundary — each session runs `claude -p` = arbitrary code execution.
+Forks locked with Seb: **A1 container-per-tenant**, **B1 Postgres + tenant_id +
+RLS** (`docs/SELF_SERVE_ISOLATION_ARCHITECTURE.md`). Phase 1 is the
+decision-independent foundation both forks build on.
+
+**Phase 1a — Tenant SSoT (`7b61b37`):**
+- New `engine/tenant.py`: frozen `Tenant(tenant_id, data_root)`, `current_tenant()`
+  / `default()` resolved from `AUTOAGENT_TENANT_ID` + `AUTOAGENT_HOME`.
+- `registry.AGENCY_HOME` and `agency_db._DB_PATH` now derive from it.
+- Fixed latent bug: `agency_db._DB_PATH` hardcoded `~/.autoagent`, silently
+  ignoring `AUTOAGENT_HOME` — a relocated tenant left its DB at the shared path.
+- Back-compat: unset env => single `default` tenant at `~/.autoagent`.
+- `engine/test_tenant.py`.
+
+**Phase 1b — tenant_id column (`5bc8652`):**
+- `tenant_id TEXT NOT NULL DEFAULT 'default'` on all 8 control tables, stamped on
+  every INSERT via `_tenant_id()`; legacy DBs backfill via `_ensure_column`.
+- Committed by Fork B — makes the Postgres+RLS cutover a connection-layer change.
+- INVARIANT (documented): a SQLite file is never shared across tenants; the file
+  (now) / RLS (later) is the read boundary, so reads don't filter on tenant_id.
+
+**Files:** `engine/tenant.py` (new), `engine/registry.py`, `engine/agency_db.py`,
+`engine/test_tenant.py` (new), `docs/SELF_SERVE_ISOLATION_ARCHITECTURE.md`.
+**Tests:** 1134 pass. **Next:** Phase 2 — Postgres backend + RLS (needs a PG
+instance); a natural checkpoint to confirm with Seb before the store cutover.
+
 ## 2026-07-05 — Opt-in SDK judge: skip the 117s nested-claude CLI
 
 **Why:** the Agent-as-Judge rubric call (`engine/judge.py:_call_judge_llm`) shells

@@ -1,6 +1,19 @@
 # Self-serve multi-tenant isolation — architecture
 
-Status: **DESIGN / awaiting two decisions** (see "Decisions to lock"). No code yet.
+Status: **BUILDING — forks locked, Phase 1 shipped.**
+
+**Locked decisions (2026-07-10):**
+- **Fork A = A1 container-per-tenant** — one long-lived container + volume per
+  tenant; design so per-session (A2) is a later runner swap.
+- **Fork B = B1 Postgres + tenant_id + RLS** — one control DB, every row
+  tenant-scoped, Row-Level Security (default-deny) is the enforced boundary.
+
+**Progress:**
+- ✅ **Phase 1a** (`7b61b37`) — `engine/tenant.py` Tenant SSoT; `registry.AGENCY_HOME`
+  + `agency_db._DB_PATH` derive from it; fixed the AUTOAGENT_HOME-ignored bug.
+- ✅ **Phase 1b** (`5bc8652`) — `tenant_id` column on all 8 control tables, stamped
+  on every write; legacy-DB backfill. Reads still boundary-enforced.
+- ⏭ **Phase 2** — Postgres backend + RLS (next; needs a Postgres instance).
 
 ## Why
 
@@ -52,7 +65,7 @@ workspace — arbitrary code execution on shared infra is the thing to isolate.
   subprocess. The new work is the control plane + the sandbox runtime + moving
   the control DB to Postgres-with-RLS + a BYOK vault.
 
-## Decisions to lock (these fork everything)
+## Decisions locked (kept for the rationale; both chosen — see status)
 
 ### Fork A — the execution sandbox
 | Option | Isolation | Ops cost | Notes |
@@ -76,12 +89,17 @@ that gives an operator/billing view without cross-tenant queries.
 
 ## Build phases (once A + B are locked)
 
-1. **Tenant model + tenant_id everywhere** (decision-independent foundation):
-   introduce `Tenant` (tenant_id + data_root), make `AGENCY_HOME`/`_DB_PATH`
-   derive from it, add `tenant_id` as a first-class column/scoping key. Additive,
-   back-compat (single-tenant = one implicit tenant). Fully tested.
-2. **Control-plane DB**: migrate agency_db → Postgres (per Fork B), add RLS
-   policies keyed on `tenant_id`, session-set the tenant on every connection.
+1. ✅ **Tenant model + tenant_id everywhere** (done — 1a/1b above): `Tenant`
+   (tenant_id + data_root), `AGENCY_HOME`/`_DB_PATH` derive from it, `tenant_id` a
+   first-class column stamped on every write. Additive, back-compat, tested.
+2. **Control-plane DB → Postgres + RLS** (next): add a Postgres backend behind
+   the `agency_db` write/query API (SQLite stays the single-tenant default; a
+   `AUTOAGENT_DB_URL` opt-in selects Postgres). Create the same schema with
+   `tenant_id` on every table, an RLS policy per table (`USING (tenant_id =
+   current_setting('app.tenant'))`, default-deny), and `SET app.tenant = <id>`
+   on every connection checkout from the tenant SSoT. Reads then drop the file
+   boundary and rely on RLS. Needs a Postgres instance + a migration path for the
+   existing SQLite `agency.db`.
 3. **BYOK vault**: encrypted-at-rest secrets, decrypted + injected as env into
    the sandbox at session start; never on disk in plaintext.
 4. **Sandbox runtime** (per Fork A): a runner that launches a tenant's session in
