@@ -18,8 +18,26 @@ Status: **BUILDING — forks locked, Phase 1 shipped.**
   **Isolation boundary PROVEN** by adversarial test against real Postgres (scoped
   reads, default-deny, WITH-CHECK, cross-tenant UPDATE/DELETE = 0 rows, every
   table policied). This validates Fork B's core security claim end-to-end.
+- ✅ **Phase 3** (`ef2e43d`) — `engine/vault.py`: BYOK secrets encrypted at rest
+  (Fernet), master key in env only, ciphertext-only on disk. Wired as the top BYOK
+  source in run.py; composes with the sandbox env whitelist. Proven by tests.
+- ✅ **Phase 4a** (`ad64a18`) — `engine/sandbox.py`: `ContainerRunner` confines a
+  session in the tenant's container (non-root, read-only FS, cap-drop, env
+  whitelist, resource caps). **Execution boundary PROVEN** against a real
+  container. `LocalRunner` is the untouched single-tenant default.
 - ⏭ **Phase 2b** — route `agency_db` reads/writes through `control_pg` when
   `AUTOAGENT_DB_URL` is set (SQLite stays the default). See "Phase 2b seam" below.
+- ⏭ **Phases 5–6** — control-plane API + provisioning/teardown (assembly layer:
+  wires tenant row + volume + vault entry + container). Partly gated on 2b's
+  store choice. Needs the agent Docker image (packaging) built + published.
+
+**Where we stand:** the three isolation *primitives* — data (RLS), execution
+(container), secrets (vault) — are built and each PROVEN against real infra
+(Postgres / Docker / crypto). What remains is assembly (provision a tenant =
+row + volume + vault + container, and a control-plane API in front) plus the one
+operational decision below. Every primitive ships behind the single-tenant
+default, so nothing changes for the current setup until the control plane turns
+it on.
 
 ## Why
 

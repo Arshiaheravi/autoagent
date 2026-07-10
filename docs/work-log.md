@@ -40,12 +40,39 @@ decision-independent foundation both forks build on.
 - This validates Fork B's core security claim end-to-end — RLS is a real boundary,
   not an assumption.
 
-**Checkpoint / next:** Phase 2b routes the live `agency_db` API through `control_pg`
-behind the flag (design in the architecture doc's "Phase 2b seam"). It surfaces a
-Seb deploy decision — where prod control-Postgres runs + migrating the existing
-`~/.autoagent/agency.db`. Building continues behind the single-tenant default;
-Seb flips the flag when the prod PG exists. Later phases: BYOK vault, container
-sandbox runtime (Fork A), control-plane API, provisioning/teardown.
+**Phase 4a — execution sandbox runner, boundary PROVEN (`ad64a18`):**
+- New `engine/sandbox.py`: the seam at run.py's one spawn site. `get_runner(ctx)`
+  → `LocalRunner` (host, byte-identical default) or `ContainerRunner` (Fork A) when
+  `config.sandbox == container`. `ContainerRunner` wraps the command in `docker
+  run` with the tenant volume mounted, ONLY whitelisted env crossing (BYOK key +
+  tenant vars), non-root user, `--read-only` + `--cap-drop ALL` +
+  `no-new-privileges`, memory/cpu/pid caps. Misconfig fails closed.
+- run.py now calls `runner.wrap(...)` instead of hardcoding cwd/env — default
+  unchanged.
+- New `engine/test_sandbox.py`: unit contract + a REAL-container proof (launched
+  kali) — uid 10001 (non-root), injected key present, a host env var did NOT
+  cross, own volume readable, host-only file invisible by abspath. Suite 1148.
+
+**Phase 3 — BYOK vault, encrypted at rest (`ef2e43d`):**
+- New `engine/vault.py`: per-tenant Fernet-encrypted secrets; ciphertext-only on
+  disk (0600, atomic); master key solely in `AUTOAGENT_VAULT_KEY`. Control plane
+  decrypts only that tenant's secrets and injects into its sandbox; container
+  never sees the master key or another tenant's blob. Wrong key => InvalidToken.
+- run.py `_vault_byok_key()`: vault > config.json > $BYOK_ANTHROPIC_API_KEY.
+  Back-compat: None unless the vault key is set AND the tenant has a vault.
+- New `engine/test_vault.py`: round-trip; disk has neither secret value nor key
+  name; 0600; wrong/missing key; per-tenant isolation; path-traversal rejected;
+  vault-wins proven through run._build_child_env. Suite 1161.
+
+**Session outcome:** the three isolation primitives — data (RLS, 2a), execution
+(container, 4a), secrets (vault, 3) — are built and each PROVEN against real infra.
+~40 new tests, 1161 total, all green. Everything behind the single-tenant default.
+
+**Remaining:** Phase 2b (data cutover) surfaces the one Seb deploy decision —
+where prod control-Postgres runs (Railway / Supabase / self-hosted) + migrating
+`~/.autoagent/agency.db`. Phases 5–6 (control-plane API + provisioning that wires
+row+volume+vault+container) + the agent Docker image are assembly, partly gated on
+2b. Building continues behind the flag; Seb flips it when prod PG exists.
 
 ## 2026-07-05 — Opt-in SDK judge: skip the 117s nested-claude CLI
 
