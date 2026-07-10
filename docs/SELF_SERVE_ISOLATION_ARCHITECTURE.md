@@ -13,7 +13,13 @@ Status: **BUILDING — forks locked, Phase 1 shipped.**
   + `agency_db._DB_PATH` derive from it; fixed the AUTOAGENT_HOME-ignored bug.
 - ✅ **Phase 1b** (`5bc8652`) — `tenant_id` column on all 8 control tables, stamped
   on every write; legacy-DB backfill. Reads still boundary-enforced.
-- ⏭ **Phase 2** — Postgres backend + RLS (next; needs a Postgres instance).
+- ✅ **Phase 2a** (`2fa61ff`) — `engine/control_pg.py`: Postgres control schema +
+  **RLS default-deny, FORCED**, `tenant_conn()` sets `app.tenant` per transaction.
+  **Isolation boundary PROVEN** by adversarial test against real Postgres (scoped
+  reads, default-deny, WITH-CHECK, cross-tenant UPDATE/DELETE = 0 rows, every
+  table policied). This validates Fork B's core security claim end-to-end.
+- ⏭ **Phase 2b** — route `agency_db` reads/writes through `control_pg` when
+  `AUTOAGENT_DB_URL` is set (SQLite stays the default). See "Phase 2b seam" below.
 
 ## Why
 
@@ -112,6 +118,26 @@ that gives an operator/billing view without cross-tenant queries.
 
 Each phase ships tested, behind the single-tenant default so nothing breaks until
 the control plane turns it on.
+
+### Phase 2b seam (next build)
+
+`control_pg` (2a) proves the boundary but isn't wired into the live data path yet.
+2b routes the existing `agency_db` API through it without a big-bang rewrite:
+
+- Keep every `agency_db` / `agency_db_queries` function signature. Add a backend
+  switch at the connection layer keyed on `control_pg.is_enabled()`
+  (`AUTOAGENT_DB_URL` set). SQLite stays the untouched default.
+- The dialect gap (SQLite `?`/`datetime('now')`/`lastrowid` vs PG
+  `%s`/`now()`/`RETURNING id`) wants a thin adapter, **not** per-call string
+  hacks — an elegant seam, done deliberately, not rushed.
+- Reads drop the file boundary and rely on RLS; `tenant_conn` supplies the
+  scoped connection.
+- Gate the PG-backend tests on reachability (like `test_control_pg.py`).
+
+**Operational decision this surfaces (Seb):** where the production control
+Postgres runs (Railway / Supabase / self-hosted) and how the current
+`~/.autoagent/agency.db` data migrates in. That's the real "store cutover" — a
+deploy decision, not a code one — so 2b builds behind the flag and Seb flips it.
 
 ## Risks / non-negotiables
 - The sandbox is the security boundary — a tenant's `claude -p` must never reach

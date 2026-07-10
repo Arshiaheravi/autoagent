@@ -24,8 +24,28 @@ decision-independent foundation both forks build on.
 
 **Files:** `engine/tenant.py` (new), `engine/registry.py`, `engine/agency_db.py`,
 `engine/test_tenant.py` (new), `docs/SELF_SERVE_ISOLATION_ARCHITECTURE.md`.
-**Tests:** 1134 pass. **Next:** Phase 2 — Postgres backend + RLS (needs a PG
-instance); a natural checkpoint to confirm with Seb before the store cutover.
+**Tests:** 1134 pass.
+
+**Phase 2a — Postgres control plane + RLS, boundary PROVEN (`2fa61ff`):**
+- New `engine/control_pg.py`: PG port of the 8 control tables (tenant_id first,
+  tenant-scoped keys) + `ENABLE`+`FORCE ROW LEVEL SECURITY` + a default-deny
+  `tenant_isolation` policy templated over every table. `tenant_conn(id)` sets
+  `app.tenant` transaction-locally (`set_config(...,true)`) so RLS scopes every
+  statement and never leaks across pooled checkouts. Opt-in via `AUTOAGENT_DB_URL`.
+- New `engine/test_control_pg.py`: adversarial proof against a real local Postgres.
+  Provisions a throwaway DB + a NON-superuser role (superusers bypass RLS), then
+  proves scoped reads see only own rows, no-tenant => 0 rows (default-deny), WITH
+  CHECK blocks cross-tenant writes, cross-tenant UPDATE/DELETE = 0 rows, isolation
+  generalizes across tables, every table policied. 6/6 green; suite 1140.
+- This validates Fork B's core security claim end-to-end — RLS is a real boundary,
+  not an assumption.
+
+**Checkpoint / next:** Phase 2b routes the live `agency_db` API through `control_pg`
+behind the flag (design in the architecture doc's "Phase 2b seam"). It surfaces a
+Seb deploy decision — where prod control-Postgres runs + migrating the existing
+`~/.autoagent/agency.db`. Building continues behind the single-tenant default;
+Seb flips the flag when the prod PG exists. Later phases: BYOK vault, container
+sandbox runtime (Fork A), control-plane API, provisioning/teardown.
 
 ## 2026-07-05 — Opt-in SDK judge: skip the 117s nested-claude CLI
 
