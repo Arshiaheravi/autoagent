@@ -56,8 +56,8 @@ def _vault_dir() -> Path:
 
 
 def _vault_path(tenant_id: str) -> Path:
-    if not tenant_id or "/" in tenant_id or tenant_id in (".", ".."):
-        raise ValueError(f"invalid tenant_id for vault path: {tenant_id!r}")
+    from tenant import require_valid_tenant_id
+    require_valid_tenant_id(tenant_id)      # SSoT: rejects traversal / metacharacters
     return _vault_dir() / f"{tenant_id}.enc"
 
 

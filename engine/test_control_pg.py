@@ -124,6 +124,18 @@ def test_isolation_generalizes_to_another_table(rls_db):
     assert rows == []
 
 
+def test_teardown_row_purge_is_tenant_scoped(rls_db):
+    """provisioning._purge_pg_rows deletes only the target tenant's rows."""
+    import provisioning
+    _insert_project("acme", "shop")
+    _insert_project("globex", "store")
+    provisioning._purge_pg_rows("acme")
+    with control_pg.tenant_conn("acme") as c:
+        assert c.execute("SELECT count(*) FROM projects").fetchone()[0] == 0
+    with control_pg.tenant_conn("globex") as c:
+        assert c.execute("SELECT name FROM projects").fetchone()[0] == "store"
+
+
 def test_every_tenant_table_has_a_policy(rls_db):
     """No control table may silently ship without an RLS policy."""
     with psycopg.connect(ADMIN_DSN.rsplit("/", 1)[0] + f"/{TEST_DB}") as owner:

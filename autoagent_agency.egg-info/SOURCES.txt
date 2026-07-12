@@ -76,6 +76,7 @@ engine/opportunity_scanner.py
 engine/orchestrator.py
 engine/org_model.py
 engine/post_session.py
+engine/provisioning.py
 engine/red_bridge.py
 engine/red_intel.py
 engine/registry.py
@@ -130,6 +131,7 @@ engine/test_director.py
 engine/test_director_brain.py
 engine/test_director_router.py
 engine/test_director_shell.py
+engine/test_dockerfile.py
 engine/test_dream.py
 engine/test_entropy_checker.py
 engine/test_event_emitter.py
@@ -150,6 +152,7 @@ engine/test_orchestrator.py
 engine/test_org_model.py
 engine/test_packaging.py
 engine/test_post_session.py
+engine/test_provisioning.py
 engine/test_red_bridge.py
 engine/test_registry.py
 engine/test_replicator.py

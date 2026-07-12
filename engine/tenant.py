@@ -17,10 +17,27 @@ DB moves to Postgres + RLS (Fork B). ``data_root`` is the per-tenant filesystem
 boundary the container volume provides.
 """
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_TENANT_ID = "default"
+
+# A tenant_id is used in filesystem paths, container names, and DB scoping, so it
+# must be tightly constrained — no path traversal, no shell/Docker metacharacters.
+# Start alphanumeric, then [a-z0-9_-], max 64. This is the SSoT for the rule.
+_TENANT_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
+
+
+def is_valid_tenant_id(tenant_id) -> bool:
+    return isinstance(tenant_id, str) and bool(_TENANT_ID_RE.match(tenant_id))
+
+
+def require_valid_tenant_id(tenant_id) -> str:
+    if not is_valid_tenant_id(tenant_id):
+        raise ValueError(f"invalid tenant_id: {tenant_id!r} "
+                         "(must match ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$)")
+    return tenant_id
 
 # Env vars that select the tenant. AUTOAGENT_HOME already exists (registry has
 # always honoured it); AUTOAGENT_TENANT_ID is new and defaults to "default" so
