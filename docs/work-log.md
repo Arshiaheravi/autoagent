@@ -74,6 +74,38 @@ where prod control-Postgres runs (Railway / Supabase / self-hosted) + migrating
 row+volume+vault+container) + the agent Docker image are assembly, partly gated on
 2b. Building continues behind the flag; Seb flips it when prod PG exists.
 
+## 2026-07-12 — Self-serve isolation Phase 6 + adversarial hardening
+
+**Phase 6 — provisioning/teardown + agent image (`a2f2344`):**
+- `engine/provisioning.py`: tenant lifecycle — provision (registry row + volume +
+  vault seed) / deprovision (soft default; hard delete behind guards). Registry is
+  a control-plane JSON file (→ Postgres in Phase 5).
+- `deploy/Dockerfile.agent` + `.dockerignore`: per-tenant sandbox image, non-root
+  uid 10001, no baked secret, engine on PYTHONPATH.
+- `engine/tenant.py`: `is_valid_tenant_id`/`require_valid_tenant_id` SSoT; vault uses it.
+
+**Adversarial review + hardening (`77d949b`):** ran a 24-agent Workflow (find →
+verify) over the destructive/secret paths + image. 14 confirmed defects, all fixed:
+- teardown swallowed vault/PG cleanup failures then reported success (stranger's
+  ciphertext + control rows survive a "deleted" tenant) → now all-or-nothing,
+  status='delete_failed' + raise on any cleanup error.
+- data_root override + containment-only guard → cross-tenant volume deletion. Guard
+  now requires the exact canonical per-tenant path; override param dropped.
+- corrupt tenants.json → next save erased all tenants → now fails loud; + flock.
+- BYOK key in `docker -e KEY=VALUE` argv (host process table) → forwarded name-only
+  via the docker CLI env; value never in argv.
+- `_vault_byok_key` swallowed decrypt errors → silent fallback to operator key →
+  InvalidToken now propagates.
+- Dockerfile chowned /opt/autoagent to tenant (engine writable) + no writable HOME
+  under --read-only → engine stays root-owned, HOME under /workspace.
+- MED (documented, not code-fixable): bare bridge networking reaches cloud
+  metadata / control plane / siblings. Recorded as a LAUNCH GATE (egress proxy
+  required before untrusted signups) in sandbox.py + the architecture doc.
+
+**Files:** engine/provisioning.py, engine/sandbox.py, engine/vault.py,
+engine/tenant.py, engine/run.py, deploy/Dockerfile.agent, .dockerignore, +
+test_provisioning/test_sandbox/test_dockerfile/test_vault. Suite 1182 pass.
+
 ## 2026-07-05 — Opt-in SDK judge: skip the 117s nested-claude CLI
 
 **Why:** the Agent-as-Judge rubric call (`engine/judge.py:_call_judge_llm`) shells

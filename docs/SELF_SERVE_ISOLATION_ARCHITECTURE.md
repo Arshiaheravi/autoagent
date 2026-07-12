@@ -165,3 +165,23 @@ deploy decision, not a code one — so 2b builds behind the flag and Seb flips i
 - RLS must be *default-deny* — a query without a tenant set returns nothing, not
   everything.
 - Don't build billing/auth UI before the isolation boundary is proven.
+
+## LAUNCH GATE — network egress (not yet closed)
+
+The sandbox defaults to **bridge** networking because a session needs the
+Anthropic API. Bare bridge lets a tenant's session code reach cloud metadata
+(`169.254.169.254` → IAM creds), the Postgres control plane, and sibling
+containers. **No `docker run` flag closes this** — it requires routing API
+traffic through an allowlisted **egress proxy** (or a dedicated network that
+blocks link-local + RFC1918 + the control-plane range). Until that proxy exists,
+self-serve signups by untrusted strangers are NOT safe to open, regardless of how
+solid the data/exec/secret boundaries are. Concierge (operator-run, vetted
+tenants) is fine on bridge. Tracked in `engine/sandbox.py` (`DEFAULT_NETWORK`).
+
+## Review provenance
+
+The Phase 6 assembly (provisioning/teardown + image) was run through a 24-agent
+adversarial review (find → independently verify). 14 confirmed defects were fixed
+in `77d949b` — teardown all-or-nothing + canonical-path guard, corrupt-registry
+fail-loud + flock, secret-out-of-argv, fail-loud vault decrypt, image ownership —
+and the egress gate above was recorded rather than papered over.
