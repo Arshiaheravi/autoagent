@@ -72,17 +72,21 @@ def test_env_whitelist_blocks_host_leak():
         {"ANTHROPIC_API_KEY": "sekret", "AWS_SECRET_ACCESS_KEY": "leak", "PATH": "/x"},
     )
     joined = " ".join(argv)
-    assert "-e ANTHROPIC_API_KEY=sekret" in joined
-    assert "leak" not in joined            # non-whitelisted host secret never crosses
-    assert "AWS_SECRET_ACCESS_KEY" not in joined
+    assert "-e ANTHROPIC_API_KEY" in joined   # forwarded by NAME
+    assert "sekret" not in joined             # secret VALUE never in argv/process table
+    assert "AWS_SECRET_ACCESS_KEY" not in joined   # non-whitelisted never crosses
+    assert "leak" not in joined
     assert "-e AUTOAGENT_TENANT_ID=acme" in joined
     assert "-e AUTOAGENT_HOME=/workspace/.autoagent" in joined
 
 
-def test_wrap_drops_host_cwd_and_env():
+def test_secret_value_leaves_argv_for_cli_env():
     spec = SandboxSpec(image="agent:1", volume="/vol")
-    argv, kwargs = ContainerRunner(spec).wrap(["claude"], "/host/repo", {"ANTHROPIC_API_KEY": "k"})
-    assert kwargs == {"cwd": None, "env": None}   # docker CLI inherits host env; container gets only -e
+    argv, kwargs = ContainerRunner(spec).wrap(["claude"], "/host/repo",
+                                              {"ANTHROPIC_API_KEY": "sk-distinct-val"})
+    assert kwargs["cwd"] is None
+    assert "sk-distinct-val" not in " ".join(argv)              # value not in argv
+    assert kwargs["env"]["ANTHROPIC_API_KEY"] == "sk-distinct-val"  # handed to docker CLI env
     assert argv[0:2] == ["docker", "run"]
 
 
@@ -122,8 +126,10 @@ def test_container_cannot_see_host_or_cross_env(tmp_path):
         f'(cat {host_secret} >/dev/null 2>&1 && echo LEAKED_HOST || echo NO_HOST)'
     )
     child_env = {"ANTHROPIC_API_KEY": "sekret", "LEAK_TEST": "shouldnotcross"}
-    argv, _ = ContainerRunner(spec).wrap(["-c", probe], "/ignored", child_env)
-    r = subprocess.run(argv, capture_output=True, text=True, timeout=90)
+    argv, kwargs = ContainerRunner(spec).wrap(["-c", probe], "/ignored", child_env)
+    # The secret rides the docker CLI env (kwargs["env"]), not argv.
+    assert "sekret" not in " ".join(argv)
+    r = subprocess.run(argv, capture_output=True, text=True, timeout=90, env=kwargs["env"])
     out = r.stdout
     assert "UID=10001" in out, out          # non-root
     assert "KEY=sekret" in out, out         # whitelisted key injected

@@ -102,6 +102,34 @@ def test_teardown_refuses_path_outside_managed_base(tmp_path):
     assert (outside / "important.txt").exists()  # untouched
 
 
+def test_hard_teardown_is_all_or_nothing_on_cleanup_failure(monkeypatch):
+    """If PG purge fails, the tenant is kept as delete_failed and the error raised."""
+    provision_tenant("acme")
+    import control_pg
+    monkeypatch.setattr(control_pg, "is_enabled", lambda: True)
+    monkeypatch.setattr(provisioning, "_purge_pg_rows",
+                        lambda tid: (_ for _ in ()).throw(RuntimeError("pg down")))
+    with pytest.raises(RuntimeError):
+        deprovision_tenant("acme", delete_data=True)
+    rec = get_tenant("acme")
+    assert rec is not None and rec.status == "delete_failed"   # kept for retry
+
+
+def test_corrupt_registry_fails_loud(monkeypatch):
+    provision_tenant("acme")
+    provisioning._registry_path().write_text("{ this is not json ]", encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        provision_tenant("beta")            # a save now would erase acme — refuse
+
+
+def test_provision_rejects_invalid_vault_key(monkeypatch):
+    import vault
+    monkeypatch.setenv(vault.ENV_MASTER_KEY, "not-a-valid-fernet-key")
+    with pytest.raises(Exception):
+        provision_tenant("acme", byok_key="sk-key")
+    assert get_tenant("acme") is None       # nothing written on a bad key
+
+
 def test_teardown_refuses_base_itself(tmp_path):
     base = tenants_base()
     base.mkdir(parents=True, exist_ok=True)

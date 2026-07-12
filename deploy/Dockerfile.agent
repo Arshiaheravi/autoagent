@@ -20,16 +20,23 @@ RUN apt-get update \
 # The Claude Code CLI — the executor the session drives.
 RUN npm install -g @anthropic-ai/claude-code && npm cache clean --force
 
-# Engine on PYTHONPATH so `claude --settings` hooks resolve.
+# Engine on PYTHONPATH so `claude --settings` hooks resolve. Stays ROOT-owned and
+# read-only to the tenant (0755) — the session must not be able to rewrite the
+# engine code it runs under.
 COPY engine/ /opt/autoagent/engine/
 ENV PYTHONPATH=/opt/autoagent/engine \
     PYTHONUNBUFFERED=1 \
-    AUTOAGENT_HOME=/workspace/.autoagent
+    AUTOAGENT_HOME=/workspace/.autoagent \
+    HOME=/workspace/.home \
+    XDG_CONFIG_HOME=/workspace/.home/.config \
+    XDG_CACHE_HOME=/workspace/.home/.cache
 
 # Unprivileged user; uid matches sandbox.ContainerRunner's --user default (10001).
-RUN useradd -m -u 10001 -s /usr/sbin/nologin agent \
+# Only /workspace (the mounted volume) is tenant-owned/writable; the runtime
+# --read-only root FS makes everything else immutable, so HOME lives on the volume.
+RUN useradd -u 10001 -s /usr/sbin/nologin agent \
     && mkdir -p /workspace \
-    && chown -R 10001:10001 /workspace /opt/autoagent
+    && chown -R 10001:10001 /workspace
 USER 10001:10001
 WORKDIR /workspace
 

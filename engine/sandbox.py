@@ -32,7 +32,14 @@ DEFAULT_MEMORY = "2g"
 DEFAULT_CPUS = "2"
 DEFAULT_PIDS_LIMIT = 512
 DEFAULT_USER = "10001:10001"     # non-root; never run a tenant session as root
-DEFAULT_NETWORK = "bridge"       # sessions need the API; use "none" to lock down
+# Sessions need the Anthropic API, so the default is bridge egress. WARNING: bare
+# bridge lets a tenant's session code reach cloud metadata (169.254.169.254 → IAM
+# creds), the Postgres control plane, and sibling containers. Untrusted signups
+# are NOT safe on bridge — before opening self-serve, route API traffic through an
+# allowlisted egress proxy (or a dedicated network that blocks link-local +
+# RFC1918 + the control-plane range) and set network to that. This is a launch
+# gate tracked in docs/SELF_SERVE_ISOLATION_ARCHITECTURE.md, not a code toggle.
+DEFAULT_NETWORK = "bridge"
 
 
 @dataclass
@@ -65,14 +72,21 @@ class ContainerRunner:
     def __init__(self, spec: SandboxSpec):
         self.spec = spec
 
-    def _forward_env(self, env: dict) -> dict:
-        """Only whitelisted host vars cross in, plus tenant vars the engine needs
-        INSIDE the sandbox (pointing at the mounted volume, not any host path)."""
+    def _nonsecret_env(self) -> dict:
+        """Non-secret tenant vars the engine needs INSIDE the sandbox (pointing at
+        the mounted volume). Safe to place inline in argv."""
         s = self.spec
-        forwarded = {k: env[k] for k in s.env_whitelist if k in env and env[k] is not None}
-        forwarded["AUTOAGENT_TENANT_ID"] = s.tenant_id
-        forwarded["AUTOAGENT_HOME"] = f"{s.workdir}/.autoagent"
-        return forwarded
+        return {
+            "AUTOAGENT_TENANT_ID": s.tenant_id,
+            "AUTOAGENT_HOME": f"{s.workdir}/.autoagent",
+        }
+
+    def _secret_env(self, env: dict) -> dict:
+        """The whitelisted SECRET values (e.g. the BYOK key). These must never
+        appear in argv (the host process table); they ride the docker CLI's own
+        environment and are forwarded name-only."""
+        return {k: env[k] for k in self.spec.env_whitelist
+                if k in env and env[k] is not None}
 
     def build_docker_argv(self, argv: list, env: dict) -> list:
         s = self.spec
@@ -90,8 +104,10 @@ class ContainerRunner:
             "-v", f"{s.volume}:{s.workdir}",
             "-w", s.workdir,
         ]
-        for k, v in self._forward_env(env).items():
-            docker += ["-e", f"{k}={v}"]
+        for k, v in self._nonsecret_env().items():
+            docker += ["-e", f"{k}={v}"]        # non-secret: inline is fine
+        for k in self._secret_env(env):
+            docker += ["-e", k]                 # name-only: value comes from CLI env
         if s.entrypoint is not None:
             docker += ["--entrypoint", s.entrypoint]
         docker += list(s.extra_run_args)
@@ -101,9 +117,11 @@ class ContainerRunner:
 
     def wrap(self, argv: list, cwd: str, env: dict):
         # cwd is irrelevant on the host (the container's -w sets the working dir).
-        # env=None => the docker CLI inherits the host env to reach the daemon;
-        # the *container* env is ONLY what -e forwards, so host secrets never leak.
-        return self.build_docker_argv(argv, env), {"cwd": None, "env": None}
+        # The container env is ONLY what -e forwards. Secret values are passed to
+        # the docker CLI via its environment (so name-only `-e KEY` forwards them)
+        # rather than argv, keeping them out of the host process table.
+        cli_env = {**os.environ, **self._secret_env(env)}
+        return self.build_docker_argv(argv, env), {"cwd": None, "env": cli_env}
 
 
 def get_runner(ctx):

@@ -213,9 +213,11 @@ def _vault_byok_key() -> Optional[str]:
         return None
     try:
         import vault; from tenant import current_tenant
-        return vault.get_secret(current_tenant().tenant_id, "ANTHROPIC_API_KEY")
-    except Exception:
+    except ImportError:
         return None
+    # Let InvalidToken PROPAGATE — falling back to the operator key on a bad decrypt
+    # would run the session as the wrong identity. Absent secret => None.
+    return vault.get_secret(current_tenant().tenant_id, "ANTHROPIC_API_KEY")
 
 
 def _build_child_env(ctx: ProjectContext) -> dict:
@@ -382,8 +384,7 @@ def run_session(ctx: ProjectContext, session_type: str, session_num: int,
         logger.debug("prompt caching setup skipped: %s", e)
 
     session_cost_usd = 0.0
-    # Execution sandbox (Fork A): LocalRunner default = unchanged; ContainerRunner
-    # wraps in `docker run` with the tenant volume + injected key. -> (argv, kwargs).
+    # Execution sandbox (Fork A): LocalRunner default (unchanged) or ContainerRunner.
     from sandbox import get_runner
     launch_argv, launch_kwargs = get_runner(ctx).wrap(claude_args, run_cwd, child_env)
     try:

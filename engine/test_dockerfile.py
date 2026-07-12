@@ -36,6 +36,19 @@ def test_no_secret_baked_in(dockerfile_text):
         assert needle not in instr, f"secret-ish token baked into image: {needle}"
 
 
+def test_engine_dir_not_tenant_writable(dockerfile_text):
+    # /opt/autoagent (engine on PYTHONPATH) must stay root-owned — a session must
+    # not be able to rewrite the code it runs under.
+    for line in dockerfile_text.splitlines():
+        if "chown" in line:
+            assert "/opt/autoagent" not in line, f"engine chowned to tenant: {line}"
+
+
+def test_home_is_on_the_writable_volume(dockerfile_text):
+    # Root FS is --read-only at run time, so HOME must live under /workspace.
+    assert "HOME=/workspace" in dockerfile_text
+
+
 def test_dockerignore_excludes_sensitive_paths():
     if not _DOCKERIGNORE.exists():
         pytest.skip(".dockerignore not present")
