@@ -62,6 +62,7 @@ class TenantRecord:
     plan: str = "concierge"
     status: str = "active"
     created_at: str = ""
+    token_hash: Optional[str] = None    # sha256 of the tenant's API token (Phase 5)
 
     @property
     def data_root_path(self) -> Path:

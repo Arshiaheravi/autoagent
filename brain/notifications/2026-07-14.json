@@ -22,5 +22,29 @@
     "type": "session",
     "raw": "testproj session #99 (meta) agent= \u2014 done",
     "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:32",
+    "type": "notify",
+    "raw": "[p] () test",
+    "summary": "p: test"
+  },
+  {
+    "time": "13:32",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:32",
+    "type": "session",
+    "raw": "testproj session #10 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
+  },
+  {
+    "time": "13:32",
+    "type": "session",
+    "raw": "testproj session #99 (meta) agent= \u2014 done",
+    "summary": "testproj: shipped \u2014 "
   }
 ]

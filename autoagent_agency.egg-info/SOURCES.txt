@@ -36,6 +36,7 @@ engine/conftest.py
 engine/constraint_checker.py
 engine/context.py
 engine/context_utils.py
+engine/control_api.py
 engine/control_pg.py
 engine/cost_predictor.py
 engine/council_usage.py
@@ -65,6 +66,7 @@ engine/features.py
 engine/init_agency.py
 engine/intake.py
 engine/integrity.py
+engine/job_queue.py
 engine/judge.py
 engine/knowledge_compiler.py
 engine/knowledge_db.py
@@ -102,6 +104,7 @@ engine/tenant.py
 engine/test_activity_log.py
 engine/test_advisor.py
 engine/test_agency_db.py
+engine/test_agent_image.py
 engine/test_agent_memory.py
 engine/test_agent_router.py
 engine/test_backlog_scorer.py
@@ -113,6 +116,7 @@ engine/test_comms.py
 engine/test_comms_handlers.py
 engine/test_constraint_checker.py
 engine/test_context.py
+engine/test_control_api.py
 engine/test_control_pg.py
 engine/test_cost_predictor.py
 engine/test_council.py
@@ -143,6 +147,7 @@ engine/test_init_agency.py
 engine/test_intake.py
 engine/test_integration.py
 engine/test_integrity.py
+engine/test_job_queue.py
 engine/test_judge.py
 engine/test_knowledge_compiler.py
 engine/test_launcher.py
