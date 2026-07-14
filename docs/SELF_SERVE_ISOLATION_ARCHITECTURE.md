@@ -25,11 +25,18 @@ Status: **BUILDING — forks locked, Phase 1 shipped.**
   session in the tenant's container (non-root, read-only FS, cap-drop, env
   whitelist, resource caps). **Execution boundary PROVEN** against a real
   container. `LocalRunner` is the untouched single-tenant default.
-- ⏭ **Phase 2b** — route `agency_db` reads/writes through `control_pg` when
-  `AUTOAGENT_DB_URL` is set (SQLite stays the default). See "Phase 2b seam" below.
-- ⏭ **Phases 5–6** — control-plane API + provisioning/teardown (assembly layer:
-  wires tenant row + volume + vault entry + container). Partly gated on 2b's
-  store choice. Needs the agent Docker image (packaging) built + published.
+- ✅ **Phase 6** (`a2f2344`, hardened `77d949b`) — `engine/provisioning.py` tenant
+  lifecycle (provision/teardown, all-or-nothing, canonical-path guard) + agent
+  Docker image (`deploy/Dockerfile.agent`), **built + smoke-tested** (`41c98e8`):
+  claude runs non-root, engine importable + read-only, volume writable.
+- ✅ **Egress gate** (`3ffb815`) — `--internal` network + allowlist proxy; the
+  off-host-isolation half PROVEN vs real Docker. (Deploy of the proxy remains.)
+- ✅ **Phase 5** (`543cff3` + `6accfbf`) — `engine/control_api.py` (FastAPI: admin
+  provisioning + per-tenant token auth + session enqueue, tenant-scoped),
+  `engine/job_queue.py` (FIFO), `engine/session_worker.py` (claims jobs → runs each
+  in its tenant sandbox, hard loop cap). **Self-serve loop is code-complete.**
+- ⏭ **Phase 2b** — route `agency_db` through `control_pg` when `AUTOAGENT_DB_URL`
+  is set (Railway Postgres; SQLite stays the default). See "Phase 2b seam" below.
 
 **Where we stand:** the three isolation *primitives* — data (RLS), execution
 (container), secrets (vault) — are built and each PROVEN against real infra

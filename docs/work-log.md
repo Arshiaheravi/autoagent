@@ -126,6 +126,25 @@ Phase 2b (agency_db → Railway Postgres, decision locked); Phase 5 control-plan
 API (auth + signup + POST tenants/sessions); build+verify agent image runs a real
 session; billing. Concierge remains launch-ready today.
 
+## 2026-07-14 (cont.) — Agent image verified + Phase 5 loop code-complete
+
+- **Agent image (`41c98e8`):** built `deploy/Dockerfile.agent`, smoke-tested through
+  the real `ContainerRunner` — uid 10001, claude CLI runs, engine importable +
+  read-only, /workspace writable. `engine/test_agent_image.py` (gated).
+- **Phase 5 API (`543cff3`):** `engine/control_api.py` (FastAPI) — admin token
+  provisioning + per-tenant token auth (sha256 in registry) + `POST /sessions`
+  enqueue, tenant-scoped (cross-tenant job = 404). `engine/job_queue.py` FIFO.
+- **Session worker (`6accfbf`):** `engine/session_worker.py` — claims jobs → runs
+  each in its tenant sandbox (tenant env injected) → marks done/failed; hard loop
+  cap. **Self-serve loop code-complete:** signup → provision → enqueue → worker →
+  confined sandbox run → status.
+- Suite 1217 pass.
+
+**Left for PRODUCTION launch (not code):** deploy control API + worker + egress
+proxy + Railway Postgres; wire Phase 2b (agency_db → PG, flag flip); egress-proxy
+allowlist live-verify; billing/metering; a full staging run of a real tenant
+session end-to-end; rotate the leaked PAT/Telegram (Seb). Concierge: launch-ready.
+
 ## 2026-07-05 — Opt-in SDK judge: skip the 117s nested-claude CLI
 
 **Why:** the Agent-as-Judge rubric call (`engine/judge.py:_call_judge_llm`) shells
