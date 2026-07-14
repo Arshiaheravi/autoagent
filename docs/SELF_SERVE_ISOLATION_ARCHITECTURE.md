@@ -166,17 +166,22 @@ deploy decision, not a code one — so 2b builds behind the flag and Seb flips i
   everything.
 - Don't build billing/auth UI before the isolation boundary is proven.
 
-## LAUNCH GATE — network egress (not yet closed)
+## LAUNCH GATE — network egress (mechanism built + proven; deploy remains)
 
-The sandbox defaults to **bridge** networking because a session needs the
-Anthropic API. Bare bridge lets a tenant's session code reach cloud metadata
-(`169.254.169.254` → IAM creds), the Postgres control plane, and sibling
-containers. **No `docker run` flag closes this** — it requires routing API
-traffic through an allowlisted **egress proxy** (or a dedicated network that
-blocks link-local + RFC1918 + the control-plane range). Until that proxy exists,
-self-serve signups by untrusted strangers are NOT safe to open, regardless of how
-solid the data/exec/secret boundaries are. Concierge (operator-run, vetted
-tenants) is fine on bridge. Tracked in `engine/sandbox.py` (`DEFAULT_NETWORK`).
+The bare-bridge exposure (a session reaching `169.254.169.254` metadata, the
+control plane, siblings) is now closed at the mechanism level (`3ffb815`):
+- Untrusted tenants run on a Docker **`--internal`** network — no route off-host.
+  PROVEN against real Docker (a TCP probe reaches the internet on bridge, fails on
+  `--internal`).
+- A dual-homed **allowlist proxy** (`deploy/egress-proxy/`, tinyproxy,
+  default-deny, `CONNECT 443` to `api.anthropic.com` only) is the single hole back
+  out. `engine/sandbox.py` injects `HTTPS_PROXY` so the session egresses only
+  through it; `engine/egress.py` provisions the networks + proxy.
+
+Remaining before untrusted signups open: **build + publish the proxy image**,
+stand it up in prod (Railway), and confirm a real session reaches the API only via
+the proxy. Concierge (vetted tenants) stays fine on bridge. Off by default —
+`config.sandbox_proxy_url` + an `--internal` `sandbox_network` turn it on.
 
 ## Review provenance
 

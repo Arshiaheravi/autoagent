@@ -106,6 +106,26 @@ verify) over the destructive/secret paths + image. 14 confirmed defects, all fix
 engine/tenant.py, engine/run.py, deploy/Dockerfile.agent, .dockerignore, +
 test_provisioning/test_sandbox/test_dockerfile/test_vault. Suite 1182 pass.
 
+## 2026-07-14 — Egress gate (untrusted-signup launch blocker)
+
+**Decision:** prod control-Postgres = **Railway** (for Phase 2b).
+
+**Egress gate (`3ffb815`):** closed the bare-bridge exposure.
+- `engine/egress.py`: tenant containers on a Docker `--internal` network (no
+  off-host route) + a dual-homed allowlist proxy as the only way out. Pure argv
+  builders + docker-gated ensure_egress().
+- `engine/sandbox.py`: SandboxSpec.proxy_url injects HTTPS_PROXY/NO_PROXY (non-
+  secret); get_runner reads config.sandbox_proxy_url. Off by default.
+- `deploy/egress-proxy/`: tinyproxy image, FilterDefaultDeny, CONNECT 443 to
+  api.anthropic.com only. Non-root. Blocks metadata / control plane / siblings.
+- PROVEN vs real Docker: TCP probe to 1.1.1.1:443 succeeds on bridge, fails on
+  --internal. Suite 1192 pass.
+
+**Remaining for self-serve:** build+publish proxy image + stand up on Railway;
+Phase 2b (agency_db → Railway Postgres, decision locked); Phase 5 control-plane
+API (auth + signup + POST tenants/sessions); build+verify agent image runs a real
+session; billing. Concierge remains launch-ready today.
+
 ## 2026-07-05 — Opt-in SDK judge: skip the 117s nested-claude CLI
 
 **Why:** the Agent-as-Judge rubric call (`engine/judge.py:_call_judge_llm`) shells
