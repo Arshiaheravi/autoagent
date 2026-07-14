@@ -57,6 +57,8 @@ class SandboxSpec:
     env_whitelist: tuple = DEFAULT_ENV_WHITELIST
     entrypoint: Optional[str] = None  # override image entrypoint when needed
     extra_run_args: list = field(default_factory=list)
+    proxy_url: Optional[str] = None   # untrusted tenants egress ONLY via this proxy
+    no_proxy: str = "localhost,127.0.0.1"
 
 
 class LocalRunner:
@@ -76,10 +78,18 @@ class ContainerRunner:
         """Non-secret tenant vars the engine needs INSIDE the sandbox (pointing at
         the mounted volume). Safe to place inline in argv."""
         s = self.spec
-        return {
+        env = {
             "AUTOAGENT_TENANT_ID": s.tenant_id,
             "AUTOAGENT_HOME": f"{s.workdir}/.autoagent",
         }
+        if s.proxy_url:
+            # Force all egress through the allowlist proxy. On an --internal network
+            # there's no other route out anyway; these make the CLI use the proxy.
+            for k in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
+                env[k] = s.proxy_url
+            env["NO_PROXY"] = s.no_proxy
+            env["no_proxy"] = s.no_proxy
+        return env
 
     def _secret_env(self, env: dict) -> dict:
         """The whitelisted SECRET values (e.g. the BYOK key). These must never
@@ -152,5 +162,6 @@ def get_runner(ctx):
         cpus=str(cfg.get("sandbox_cpus", DEFAULT_CPUS)),
         pids_limit=int(cfg.get("sandbox_pids_limit", DEFAULT_PIDS_LIMIT)),
         network=cfg.get("sandbox_network", DEFAULT_NETWORK),
+        proxy_url=cfg.get("sandbox_proxy_url"),
     )
     return ContainerRunner(spec)

@@ -56,6 +56,7 @@ engine/director_orchestrator.py
 engine/director_router.py
 engine/director_shell.py
 engine/dream.py
+engine/egress.py
 engine/empathy_sim.py
 engine/entropy_checker.py
 engine/event_emitter.py
@@ -133,6 +134,7 @@ engine/test_director_router.py
 engine/test_director_shell.py
 engine/test_dockerfile.py
 engine/test_dream.py
+engine/test_egress.py
 engine/test_entropy_checker.py
 engine/test_event_emitter.py
 engine/test_failure_patterns.py
