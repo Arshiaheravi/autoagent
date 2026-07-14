@@ -96,6 +96,7 @@ engine/session_db_sync.py
 engine/session_helpers.py
 engine/session_hooks.py
 engine/session_scoring.py
+engine/session_worker.py
 engine/subagent.py
 engine/task_graph.py
 engine/task_splitter.py
@@ -175,6 +176,7 @@ engine/test_session_db_sync.py
 engine/test_session_helpers.py
 engine/test_session_hooks.py
 engine/test_session_scoring.py
+engine/test_session_worker.py
 engine/test_subagent.py
 engine/test_task_graph.py
 engine/test_task_splitter.py
