@@ -30,6 +30,37 @@ try:
 except Exception as _dotenv_err:  # noqa: BLE001
     print(f"[autoagent] dotenv load failed: {_dotenv_err}", file=sys.stderr)
 
+# ── $0 mode ─────────────────────────────────────────────────────
+# Stripping keys from the launching shell is NOT enough: load_dotenv above
+# refills them from .env. AUTOAGENT_NO_PAID=1 removes every paid-provider key
+# AFTER the .env load, so council side-models and API fallbacks no-op and the
+# claude CLI stays on Max-plan auth. 2026-11-18 incident: a "keys-stripped"
+# agentric-web run still called DeepSeek + Gemini via .env.
+PAID_KEYS = (
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "DEEPSEEK_API_KEY",
+    "XAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "COUNCIL_ANTHROPIC_API_KEY",
+    "BYOK_ANTHROPIC_API_KEY",
+)
+
+
+def no_paid_mode() -> bool:
+    return os.environ.get("AUTOAGENT_NO_PAID") == "1"
+
+
+def _strip_paid_keys() -> list[str]:
+    """Remove paid-provider keys from os.environ; return the names removed."""
+    removed = [k for k in PAID_KEYS if os.environ.pop(k, None) is not None]
+    return removed
+
+
+if no_paid_mode():
+    _stripped = _strip_paid_keys()
+    print(f"[autoagent] NO_PAID mode: stripped {len(_stripped)} paid key(s)", file=sys.stderr)
+
 # Anthropic NOT in REQUIRED_KEYS — Claude is billed via Max plan through the
 # `claude` CLI binary (auth lives in ~/.claude/credentials, not env). The
 # CLI presence check below covers it.
@@ -42,6 +73,8 @@ REQUIRED_KEYS = (
 
 
 def _preflight_keys() -> list[str]:
+    if no_paid_mode():
+        return []  # keys deliberately absent in $0 mode
     return [k for k in REQUIRED_KEYS if not os.environ.get(k)]
 
 
